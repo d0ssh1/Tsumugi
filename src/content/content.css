@@ -364,7 +364,7 @@
   margin: 9px 0 0;
   font-size: 1.14em;
   line-height: 1.5;
-  color: var(--jpm-accent);
+  color: var(--jpm-text);
 }
 .jpm-sentence-ru:empty {
   display: none;

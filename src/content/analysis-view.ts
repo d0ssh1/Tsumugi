@@ -127,6 +127,8 @@ export class AnalysisView {
       for (const word of fresh) this.appendWord(word);
       this.renderSentence();
       this.headEl.hidden = false;
+      // Заголовок сводки зависит от того, есть ли во фрагменте чему «работать вместе».
+      this.markSummaryHead();
     }
 
     for (const note of analysis.notes.slice(this.notesShown)) this.appendNote(note);
@@ -302,11 +304,18 @@ export class AnalysisView {
     if (!this.summaryEl) {
       this.summaryEl = document.createElement('div');
       this.summaryEl.className = 'jpm-summary';
-      this.summaryEl.innerHTML = '<div class="jpm-summary-head">Как это работает вместе</div><div class="jpm-md"></div>';
+      this.summaryEl.innerHTML = '<div class="jpm-summary-head"></div><div class="jpm-md"></div>';
       this.headEl.before(this.summaryEl);
+      this.markSummaryHead();
     }
     const body = this.summaryEl.querySelector<HTMLElement>('.jpm-md');
     if (body) renderMarkdown(this.summary, body);
+  }
+
+  /** У одного слова связывать нечего — там сводка рассказывает о самом слове. */
+  private markSummaryHead(): void {
+    const head = this.summaryEl?.querySelector<HTMLElement>('.jpm-summary-head');
+    if (head) head.textContent = this.words.length > 1 ? 'Как это работает вместе' : 'Подробнее о слове';
   }
 
   /** Модель ответила не по формату — показываем её текст как есть, а не теряем ответ. */
