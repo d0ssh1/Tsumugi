@@ -12,6 +12,14 @@ export function hasKanji(text: string): boolean {
   return KANJI.test(text);
 }
 
+/**
+ * Кандзи фрагмента по порядку. Список уходит в запрос: модели ошибаются в счёте
+ * знаков (в 大丈夫 «видят» два вместо трёх), а готовый перечень ошибиться не даёт.
+ */
+export function kanjiOf(text: string): string[] {
+  return Array.from(text).filter((char) => KANJI.test(char));
+}
+
 export function containsJapanese(text: string): boolean {
   return JAPANESE_CHAR.test(text);
 }

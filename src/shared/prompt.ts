@@ -1,5 +1,5 @@
 import type { ExplainRequest } from '../types';
-import { collapseWhitespace, truncate } from './japanese';
+import { collapseWhitespace, kanjiOf, truncate } from './japanese';
 
 const MAX_CONTEXT = 1200;
 const MAX_SELECTION = 400;
@@ -15,6 +15,16 @@ export function buildUserPrompt(request: ExplainRequest): string {
 
   lines.push('Контекст (предложение целиком):', `「${context || selection}」`, '');
   lines.push('Разбираемый фрагмент:', `「${selection}」`);
+
+  // Готовый перечень знаков: считать кандзи в уме модели получается плохо.
+  const kanji = kanjiOf(selection);
+  if (kanji.length > 1) {
+    lines.push(
+      '',
+      `Кандзи фрагмента по порядку, всего ${kanji.length}: ${kanji.join(' ')}.`,
+      'Разбирая слово по знакам, объясни каждый из них и не пропусти ни одного.',
+    );
+  }
 
   const source = [request.pageTitle, request.url].filter(Boolean).join(' — ');
   if (source) {
