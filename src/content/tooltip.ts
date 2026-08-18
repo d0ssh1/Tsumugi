@@ -99,6 +99,8 @@ export class ExplainTooltip {
   private frame = 0;
   private copyTimer = 0;
   private hintTimer = 0;
+  /** Идёт анимация смены вида — новые переключения в это время игнорируются. */
+  private viewTimer = 0;
 
   constructor() {
     // Размер, до которого пользователь растянул окно в прошлый раз.
@@ -134,9 +136,11 @@ export class ExplainTooltip {
     if (this.frame) cancelAnimationFrame(this.frame);
     if (this.copyTimer) clearTimeout(this.copyTimer);
     if (this.hintTimer) clearTimeout(this.hintTimer);
+    if (this.viewTimer) clearTimeout(this.viewTimer);
     this.frame = 0;
     this.copyTimer = 0;
     this.hintTimer = 0;
+    this.viewTimer = 0;
 
     if (this.port) {
       try {
@@ -599,24 +603,65 @@ export class ExplainTooltip {
     }
   };
 
+  /* ---------------------------- смена вида ----------------------------- */
+
+  /** Что сейчас занимает место между шапкой и подвалом. */
+  private currentView(): HTMLElement[] {
+    if (this.ankiPanel) return [this.ankiPanel.element];
+    if (this.historyPanel) return [this.historyPanel.element];
+    return [this.sentenceEl, this.bodyEl].filter((el): el is HTMLDivElement => el !== null);
+  }
+
+  /**
+   * Переключение между разбором и панелями с анимацией: старый вид уезжает,
+   * новый въезжает с противоположной стороны. Пока переход идёт, повторные
+   * нажатия игнорируются — иначе виды наложились бы друг на друга.
+   */
+  private swapView(forward: boolean, apply: () => void): void {
+    const leaving = this.currentView();
+    const outClass = forward ? 'jpm-view-out-left' : 'jpm-view-out-right';
+    const inClass = forward ? 'jpm-view-in-right' : 'jpm-view-in-left';
+    for (const element of leaving) element.classList.add(outClass);
+
+    this.viewTimer = window.setTimeout(() => {
+      this.viewTimer = 0;
+      for (const element of leaving) element.classList.remove(outClass);
+      apply();
+
+      for (const element of this.currentView()) {
+        element.classList.add(inClass);
+        element.addEventListener('animationend', () => element.classList.remove(inClass), { once: true });
+      }
+    }, 150);
+  }
+
   /* ------------------------------- история ----------------------------- */
 
   private toggleHistory(): void {
+    if (this.viewTimer) return;
+
     if (this.historyPanel) {
-      this.historyPanel.element.remove();
-      this.historyPanel = null;
-      this.historyBtn?.classList.remove('jpm-btn-active');
-      this.showMainView();
+      this.swapView(false, () => {
+        this.historyPanel?.element.remove();
+        this.historyPanel = null;
+        this.historyBtn?.classList.remove('jpm-btn-active');
+        this.showMainView();
+      });
       return;
     }
-
-    if (this.ankiPanel) this.closeAnki();
     if (!this.panel) return;
 
-    this.historyPanel = new HistoryPanel();
-    this.hideMainView();
-    this.panel.querySelector('.jpm-footer')?.before(this.historyPanel.element);
-    this.historyBtn?.classList.add('jpm-btn-active');
+    const wasAnki = this.ankiPanel !== null;
+    this.swapView(true, () => {
+      if (wasAnki) {
+        this.dropAnki();
+        this.setAnkiButton(false);
+      }
+      this.historyPanel = new HistoryPanel();
+      this.hideMainView();
+      this.panel?.querySelector('.jpm-footer')?.before(this.historyPanel.element);
+      this.historyBtn?.classList.add('jpm-btn-active');
+    });
   }
 
   private hideMainView(): void {
@@ -650,32 +695,45 @@ export class ExplainTooltip {
   }
 
   private toggleAnki(): void {
+    if (this.viewTimer) return;
+
     if (this.ankiPanel) {
-      this.closeAnki();
+      this.swapView(false, () => {
+        this.dropAnki();
+        this.showMainView();
+        this.setAnkiButton(false);
+      });
       return;
     }
     if (!this.params || !this.panel) return;
-    if (this.historyPanel) this.toggleHistory();
 
-    const panel = new AnkiPanel(this.params.settings, {
-      requestCard: (selection) => this.requestCard(selection),
+    const settings = this.params.settings;
+    const wasHistory = this.historyPanel !== null;
+
+    this.swapView(true, () => {
+      if (wasHistory) {
+        this.historyPanel?.element.remove();
+        this.historyPanel = null;
+        this.historyBtn?.classList.remove('jpm-btn-active');
+      }
+
+      const panel = new AnkiPanel(settings, { requestCard: (selection) => this.requestCard(selection) });
+      this.ankiPanel = panel;
+
+      this.hideMainView();
+      this.panel?.querySelector('.jpm-footer')?.before(panel.element);
+      this.setAnkiButton(true);
+
+      this.requestCard();
     });
-    this.ankiPanel = panel;
-
-    this.hideMainView();
-    this.panel.querySelector('.jpm-footer')?.before(panel.element);
-    this.setAnkiButton(true);
-
-    this.requestCard();
   }
 
-  private closeAnki(): void {
+  /** Убирает панель Anki и обрывает её запрос, не трогая остальные виды. */
+  private dropAnki(): void {
     this.cardPort?.disconnect();
     this.cardPort = null;
     this.ankiPanel?.element.remove();
     this.ankiPanel = null;
-    this.showMainView();
-    this.setAnkiButton(false);
   }
 
   /**

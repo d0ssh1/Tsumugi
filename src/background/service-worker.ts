@@ -259,7 +259,7 @@ async function run(
 
   // Пословный разбор с подробными пояснениями длиннее сплошного текста: на маленьком
   // лимите последние слова обрывались на середине строки и не доезжали до интерфейса.
-  const budget = isFollowUp ? settings : { ...settings, maxTokens: Math.max(settings.maxTokens, 2000) };
+  const budget = isFollowUp ? settings : { ...settings, maxTokens: Math.max(settings.maxTokens, 2600) };
 
   const stream = (model: string): Promise<void> =>
     getProviderStream(providerId)({
