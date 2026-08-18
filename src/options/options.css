@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Страница настроек живёт по той же шкале скруглений и с тем же жёлтым акцентом,
+ * что и тултип: 14px — блоки, 10px — элементы управления, 6px — мелочи.
+ */
+
 @layer base {
   html {
     color-scheme: dark;
@@ -10,13 +15,13 @@
     @apply bg-ink-950 text-ink-100 font-ui antialiased;
   }
   ::selection {
-    @apply bg-accent-500/40;
+    @apply bg-jp/40;
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-ink-700/70 bg-ink-900/70 p-5 shadow-lg shadow-black/20;
+    @apply rounded-[14px] border border-ink-700/70 bg-ink-900/70 p-5 shadow-lg shadow-black/20;
   }
   .card-title {
     @apply mb-1 text-[15px] font-semibold text-ink-100;
@@ -28,9 +33,9 @@
     @apply mb-1.5 block text-[12px] font-medium uppercase tracking-wide text-ink-400;
   }
   .input {
-    @apply w-full rounded-xl border border-ink-700 bg-ink-850 px-3 py-2 text-[14px] text-ink-100
+    @apply w-full rounded-[10px] border border-ink-700 bg-ink-850 px-3 py-2 text-[14px] text-ink-100
            placeholder:text-ink-600 transition
-           focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/25;
+           focus:border-jp focus:outline-none focus:ring-2 focus:ring-jp/25;
   }
   .textarea {
     @apply input min-h-[190px] resize-y font-mono text-[13px] leading-relaxed;
@@ -39,36 +44,38 @@
     @apply mt-1.5 text-[12px] leading-relaxed text-ink-400;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink-700 bg-ink-800 px-3.5 py-2
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] border border-ink-700 bg-ink-800 px-3.5 py-2
            text-[13px] font-medium text-ink-100 transition hover:border-ink-600 hover:bg-ink-700
-           focus:outline-none focus:ring-2 focus:ring-accent-500/30 disabled:cursor-not-allowed disabled:opacity-50;
+           focus:outline-none focus:ring-2 focus:ring-jp/30 disabled:cursor-not-allowed disabled:opacity-50;
   }
+  /* Главное действие — тот же жёлтый, что и «Сделать карточку» в тултипе. */
   .btn-primary {
-    @apply btn border-accent-600 bg-accent-600 text-white hover:border-accent-500 hover:bg-accent-500;
+    @apply btn border-jp bg-jp font-semibold text-ink-950 hover:border-jp hover:bg-jp hover:brightness-110;
   }
   .btn-ghost {
     @apply btn border-transparent bg-transparent text-ink-400 hover:bg-ink-800 hover:text-ink-100;
   }
   .switch-row {
-    @apply flex cursor-pointer items-start gap-3 rounded-xl border border-transparent p-2 -mx-2 transition hover:bg-ink-850/60;
+    @apply flex cursor-pointer items-start gap-3 rounded-[10px] border border-transparent p-2 -mx-2 transition hover:bg-ink-850/60;
   }
   .checkbox {
-    @apply mt-0.5 h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-[5px] border border-ink-600 bg-ink-850
-           transition checked:border-accent-500 checked:bg-accent-500
-           focus:outline-none focus:ring-2 focus:ring-accent-500/30;
+    @apply mt-0.5 h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-[6px] border border-ink-600 bg-ink-850
+           transition checked:border-jp checked:bg-jp
+           focus:outline-none focus:ring-2 focus:ring-jp/30;
     background-image: none;
   }
+  /* Галочка тёмная: на жёлтом фоне белая не читается. */
   .checkbox:checked {
-    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 1 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3e%3c/svg%3e");
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%230b0d12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 1 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3e%3c/svg%3e");
     background-size: 100% 100%;
     background-position: center;
     background-repeat: no-repeat;
   }
   .range {
-    @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink-700 accent-accent-500;
+    @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink-700 accent-jp;
   }
   .badge {
-    @apply rounded-md bg-ink-800 px-1.5 py-0.5 font-mono text-[12px] text-ink-300;
+    @apply rounded-[6px] bg-ink-800 px-1.5 py-0.5 font-mono text-[12px] text-ink-300;
   }
 }
 
@@ -92,10 +99,10 @@
 .jpm-md h1,
 .jpm-md h2,
 .jpm-md h3 {
-  @apply mb-1 mt-3 text-[14px] font-semibold text-accent-400;
+  @apply mb-1 mt-3 text-[14px] font-semibold text-ink-100;
 }
 .jpm-md code {
-  @apply rounded bg-ink-800 px-1 py-0.5 font-mono text-[12px];
+  @apply rounded-[6px] bg-ink-800 px-1 py-0.5 font-mono text-[12px];
 }
 .jpm-jp {
   @apply font-jp text-jp;

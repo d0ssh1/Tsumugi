@@ -1,7 +1,8 @@
 import { clearHistory, formatWhen, loadHistory, removeHistoryEntry } from '../shared/history';
 import { truncate } from '../shared/japanese';
 import type { HistoryEntry } from '../types';
-import { renderMarkdown } from './markdown';
+import { parseAnalysis } from './analysis';
+import { AnalysisView } from './analysis-view';
 
 const ICONS = {
   back: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
@@ -44,7 +45,10 @@ export class HistoryPanel {
 
     const rows = this.entries
       .map((entry, index) => {
-        const preview = entry.answer.replace(/[#*`>\-\d.]/g, ' ').replace(/\s+/g, ' ').trim();
+        // В списке показываем перевод предложения: он короче разбора и сразу узнаётся.
+        const analysis = parseAnalysis(entry.answer, true);
+        const preview =
+          analysis.translation || entry.answer.replace(/[#*`>|\-\d.]/g, ' ').replace(/\s+/g, ' ').trim();
         return `
           <button class="jpm-history-row" data-open="${index}">
             <span class="jpm-history-term jpm-jp">${escapeHtml(truncate(entry.selection, 40))}</span>
@@ -70,12 +74,18 @@ export class HistoryPanel {
         <span class="jpm-history-term jpm-jp">${escapeHtml(truncate(entry.selection, 60))}</span>
       </div>
       <div class="jpm-history-meta">${formatWhen(entry.at)} · ${escapeHtml(entry.model)}</div>
-      <div class="jpm-history-sentence jpm-jp">${escapeHtml(truncate(entry.context, 200))}</div>
-      <div class="jpm-md" data-role="answer"></div>
+      <div data-role="sentence"></div>
+      <div data-role="answer"></div>
       ${entry.url ? `<a class="jpm-history-source" href="${escapeHtml(entry.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(truncate(entry.pageTitle || entry.url, 60))}</a>` : ''}`;
 
+    const sentence = this.root.querySelector<HTMLElement>('[data-role="sentence"]');
     const answer = this.root.querySelector<HTMLElement>('[data-role="answer"]');
-    if (answer) renderMarkdown(entry.answer, answer);
+    if (!sentence || !answer) return;
+
+    // Тот же вид, что и в свежем разборе. Старые записи сохранены обычным текстом —
+    // они попадут в prose и покажутся как markdown.
+    const view = new AnalysisView(sentence, answer, entry.context || entry.selection, entry.selection);
+    view.update(parseAnalysis(entry.answer, true));
   }
 
   private onClick = (event: MouseEvent): void => {

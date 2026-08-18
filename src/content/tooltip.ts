@@ -3,8 +3,10 @@ import type { VirtualElement } from '@floating-ui/dom';
 
 import { PORT_NAME } from '../shared/messages';
 import { PROVIDERS, loadPanelSize, savePanelSize } from '../shared/settings';
-import { truncate } from '../shared/japanese';
+import { collapseWhitespace, truncate } from '../shared/japanese';
 import type { AnkiResponse, ChatMessage, ExplainRequest, PanelSize, ServerMessage, Settings } from '../types';
+import { analysisToText, parseAnalysis, type Analysis } from './analysis';
+import { AnalysisView } from './analysis-view';
 import { AnkiPanel } from './anki-panel';
 import { HistoryPanel } from './history-panel';
 import { renderMarkdown } from './markdown';
@@ -16,15 +18,16 @@ const ICONS = {
   copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>',
-  send: '<svg viewBox="0 0 24 24"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
-  anki: '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
   history: '<svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v4h4"/><path d="M12 8v4.5l3 1.8"/></svg>',
 };
 
 /** Ниже этих размеров окно сжимать нельзя — иначе разбор нечитаем. */
-const MIN_WIDTH = 300;
-const MIN_HEIGHT = 200;
+const MIN_WIDTH = 320;
+const MIN_HEIGHT = 220;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), Math.max(min, max));
@@ -60,14 +63,16 @@ export class ExplainTooltip {
   private host: HTMLDivElement | null = null;
   private shadow: ShadowRoot | null = null;
   private panel: HTMLDivElement | null = null;
+  private sentenceEl: HTMLDivElement | null = null;
   private bodyEl: HTMLDivElement | null = null;
-  private fragmentEl: HTMLDivElement | null = null;
+  private analysisEl: HTMLDivElement | null = null;
+  private alertEl: HTMLDivElement | null = null;
+  private threadEl: HTMLDivElement | null = null;
   private statusEl: HTMLSpanElement | null = null;
   private copyBtn: HTMLButtonElement | null = null;
   private inputEl: HTMLTextAreaElement | null = null;
   private sendBtn: HTMLButtonElement | null = null;
   private chipsEl: HTMLDivElement | null = null;
-  private composerEl: HTMLDivElement | null = null;
   private ankiBtn: HTMLButtonElement | null = null;
   private ankiPanel: AnkiPanel | null = null;
   private historyBtn: HTMLButtonElement | null = null;
@@ -76,7 +81,9 @@ export class ExplainTooltip {
   /** Пользователь перетащил или растянул окно — авторепозиционирование выключается. */
   private userPlaced = false;
   private userSize: PanelSize | null = null;
-  /** Элемент, в который сейчас печатается ответ. */
+  /** Карточки разбора первого ответа. */
+  private analysis: AnalysisView | null = null;
+  /** Элемент, в который печатается ответ на уточняющий вопрос. */
   private output: HTMLDivElement | null = null;
 
   private port: chrome.runtime.Port | null = null;
@@ -157,15 +164,18 @@ export class ExplainTooltip {
     this.host = null;
     this.shadow = null;
     this.panel = null;
+    this.sentenceEl = null;
     this.bodyEl = null;
-    this.fragmentEl = null;
+    this.analysisEl = null;
+    this.alertEl = null;
+    this.threadEl = null;
     this.statusEl = null;
     this.copyBtn = null;
     this.inputEl = null;
     this.sendBtn = null;
     this.chipsEl = null;
-    this.composerEl = null;
     this.ankiBtn = null;
+    this.analysis = null;
     this.output = null;
     this.params = null;
     this.anchorRect = null;
@@ -251,25 +261,35 @@ export class ExplainTooltip {
     panel.setAttribute('aria-label', 'Разбор японской грамматики');
     panel.innerHTML = `
       <div class="jpm-header">
-        <div class="jpm-fragment" part="fragment"></div>
+        <span class="jpm-dot"></span>
+        <div class="jpm-source" data-role="source"></div>
         <div class="jpm-actions">
           <button class="jpm-btn" data-action="history" title="История разборов" aria-label="История разборов">${ICONS.history}</button>
-          <button class="jpm-btn" data-action="anki" title="Создать карточку Anki" aria-label="Создать карточку Anki" hidden>${ICONS.anki}</button>
           <button class="jpm-btn" data-action="retry" title="Повторить запрос" aria-label="Повторить запрос">${ICONS.retry}</button>
-          <button class="jpm-btn" data-action="copy" title="Скопировать ответ" aria-label="Скопировать ответ">${ICONS.copy}</button>
           <button class="jpm-btn" data-action="close" title="Закрыть (Esc)" aria-label="Закрыть">${ICONS.close}</button>
         </div>
       </div>
-      <div class="jpm-body" tabindex="-1"></div>
-      <div class="jpm-chips" hidden></div>
-      <div class="jpm-composer">
-        <textarea class="jpm-input" rows="1" enterkeyhint="send"
-          placeholder="Спросить об этом фрагменте…" aria-label="Вопрос о выделенном фрагменте"></textarea>
-        <button class="jpm-send" data-action="send" title="Отправить (Enter)" aria-label="Отправить">${ICONS.send}</button>
+      <div class="jpm-sentence" data-role="sentence"></div>
+      <div class="jpm-body" tabindex="-1">
+        <div data-role="analysis"></div>
+        <div class="jpm-alert" data-role="alert"></div>
+        <div class="jpm-ai" data-role="ai">
+          <div class="jpm-ai-head"><span class="jpm-ai-dot"></span><span>Спросить AI</span></div>
+          <div class="jpm-ai-row">
+            <textarea class="jpm-input" rows="1" enterkeyhint="send"
+              placeholder="Задайте вопрос по фразе…" aria-label="Вопрос о выделенном фрагменте"></textarea>
+            <button class="jpm-send" data-action="send" title="Отправить (Enter)" aria-label="Отправить">${ICONS.send}</button>
+          </div>
+          <div class="jpm-chips"></div>
+          <div class="jpm-thread" data-role="thread"></div>
+        </div>
       </div>
       <div class="jpm-footer">
-        <span data-role="status"></span>
-        <span><span class="jpm-kbd">Esc</span> закрыть</span>
+        <button class="jpm-btn jpm-btn-sm" data-action="copy" title="Скопировать разбор" aria-label="Скопировать разбор">${ICONS.copy}</button>
+        <span class="jpm-status" data-role="status"></span>
+        <button class="jpm-primary" data-action="anki" hidden>
+          <span data-role="anki-label">Сделать карточку</span>${ICONS.plus}
+        </button>
       </div>
       <div class="jpm-resize" data-role="resize" title="Растянуть"></div>
     `;
@@ -280,14 +300,16 @@ export class ExplainTooltip {
     this.host = host;
     this.shadow = shadow;
     this.panel = panel;
+    this.sentenceEl = panel.querySelector<HTMLDivElement>('[data-role="sentence"]');
     this.bodyEl = panel.querySelector<HTMLDivElement>('.jpm-body');
-    this.fragmentEl = panel.querySelector<HTMLDivElement>('.jpm-fragment');
+    this.analysisEl = panel.querySelector<HTMLDivElement>('[data-role="analysis"]');
+    this.alertEl = panel.querySelector<HTMLDivElement>('[data-role="alert"]');
+    this.threadEl = panel.querySelector<HTMLDivElement>('[data-role="thread"]');
     this.statusEl = panel.querySelector<HTMLSpanElement>('[data-role="status"]');
     this.copyBtn = panel.querySelector<HTMLButtonElement>('[data-action="copy"]');
     this.inputEl = panel.querySelector<HTMLTextAreaElement>('.jpm-input');
     this.sendBtn = panel.querySelector<HTMLButtonElement>('.jpm-send');
     this.chipsEl = panel.querySelector<HTMLDivElement>('.jpm-chips');
-    this.composerEl = panel.querySelector<HTMLDivElement>('.jpm-composer');
     this.ankiBtn = panel.querySelector<HTMLButtonElement>('[data-action="anki"]');
     this.historyBtn = panel.querySelector<HTMLButtonElement>('[data-action="history"]');
 
@@ -302,8 +324,10 @@ export class ExplainTooltip {
     panel.querySelector('.jpm-resize')?.addEventListener('pointerdown', this.onResizePointerDown as EventListener);
     if (settings.anki.enabled) void this.probeAnki();
 
-    if (this.fragmentEl && this.params) {
-      this.fragmentEl.textContent = truncate(this.params.request.selection, 120);
+    const source = panel.querySelector<HTMLDivElement>('[data-role="source"]');
+    if (source && this.params) {
+      const request = this.params.request;
+      source.textContent = truncate(request.pageTitle || hostnameOf(request.url) || 'Разбор фрагмента', 70);
     }
 
     this.chipsEl?.append(
@@ -487,7 +511,7 @@ export class ExplainTooltip {
             apply({ availableHeight, elements }) {
               // Заданную пользователем высоту не переопределяем.
               if (hasUserSize) return;
-              elements.floating.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.min(availableHeight, 520))}px`;
+              elements.floating.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.min(availableHeight, 560))}px`;
             },
           }),
         ],
@@ -596,15 +620,13 @@ export class ExplainTooltip {
   }
 
   private hideMainView(): void {
+    this.sentenceEl?.setAttribute('hidden', '');
     this.bodyEl?.setAttribute('hidden', '');
-    this.chipsEl?.setAttribute('hidden', '');
-    this.composerEl?.setAttribute('hidden', '');
   }
 
   private showMainView(): void {
+    this.sentenceEl?.removeAttribute('hidden');
     this.bodyEl?.removeAttribute('hidden');
-    this.composerEl?.removeAttribute('hidden');
-    if (this.turns.length === 1) this.chipsEl?.removeAttribute('hidden');
   }
 
   /* -------------------------------- Anki ------------------------------- */
@@ -619,12 +641,21 @@ export class ExplainTooltip {
     }
   }
 
+  private setAnkiButton(open: boolean): void {
+    const label = this.ankiBtn?.querySelector('[data-role="anki-label"]');
+    if (label) label.textContent = open ? 'К разбору' : 'Сделать карточку';
+    this.ankiBtn?.classList.toggle('jpm-primary-ghost', open);
+    const icon = this.ankiBtn?.querySelector('svg');
+    if (icon) icon.outerHTML = open ? ICONS.back : ICONS.plus;
+  }
+
   private toggleAnki(): void {
     if (this.ankiPanel) {
       this.closeAnki();
       return;
     }
     if (!this.params || !this.panel) return;
+    if (this.historyPanel) this.toggleHistory();
 
     const panel = new AnkiPanel(this.params.settings, {
       requestCard: (selection) => this.requestCard(selection),
@@ -633,7 +664,7 @@ export class ExplainTooltip {
 
     this.hideMainView();
     this.panel.querySelector('.jpm-footer')?.before(panel.element);
-    this.ankiBtn?.classList.add('jpm-btn-active');
+    this.setAnkiButton(true);
 
     this.requestCard();
   }
@@ -644,7 +675,7 @@ export class ExplainTooltip {
     this.ankiPanel?.element.remove();
     this.ankiPanel = null;
     this.showMainView();
-    this.ankiBtn?.classList.remove('jpm-btn-active');
+    this.setAnkiButton(false);
   }
 
   /**
@@ -732,7 +763,7 @@ export class ExplainTooltip {
     const asked = document.createElement('div');
     asked.className = 'jpm-ask';
     asked.textContent = text;
-    this.bodyEl?.append(asked);
+    this.threadEl?.append(asked);
 
     this.raw = '';
     this.prepareOutput();
@@ -779,7 +810,7 @@ export class ExplainTooltip {
 
     // Уточняющий вопрос перезапрашиваем без потери диалога, первый разбор — с нуля.
     // noCache: «Повторить» всегда идёт к модели, иначе кнопка возвращала бы тот же ответ.
-    if (this.turns.length > 0 && this.turns[this.turns.length - 1]?.role === 'assistant') {
+    if (this.turns.length > 1 && this.turns[this.turns.length - 1]?.role === 'assistant') {
       this.turns.pop();
       this.raw = '';
       if (this.output) this.output.replaceChildren();
@@ -789,6 +820,7 @@ export class ExplainTooltip {
 
     this.turns = [];
     this.raw = '';
+    this.threadEl?.replaceChildren();
     this.showLoading();
     this.startStream({ ...this.params.request, noCache: true });
   }
@@ -796,11 +828,17 @@ export class ExplainTooltip {
   /** Копируется весь диалог, а не только последний ответ. */
   private transcript(): string {
     if (!this.params) return this.raw;
-    const parts: string[] = [`「${this.params.request.selection}」`, ''];
-    for (const turn of this.turns) {
-      parts.push(turn.role === 'user' ? `> ${turn.content}` : turn.content, '');
+    const parts: string[] = [`「${this.params.request.context || this.params.request.selection}」`, ''];
+
+    this.turns.forEach((turn, index) => {
+      if (turn.role === 'user') parts.push(`> ${turn.content}`, '');
+      // Первая реплика модели — сам разбор, его переводим в читаемый вид.
+      else parts.push(index === 0 ? analysisToText(parseAnalysis(turn.content, true)) : turn.content, '');
+    });
+
+    if (this.streaming && this.raw) {
+      parts.push(this.turns.length === 0 ? analysisToText(parseAnalysis(this.raw, true)) : this.raw);
     }
-    if (this.streaming && this.raw) parts.push(this.raw);
     return parts.join('\n').trim();
   }
 
@@ -876,7 +914,7 @@ export class ExplainTooltip {
         break;
 
       case 'delta':
-        if (!this.output) this.prepareOutput();
+        if (this.turns.length > 0 && !this.output) this.prepareOutput();
         this.raw += message.text;
         this.scheduleRender();
         break;
@@ -901,21 +939,33 @@ export class ExplainTooltip {
   /* ------------------------------ рендеринг ---------------------------- */
 
   private showLoading(): void {
-    if (!this.bodyEl) return;
-    this.bodyEl.innerHTML = '<div class="jpm-skeleton"><span></span><span></span><span></span></div>';
+    if (!this.analysisEl || !this.sentenceEl || !this.alertEl) return;
+
+    this.sentenceEl.replaceChildren();
+    this.analysisEl.replaceChildren();
+    this.alertEl.innerHTML = '<div class="jpm-skeleton"><span></span><span></span><span></span></div>';
     this.output = null;
+
+    // Предложение показываем сразу, не дожидаясь модели: оно уже есть на странице.
+    const request = this.params?.request;
+    const sentence = collapseWhitespace(request?.context ?? '') || collapseWhitespace(request?.selection ?? '');
+    this.analysis = new AnalysisView(
+      this.sentenceEl,
+      this.analysisEl,
+      sentence,
+      collapseWhitespace(request?.selection ?? ''),
+    );
+
     if (this.statusEl) this.statusEl.textContent = 'Запрос…';
   }
 
-  /** Новый блок ответа в конце ветки: первый разбор заменяет скелет, ответы на вопросы дописываются. */
+  /** Новый блок ответа в ленте вопросов. */
   private prepareOutput(): void {
-    if (!this.bodyEl) return;
-    if (this.turns.length === 0) this.bodyEl.replaceChildren();
-    this.bodyEl.querySelector('.jpm-skeleton')?.remove();
+    if (!this.threadEl) return;
 
     const output = document.createElement('div');
-    output.className = 'jpm-md jpm-caret';
-    this.bodyEl.append(output);
+    output.className = 'jpm-md jpm-answer jpm-caret';
+    this.threadEl.append(output);
     this.output = output;
   }
 
@@ -928,34 +978,41 @@ export class ExplainTooltip {
   }
 
   private flushRender(): void {
-    const output = this.output;
-    if (!output || !this.bodyEl) return;
-
+    if (!this.bodyEl) return;
     const atBottom = this.bodyEl.scrollHeight - this.bodyEl.scrollTop - this.bodyEl.clientHeight < 24;
-    renderMarkdown(this.raw, output);
+
+    if (this.turns.length === 0) {
+      // Первый ответ — разбор по словам. Незавершённую последнюю строку пропускаем:
+      // карточка появляется целиком и больше не перерисовывается.
+      const analysis = parseAnalysis(this.raw, !this.streaming);
+      this.analysis?.update(analysis);
+      if (hasContent(analysis)) this.alertEl?.replaceChildren();
+    } else if (this.output) {
+      renderMarkdown(this.raw, this.output);
+    }
+
     if (atBottom) this.bodyEl.scrollTop = this.bodyEl.scrollHeight;
   }
 
   private showError(message: string, hint?: string): void {
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
-    if (!this.bodyEl) return;
+    if (!this.alertEl) return;
 
     // Ошибка на уточняющем вопросе не должна стирать уже полученный разбор.
-    if (this.turns.length === 0) this.bodyEl.replaceChildren();
-    else this.output?.remove();
+    if (this.turns.length > 0) this.output?.remove();
     this.output = null;
 
     const error = document.createElement('div');
     error.className = 'jpm-error';
     error.textContent = message;
-    this.bodyEl.append(error);
 
+    const parts: HTMLElement[] = [error];
     if (hint) {
       const hintEl = document.createElement('div');
       hintEl.className = 'jpm-error-hint';
       hintEl.textContent = hint;
-      this.bodyEl.append(hintEl);
+      parts.push(hintEl);
     }
 
     const settingsLink = document.createElement('button');
@@ -968,9 +1025,23 @@ export class ExplainTooltip {
         /* контекст расширения недоступен */
       }
     });
-    this.bodyEl.append(settingsLink);
+    parts.push(settingsLink);
+
+    this.alertEl.replaceChildren(...parts);
     this.scrollToEnd();
 
     if (this.statusEl) this.statusEl.textContent = 'Ошибка';
+  }
+}
+
+function hasContent(analysis: Analysis): boolean {
+  return Boolean(analysis.translation || analysis.words.length > 0 || analysis.prose);
+}
+
+function hostnameOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
   }
 }

@@ -4,6 +4,7 @@ import { buildUserPrompt } from '../shared/prompt';
 import {
   DEFAULT_SETTINGS,
   PROVIDER_IDS,
+  composeChatPrompt,
   composeSystemPrompt,
   loadSettings,
   normalizeSettings,
@@ -224,8 +225,9 @@ async function run(
   const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);
   const providerId = settings.provider;
   const config = settings.providers[providerId];
-  const systemPrompt = composeSystemPrompt(settings);
   const isFollowUp = (request.turns?.length ?? 0) > 0;
+  // Разбор идёт записями по строкам, уточняющий вопрос — обычным текстом.
+  const systemPrompt = isFollowUp ? composeChatPrompt(settings) : composeSystemPrompt(settings);
 
   // Кэшируем только первый разбор: уточняющие вопросы уникальны, кэшировать их незачем.
   const key = isFollowUp ? '' : cacheKey(request, settings, systemPrompt);
@@ -255,9 +257,13 @@ async function run(
   let answer = '';
   let usedModel = config.model;
 
+  // Пословный разбор длиннее сплошного текста: на маленьком лимите последние слова
+  // предложения обрывались на середине строки и не доезжали до интерфейса.
+  const budget = isFollowUp ? settings : { ...settings, maxTokens: Math.max(settings.maxTokens, 1200) };
+
   const stream = (model: string): Promise<void> =>
     getProviderStream(providerId)({
-      settings,
+      settings: budget,
       config: { ...config, model },
       // Профиль ученика и правила оформления подмешиваются к пользовательскому промпту.
       systemPrompt,

@@ -121,7 +121,7 @@ export class AnkiPanel {
       <div class="jpm-anki-actions">
         <button class="jpm-chip" data-anki="regen">Пересобрать</button>
         <button class="jpm-chip" data-anki="update">Дополнить последнюю</button>
-        <button class="jpm-anki-primary" data-anki="add">Создать карточку</button>
+        <button class="jpm-primary" data-anki="add">Создать карточку</button>
       </div>
     `;
 
@@ -243,7 +243,7 @@ export class AnkiPanel {
         chip.className = selected ? 'jpm-token jpm-token-active' : 'jpm-token';
         chip.dataset['index'] = String(index);
         chip.title = `${token.meaning}\nCtrl+клик — расширить выбор до этого слова`;
-        chip.innerHTML = `<span class="jpm-jp">${escapeHtml(token.surface)}</span><span class="jpm-token-gloss">${escapeHtml(truncate(token.meaning, 18))}</span>`;
+        chip.innerHTML = `<span class="jpm-token-surface">${escapeHtml(token.surface)}</span><span class="jpm-token-gloss">${escapeHtml(truncate(token.meaning, 18))}</span>`;
         return chip;
       }),
     );

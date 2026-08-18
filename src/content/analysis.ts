@@ -1,0 +1,139 @@
+import { collapseWhitespace, hasKanji } from '../shared/japanese';
+
+/**
+ * Разбор ответа модели в структуру для интерфейса.
+ *
+ * Модель отвечает строками «метка|поля» (см. ANALYSIS_FORMAT). Каждая запись
+ * умещается в одну строку, поэтому разбор можно показывать прямо во время стрима:
+ * дописалась строка — появилась карточка слова.
+ */
+
+const KANA_ONLY = /^[ぁ-ゟ゠-ヿー・]+$/;
+
+export interface AnalysisWord {
+  /** Единица ровно так, как она стоит в предложении. */
+  surface: string;
+  /** Чтение каной — пустое для слов без кандзи. */
+  reading: string;
+  /** Короткая метка: «сущ.», «частица», «грамматика N3». */
+  kind: string;
+  meaning: string;
+  detail: string;
+}
+
+export interface Analysis {
+  translation: string;
+  words: AnalysisWord[];
+  notes: string[];
+  /** Всё, что не легло в формат: страховка на случай ответа обычным текстом. */
+  prose: string;
+}
+
+/** Кусок предложения: либо разобранное слово (с индексом карточки), либо связка между ними. */
+export interface SentencePart {
+  text: string;
+  index: number;
+}
+
+function clean(value: string | undefined): string {
+  return collapseWhitespace(value ?? '')
+    .replace(/\*\*/g, '')
+    .replace(/^[•\-–—]\s*/, '');
+}
+
+/**
+ * @param raw   всё, что пришло от модели к этому моменту
+ * @param final поток завершён; пока нет — последняя строка может быть недописана
+ */
+export function parseAnalysis(raw: string, final: boolean): Analysis {
+  const lines = raw.split('\n');
+  if (!final) lines.pop();
+
+  const analysis: Analysis = { translation: '', words: [], notes: [], prose: '' };
+  const prose: string[] = [];
+
+  for (const line of lines) {
+    const text = line.trim();
+    if (!text) continue;
+
+    const bar = text.indexOf('|');
+    const tag = bar > 0 ? text.slice(0, bar).trim().toUpperCase() : '';
+    const rest = bar > 0 ? text.slice(bar + 1) : '';
+
+    if (tag === 'T') {
+      analysis.translation = clean(rest);
+    } else if (tag === 'N') {
+      const note = clean(rest);
+      if (note) analysis.notes.push(note);
+    } else if (tag === 'W') {
+      const word = parseWord(rest);
+      if (word) analysis.words.push(word);
+    } else {
+      prose.push(text);
+    }
+  }
+
+  analysis.prose = prose.join('\n');
+  return analysis;
+}
+
+function parseWord(rest: string): AnalysisWord | null {
+  const parts = rest.split('|');
+  const surface = clean(parts[0]);
+  if (!surface) return null;
+
+  const reading = clean(parts[1]);
+  return {
+    surface,
+    // Чтение показываем только там, где есть кандзи: подписывать кану каной незачем.
+    // Заодно отсекаем мусор — в это поле иногда попадает ромадзи или перевод.
+    reading: hasKanji(surface) && KANA_ONLY.test(reading) && reading !== surface ? reading : '',
+    kind: clean(parts[2]),
+    meaning: clean(parts[3]),
+    // Пояснение может само содержать «|» — собираем хвост обратно.
+    detail: clean(parts.slice(4).join('|')),
+  };
+}
+
+/**
+ * Раскладывает предложение на разобранные слова и связки между ними.
+ * Слова ищутся слева направо, поэтому повторы в предложении не путаются местами.
+ * index === -1 — кусок, который модель не разобрала: он показывается обычным текстом.
+ */
+export function splitSentence(sentence: string, words: AnalysisWord[]): SentencePart[] {
+  const parts: SentencePart[] = [];
+  let cursor = 0;
+
+  words.forEach((word, index) => {
+    const at = sentence.indexOf(word.surface, cursor);
+    if (at < 0) return;
+    if (at > cursor) parts.push({ text: sentence.slice(cursor, at), index: -1 });
+    parts.push({ text: word.surface, index });
+    cursor = at + word.surface.length;
+  });
+
+  if (cursor < sentence.length) parts.push({ text: sentence.slice(cursor), index: -1 });
+  return parts;
+}
+
+/** Читаемый текст разбора — то, что уходит в буфер обмена. */
+export function analysisToText(analysis: Analysis): string {
+  const lines: string[] = [];
+  if (analysis.translation) lines.push(analysis.translation, '');
+
+  for (const word of analysis.words) {
+    const head = [word.surface, word.reading && `(${word.reading})`, word.kind && `— ${word.kind}`]
+      .filter(Boolean)
+      .join(' ');
+    lines.push(`${head}: ${word.meaning}`);
+    if (word.detail) lines.push(`  ${word.detail}`);
+  }
+
+  if (analysis.notes.length > 0) {
+    lines.push('', 'Нюансы употребления:');
+    for (const note of analysis.notes) lines.push(`• ${note}`);
+  }
+  if (analysis.prose) lines.push('', analysis.prose);
+
+  return lines.join('\n').trim();
+}

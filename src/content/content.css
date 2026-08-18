@@ -10,14 +10,24 @@
 
 .jpm-root {
   --jpm-bg: #11141bf2;
-  --jpm-bg-soft: #1c2130;
+  --jpm-bg-soft: #1a1e2a;
+  --jpm-bg-card: #1a1e2d;
   --jpm-border: #2a3040;
   --jpm-text: #e8ebf2;
   --jpm-muted: #8b93a7;
-  --jpm-accent: #8ab4ff;
+  /* Акцент — тот же жёлтый, которым подсвечивается японский текст: один цвет на всё. */
+  --jpm-accent: #ffd479;
+  --jpm-fill: #ffd479;
+  --jpm-on-fill: #14171f;
   --jpm-jp: #ffd479;
+  --jpm-ok: #6fd39a;
   --jpm-danger: #ff8f8f;
   --jpm-shadow: 0 12px 40px -8px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.04);
+
+  /* Скругления: одна шкала на весь интерфейс, включая панель Anki и настройки. */
+  --jpm-r-sm: 6px;
+  --jpm-r-md: 10px;
+  --jpm-r-lg: 14px;
 
   position: fixed;
   top: 0;
@@ -48,11 +58,15 @@
 .jpm-root[data-theme='light'] {
   --jpm-bg: #ffffffF7;
   --jpm-bg-soft: #f3f5fa;
+  --jpm-bg-card: #f7f8fc;
   --jpm-border: #d8dde9;
   --jpm-text: #171a21;
   --jpm-muted: #667085;
-  --jpm-accent: #2f6bd8;
+  --jpm-accent: #a35a00;
+  --jpm-fill: #f0b429;
+  --jpm-on-fill: #21160a;
   --jpm-jp: #a35a00;
+  --jpm-ok: #1f8a4c;
   --jpm-danger: #c0362c;
   --jpm-shadow: 0 12px 32px -10px rgb(16 24 40 / 0.35), 0 0 0 1px rgb(16 24 40 / 0.06);
 }
@@ -60,12 +74,12 @@
 .jpm-panel {
   position: fixed;
   width: max-content;
-  min-width: 280px;
-  max-width: min(440px, calc(100vw - 24px));
+  min-width: 320px;
+  max-width: min(520px, calc(100vw - 24px));
   background: var(--jpm-bg);
   backdrop-filter: blur(14px);
   border: 1px solid var(--jpm-border);
-  border-radius: 14px;
+  border-radius: var(--jpm-r-lg);
   box-shadow: var(--jpm-shadow);
   overflow: hidden;
   display: flex;
@@ -81,11 +95,13 @@
   color: var(--jpm-muted);
 }
 
+/* --------------------------------- шапка --------------------------------- */
+
 .jpm-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
-  padding: 9px 10px 9px 12px;
+  padding: 8px 8px 8px 12px;
   border-bottom: 1px solid var(--jpm-border);
   background: linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent);
   flex: none;
@@ -98,6 +114,30 @@
 }
 .jpm-panel.jpm-dragging {
   user-select: none;
+}
+
+.jpm-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--jpm-fill);
+}
+
+.jpm-source {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.8em;
+  color: var(--jpm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jpm-actions {
+  display: flex;
+  gap: 3px;
+  flex: none;
 }
 
 /* Уголок растягивания */
@@ -125,52 +165,42 @@
   border-color: var(--jpm-accent);
 }
 
-.jpm-fragment {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-family: theme('fontFamily.jp');
-  font-size: 1.05em;
-  font-weight: 600;
-  color: var(--jpm-jp);
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.jpm-actions {
-  display: flex;
-  gap: 2px;
-  flex: none;
-}
+/* -------------------------------- кнопки --------------------------------- */
 
 .jpm-btn {
   all: unset;
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--jpm-border);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg-soft);
   color: var(--jpm-muted);
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 .jpm-btn:hover {
-  background: var(--jpm-bg-soft);
   color: var(--jpm-text);
+  border-color: var(--jpm-muted);
 }
 .jpm-btn:focus-visible {
   outline: 2px solid var(--jpm-accent);
-  outline-offset: -2px;
+  outline-offset: 1px;
 }
 .jpm-btn[hidden] {
   display: none;
 }
 .jpm-btn-active {
-  background: var(--jpm-bg-soft);
   color: var(--jpm-accent);
+  border-color: var(--jpm-accent);
+}
+.jpm-btn-sm {
+  width: 26px;
+  height: 26px;
+  border-color: transparent;
+  background: none;
 }
 .jpm-btn svg {
   width: 15px;
@@ -182,11 +212,147 @@
   stroke-linejoin: round;
 }
 
-.jpm-body {
+/* Главное действие: жёлтый — тот же цвет, что и подсветка японских слов. */
+.jpm-primary {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-fill);
+  color: var(--jpm-on-fill);
+  font-size: 0.82em;
+  font-weight: 650;
+  cursor: pointer;
+  transition: filter 120ms ease, background-color 120ms ease;
+}
+.jpm-primary:hover {
+  filter: brightness(1.08);
+}
+.jpm-primary:focus-visible {
+  outline: 2px solid var(--jpm-accent);
+  outline-offset: 2px;
+}
+.jpm-primary[hidden] {
+  display: none;
+}
+.jpm-primary svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Тот же размер и место, но без заливки — когда кнопка возвращает к разбору. */
+.jpm-primary-ghost {
+  background: none;
+  border-color: var(--jpm-border);
+  color: var(--jpm-muted);
+  font-weight: 500;
+}
+.jpm-primary-ghost:hover {
+  color: var(--jpm-text);
+  filter: none;
+}
+
+.jpm-chip {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  padding: 4px 9px;
+  border: 1px solid var(--jpm-border);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg-soft);
+  color: var(--jpm-muted);
+  font-size: 0.78em;
+  line-height: 1.5;
+  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+.jpm-chip:hover {
+  color: var(--jpm-text);
+  border-color: var(--jpm-muted);
+}
+.jpm-chip:focus-visible {
+  outline: 2px solid var(--jpm-accent);
+  outline-offset: 1px;
+}
+
+.jpm-badge {
+  padding: 1px 7px;
+  border: 1px solid var(--jpm-border);
+  border-radius: var(--jpm-r-sm);
+  background: var(--jpm-bg-soft);
+  color: var(--jpm-muted);
+  font-size: 0.68em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ----------------------------- предложение ------------------------------- */
+
+.jpm-sentence {
+  flex: none;
   padding: 11px 13px 12px;
+  border-bottom: 1px solid var(--jpm-border);
+  background: rgb(255 255 255 / 0.02);
+}
+.jpm-sentence[hidden] {
+  display: none;
+}
+
+.jpm-sentence-jp {
+  font-family: theme('fontFamily.jp');
+  font-size: 1.32em;
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Все слова одного цвета: разбор не должен наугад выделять одно из них. */
+.jpm-sentence-word {
+  padding: 1px 2px;
+  border-radius: var(--jpm-r-sm);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.jpm-sentence-word:hover {
+  background: var(--jpm-bg-soft);
+}
+.jpm-sentence-word-active {
+  background: color-mix(in srgb, var(--jpm-accent) 18%, transparent);
+}
+.jpm-sentence-gap {
+  color: var(--jpm-muted);
+}
+
+.jpm-sentence-ru {
+  margin: 7px 0 0;
+  font-size: 0.94em;
+  line-height: 1.5;
+  color: var(--jpm-text);
+}
+.jpm-sentence-ru:empty {
+  display: none;
+}
+
+/* --------------------------------- тело ---------------------------------- */
+
+.jpm-body {
+  padding: 10px 12px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.jpm-body[hidden] {
+  display: none;
 }
 .jpm-body::-webkit-scrollbar {
   width: 8px;
@@ -196,60 +362,248 @@
   border-radius: 99px;
 }
 
-/* ------------------------------- диалог -------------------------------- */
-
-/* Заданный пользователем вопрос в ленте ответов */
-.jpm-ask {
-  margin: 16px 0 12px;
-  padding: 1px 0 1px 10px;
-  border-left: 2px solid var(--jpm-accent);
-  color: var(--jpm-text);
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.jpm-ask + .jpm-md {
-  margin-top: -2px;
-}
-
-.jpm-chips {
+.jpm-section {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 13px 10px;
-  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  font-size: 0.76em;
+  color: var(--jpm-muted);
 }
-.jpm-chips[hidden] {
+.jpm-section[hidden] {
   display: none;
 }
-.jpm-chip {
+.jpm-section-btn {
   all: unset;
-  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: var(--jpm-r-sm);
   cursor: pointer;
-  padding: 4px 10px;
-  border: 1px solid var(--jpm-border);
-  border-radius: 99px;
-  color: var(--jpm-muted);
-  font-size: 0.82em;
-  line-height: 1.4;
-  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+  transition: color 120ms ease;
 }
-.jpm-chip:hover {
-  color: var(--jpm-text);
-  border-color: var(--jpm-accent);
-  background: var(--jpm-bg-soft);
+.jpm-section-btn:hover,
+.jpm-section-btn-on {
+  color: var(--jpm-accent);
 }
-.jpm-chip:focus-visible {
+.jpm-section-btn:focus-visible {
   outline: 2px solid var(--jpm-accent);
   outline-offset: 1px;
 }
+.jpm-section-btn svg {
+  width: 11px;
+  height: 11px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
-.jpm-composer {
+/* ------------------------------ слова разбора ---------------------------- */
+
+/* Контейнер разбора: заголовок, карточки слов и нюансы одним столбцом. */
+.jpm-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jpm-analysis:empty {
+  display: none;
+}
+
+.jpm-words {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+/* Пустые блоки не должны съедать отступ между секциями. */
+.jpm-words:empty,
+.jpm-alert:empty {
+  display: none;
+}
+
+.jpm-word {
+  border: 1px solid var(--jpm-border);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg-card);
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: border-color 140ms ease;
+  animation: jpm-word-in 140ms ease-out;
+}
+.jpm-word:hover {
+  border-color: var(--jpm-muted);
+}
+.jpm-word-flat {
+  cursor: default;
+}
+.jpm-word-flat:hover {
+  border-color: var(--jpm-border);
+}
+
+.jpm-word-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.jpm-word-main {
+  min-width: 0;
+}
+.jpm-word-title {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.jpm-word-surface {
+  font-family: theme('fontFamily.jp');
+  font-size: 1.05em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.jpm-word-reading {
+  font-family: theme('fontFamily.jp');
+  font-size: 0.78em;
+  color: var(--jpm-muted);
+}
+.jpm-word-meaning {
+  margin-top: 2px;
+  font-size: 0.84em;
+  line-height: 1.5;
+  color: var(--jpm-text);
+}
+
+.jpm-word-side {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+.jpm-word-chevron {
+  display: grid;
+  place-items: center;
+  color: var(--jpm-muted);
+  transition: transform 160ms ease;
+}
+.jpm-word-chevron svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jpm-word-open .jpm-word-chevron {
+  transform: rotate(180deg);
+}
+
+.jpm-word-detail {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--jpm-border);
+  font-size: 0.84em;
+  color: var(--jpm-muted);
+}
+.jpm-word-detail[hidden] {
+  display: none;
+}
+
+@keyframes jpm-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -------------------------------- нюансы --------------------------------- */
+
+.jpm-notes {
+  border: 1px solid var(--jpm-border);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg-card);
+  padding: 10px 12px;
+}
+.jpm-notes[hidden] {
+  display: none;
+}
+.jpm-notes-head {
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--jpm-text);
+  margin-bottom: 6px;
+}
+.jpm-notes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.jpm-notes li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 0.84em;
+  line-height: 1.55;
+  color: var(--jpm-muted);
+}
+.jpm-notes li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--jpm-accent);
+}
+.jpm-notes li p {
+  margin: 0;
+}
+
+.jpm-prose {
+  font-size: 0.9em;
+}
+
+/* ------------------------------- спросить AI ----------------------------- */
+
+.jpm-ai {
+  margin-top: 2px;
+  border: 1px solid var(--jpm-border);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg-soft);
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jpm-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78em;
+  font-weight: 600;
+}
+.jpm-ai-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--jpm-ok);
+}
+
+.jpm-ai-row {
   display: flex;
   align-items: flex-end;
   gap: 7px;
-  padding: 9px 10px 9px 12px;
-  border-top: 1px solid var(--jpm-border);
-  flex: none;
 }
 
 .jpm-input {
@@ -258,12 +612,12 @@
   max-height: 92px;
   padding: 7px 10px;
   border: 1px solid var(--jpm-border);
-  border-radius: 10px;
-  background: var(--jpm-bg-soft);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg);
   color: var(--jpm-text);
   font-family: inherit;
-  font-size: 0.94em;
-  line-height: 1.45;
+  font-size: 0.86em;
+  line-height: 1.5;
   resize: none;
   overflow-y: auto;
   outline: none;
@@ -287,35 +641,90 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 10px;
-  background: var(--jpm-accent);
-  color: var(--jpm-bg);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-fill);
+  color: var(--jpm-on-fill);
   cursor: pointer;
   transition: filter 120ms ease, background-color 120ms ease;
 }
 .jpm-send:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.08);
 }
 .jpm-send:focus-visible {
   outline: 2px solid var(--jpm-accent);
   outline-offset: 2px;
 }
 .jpm-send svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 2;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .jpm-send-stop {
-  background: var(--jpm-bg-soft);
+  background: var(--jpm-bg-card);
   color: var(--jpm-text);
+  box-shadow: inset 0 0 0 1px var(--jpm-border);
 }
 .jpm-send-stop svg {
   fill: currentColor;
   stroke: none;
+}
+
+.jpm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.jpm-chips[hidden] {
+  display: none;
+}
+
+.jpm-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jpm-thread:empty {
+  display: none;
+}
+
+/* Заданный пользователем вопрос в ленте ответов */
+.jpm-ask {
+  padding: 1px 0 1px 9px;
+  border-left: 2px solid var(--jpm-accent);
+  font-size: 0.84em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.jpm-answer {
+  padding: 9px 10px;
+  border: 1px solid var(--jpm-border);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg);
+  font-size: 0.86em;
+}
+
+/* -------------------------------- подвал --------------------------------- */
+
+.jpm-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 8px;
+  border-top: 1px solid var(--jpm-border);
+  flex: none;
+}
+.jpm-status {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--jpm-muted);
+  font-size: 0.72em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ------------------------------- история -------------------------------- */
@@ -354,7 +763,7 @@
   gap: 2px 8px;
   align-items: baseline;
   padding: 7px 8px;
-  border-radius: 9px;
+  border-radius: var(--jpm-r-md);
   cursor: pointer;
   transition: background-color 120ms ease;
 }
@@ -392,7 +801,7 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: 6px;
+  border-radius: var(--jpm-r-sm);
   color: transparent;
   transition: color 120ms ease, background-color 120ms ease;
 }
@@ -436,7 +845,7 @@
 }
 .jpm-history-sentence {
   padding: 7px 9px;
-  border-radius: 9px;
+  border-radius: var(--jpm-r-md);
   background: var(--jpm-bg-soft);
   font-size: 0.92em;
   line-height: 1.6;
@@ -463,7 +872,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 11px 13px 12px;
+  padding: 11px 12px 12px;
   overflow: hidden;
   flex: 1 1 auto;
   min-height: 0;
@@ -476,7 +885,7 @@
 .jpm-anki-selects label {
   flex: 1 1 0;
   min-width: 0;
-  font-size: 0.72em;
+  font-size: 0.7em;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--jpm-muted);
@@ -487,11 +896,11 @@
   margin-top: 4px;
   padding: 6px 8px;
   border: 1px solid var(--jpm-border);
-  border-radius: 9px;
+  border-radius: var(--jpm-r-md);
   background: var(--jpm-bg-soft);
   color: var(--jpm-text);
   font-family: inherit;
-  font-size: 1.15em;
+  font-size: 1.18em;
   text-transform: none;
   letter-spacing: normal;
   outline: none;
@@ -517,19 +926,20 @@
   gap: 5px;
   padding: 4px 9px;
   border: 1px solid var(--jpm-border);
-  border-radius: 99px;
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg-card);
   cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 .jpm-token:hover {
-  border-color: var(--jpm-accent);
-  background: var(--jpm-bg-soft);
+  border-color: var(--jpm-muted);
 }
 .jpm-token-active {
   border-color: var(--jpm-accent);
-  background: color-mix(in srgb, var(--jpm-accent) 16%, transparent);
+  background: color-mix(in srgb, var(--jpm-accent) 14%, transparent);
 }
-.jpm-token .jpm-jp {
+.jpm-token-surface {
+  font-family: theme('fontFamily.jp');
   font-size: 0.95em;
   font-weight: 600;
 }
@@ -552,8 +962,8 @@
   display: none;
 }
 .jpm-anki-shot-img {
-  width: 132px;
-  border-radius: 8px;
+  width: 168px;
+  border-radius: var(--jpm-r-md);
   border: 1px solid var(--jpm-border);
   display: block;
 }
@@ -568,7 +978,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.84em;
+  font-size: 0.82em;
   cursor: pointer;
 }
 .jpm-anki-shot-toggle input {
@@ -576,7 +986,7 @@
   cursor: pointer;
 }
 .jpm-anki-shot-note {
-  font-size: 0.74em;
+  font-size: 0.72em;
   color: var(--jpm-muted);
   line-height: 1.45;
 }
@@ -586,7 +996,7 @@
   flex-direction: column;
   gap: 1px;
   border: 1px solid var(--jpm-border);
-  border-radius: 10px;
+  border-radius: var(--jpm-r-md);
   background: var(--jpm-border);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -624,7 +1034,7 @@
 }
 .jpm-anki-name {
   font-family: theme('fontFamily.mono');
-  font-size: 0.76em;
+  font-size: 0.74em;
   line-height: 1.9;
   color: var(--jpm-muted);
   overflow-wrap: anywhere;
@@ -634,11 +1044,11 @@
   min-height: 26px;
   padding: 3px 7px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--jpm-r-sm);
   background: var(--jpm-bg-soft);
   color: var(--jpm-text);
   font-family: inherit;
-  font-size: 0.88em;
+  font-size: 0.86em;
   line-height: 1.5;
   resize: none;
   overflow: hidden;
@@ -652,18 +1062,18 @@
   background: none;
 }
 .jpm-anki-source {
-  font-size: 0.7em;
+  font-size: 0.68em;
   line-height: 2.4;
   color: var(--jpm-muted);
   text-align: right;
 }
 
 .jpm-anki-status {
-  font-size: 0.84em;
+  font-size: 0.8em;
   color: var(--jpm-muted);
 }
 .jpm-anki-status[data-tone='ok'] {
-  color: #7ddc9a;
+  color: var(--jpm-ok);
 }
 .jpm-anki-status[data-tone='error'] {
   color: var(--jpm-danger);
@@ -680,52 +1090,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-}
-.jpm-anki-primary {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  padding: 7px 14px;
-  border-radius: 9px;
-  background: var(--jpm-accent);
-  color: var(--jpm-bg);
-  font-size: 0.86em;
-  font-weight: 600;
-  transition: filter 120ms ease;
-}
-.jpm-anki-primary:hover {
-  filter: brightness(1.12);
-}
-.jpm-anki-primary:focus-visible {
-  outline: 2px solid var(--jpm-accent);
-  outline-offset: 2px;
-}
-
-.jpm-body[hidden],
-.jpm-composer[hidden] {
-  display: none;
-}
-
-.jpm-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px 7px;
-  border-top: 1px solid var(--jpm-border);
-  color: var(--jpm-muted);
-  font-size: 0.78em;
-  flex: none;
-}
-
-.jpm-kbd {
-  font-family: theme('fontFamily.mono');
-  font-size: 0.92em;
-  padding: 1px 5px;
-  border: 1px solid var(--jpm-border);
-  border-radius: 5px;
-  background: var(--jpm-bg-soft);
+  gap: 7px;
 }
 
 /* ------------------------------- состояния ------------------------------ */
@@ -800,7 +1165,6 @@
 }
 .jpm-md em {
   font-style: italic;
-  color: var(--jpm-muted);
 }
 .jpm-md h1,
 .jpm-md h2,
@@ -809,7 +1173,7 @@
   margin: 0.9em 0 0.35em;
   font-size: 1em;
   font-weight: 650;
-  color: var(--jpm-accent);
+  color: var(--jpm-text);
 }
 .jpm-md ul,
 .jpm-md ol {
@@ -832,13 +1196,13 @@
   font-family: theme('fontFamily.mono');
   font-size: 0.9em;
   padding: 1px 4px;
-  border-radius: 5px;
+  border-radius: var(--jpm-r-sm);
   background: var(--jpm-bg-soft);
 }
 .jpm-md pre {
   margin: 0 0 0.6em;
   padding: 8px 10px;
-  border-radius: 9px;
+  border-radius: var(--jpm-r-md);
   background: var(--jpm-bg-soft);
   overflow-x: auto;
 }
@@ -900,7 +1264,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .jpm-skeleton span,
-  .jpm-caret::after {
+  .jpm-caret::after,
+  .jpm-word {
     animation: none;
   }
 }

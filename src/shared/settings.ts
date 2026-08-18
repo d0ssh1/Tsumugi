@@ -2,14 +2,52 @@ import type { AnkiSettings, JlptLevel, ProviderConfig, ProviderId, ProviderMeta,
 
 export const STORAGE_KEY = 'settings';
 
-export const DEFAULT_SYSTEM_PROMPT = `Ты — эксперт по грамматике и синтаксису японского языка. Твоя задача — кратко, ёмко и структурировано объяснить выделенный фрагмент в контексте всего предложения на русском языке.
+export const DEFAULT_SYSTEM_PROMPT = `Ты — эксперт по грамматике и синтаксису японского языка. Разбираешь выделенный фрагмент в контексте всего предложения и объясняешь его по-русски: кратко, ёмко, по делу.
+Особое внимание — выделенному фрагменту: именно он интересует ученика, остальные слова предложения разбирай короче.
+Избегай лишней вводной «воды» и общих фраз.`;
+
+/**
+ * Прежние значения промпта по умолчанию. Формат ответа переехал из промпта в код,
+ * поэтому нетронутый старый промпт нужно заменить новым — иначе модель продолжит
+ * присылать markdown-разбор из трёх пунктов, а интерфейс ждёт строки-записи.
+ */
+const LEGACY_SYSTEM_PROMPTS = [
+  `Ты — эксперт по грамматике и синтаксису японского языка. Твоя задача — кратко, ёмко и структурировано объяснить выделенный фрагмент в контексте всего предложения на русском языке.
 Формат ответа:
 1. **Значение в контексте** (1 предложение).
 2. **Грамматический разбор** (конструкция, форма глагола/частицы, исходная словарная форма).
 3. **Нюансы употребления / оттенок речи** (разговорный/вежливый, эмоциональный окрас, почему использована именно эта конструкция).
-Избегай лишней вводной «воды».`;
+Избегай лишней вводной «воды».`,
+];
 
-/** Дописывается к системному промпту всегда — это правила оформления, а не стиль разбора. */
+/**
+ * Машинный формат разбора. Живёт в коде, а не в редактируемом промпте: интерфейс
+ * рисует по нему карточки слов, и случайная правка настроек не должна его ломать.
+ *
+ * Одна запись — одна строка целиком, поэтому разбор можно показывать по мере
+ * прихода: карточка появляется сразу, как дописалась её строка.
+ */
+export const ANALYSIS_FORMAT = `Формат ответа — строки вида «метка|поля», по одной записи на строку. Никаких заголовков, нумерации, markdown-списков и текста вокруг.
+
+T|естественный перевод всего предложения на русский
+W|единица ровно как в предложении|чтение каной|тип|краткое значение|подробное пояснение
+N|нюанс употребления
+
+Правила:
+- разбирай предложение целиком, слева направо: строк W столько, сколько в нём значимых единиц, а не только выделенный фрагмент;
+- первое поле W обязано встречаться в предложении дословно и в том же порядке, в каком идёт в тексте;
+- грамматическую конструкцию бери одной записью целиком (「なければならない」 — одна строка, а не три);
+- чтение указывай только для единиц с кандзи; если внутри одна кана, оставь поле пустым;
+- тип — короткая метка: сущ., глагол, прил., частица, союз, фраза, грамматика N3;
+- краткое значение — 2–6 слов; подробное пояснение — 1–2 предложения про форму, словарную форму и смысл (можно оставить пустым);
+- строк N ровно две-три, каждая об одном: регистр речи, эмоциональный окрас, почему выбрана именно эта конструкция;
+- символ | внутри полей не используй, переводы строк внутри записи запрещены;
+- никакого LaTeX: стрелку пиши символом →, а не \\rightarrow или $\\rightarrow$.`;
+
+/** Уточняющие вопросы идут обычным текстом — там формат записей только мешал бы. */
+export const CHAT_SYSTEM_PROMPT = `Ты — эксперт по японскому языку. Отвечаешь на уточняющий вопрос о фрагменте, который только что разобрал: по-русски, коротко и по делу, без вводных фраз.`;
+
+/** Правила оформления свободного ответа — для уточняющих вопросов. */
 export const FORMAT_RULES = `Оформление: только Markdown. Никакого LaTeX и математической разметки — стрелку пиши символом →, а не \\rightarrow или $\\rightarrow$. Чтения кандзи давай каной в скобках при первом упоминании.`;
 
 export const LEVELS: Array<{ id: JlptLevel; label: string; hint: string }> = [
@@ -40,9 +78,16 @@ export function buildProfileBlock(level: JlptLevel, about: string): string {
   return parts.join('\n');
 }
 
-/** Итоговый системный промпт: пользовательский текст + профиль + правила оформления. */
+/** Системный промпт разбора: пользовательский текст + профиль + машинный формат. */
 export function composeSystemPrompt(settings: Settings): string {
-  return [settings.systemPrompt, buildProfileBlock(settings.level, settings.about), FORMAT_RULES]
+  return [settings.systemPrompt, buildProfileBlock(settings.level, settings.about), ANALYSIS_FORMAT]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** Системный промпт для уточняющих вопросов: свободный ответ вместо записей. */
+export function composeChatPrompt(settings: Settings): string {
+  return [CHAT_SYSTEM_PROMPT, buildProfileBlock(settings.level, settings.about), FORMAT_RULES]
     .filter(Boolean)
     .join('\n\n');
 }
@@ -131,7 +176,9 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   temperature: 0.3,
-  maxTokens: 800,
+  // Разбор по словам длиннее сплошного текста: на 800 токенах последние слова
+  // предложения не помещались и обрывались на середине строки.
+  maxTokens: 1400,
   triggerOnSelection: true,
   japaneseOnly: true,
   contextMode: 'sentence',
@@ -148,6 +195,13 @@ const LEVEL_IDS = LEVELS.map((level) => level.id);
 
 function clamp(value: number, min: number, max: number, fallback: number): number {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+}
+
+/** Свой промпт сохраняем как есть, нетронутый старый — заменяем: формат разбора сменился. */
+function adoptSystemPrompt(raw: unknown): string {
+  if (typeof raw !== 'string' || !raw.trim()) return DEFAULT_SYSTEM_PROMPT;
+  const saved = raw.trim();
+  return LEGACY_SYSTEM_PROMPTS.some((legacy) => legacy.trim() === saved) ? DEFAULT_SYSTEM_PROMPT : raw;
 }
 
 /** Аккуратно достраивает частично сохранённые/устаревшие настройки до полного объекта. */
@@ -176,10 +230,7 @@ export function normalizeSettings(raw: unknown): Settings {
       ? (input.provider as ProviderId)
       : DEFAULT_SETTINGS.provider,
     providers,
-    systemPrompt:
-      typeof input.systemPrompt === 'string' && input.systemPrompt.trim()
-        ? input.systemPrompt
-        : DEFAULT_SYSTEM_PROMPT,
+    systemPrompt: adoptSystemPrompt(input.systemPrompt),
     temperature: clamp(Number(input.temperature), 0, 2, DEFAULT_SETTINGS.temperature),
     maxTokens: Math.round(clamp(Number(input.maxTokens), 64, 8192, DEFAULT_SETTINGS.maxTokens)),
     triggerOnSelection: input.triggerOnSelection ?? DEFAULT_SETTINGS.triggerOnSelection,
