@@ -1,3 +1,4 @@
+import { extensionAlive } from './messages';
 import type {
   AnalysisScope,
   AnkiSettings,
@@ -326,19 +327,46 @@ function normalizeAnki(raw: unknown): AnkiSettings {
   };
 }
 
+/* ------------------------------ хранилище -------------------------------- */
+
+/**
+ * Чтение и запись, переживающие смерть контекста расширения.
+ *
+ * Content script на уже открытой странице продолжает работать и после перезагрузки
+ * расширения, но chrome.storage у него отобран и бросает синхронно. Без обёртки
+ * такое исключение улетало из обработчика клика необработанным.
+ */
+async function read(key: string): Promise<unknown> {
+  if (!extensionAlive()) return undefined;
+  try {
+    return (await chrome.storage.local.get(key))[key];
+  } catch {
+    return undefined;
+  }
+}
+
+function write(key: string, value: unknown): void {
+  if (!extensionAlive()) return;
+  try {
+    void chrome.storage.local.set({ [key]: value }).catch(() => undefined);
+  } catch {
+    /* контекст умер между проверкой и вызовом */
+  }
+}
+
 /* --------------------- размер тултипа (отдельный ключ) -------------------- */
 
 const PANEL_SIZE_KEY = 'panelSize';
 
 export async function loadPanelSize(): Promise<{ width: number; height: number } | null> {
-  const stored = await chrome.storage.local.get(PANEL_SIZE_KEY);
-  const value = stored[PANEL_SIZE_KEY] as { width?: number; height?: number } | undefined;
+  const stored = await read(PANEL_SIZE_KEY);
+  const value = stored as { width?: number; height?: number } | undefined;
   if (!value || !Number.isFinite(value.width) || !Number.isFinite(value.height)) return null;
   return { width: Number(value.width), height: Number(value.height) };
 }
 
 export function savePanelSize(size: { width: number; height: number }): void {
-  void chrome.storage.local.set({ [PANEL_SIZE_KEY]: size });
+  write(PANEL_SIZE_KEY, size);
 }
 
 /* ------------------- режим разбора (отдельный ключ) ---------------------- */
@@ -346,17 +374,15 @@ export function savePanelSize(size: { width: number; height: number }): void {
 const SCOPE_KEY = 'analysisScope';
 
 export async function loadScope(): Promise<AnalysisScope> {
-  const stored = await chrome.storage.local.get(SCOPE_KEY);
-  return stored[SCOPE_KEY] === 'fragment' ? 'fragment' : 'sentence';
+  return (await read(SCOPE_KEY)) === 'fragment' ? 'fragment' : 'sentence';
 }
 
 export function saveScope(scope: AnalysisScope): void {
-  void chrome.storage.local.set({ [SCOPE_KEY]: scope });
+  write(SCOPE_KEY, scope);
 }
 
 export async function loadSettings(): Promise<Settings> {
-  const stored = await chrome.storage.local.get(STORAGE_KEY);
-  return normalizeSettings(stored[STORAGE_KEY]);
+  return normalizeSettings(await read(STORAGE_KEY));
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {
@@ -372,6 +398,18 @@ export function watchSettings(callback: (settings: Settings) => void): () => voi
     if (areaName !== 'local' || !changes[STORAGE_KEY]) return;
     callback(normalizeSettings(changes[STORAGE_KEY].newValue));
   };
-  chrome.storage.onChanged.addListener(listener);
-  return () => chrome.storage.onChanged.removeListener(listener);
+
+  if (!extensionAlive()) return () => undefined;
+  try {
+    chrome.storage.onChanged.addListener(listener);
+  } catch {
+    return () => undefined;
+  }
+  return () => {
+    try {
+      chrome.storage.onChanged.removeListener(listener);
+    } catch {
+      /* контекст уже мёртв — слушателя всё равно нет */
+    }
+  };
 }

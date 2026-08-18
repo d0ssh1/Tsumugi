@@ -211,13 +211,17 @@ window.addEventListener(
   true,
 );
 
-chrome.runtime.onMessage.addListener((message: unknown) => {
-  const trigger = message as TriggerMessage;
-  if (trigger?.type !== 'jpm-trigger') return false;
+try {
+  chrome.runtime.onMessage.addListener((message: unknown) => {
+    const trigger = message as TriggerMessage;
+    if (trigger?.type !== 'jpm-trigger') return false;
 
-  triggerFromUserAction();
-  return false;
-});
+    triggerFromUserAction();
+    return false;
+  });
+} catch {
+  /* контекст расширения уже отобран — хоткей и меню работать не будут до перезагрузки страницы */
+}
 
 // Страница выгружается/уходит в bfcache — снимаем слушатели и закрываем порт.
 window.addEventListener('pagehide', () => tooltip.close());

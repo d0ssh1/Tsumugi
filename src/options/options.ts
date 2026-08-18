@@ -271,10 +271,16 @@ function bindEvents(): void {
 /* ------------------------------ проверка Anki ---------------------------- */
 
 async function ankiCall<T>(request: unknown): Promise<AnkiResponse<T>> {
+  const failed: AnkiResponse<T> = {
+    ok: false,
+    message: 'Фоновый процесс недоступен — перезагрузите расширение.',
+  };
   try {
-    return (await chrome.runtime.sendMessage(request)) as AnkiResponse<T>;
+    // Ответа может не быть вовсе: service worker засыпает между «return true» и ответом,
+    // и тогда промис резолвится в undefined — без проверки дальше падало на .ok.
+    return ((await chrome.runtime.sendMessage(request)) as AnkiResponse<T> | undefined) ?? failed;
   } catch {
-    return { ok: false, message: 'Фоновый процесс недоступен — перезагрузите расширение.' };
+    return failed;
   }
 }
 

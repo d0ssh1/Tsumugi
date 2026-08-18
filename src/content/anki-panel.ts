@@ -1,4 +1,5 @@
 import { mapFields } from '../shared/anki-fields';
+import { extensionAlive } from '../shared/messages';
 import { truncate } from '../shared/japanese';
 import type { AnkiResponse, CardFields, CardToken, Settings } from '../types';
 import { captureVideoFrame, type FrameCapture } from './capture';
@@ -21,10 +22,13 @@ const SOURCE_LABEL: Partial<Record<keyof CardFields, string>> = {
 };
 
 async function ankiCall<T>(request: unknown): Promise<AnkiResponse<T>> {
+  const failed: AnkiResponse<T> = { ok: false, message: 'Расширение перезагружено — обновите страницу.' };
+  if (!extensionAlive()) return failed;
   try {
-    return (await chrome.runtime.sendMessage(request)) as AnkiResponse<T>;
+    // Пустой ответ бывает, когда service worker уснул, не успев ответить.
+    return ((await chrome.runtime.sendMessage(request)) as AnkiResponse<T> | undefined) ?? failed;
   } catch {
-    return { ok: false, message: 'Расширение перезагружено — обновите страницу.' };
+    return failed;
   }
 }
 
