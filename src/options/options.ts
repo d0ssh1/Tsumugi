@@ -1,0 +1,445 @@
+import { renderMarkdown } from '../content/markdown';
+import { PORT_NAME } from '../shared/messages';
+import { mapFields } from '../shared/anki-fields';
+import {
+  DEFAULT_SETTINGS,
+  DEFAULT_SYSTEM_PROMPT,
+  LEVELS,
+  PROVIDERS,
+  PROVIDER_IDS,
+  loadSettings,
+  normalizeSettings,
+  saveSettings,
+} from '../shared/settings';
+import type { AnkiResponse, JlptLevel, ProviderId, ServerMessage, Settings } from '../types';
+import './options.css';
+
+function el<T extends HTMLElement>(id: string): T {
+  const node = document.getElementById(id);
+  if (!node) throw new Error(`Элемент #${id} не найден`);
+  return node as T;
+}
+
+const ui = {
+  provider: el<HTMLSelectElement>('provider'),
+  model: el<HTMLInputElement>('model'),
+  fallbackModel: el<HTMLInputElement>('fallback-model'),
+  modelSuggestions: el<HTMLDataListElement>('model-suggestions'),
+  apiKeyField: el<HTMLDivElement>('api-key-field'),
+  apiKey: el<HTMLInputElement>('api-key'),
+  toggleKey: el<HTMLButtonElement>('toggle-key'),
+  providerHint: el<HTMLParagraphElement>('provider-hint'),
+  baseUrl: el<HTMLInputElement>('base-url'),
+  geminiOptions: el<HTMLDivElement>('gemini-options'),
+  geminiThinking: el<HTMLInputElement>('gemini-thinking'),
+  systemPrompt: el<HTMLTextAreaElement>('system-prompt'),
+  resetPrompt: el<HTMLButtonElement>('reset-prompt'),
+  temperature: el<HTMLInputElement>('temperature'),
+  temperatureValue: el<HTMLSpanElement>('temperature-value'),
+  maxTokens: el<HTMLInputElement>('max-tokens'),
+  triggerOnSelection: el<HTMLInputElement>('trigger-on-selection'),
+  japaneseOnly: el<HTMLInputElement>('japanese-only'),
+  contextMode: el<HTMLSelectElement>('context-mode'),
+  hotkey: el<HTMLInputElement>('hotkey'),
+  openShortcuts: el<HTMLButtonElement>('open-shortcuts'),
+  theme: el<HTMLSelectElement>('theme'),
+  fontSize: el<HTMLInputElement>('font-size'),
+  fontSizeValue: el<HTMLSpanElement>('font-size-value'),
+  level: el<HTMLSelectElement>('level'),
+  levelHint: el<HTMLParagraphElement>('level-hint'),
+  about: el<HTMLTextAreaElement>('about'),
+  ankiEnabled: el<HTMLInputElement>('anki-enabled'),
+  ankiUrl: el<HTMLInputElement>('anki-url'),
+  ankiTags: el<HTMLInputElement>('anki-tags'),
+  ankiDeck: el<HTMLSelectElement>('anki-deck'),
+  ankiModel: el<HTMLSelectElement>('anki-model'),
+  ankiKeep: el<HTMLInputElement>('anki-keep'),
+  ankiAudio: el<HTMLInputElement>('anki-audio'),
+  ankiCheck: el<HTMLButtonElement>('anki-check'),
+  ankiStatus: el<HTMLParagraphElement>('anki-status'),
+  ankiFields: el<HTMLDivElement>('anki-fields'),
+  testBtn: el<HTMLButtonElement>('test-btn'),
+  testStatus: el<HTMLSpanElement>('test-status'),
+  testOutput: el<HTMLDivElement>('test-output'),
+  resetAll: el<HTMLButtonElement>('reset-all'),
+  saveStatus: el<HTMLSpanElement>('save-status'),
+};
+
+let settings: Settings = DEFAULT_SETTINGS;
+let activeProvider: ProviderId = DEFAULT_SETTINGS.provider;
+let saveTimer = 0;
+let statusTimer = 0;
+
+/* ------------------------------- рендеринг ------------------------------ */
+
+function renderProviderSection(): void {
+  const meta = PROVIDERS[activeProvider];
+  const config = settings.providers[activeProvider];
+
+  ui.model.value = config.model;
+  ui.fallbackModel.value = config.fallbackModel;
+  ui.baseUrl.value = config.baseUrl;
+  ui.apiKey.value = config.apiKey;
+  ui.apiKey.placeholder = meta.needsApiKey ? 'Вставьте ключ' : 'Не требуется';
+  ui.providerHint.textContent = meta.hint;
+  ui.apiKeyField.classList.toggle('hidden', !meta.needsApiKey);
+  ui.geminiOptions.classList.toggle('hidden', activeProvider !== 'gemini');
+
+  ui.modelSuggestions.replaceChildren(
+    ...meta.suggestedModels.map((model) => {
+      const option = document.createElement('option');
+      option.value = model;
+      return option;
+    }),
+  );
+}
+
+function render(): void {
+  ui.provider.value = settings.provider;
+  ui.systemPrompt.value = settings.systemPrompt;
+  ui.temperature.value = String(settings.temperature);
+  ui.temperatureValue.textContent = settings.temperature.toFixed(2);
+  ui.maxTokens.value = String(settings.maxTokens);
+  ui.triggerOnSelection.checked = settings.triggerOnSelection;
+  ui.japaneseOnly.checked = settings.japaneseOnly;
+  ui.contextMode.value = settings.contextMode;
+  ui.hotkey.value = settings.hotkey;
+  ui.geminiThinking.checked = settings.disableGeminiThinking;
+  ui.theme.value = settings.theme;
+  ui.fontSize.value = String(settings.fontSize);
+  ui.fontSizeValue.textContent = `${settings.fontSize}px`;
+  ui.level.value = settings.level;
+  ui.about.value = settings.about;
+  ui.ankiEnabled.checked = settings.anki.enabled;
+  ui.ankiUrl.value = settings.anki.url;
+  ui.ankiTags.value = settings.anki.tags;
+  ui.ankiKeep.checked = settings.anki.keepFilledFields;
+  ui.ankiAudio.checked = settings.anki.wordAudio;
+  renderLevelHint();
+  renderProviderSection();
+}
+
+function renderLevelHint(): void {
+  ui.levelHint.textContent = LEVELS.find((level) => level.id === ui.level.value)?.hint ?? '';
+}
+
+/* ------------------------------ сбор данных ----------------------------- */
+
+function collect(): void {
+  settings.providers[activeProvider] = {
+    apiKey: ui.apiKey.value.trim(),
+    model: ui.model.value.trim() || PROVIDERS[activeProvider].defaultModel,
+    baseUrl: ui.baseUrl.value.trim() || PROVIDERS[activeProvider].defaultBaseUrl,
+    fallbackModel: ui.fallbackModel.value.trim(),
+  };
+
+  settings.provider = activeProvider;
+  settings.systemPrompt = ui.systemPrompt.value;
+  settings.temperature = Number(ui.temperature.value);
+  settings.maxTokens = Number(ui.maxTokens.value);
+  settings.triggerOnSelection = ui.triggerOnSelection.checked;
+  settings.japaneseOnly = ui.japaneseOnly.checked;
+  settings.contextMode = ui.contextMode.value === 'block' ? 'block' : 'sentence';
+  settings.hotkey = ui.hotkey.value.trim() || DEFAULT_SETTINGS.hotkey;
+  settings.disableGeminiThinking = ui.geminiThinking.checked;
+  settings.theme = ui.theme.value === 'light' ? 'light' : 'dark';
+  settings.fontSize = Number(ui.fontSize.value);
+  settings.level = ui.level.value as JlptLevel;
+  settings.about = ui.about.value;
+  settings.anki = {
+    enabled: ui.ankiEnabled.checked,
+    url: ui.ankiUrl.value.trim() || DEFAULT_SETTINGS.anki.url,
+    deck: ui.ankiDeck.value || settings.anki.deck,
+    model: ui.ankiModel.value || settings.anki.model,
+    tags: ui.ankiTags.value,
+    keepFilledFields: ui.ankiKeep.checked,
+    wordAudio: ui.ankiAudio.checked,
+  };
+
+  settings = normalizeSettings(settings);
+}
+
+function setStatus(text: string, tone: 'idle' | 'ok' | 'error' = 'idle'): void {
+  ui.saveStatus.textContent = text;
+  ui.saveStatus.classList.remove('text-ink-400', 'text-emerald-400', 'text-red-400', 'border-emerald-500/40', 'border-red-500/40', 'border-ink-700');
+  if (tone === 'ok') ui.saveStatus.classList.add('text-emerald-400', 'border-emerald-500/40');
+  else if (tone === 'error') ui.saveStatus.classList.add('text-red-400', 'border-red-500/40');
+  else ui.saveStatus.classList.add('text-ink-400', 'border-ink-700');
+}
+
+async function persist(): Promise<void> {
+  collect();
+  try {
+    await saveSettings(settings);
+    setStatus('Сохранено', 'ok');
+  } catch (error) {
+    setStatus(`Ошибка сохранения: ${error instanceof Error ? error.message : String(error)}`, 'error');
+    return;
+  }
+  if (statusTimer) clearTimeout(statusTimer);
+  statusTimer = window.setTimeout(() => setStatus('Настройки сохраняются автоматически'), 1600);
+}
+
+function scheduleSave(): void {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => void persist(), 350);
+}
+
+/* -------------------------------- события ------------------------------- */
+
+function bindEvents(): void {
+  const autosave: Array<HTMLElement> = [
+    ui.model,
+    ui.fallbackModel,
+    ui.apiKey,
+    ui.baseUrl,
+    ui.systemPrompt,
+    ui.maxTokens,
+    ui.hotkey,
+    ui.triggerOnSelection,
+    ui.japaneseOnly,
+    ui.contextMode,
+    ui.geminiThinking,
+    ui.about,
+    ui.ankiEnabled,
+    ui.ankiUrl,
+    ui.ankiTags,
+    ui.ankiDeck,
+    ui.ankiModel,
+    ui.ankiKeep,
+    ui.ankiAudio,
+  ];
+  for (const element of autosave) {
+    element.addEventListener('input', scheduleSave);
+    element.addEventListener('change', scheduleSave);
+  }
+
+  ui.provider.addEventListener('change', () => {
+    collect(); // сохраняем поля текущего провайдера, прежде чем переключиться
+    activeProvider = ui.provider.value as ProviderId;
+    settings.provider = activeProvider;
+    renderProviderSection();
+    scheduleSave();
+  });
+
+  ui.temperature.addEventListener('input', () => {
+    ui.temperatureValue.textContent = Number(ui.temperature.value).toFixed(2);
+    scheduleSave();
+  });
+
+  ui.fontSize.addEventListener('input', () => {
+    ui.fontSizeValue.textContent = `${ui.fontSize.value}px`;
+    scheduleSave();
+  });
+
+  ui.theme.addEventListener('change', scheduleSave);
+
+  ui.toggleKey.addEventListener('click', () => {
+    const hidden = ui.apiKey.type === 'password';
+    ui.apiKey.type = hidden ? 'text' : 'password';
+    ui.toggleKey.textContent = hidden ? 'Скрыть' : 'Показать';
+  });
+
+  ui.resetPrompt.addEventListener('click', () => {
+    ui.systemPrompt.value = DEFAULT_SYSTEM_PROMPT;
+    void persist();
+  });
+
+  ui.openShortcuts.addEventListener('click', () => {
+    void chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+  });
+
+  ui.resetAll.addEventListener('click', () => {
+    if (!confirm('Сбросить все настройки, включая сохранённые API-ключи?')) return;
+    settings = normalizeSettings({});
+    activeProvider = settings.provider;
+    render();
+    void persist();
+  });
+
+  ui.level.addEventListener('change', () => {
+    renderLevelHint();
+    scheduleSave();
+  });
+
+  ui.ankiCheck.addEventListener('click', () => void checkAnki());
+  ui.ankiModel.addEventListener('change', () => void showMappedFields());
+
+  ui.testBtn.addEventListener('click', () => void runTest());
+}
+
+/* ------------------------------ проверка Anki ---------------------------- */
+
+async function ankiCall<T>(request: unknown): Promise<AnkiResponse<T>> {
+  try {
+    return (await chrome.runtime.sendMessage(request)) as AnkiResponse<T>;
+  } catch {
+    return { ok: false, message: 'Фоновый процесс недоступен — перезагрузите расширение.' };
+  }
+}
+
+async function checkAnki(): Promise<void> {
+  await persist(); // адрес берётся из сохранённых настроек
+  ui.ankiCheck.disabled = true;
+  ui.ankiStatus.textContent = 'Соединение…';
+  ui.ankiStatus.className = 'hint mt-3';
+
+  const meta = await ankiCall<{ decks: string[]; models: string[] }>({ type: 'anki:meta' });
+  ui.ankiCheck.disabled = false;
+
+  if (!meta.ok) {
+    ui.ankiStatus.textContent = meta.hint ? `${meta.message} ${meta.hint}` : meta.message;
+    ui.ankiStatus.className = 'mt-3 text-[12px] text-red-400';
+    ui.ankiFields.classList.add('hidden');
+    return;
+  }
+
+  fillSelect(ui.ankiDeck, meta.data.decks, settings.anki.deck);
+  fillSelect(ui.ankiModel, meta.data.models, settings.anki.model);
+  ui.ankiStatus.textContent = `Anki на связи · колод: ${meta.data.decks.length} · типов заметок: ${meta.data.models.length}`;
+  ui.ankiStatus.className = 'mt-3 text-[12px] text-emerald-400';
+
+  await showMappedFields();
+  await persist();
+}
+
+/** Показывает, какие именно поля выбранного типа заметки будут заполнены. */
+async function showMappedFields(): Promise<void> {
+  const model = ui.ankiModel.value;
+  if (!model) return;
+
+  const response = await ankiCall<{ fields: string[] }>({ type: 'anki:fields', model });
+  if (!response.ok) return;
+
+  const mapping = mapFields(response.data.fields);
+  const rows = response.data.fields.map((field) => {
+    const key = mapping.get(field);
+    return key
+      ? `<div class="flex justify-between gap-3"><span class="text-ink-100">${field}</span><span class="text-emerald-400">${key}</span></div>`
+      : `<div class="flex justify-between gap-3 text-ink-600"><span>${field}</span><span>не заполняется</span></div>`;
+  });
+
+  ui.ankiFields.innerHTML = `
+    <p class="mb-2 text-ink-400">Что расширение запишет в «${model}» (${mapping.size} из ${response.data.fields.length} полей):</p>
+    <div class="flex flex-col gap-1 font-mono">${rows.join('')}</div>`;
+  ui.ankiFields.classList.remove('hidden');
+}
+
+function fillSelect(select: HTMLSelectElement, values: string[], preferred: string): void {
+  select.replaceChildren(
+    ...values.map((value) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = value;
+      return option;
+    }),
+  );
+  if (preferred && values.includes(preferred)) select.value = preferred;
+}
+
+/* --------------------------- проверка соединения ------------------------ */
+
+const TEST_SENTENCE = '明日までに終わらせなければならないんです。';
+const TEST_FRAGMENT = 'なければならない';
+
+async function runTest(): Promise<void> {
+  if (saveTimer) clearTimeout(saveTimer);
+  await persist(); // фон читает настройки из storage — сначала фиксируем текущие значения
+
+  ui.testBtn.disabled = true;
+  ui.testStatus.textContent = 'Подключение…';
+  ui.testStatus.className = 'text-[13px] text-ink-400';
+  ui.testOutput.classList.remove('hidden');
+  ui.testOutput.textContent = '';
+
+  const started = performance.now();
+  let firstTokenAt = 0;
+  let answer = '';
+
+  await new Promise<void>((resolve) => {
+    const port = chrome.runtime.connect({ name: PORT_NAME });
+    const finish = (): void => {
+      port.disconnect();
+      resolve();
+    };
+
+    port.onMessage.addListener((raw) => {
+      const message = raw as ServerMessage;
+      switch (message.type) {
+        case 'meta':
+          ui.testStatus.textContent = `${PROVIDERS[message.provider].label} · ${message.model}`;
+          break;
+        case 'delta':
+          if (!firstTokenAt) {
+            firstTokenAt = performance.now() - started;
+            ui.testStatus.textContent = `Поток пошёл, первый токен через ${Math.round(firstTokenAt)} мс`;
+            ui.testStatus.className = 'text-[13px] text-emerald-400';
+          }
+          answer += message.text;
+          renderMarkdown(answer, ui.testOutput);
+          break;
+        case 'done':
+          ui.testStatus.textContent = `Готово · TTFT ${Math.round(firstTokenAt)} мс · всего ${Math.round(
+            performance.now() - started,
+          )} мс`;
+          ui.testStatus.className = 'text-[13px] text-emerald-400';
+          finish();
+          break;
+        case 'error':
+          ui.testStatus.textContent = message.hint ? `${message.message} ${message.hint}` : message.message;
+          ui.testStatus.className = 'text-[13px] text-red-400';
+          ui.testOutput.classList.add('hidden');
+          finish();
+          break;
+      }
+    });
+
+    port.onDisconnect.addListener(() => resolve());
+    port.postMessage({
+      type: 'explain',
+      request: {
+        selection: TEST_FRAGMENT,
+        context: TEST_SENTENCE,
+        pageTitle: 'Проверка соединения',
+        url: '',
+      },
+    });
+  });
+
+  ui.testBtn.disabled = false;
+}
+
+/* --------------------------------- старт -------------------------------- */
+
+async function init(): Promise<void> {
+  ui.provider.replaceChildren(
+    ...PROVIDER_IDS.map((id) => {
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = PROVIDERS[id].label;
+      return option;
+    }),
+  );
+
+  ui.level.replaceChildren(
+    ...LEVELS.map((level) => {
+      const option = document.createElement('option');
+      option.value = level.id;
+      option.textContent = level.label;
+      return option;
+    }),
+  );
+
+  settings = await loadSettings();
+  activeProvider = settings.provider;
+  render();
+  bindEvents();
+
+  // Если Anki уже запущен — сразу подтягиваем колоды, чтобы не заставлять жать «Проверить».
+  if (settings.anki.enabled) {
+    const status = await ankiCall({ type: 'anki:status' });
+    if (status.ok) void checkAnki();
+  }
+}
+
+void init();

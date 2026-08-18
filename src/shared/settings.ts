@@ -1,0 +1,249 @@
+import type { AnkiSettings, JlptLevel, ProviderConfig, ProviderId, ProviderMeta, Settings } from '../types';
+
+export const STORAGE_KEY = 'settings';
+
+export const DEFAULT_SYSTEM_PROMPT = `Ты — эксперт по грамматике и синтаксису японского языка. Твоя задача — кратко, ёмко и структурировано объяснить выделенный фрагмент в контексте всего предложения на русском языке.
+Формат ответа:
+1. **Значение в контексте** (1 предложение).
+2. **Грамматический разбор** (конструкция, форма глагола/частицы, исходная словарная форма).
+3. **Нюансы употребления / оттенок речи** (разговорный/вежливый, эмоциональный окрас, почему использована именно эта конструкция).
+Избегай лишней вводной «воды».`;
+
+/** Дописывается к системному промпту всегда — это правила оформления, а не стиль разбора. */
+export const FORMAT_RULES = `Оформление: только Markdown. Никакого LaTeX и математической разметки — стрелку пиши символом →, а не \\rightarrow или $\\rightarrow$. Чтения кандзи давай каной в скобках при первом упоминании.`;
+
+export const LEVELS: Array<{ id: JlptLevel; label: string; hint: string }> = [
+  { id: 'unknown', label: 'Не указан', hint: 'Модель сама выберет глубину объяснения.' },
+  { id: 'N5', label: 'N5 — начальный', hint: 'Базовая грамматика, ~800 слов, простые тексты.' },
+  { id: 'N4', label: 'N4 — элементарный', hint: 'Прошедшее время, て-форма, ~1500 слов.' },
+  { id: 'N3', label: 'N3 — средний', hint: 'Кэйго на входе, сложные конструкции, ~3700 слов.' },
+  { id: 'N2', label: 'N2 — выше среднего', hint: 'Газеты, литература, идиоматика.' },
+  { id: 'N1', label: 'N1 — продвинутый', hint: 'Абстрактные тексты, редкие и книжные формы.' },
+];
+
+const LEVEL_GUIDANCE: Record<JlptLevel, string> = {
+  unknown: '',
+  N5: 'Ученик на уровне N5: знает хирагану, катакану, базовые частицы и вежливые формы на ます/です. Незнакомой считай почти всю грамматику выше N5 — её объясняй по шагам, с разбором каждой части конструкции. Кандзи вне N5 сопровождай чтением каной.',
+  N4: 'Ученик на уровне N4: уверенно читает кану, знает て-форму, прошедшее время, простые условные. Базовые вещи не разжёвывай, а вот конструкции N3 и выше разбирай подробно.',
+  N3: 'Ученик на уровне N3: базовая и средняя грамматика освоена. Не трать место на объяснение простых форм — концентрируйся на нюансах, оттенках и на том, чем конструкция отличается от близких по смыслу.',
+  N2: 'Ученик на уровне N2: свободно читает бытовые тексты. Пиши сжато и по делу, разбирай в первую очередь стилистику, регистр и редкие обороты.',
+  N1: 'Ученик на уровне N1: нужен разбор на уровне тонкостей — этимология конструкции, книжность, коннотации, отличия от синонимичных форм. Элементарное не комментируй.',
+};
+
+/** Профиль ученика — отдельным блоком, чтобы не смешивать с пользовательским промптом. */
+export function buildProfileBlock(level: JlptLevel, about: string): string {
+  const parts: string[] = [];
+  const guidance = LEVEL_GUIDANCE[level];
+  if (guidance) parts.push(guidance);
+  const note = about.trim();
+  if (note) parts.push(`Ученик о себе: ${note.slice(0, 600)}`);
+  return parts.join('\n');
+}
+
+/** Итоговый системный промпт: пользовательский текст + профиль + правила оформления. */
+export function composeSystemPrompt(settings: Settings): string {
+  return [settings.systemPrompt, buildProfileBlock(settings.level, settings.about), FORMAT_RULES]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+export const DEFAULT_ANKI: AnkiSettings = {
+  enabled: true,
+  url: 'http://127.0.0.1:8765',
+  deck: '',
+  model: '',
+  tags: 'jp-mnemonic',
+  keepFilledFields: true,
+  wordAudio: true,
+};
+
+export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
+  gemini: {
+    id: 'gemini',
+    label: 'Google Gemini',
+    defaultBaseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    // Алиас *-latest не ломается, когда Google выводит конкретную версию из обращения.
+    defaultModel: 'gemini-flash-latest',
+    // Квота на бесплатном тарифе считается для каждой модели отдельно,
+    // поэтому запасная модель реально спасает при 429.
+    defaultFallbackModel: 'gemini-flash-lite-latest',
+    suggestedModels: [
+      'gemini-flash-latest',
+      'gemini-3.7-flash',
+      'gemini-3.5-flash',
+      'gemini-flash-lite-latest',
+      'gemini-pro-latest',
+    ],
+    needsApiKey: true,
+    hint: 'Ключ из Google AI Studio (aistudio.google.com/apikey). Список доступных моделей зависит от ключа.',
+  },
+  openai: {
+    id: 'openai',
+    label: 'OpenAI-совместимый',
+    defaultBaseUrl: 'https://api.openai.com/v1',
+    defaultModel: 'gpt-4o-mini',
+    defaultFallbackModel: 'gpt-4.1-mini',
+    suggestedModels: ['gpt-4o-mini', 'gpt-4.1-mini', 'o4-mini', 'deepseek-chat', 'qwen-plus'],
+    needsApiKey: true,
+    hint: 'Подходит любой сервис с /chat/completions: OpenAI, OpenRouter, DeepSeek, LM Studio, vLLM.',
+  },
+  anthropic: {
+    id: 'anthropic',
+    label: 'Anthropic Claude',
+    defaultBaseUrl: 'https://api.anthropic.com/v1',
+    defaultModel: 'claude-haiku-4-5',
+    defaultFallbackModel: 'claude-3-5-haiku-latest',
+    suggestedModels: ['claude-haiku-4-5', 'claude-sonnet-5', 'claude-opus-5', 'claude-3-5-haiku-latest'],
+    needsApiKey: true,
+    hint: 'Ключ из console.anthropic.com. Запрос уходит из service worker с заголовком прямого доступа из браузера.',
+  },
+  ollama: {
+    id: 'ollama',
+    label: 'Ollama (локально)',
+    defaultBaseUrl: 'http://localhost:11434',
+    defaultModel: 'qwen2.5:7b-instruct',
+    defaultFallbackModel: '',
+    suggestedModels: ['qwen2.5:7b-instruct', 'gemma3:4b', 'llama3.1:8b', 'phi4-mini'],
+    needsApiKey: false,
+    hint: 'Ollama должен быть запущен с OLLAMA_ORIGINS=chrome-extension://* — иначе запрос заблокирует CORS.',
+  },
+};
+
+export const PROVIDER_IDS = Object.keys(PROVIDERS) as ProviderId[];
+
+function defaultProviderConfig(id: ProviderId): ProviderConfig {
+  const meta = PROVIDERS[id];
+  return {
+    apiKey: '',
+    model: meta.defaultModel,
+    baseUrl: meta.defaultBaseUrl,
+    fallbackModel: meta.defaultFallbackModel,
+  };
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  provider: 'gemini',
+  providers: {
+    gemini: defaultProviderConfig('gemini'),
+    openai: defaultProviderConfig('openai'),
+    anthropic: defaultProviderConfig('anthropic'),
+    ollama: defaultProviderConfig('ollama'),
+  },
+  systemPrompt: DEFAULT_SYSTEM_PROMPT,
+  temperature: 0.3,
+  maxTokens: 800,
+  triggerOnSelection: true,
+  japaneseOnly: true,
+  contextMode: 'sentence',
+  hotkey: 'Alt+Q',
+  disableGeminiThinking: true,
+  theme: 'dark',
+  fontSize: 14,
+  level: 'unknown',
+  about: '',
+  anki: DEFAULT_ANKI,
+};
+
+const LEVEL_IDS = LEVELS.map((level) => level.id);
+
+function clamp(value: number, min: number, max: number, fallback: number): number {
+  return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+}
+
+/** Аккуратно достраивает частично сохранённые/устаревшие настройки до полного объекта. */
+export function normalizeSettings(raw: unknown): Settings {
+  const input = (raw ?? {}) as Partial<Settings>;
+  const rawProviders = (input.providers ?? {}) as Partial<Record<ProviderId, Partial<ProviderConfig>>>;
+
+  const providers = {} as Record<ProviderId, ProviderConfig>;
+  for (const id of PROVIDER_IDS) {
+    const fallback = defaultProviderConfig(id);
+    const saved = rawProviders[id] ?? {};
+    providers[id] = {
+      apiKey: typeof saved.apiKey === 'string' ? saved.apiKey : fallback.apiKey,
+      model: typeof saved.model === 'string' && saved.model.trim() ? saved.model.trim() : fallback.model,
+      baseUrl:
+        typeof saved.baseUrl === 'string' && saved.baseUrl.trim()
+          ? saved.baseUrl.trim().replace(/\/+$/, '')
+          : fallback.baseUrl,
+      fallbackModel:
+        typeof saved.fallbackModel === 'string' ? saved.fallbackModel.trim() : fallback.fallbackModel,
+    };
+  }
+
+  return {
+    provider: PROVIDER_IDS.includes(input.provider as ProviderId)
+      ? (input.provider as ProviderId)
+      : DEFAULT_SETTINGS.provider,
+    providers,
+    systemPrompt:
+      typeof input.systemPrompt === 'string' && input.systemPrompt.trim()
+        ? input.systemPrompt
+        : DEFAULT_SYSTEM_PROMPT,
+    temperature: clamp(Number(input.temperature), 0, 2, DEFAULT_SETTINGS.temperature),
+    maxTokens: Math.round(clamp(Number(input.maxTokens), 64, 8192, DEFAULT_SETTINGS.maxTokens)),
+    triggerOnSelection: input.triggerOnSelection ?? DEFAULT_SETTINGS.triggerOnSelection,
+    japaneseOnly: input.japaneseOnly ?? DEFAULT_SETTINGS.japaneseOnly,
+    contextMode: input.contextMode === 'block' ? 'block' : 'sentence',
+    hotkey: typeof input.hotkey === 'string' && input.hotkey.trim() ? input.hotkey.trim() : DEFAULT_SETTINGS.hotkey,
+    disableGeminiThinking: input.disableGeminiThinking ?? DEFAULT_SETTINGS.disableGeminiThinking,
+    theme: input.theme === 'light' ? 'light' : 'dark',
+    fontSize: Math.round(clamp(Number(input.fontSize), 11, 22, DEFAULT_SETTINGS.fontSize)),
+    level: LEVEL_IDS.includes(input.level as JlptLevel) ? (input.level as JlptLevel) : 'unknown',
+    about: typeof input.about === 'string' ? input.about.slice(0, 1000) : '',
+    anki: normalizeAnki(input.anki),
+  };
+}
+
+function normalizeAnki(raw: unknown): AnkiSettings {
+  const input = (raw ?? {}) as Partial<AnkiSettings>;
+  return {
+    enabled: input.enabled ?? DEFAULT_ANKI.enabled,
+    url:
+      typeof input.url === 'string' && input.url.trim()
+        ? input.url.trim().replace(/\/+$/, '')
+        : DEFAULT_ANKI.url,
+    deck: typeof input.deck === 'string' ? input.deck : '',
+    model: typeof input.model === 'string' ? input.model : '',
+    tags: typeof input.tags === 'string' ? input.tags : DEFAULT_ANKI.tags,
+    keepFilledFields: input.keepFilledFields ?? DEFAULT_ANKI.keepFilledFields,
+    wordAudio: input.wordAudio ?? DEFAULT_ANKI.wordAudio,
+  };
+}
+
+/* --------------------- размер тултипа (отдельный ключ) -------------------- */
+
+const PANEL_SIZE_KEY = 'panelSize';
+
+export async function loadPanelSize(): Promise<{ width: number; height: number } | null> {
+  const stored = await chrome.storage.local.get(PANEL_SIZE_KEY);
+  const value = stored[PANEL_SIZE_KEY] as { width?: number; height?: number } | undefined;
+  if (!value || !Number.isFinite(value.width) || !Number.isFinite(value.height)) return null;
+  return { width: Number(value.width), height: Number(value.height) };
+}
+
+export function savePanelSize(size: { width: number; height: number }): void {
+  void chrome.storage.local.set({ [PANEL_SIZE_KEY]: size });
+}
+
+export async function loadSettings(): Promise<Settings> {
+  const stored = await chrome.storage.local.get(STORAGE_KEY);
+  return normalizeSettings(stored[STORAGE_KEY]);
+}
+
+export async function saveSettings(settings: Settings): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEY]: settings });
+}
+
+/** Подписка на изменения настроек (например, из страницы опций во время работы). */
+export function watchSettings(callback: (settings: Settings) => void): () => void {
+  const listener = (
+    changes: Record<string, chrome.storage.StorageChange>,
+    areaName: string,
+  ): void => {
+    if (areaName !== 'local' || !changes[STORAGE_KEY]) return;
+    callback(normalizeSettings(changes[STORAGE_KEY].newValue));
+  };
+  chrome.storage.onChanged.addListener(listener);
+  return () => chrome.storage.onChanged.removeListener(listener);
+}

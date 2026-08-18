@@ -1,0 +1,127 @@
+import type { ExplainRequest } from '../types';
+import { collapseWhitespace, truncate } from './japanese';
+
+const MAX_CONTEXT = 1200;
+const MAX_SELECTION = 400;
+
+/**
+ * Пользовательская часть запроса. Системный промпт задаётся в настройках,
+ * здесь только данные: фрагмент, контекст и источник.
+ */
+export function buildUserPrompt(request: ExplainRequest): string {
+  const selection = truncate(collapseWhitespace(request.selection), MAX_SELECTION);
+  const context = truncate(collapseWhitespace(request.context), MAX_CONTEXT);
+  const lines: string[] = [];
+
+  lines.push('Контекст (предложение целиком):', `「${context || selection}」`, '');
+  lines.push('Разбираемый фрагмент:', `「${selection}」`);
+
+  const source = [request.pageTitle, request.url].filter(Boolean).join(' — ');
+  if (source) {
+    lines.push('', `Источник (для понимания регистра речи, не разбирать): ${truncate(source, 200)}`);
+  }
+
+  return lines.join('\n');
+}
+
+/* --------------------------- генерация карточки --------------------------- */
+
+export const CARD_SYSTEM_PROMPT = `Ты готовишь данные для карточки Anki по японскому языку. Отвечай ТОЛЬКО одним JSON-объектом, без markdown-обёрток, без пояснений до и после.
+
+Схема (все значения — строки):
+{
+  "term": "словарная форма целевого слова кандзи+кана, как в словаре",
+  "reading": "чтение term ТОЛЬКО хираганой/катаканой, без пробелов и латиницы",
+  "surfaceReading": "чтение формы, которая реально стоит в предложении, каной",
+  "meaning": "значение по-русски, 2-6 слов, без пояснений в скобках",
+  "sentenceTranslation": "естественный перевод всего предложения на русский",
+  "notes": "одна-две строки по-русски: конструкция и её оттенок. Без списков и заголовков",
+  "conjugation": "форма целевого слова, например «повелительное наклонение» или «прошедшее вежливое»; пустая строка, если слово не изменяется",
+  "tokens": [{"surface": "слово или конструкция ровно как в предложении", "meaning": "значение по-русски, 1-3 слова"}]
+}
+
+Про tokens: пройди по блоку «Предложение целиком» от первого символа до последнего и разбери его на значимые единицы в порядке появления — не ограничивайся целевым фрагментом, слова после него и до него тоже нужны. Грамматические конструкции бери целиком (「なければならない」 — одна единица, а не три). Одиночные падежные частицы отдельными элементами не выноси. Поле surface обязано встречаться в предложении дословно.
+
+Требования:
+- reading и surfaceReading обязаны быть только каной — это чтение попадёт в фуригану, ошибка испортит карточку;
+- term — именно словарная форма, а не форма из предложения;
+- никакого LaTeX, никакого markdown внутри значений.`;
+
+export function buildCardPrompt(request: ExplainRequest): string {
+  const selection = truncate(collapseWhitespace(request.selection), MAX_SELECTION);
+  const context = truncate(collapseWhitespace(request.context), MAX_CONTEXT);
+  return [
+    'Предложение целиком:',
+    `「${context || selection}」`,
+    '',
+    'Целевой фрагмент (для него делается карточка):',
+    `「${selection}」`,
+  ].join('\n');
+}
+
+/**
+ * Чинит две типовые беды генерации: буквальные переводы строк внутри строковых
+ * значений и обрыв ответа на середине (упёрлись в лимит токенов).
+ */
+function repairJson(candidate: string): string {
+  let result = '';
+  let inString = false;
+  let escaped = false;
+  let depth = 0;
+
+  for (const char of candidate) {
+    if (escaped) {
+      result += char;
+      escaped = false;
+      continue;
+    }
+    if (char === '\\') {
+      result += char;
+      escaped = true;
+      continue;
+    }
+    if (char === '"') {
+      inString = !inString;
+      result += char;
+      continue;
+    }
+    if (inString && (char === '\n' || char === '\r')) {
+      result += ' ';
+      continue;
+    }
+    if (!inString) {
+      if (char === '{') depth += 1;
+      else if (char === '}') depth -= 1;
+    }
+    result += char;
+  }
+
+  if (inString) result += '"';
+  result = result.replace(/,\s*$/, '');
+  result += '}'.repeat(Math.max(0, depth));
+  return result.replace(/,(\s*[}\]])/g, '$1');
+}
+
+/** Достаёт JSON даже если модель обернула его в ```json, добавила текст вокруг или оборвалась. */
+export function extractJson(raw: string): Record<string, unknown> | null {
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)(?:```|$)/i);
+  const candidate = (fenced?.[1] ?? raw).trim();
+  const start = candidate.indexOf('{');
+  if (start < 0) return null;
+
+  const end = candidate.lastIndexOf('}');
+  const attempts = [
+    end > start ? candidate.slice(start, end + 1) : '',
+    repairJson(candidate.slice(start)),
+  ].filter(Boolean);
+
+  for (const attempt of attempts) {
+    try {
+      const parsed: unknown = JSON.parse(attempt);
+      if (parsed && typeof parsed === 'object') return parsed as Record<string, unknown>;
+    } catch {
+      /* пробуем следующий вариант */
+    }
+  }
+  return null;
+}

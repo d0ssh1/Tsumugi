@@ -1,0 +1,976 @@
+import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
+import type { VirtualElement } from '@floating-ui/dom';
+
+import { PORT_NAME } from '../shared/messages';
+import { PROVIDERS, loadPanelSize, savePanelSize } from '../shared/settings';
+import { truncate } from '../shared/japanese';
+import type { AnkiResponse, ChatMessage, ExplainRequest, PanelSize, ServerMessage, Settings } from '../types';
+import { AnkiPanel } from './anki-panel';
+import { HistoryPanel } from './history-panel';
+import { renderMarkdown } from './markdown';
+// Tailwind-бандл как строка: вставляем его <style>-тегом внутрь Shadow Root.
+import shadowStyles from './content.css?inline';
+
+const ICONS = {
+  retry: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
+  anki: '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+  history: '<svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v4h4"/><path d="M12 8v4.5l3 1.8"/></svg>',
+};
+
+/** Ниже этих размеров окно сжимать нельзя — иначе разбор нечитаем. */
+const MIN_WIDTH = 300;
+const MIN_HEIGHT = 200;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), Math.max(min, max));
+}
+
+/** Заготовки вопросов — показываются один раз, пока диалог не начат. */
+const QUICK_ASKS = ['Ещё примеры', 'Похожие конструкции', 'Разговорный вариант'] as const;
+
+const STOPPED_EVENTS = [
+  'pointerdown',
+  'pointerup',
+  'mousedown',
+  'mouseup',
+  'click',
+  'dblclick',
+  'keydown',
+  'keyup',
+  'keypress',
+  'wheel',
+  'touchstart',
+] as const;
+
+export interface OpenParams {
+  request: ExplainRequest;
+  settings: Settings;
+  /** Живой диапазон выделения — тултип следует за ним при скролле. */
+  range: Range | null;
+  /** Резерв, если диапазона нет (вызов по хоткею без выделения мышью). */
+  point: { x: number; y: number };
+}
+
+export class ExplainTooltip {
+  private host: HTMLDivElement | null = null;
+  private shadow: ShadowRoot | null = null;
+  private panel: HTMLDivElement | null = null;
+  private bodyEl: HTMLDivElement | null = null;
+  private fragmentEl: HTMLDivElement | null = null;
+  private statusEl: HTMLSpanElement | null = null;
+  private copyBtn: HTMLButtonElement | null = null;
+  private inputEl: HTMLTextAreaElement | null = null;
+  private sendBtn: HTMLButtonElement | null = null;
+  private chipsEl: HTMLDivElement | null = null;
+  private composerEl: HTMLDivElement | null = null;
+  private ankiBtn: HTMLButtonElement | null = null;
+  private ankiPanel: AnkiPanel | null = null;
+  private historyBtn: HTMLButtonElement | null = null;
+  private historyPanel: HistoryPanel | null = null;
+  private cardPort: chrome.runtime.Port | null = null;
+  /** Пользователь перетащил или растянул окно — авторепозиционирование выключается. */
+  private userPlaced = false;
+  private userSize: PanelSize | null = null;
+  /** Элемент, в который сейчас печатается ответ. */
+  private output: HTMLDivElement | null = null;
+
+  private port: chrome.runtime.Port | null = null;
+  private stopAutoUpdate: (() => void) | null = null;
+  private disposers: Array<() => void> = [];
+
+  private params: OpenParams | null = null;
+  private anchorRect: DOMRect | null = null;
+  /** История диалога после первого разбора. */
+  private turns: ChatMessage[] = [];
+  private raw = '';
+  private streaming = false;
+  private frame = 0;
+  private copyTimer = 0;
+  private hintTimer = 0;
+
+  constructor() {
+    // Размер, до которого пользователь растянул окно в прошлый раз.
+    void loadPanelSize().then((size) => {
+      this.userSize = size;
+    });
+  }
+
+  get isOpen(): boolean {
+    return this.host !== null;
+  }
+
+  /** Проверка «событие пришло изнутри тултипа» — работает и сквозь Shadow DOM. */
+  contains(event: Event): boolean {
+    if (!this.host) return false;
+    const path = event.composedPath();
+    return path.includes(this.host) || (this.shadow !== null && path.includes(this.shadow));
+  }
+
+  open(params: OpenParams): void {
+    this.close();
+    this.params = params;
+    this.anchorRect = params.range ? params.range.getBoundingClientRect() : null;
+
+    this.mount(params.settings);
+    this.showLoading();
+    this.attachGlobalListeners();
+    this.position();
+    this.startStream(params.request);
+  }
+
+  close(): void {
+    if (this.frame) cancelAnimationFrame(this.frame);
+    if (this.copyTimer) clearTimeout(this.copyTimer);
+    if (this.hintTimer) clearTimeout(this.hintTimer);
+    this.frame = 0;
+    this.copyTimer = 0;
+    this.hintTimer = 0;
+
+    if (this.port) {
+      try {
+        this.port.postMessage({ type: 'abort' });
+      } catch {
+        /* порт уже мёртв */
+      }
+      this.port.disconnect();
+      this.port = null;
+    }
+
+    this.cardPort?.disconnect();
+    this.cardPort = null;
+    this.ankiPanel = null;
+    this.historyPanel = null;
+    this.historyBtn = null;
+
+    this.stopAutoUpdate?.();
+    this.stopAutoUpdate = null;
+    this.userPlaced = false;
+
+    for (const dispose of this.disposers.splice(0)) dispose();
+
+    this.host?.remove();
+    this.host = null;
+    this.shadow = null;
+    this.panel = null;
+    this.bodyEl = null;
+    this.fragmentEl = null;
+    this.statusEl = null;
+    this.copyBtn = null;
+    this.inputEl = null;
+    this.sendBtn = null;
+    this.chipsEl = null;
+    this.composerEl = null;
+    this.ankiBtn = null;
+    this.output = null;
+    this.params = null;
+    this.anchorRect = null;
+    this.turns = [];
+    this.raw = '';
+    this.streaming = false;
+  }
+
+  /**
+   * Короткая подсказка вместо тишины: пользователь нажал хоткей, а разбирать нечего.
+   * Живёт пару секунд и исчезает сама.
+   */
+  showHint(message: string, settings: Settings, point: { x: number; y: number }): void {
+    this.close();
+    this.params = {
+      request: { selection: '', context: '', pageTitle: '', url: '' },
+      settings,
+      range: null,
+      point,
+    };
+
+    const { host, shadow, root } = this.createShell(settings);
+    const panel = document.createElement('div');
+    panel.className = 'jpm-panel jpm-hint animate-jpm-in';
+    panel.setAttribute('role', 'status');
+    panel.textContent = message;
+
+    root.append(panel);
+    this.parentFor().append(host);
+
+    this.host = host;
+    this.shadow = shadow;
+    this.panel = panel;
+    for (const type of STOPPED_EVENTS) host.addEventListener(type, this.stopEvent);
+
+    this.attachGlobalListeners();
+    this.position();
+    this.hintTimer = window.setTimeout(() => this.close(), 2600);
+  }
+
+  /* ----------------------------- разметка ----------------------------- */
+
+  /** Хост + Shadow Root + стили: общая основа для тултипа и для подсказки. */
+  private createShell(settings: Settings): { host: HTMLDivElement; shadow: ShadowRoot; root: HTMLDivElement } {
+    const host = document.createElement('div');
+    host.setAttribute('data-jp-mnemonic', 'host');
+
+    // Наследуемые свойства (letter-spacing, text-transform, visibility и т.д.) протекают внутрь
+    // Shadow DOM через хост. Правило страницы вида `div { letter-spacing: 2px !important }`
+    // перебивает обычный инлайн-стиль, поэтому сбрасываем всё с !important.
+    const hostStyle: Array<[string, string]> = [
+      ['all', 'initial'],
+      ['position', 'fixed'],
+      ['top', '0'],
+      ['left', '0'],
+      ['width', '0'],
+      ['height', '0'],
+      ['z-index', '2147483647'],
+    ];
+    for (const [property, value] of hostStyle) {
+      host.style.setProperty(property, value, 'important');
+    }
+
+    const shadow = host.attachShadow({ mode: 'open' });
+    const style = document.createElement('style');
+    style.textContent = shadowStyles;
+
+    const root = document.createElement('div');
+    root.className = 'jpm-root';
+    root.dataset['theme'] = settings.theme;
+    root.style.fontSize = `${settings.fontSize}px`;
+
+    shadow.append(style, root);
+    return { host, shadow, root };
+  }
+
+  private mount(settings: Settings): void {
+    const { host, shadow, root } = this.createShell(settings);
+
+    const panel = document.createElement('div');
+    panel.className = 'jpm-panel animate-jpm-in';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Разбор японской грамматики');
+    panel.innerHTML = `
+      <div class="jpm-header">
+        <div class="jpm-fragment" part="fragment"></div>
+        <div class="jpm-actions">
+          <button class="jpm-btn" data-action="history" title="История разборов" aria-label="История разборов">${ICONS.history}</button>
+          <button class="jpm-btn" data-action="anki" title="Создать карточку Anki" aria-label="Создать карточку Anki" hidden>${ICONS.anki}</button>
+          <button class="jpm-btn" data-action="retry" title="Повторить запрос" aria-label="Повторить запрос">${ICONS.retry}</button>
+          <button class="jpm-btn" data-action="copy" title="Скопировать ответ" aria-label="Скопировать ответ">${ICONS.copy}</button>
+          <button class="jpm-btn" data-action="close" title="Закрыть (Esc)" aria-label="Закрыть">${ICONS.close}</button>
+        </div>
+      </div>
+      <div class="jpm-body" tabindex="-1"></div>
+      <div class="jpm-chips" hidden></div>
+      <div class="jpm-composer">
+        <textarea class="jpm-input" rows="1" enterkeyhint="send"
+          placeholder="Спросить об этом фрагменте…" aria-label="Вопрос о выделенном фрагменте"></textarea>
+        <button class="jpm-send" data-action="send" title="Отправить (Enter)" aria-label="Отправить">${ICONS.send}</button>
+      </div>
+      <div class="jpm-footer">
+        <span data-role="status"></span>
+        <span><span class="jpm-kbd">Esc</span> закрыть</span>
+      </div>
+      <div class="jpm-resize" data-role="resize" title="Растянуть"></div>
+    `;
+
+    root.append(panel);
+    this.parentFor().append(host);
+
+    this.host = host;
+    this.shadow = shadow;
+    this.panel = panel;
+    this.bodyEl = panel.querySelector<HTMLDivElement>('.jpm-body');
+    this.fragmentEl = panel.querySelector<HTMLDivElement>('.jpm-fragment');
+    this.statusEl = panel.querySelector<HTMLSpanElement>('[data-role="status"]');
+    this.copyBtn = panel.querySelector<HTMLButtonElement>('[data-action="copy"]');
+    this.inputEl = panel.querySelector<HTMLTextAreaElement>('.jpm-input');
+    this.sendBtn = panel.querySelector<HTMLButtonElement>('.jpm-send');
+    this.chipsEl = panel.querySelector<HTMLDivElement>('.jpm-chips');
+    this.composerEl = panel.querySelector<HTMLDivElement>('.jpm-composer');
+    this.ankiBtn = panel.querySelector<HTMLButtonElement>('[data-action="anki"]');
+    this.historyBtn = panel.querySelector<HTMLButtonElement>('[data-action="history"]');
+
+    if (this.userSize) {
+      panel.style.width = `${this.userSize.width}px`;
+      panel.style.height = `${this.userSize.height}px`;
+      panel.style.maxWidth = 'none';
+      panel.style.maxHeight = 'none';
+    }
+
+    panel.querySelector('.jpm-header')?.addEventListener('pointerdown', this.onHeaderPointerDown as EventListener);
+    panel.querySelector('.jpm-resize')?.addEventListener('pointerdown', this.onResizePointerDown as EventListener);
+    if (settings.anki.enabled) void this.probeAnki();
+
+    if (this.fragmentEl && this.params) {
+      this.fragmentEl.textContent = truncate(this.params.request.selection, 120);
+    }
+
+    this.chipsEl?.append(
+      ...QUICK_ASKS.map((text) => {
+        const chip = document.createElement('button');
+        chip.className = 'jpm-chip';
+        chip.dataset['ask'] = text;
+        chip.textContent = text;
+        return chip;
+      }),
+    );
+
+    this.inputEl?.addEventListener('keydown', this.onInputKeyDown);
+    this.inputEl?.addEventListener('input', this.autoGrowInput);
+    this.inputEl?.addEventListener('focus', this.onComposerFocus);
+    this.inputEl?.addEventListener('blur', this.onComposerBlur);
+    panel.addEventListener('click', this.onPanelClick);
+
+    // Изолируем страницу от событий внутри тултипа: плееры перехватывают пробел, стрелки, скролл.
+    // Слушаем на хосте в фазе всплытия: события успевают отработать внутри Shadow DOM
+    // (включая делегирование на панели) и только потом обрываются, не доходя до страницы.
+    for (const type of STOPPED_EVENTS) {
+      host.addEventListener(type, this.stopEvent);
+    }
+  }
+
+  /** В полноэкранном режиме элементы вне fullscreen-элемента не отображаются. */
+  private parentFor(): HTMLElement {
+    const fullscreen = document.fullscreenElement;
+    if (fullscreen instanceof HTMLElement) return fullscreen;
+    return document.body ?? document.documentElement;
+  }
+
+  /* --------------------------- позиционирование ------------------------ */
+
+  private virtualAnchor(): VirtualElement {
+    return {
+      getBoundingClientRect: () => {
+        const live = this.params?.range?.getBoundingClientRect();
+        if (live && (live.width > 0 || live.height > 0)) {
+          this.anchorRect = live;
+          return live;
+        }
+        if (this.anchorRect) return this.anchorRect;
+
+        const { x, y } = this.params?.point ?? { x: 0, y: 0 };
+        return new DOMRect(x, y, 0, 0);
+      },
+      contextElement: document.body,
+    };
+  }
+
+  /** После перетаскивания/растягивания окно больше не бегает за выделением. */
+  private detachAutoUpdate(): void {
+    this.stopAutoUpdate?.();
+    this.stopAutoUpdate = null;
+    this.userPlaced = true;
+  }
+
+  /**
+   * Общий механизм перетаскивания и растягивания.
+   *
+   * Слушать pointerup на window нельзя: хост глушит это событие в фазе всплытия,
+   * чтобы страница не реагировала на клики по тултипу, — и «отпускание» до window
+   * не доходило, окно залипало за курсором. Поэтому берём указатель в захват
+   * (setPointerCapture) и слушаем на самом элементе: там события приходят раньше,
+   * чем срабатывает глушилка на хосте, и продолжают приходить даже за пределами окна.
+   */
+  private startPointerDrag(
+    event: PointerEvent,
+    onMove: (moveEvent: PointerEvent) => void,
+    onEnd?: () => void,
+  ): void {
+    const source = event.currentTarget as HTMLElement | null;
+    if (!source) return;
+
+    event.preventDefault();
+    try {
+      source.setPointerCapture(event.pointerId);
+    } catch {
+      /* захват недоступен — обойдёмся обычными слушателями на элементе */
+    }
+
+    let finished = false;
+    const move = (moveEvent: PointerEvent): void => {
+      if (moveEvent.pointerId !== event.pointerId) return;
+      onMove(moveEvent);
+    };
+    const stop = (endEvent?: PointerEvent): void => {
+      if (endEvent && endEvent.pointerId !== event.pointerId) return;
+      if (finished) return;
+      finished = true;
+
+      source.removeEventListener('pointermove', move as EventListener);
+      source.removeEventListener('pointerup', stop as EventListener);
+      source.removeEventListener('pointercancel', stop as EventListener);
+      source.removeEventListener('lostpointercapture', stop as EventListener);
+      try {
+        source.releasePointerCapture(event.pointerId);
+      } catch {
+        /* уже отпущен */
+      }
+      onEnd?.();
+    };
+
+    source.addEventListener('pointermove', move as EventListener);
+    source.addEventListener('pointerup', stop as EventListener);
+    source.addEventListener('pointercancel', stop as EventListener);
+    source.addEventListener('lostpointercapture', stop as EventListener);
+  }
+
+  private onHeaderPointerDown = (event: PointerEvent): void => {
+    const target = event.target as HTMLElement | null;
+    if (event.button !== 0 || target?.closest('button')) return;
+
+    const panel = this.panel;
+    if (!panel) return;
+
+    const rect = panel.getBoundingClientRect();
+    const shiftX = event.clientX - rect.left;
+    const shiftY = event.clientY - rect.top;
+
+    this.detachAutoUpdate();
+    panel.classList.add('jpm-dragging');
+
+    this.startPointerDrag(
+      event,
+      (moveEvent) => {
+        panel.style.left = `${Math.round(clamp(moveEvent.clientX - shiftX, 4, window.innerWidth - rect.width - 4))}px`;
+        panel.style.top = `${Math.round(clamp(moveEvent.clientY - shiftY, 4, window.innerHeight - rect.height - 4))}px`;
+      },
+      () => panel.classList.remove('jpm-dragging'),
+    );
+  };
+
+  private onResizePointerDown = (event: PointerEvent): void => {
+    const panel = this.panel;
+    if (event.button !== 0 || !panel) return;
+
+    const rect = panel.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+
+    this.detachAutoUpdate();
+    panel.style.maxWidth = 'none';
+    panel.style.maxHeight = 'none';
+
+    this.startPointerDrag(
+      event,
+      (moveEvent) => {
+        const width = clamp(rect.width + moveEvent.clientX - startX, MIN_WIDTH, window.innerWidth - rect.left - 8);
+        const height = clamp(rect.height + moveEvent.clientY - startY, MIN_HEIGHT, window.innerHeight - rect.top - 8);
+        panel.style.width = `${Math.round(width)}px`;
+        panel.style.height = `${Math.round(height)}px`;
+      },
+      () => {
+        this.userSize = { width: panel.offsetWidth, height: panel.offsetHeight };
+        savePanelSize(this.userSize);
+      },
+    );
+  };
+
+  private position(): void {
+    const panel = this.panel;
+    if (!panel) return;
+
+    const anchor = this.virtualAnchor();
+    const hasUserSize = this.userSize !== null;
+
+    const update = (): void => {
+      if (this.userPlaced) return;
+      void computePosition(anchor, panel, {
+        strategy: 'fixed',
+        placement: 'bottom-start',
+        middleware: [
+          offset(10),
+          flip({ padding: 12, fallbackPlacements: ['top-start', 'bottom-end', 'top-end'] }),
+          shift({ padding: 12 }),
+          size({
+            padding: 12,
+            apply({ availableHeight, elements }) {
+              // Заданную пользователем высоту не переопределяем.
+              if (hasUserSize) return;
+              elements.floating.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.min(availableHeight, 520))}px`;
+            },
+          }),
+        ],
+      }).then(({ x, y }) => {
+        if (this.userPlaced) return;
+        panel.style.left = `${Math.round(x)}px`;
+        panel.style.top = `${Math.round(y)}px`;
+      });
+    };
+
+    this.stopAutoUpdate = autoUpdate(anchor, panel, update);
+  }
+
+  /* ------------------------------ события ------------------------------ */
+
+  private attachGlobalListeners(): void {
+    const add = <K extends keyof DocumentEventMap>(
+      target: EventTarget,
+      type: K | string,
+      handler: EventListener,
+      options?: AddEventListenerOptions,
+    ): void => {
+      target.addEventListener(type, handler, options);
+      this.disposers.push(() => target.removeEventListener(type, handler, options));
+    };
+
+    add(window, 'keydown', this.onKeyDown as EventListener, { capture: true });
+    add(window, 'pointerdown', this.onOutsidePointerDown, { capture: true });
+    add(document, 'fullscreenchange', this.onFullscreenChange);
+  }
+
+  private stopEvent = (event: Event): void => {
+    event.stopPropagation();
+  };
+
+  private onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || !this.isOpen) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.close();
+  };
+
+  private onOutsidePointerDown = (event: Event): void => {
+    if (!this.isOpen || this.contains(event)) return;
+    this.close();
+  };
+
+  private onFullscreenChange = (): void => {
+    if (!this.host) return;
+    this.parentFor().append(this.host);
+  };
+
+  private onPanelClick = (event: MouseEvent): void => {
+    const target = event.target as HTMLElement | null;
+
+    const chip = target?.closest<HTMLButtonElement>('[data-ask]');
+    if (chip) {
+      this.ask(chip.dataset['ask'] ?? '');
+      return;
+    }
+
+    const button = target?.closest<HTMLButtonElement>('[data-action]');
+    if (!button) return;
+
+    switch (button.dataset['action']) {
+      case 'close':
+        this.close();
+        break;
+      case 'retry':
+        this.retry();
+        break;
+      case 'copy':
+        void this.copy();
+        break;
+      case 'send':
+        if (this.streaming) this.abort();
+        else this.ask(this.inputEl?.value ?? '');
+        break;
+      case 'anki':
+        this.toggleAnki();
+        break;
+      case 'history':
+        this.toggleHistory();
+        break;
+    }
+  };
+
+  /* ------------------------------- история ----------------------------- */
+
+  private toggleHistory(): void {
+    if (this.historyPanel) {
+      this.historyPanel.element.remove();
+      this.historyPanel = null;
+      this.historyBtn?.classList.remove('jpm-btn-active');
+      this.showMainView();
+      return;
+    }
+
+    if (this.ankiPanel) this.closeAnki();
+    if (!this.panel) return;
+
+    this.historyPanel = new HistoryPanel();
+    this.hideMainView();
+    this.panel.querySelector('.jpm-footer')?.before(this.historyPanel.element);
+    this.historyBtn?.classList.add('jpm-btn-active');
+  }
+
+  private hideMainView(): void {
+    this.bodyEl?.setAttribute('hidden', '');
+    this.chipsEl?.setAttribute('hidden', '');
+    this.composerEl?.setAttribute('hidden', '');
+  }
+
+  private showMainView(): void {
+    this.bodyEl?.removeAttribute('hidden');
+    this.composerEl?.removeAttribute('hidden');
+    if (this.turns.length === 1) this.chipsEl?.removeAttribute('hidden');
+  }
+
+  /* -------------------------------- Anki ------------------------------- */
+
+  /** Кнопка появляется только если AnkiConnect реально отвечает. */
+  private async probeAnki(): Promise<void> {
+    try {
+      const response = (await chrome.runtime.sendMessage({ type: 'anki:status' })) as AnkiResponse;
+      if (response?.ok && this.ankiBtn) this.ankiBtn.hidden = false;
+    } catch {
+      /* Anki не запущен или расширение перезагружено — кнопку не показываем */
+    }
+  }
+
+  private toggleAnki(): void {
+    if (this.ankiPanel) {
+      this.closeAnki();
+      return;
+    }
+    if (!this.params || !this.panel) return;
+
+    const panel = new AnkiPanel(this.params.settings, {
+      requestCard: (selection) => this.requestCard(selection),
+    });
+    this.ankiPanel = panel;
+
+    this.hideMainView();
+    this.panel.querySelector('.jpm-footer')?.before(panel.element);
+    this.ankiBtn?.classList.add('jpm-btn-active');
+
+    this.requestCard();
+  }
+
+  private closeAnki(): void {
+    this.cardPort?.disconnect();
+    this.cardPort = null;
+    this.ankiPanel?.element.remove();
+    this.ankiPanel = null;
+    this.showMainView();
+    this.ankiBtn?.classList.remove('jpm-btn-active');
+  }
+
+  /**
+   * Отдельный порт: генерация полей не должна обрывать текущий разбор.
+   * selection позволяет собрать карточку не на выделенный фрагмент, а на другое
+   * слово того же предложения — по клику в списке разобранных единиц.
+   */
+  private requestCard(selection?: string): void {
+    if (!this.params) return;
+    this.cardPort?.disconnect();
+
+    let port: chrome.runtime.Port;
+    try {
+      port = chrome.runtime.connect({ name: PORT_NAME });
+    } catch {
+      this.ankiPanel?.setError('Расширение перезагружено — обновите страницу.');
+      return;
+    }
+    this.cardPort = port;
+
+    port.onMessage.addListener((raw) => {
+      const message = raw as ServerMessage;
+      if (message.type === 'card') this.ankiPanel?.setCard(message.fields);
+      else if (message.type === 'error') {
+        this.ankiPanel?.setError(message.hint ? `${message.message} ${message.hint}` : message.message);
+      }
+    });
+
+    const request = selection
+      ? { ...this.params.request, selection }
+      : this.params.request;
+    port.postMessage({ type: 'card', request });
+  }
+
+  /* ------------------------------- диалог ------------------------------ */
+
+  /**
+   * Пока пишут вопрос, страница не должна ловить одиночные клавиши.
+   *
+   * Плееры вроде YouTube вешают горячие клавиши на document в фазе перехвата и решают,
+   * реагировать ли, по document.activeElement. Из-за Shadow DOM activeElement снаружи
+   * ретаргетится на хост — обычный div, — и пробел уходит в «пауза/плей».
+   * Остановить событие раньше плеера нельзя: перехват на window обрубил бы ввод и нам.
+   * Зато хост можно на время сделать редактируемым — тогда проверка isContentEditable
+   * у страницы срабатывает и клавиша остаётся нам. Содержимое Shadow DOM при этом
+   * редактируемым не становится: у хоста нет собственных детей в light DOM.
+   */
+  private onComposerFocus = (): void => {
+    this.host?.setAttribute('contenteditable', 'true');
+    this.host?.setAttribute('spellcheck', 'false');
+  };
+
+  private onComposerBlur = (): void => {
+    this.host?.removeAttribute('contenteditable');
+    this.host?.removeAttribute('spellcheck');
+  };
+
+  private onInputKeyDown = (event: KeyboardEvent): void => {
+    // Enter отправляет, Shift+Enter — перенос строки.
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    this.ask(this.inputEl?.value ?? '');
+  };
+
+  private autoGrowInput = (): void => {
+    const input = this.inputEl;
+    if (!input) return;
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 92)}px`;
+  };
+
+  /** Задать уточняющий вопрос по текущему фрагменту. */
+  private ask(question: string): void {
+    const text = question.trim();
+    if (!text || this.streaming || !this.params) return;
+
+    this.turns.push({ role: 'user', content: text });
+
+    if (this.inputEl) {
+      this.inputEl.value = '';
+      this.autoGrowInput();
+    }
+    this.chipsEl?.setAttribute('hidden', '');
+
+    const asked = document.createElement('div');
+    asked.className = 'jpm-ask';
+    asked.textContent = text;
+    this.bodyEl?.append(asked);
+
+    this.raw = '';
+    this.prepareOutput();
+    this.scrollToEnd();
+    this.startStream({ ...this.params.request, turns: [...this.turns] });
+  }
+
+  private abort(): void {
+    if (!this.port) return;
+    try {
+      this.port.postMessage({ type: 'abort' });
+    } catch {
+      /* порт уже закрыт */
+    }
+    this.streaming = false;
+    this.finishAnswer();
+  }
+
+  /** Фиксирует допечатанный ответ в истории и возвращает интерфейс в покой. */
+  private finishAnswer(): void {
+    this.flushRender();
+    this.output?.classList.remove('jpm-caret');
+    if (this.raw.trim()) this.turns.push({ role: 'assistant', content: this.raw });
+    this.setBusy(false);
+  }
+
+  private setBusy(busy: boolean): void {
+    if (this.sendBtn) {
+      this.sendBtn.innerHTML = busy ? ICONS.stop : ICONS.send;
+      this.sendBtn.title = busy ? 'Остановить' : 'Отправить (Enter)';
+      this.sendBtn.classList.toggle('jpm-send-stop', busy);
+    }
+    if (this.inputEl) this.inputEl.disabled = busy;
+    // Заготовки предлагаем только один раз — после первого разбора.
+    if (!busy && this.turns.length === 1 && this.chipsEl) this.chipsEl.removeAttribute('hidden');
+  }
+
+  private scrollToEnd(): void {
+    if (this.bodyEl) this.bodyEl.scrollTop = this.bodyEl.scrollHeight;
+  }
+
+  private retry(): void {
+    if (!this.params || this.streaming) return;
+
+    // Уточняющий вопрос перезапрашиваем без потери диалога, первый разбор — с нуля.
+    // noCache: «Повторить» всегда идёт к модели, иначе кнопка возвращала бы тот же ответ.
+    if (this.turns.length > 0 && this.turns[this.turns.length - 1]?.role === 'assistant') {
+      this.turns.pop();
+      this.raw = '';
+      if (this.output) this.output.replaceChildren();
+      this.startStream({ ...this.params.request, turns: [...this.turns], noCache: true });
+      return;
+    }
+
+    this.turns = [];
+    this.raw = '';
+    this.showLoading();
+    this.startStream({ ...this.params.request, noCache: true });
+  }
+
+  /** Копируется весь диалог, а не только последний ответ. */
+  private transcript(): string {
+    if (!this.params) return this.raw;
+    const parts: string[] = [`「${this.params.request.selection}」`, ''];
+    for (const turn of this.turns) {
+      parts.push(turn.role === 'user' ? `> ${turn.content}` : turn.content, '');
+    }
+    if (this.streaming && this.raw) parts.push(this.raw);
+    return parts.join('\n').trim();
+  }
+
+  private async copy(): Promise<void> {
+    const text = this.transcript();
+    if (!text || !this.copyBtn) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+      document.body.append(helper);
+      helper.select();
+      document.execCommand('copy');
+      helper.remove();
+    }
+
+    const button = this.copyBtn;
+    button.innerHTML = ICONS.check;
+    if (this.copyTimer) clearTimeout(this.copyTimer);
+    this.copyTimer = window.setTimeout(() => {
+      button.innerHTML = ICONS.copy;
+    }, 1400);
+  }
+
+  /* ------------------------------ стриминг ----------------------------- */
+
+  private startStream(request: ExplainRequest): void {
+    this.port?.disconnect();
+    this.port = null;
+
+    let port: chrome.runtime.Port;
+    try {
+      port = chrome.runtime.connect({ name: PORT_NAME });
+    } catch {
+      this.showError('Расширение было перезагружено.', 'Обновите страницу (F5), чтобы связь восстановилась.');
+      return;
+    }
+
+    this.streaming = true;
+    this.setBusy(true);
+    this.port = port;
+
+    port.onMessage.addListener((message) => this.onServerMessage(message as ServerMessage));
+    port.onDisconnect.addListener(() => {
+      if (this.port !== port) return;
+      this.port = null;
+      if (this.streaming) {
+        this.streaming = false;
+        this.showError(
+          'Соединение с фоновым процессом прервано.',
+          'Обычно помогает повторный запрос; если нет — перезагрузите страницу.',
+        );
+      }
+    });
+
+    try {
+      port.postMessage({ type: 'explain', request });
+    } catch {
+      this.streaming = false;
+      this.showError('Не удалось отправить запрос.', 'Перезагрузите страницу и попробуйте снова.');
+    }
+  }
+
+  private onServerMessage(message: ServerMessage): void {
+    switch (message.type) {
+      case 'meta':
+        if (this.statusEl) {
+          const suffix = message.cached ? ' · из кэша' : message.fallback ? ' · запасная модель' : '';
+          this.statusEl.textContent = `${PROVIDERS[message.provider].label} · ${message.model}${suffix}`;
+        }
+        break;
+
+      case 'delta':
+        if (!this.output) this.prepareOutput();
+        this.raw += message.text;
+        this.scheduleRender();
+        break;
+
+      case 'done':
+        this.streaming = false;
+        if (this.raw.trim()) {
+          this.finishAnswer();
+        } else {
+          this.showError('Модель вернула пустой ответ.', 'Попробуйте повторить запрос или сменить модель.');
+        }
+        break;
+
+      case 'error':
+        this.streaming = false;
+        this.setBusy(false);
+        this.showError(message.message, message.hint);
+        break;
+    }
+  }
+
+  /* ------------------------------ рендеринг ---------------------------- */
+
+  private showLoading(): void {
+    if (!this.bodyEl) return;
+    this.bodyEl.innerHTML = '<div class="jpm-skeleton"><span></span><span></span><span></span></div>';
+    this.output = null;
+    if (this.statusEl) this.statusEl.textContent = 'Запрос…';
+  }
+
+  /** Новый блок ответа в конце ветки: первый разбор заменяет скелет, ответы на вопросы дописываются. */
+  private prepareOutput(): void {
+    if (!this.bodyEl) return;
+    if (this.turns.length === 0) this.bodyEl.replaceChildren();
+    this.bodyEl.querySelector('.jpm-skeleton')?.remove();
+
+    const output = document.createElement('div');
+    output.className = 'jpm-md jpm-caret';
+    this.bodyEl.append(output);
+    this.output = output;
+  }
+
+  private scheduleRender(): void {
+    if (this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.flushRender();
+    });
+  }
+
+  private flushRender(): void {
+    const output = this.output;
+    if (!output || !this.bodyEl) return;
+
+    const atBottom = this.bodyEl.scrollHeight - this.bodyEl.scrollTop - this.bodyEl.clientHeight < 24;
+    renderMarkdown(this.raw, output);
+    if (atBottom) this.bodyEl.scrollTop = this.bodyEl.scrollHeight;
+  }
+
+  private showError(message: string, hint?: string): void {
+    if (this.frame) cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    if (!this.bodyEl) return;
+
+    // Ошибка на уточняющем вопросе не должна стирать уже полученный разбор.
+    if (this.turns.length === 0) this.bodyEl.replaceChildren();
+    else this.output?.remove();
+    this.output = null;
+
+    const error = document.createElement('div');
+    error.className = 'jpm-error';
+    error.textContent = message;
+    this.bodyEl.append(error);
+
+    if (hint) {
+      const hintEl = document.createElement('div');
+      hintEl.className = 'jpm-error-hint';
+      hintEl.textContent = hint;
+      this.bodyEl.append(hintEl);
+    }
+
+    const settingsLink = document.createElement('button');
+    settingsLink.className = 'jpm-error-link';
+    settingsLink.textContent = 'Открыть настройки расширения';
+    settingsLink.addEventListener('click', () => {
+      try {
+        chrome.runtime.sendMessage({ type: 'jpm-open-options' }).catch(() => undefined);
+      } catch {
+        /* контекст расширения недоступен */
+      }
+    });
+    this.bodyEl.append(settingsLink);
+    this.scrollToEnd();
+
+    if (this.statusEl) this.statusEl.textContent = 'Ошибка';
+  }
+}

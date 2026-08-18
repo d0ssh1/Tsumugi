@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JP Mnemonic — настройки</title>
+  </head>
+  <body class="min-h-screen">
+    <div class="mx-auto w-full max-w-3xl px-6 py-10">
+      <!-- Шапка -->
+      <header class="mb-8 flex items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">JP Mnemonic</h1>
+          <p class="mt-1 text-[13px] text-ink-400">
+            Контекстный разбор японской грамматики по выделению текста на любой странице.
+          </p>
+        </div>
+        <span
+          id="save-status"
+          class="mt-1 shrink-0 rounded-full border border-ink-700 px-3 py-1 text-[12px] text-ink-400 transition"
+          >Настройки сохраняются автоматически</span
+        >
+      </header>
+
+      <main class="flex flex-col gap-5">
+        <!-- Провайдер -->
+        <section class="card">
+          <h2 class="card-title">Провайдер и модель</h2>
+          <p class="card-subtitle">
+            Ключ хранится локально в <span class="badge">chrome.storage.local</span> и уходит только на выбранный вами
+            эндпоинт. Настройки каждого провайдера сохраняются отдельно.
+          </p>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="provider">Провайдер</label>
+              <select id="provider" class="input"></select>
+            </div>
+
+            <div>
+              <label class="label" for="model">Модель</label>
+              <input id="model" class="input" list="model-suggestions" autocomplete="off" spellcheck="false" />
+              <datalist id="model-suggestions"></datalist>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label class="label" for="fallback-model">Запасная модель при лимите</label>
+            <input id="fallback-model" class="input" list="model-suggestions" autocomplete="off" spellcheck="false" placeholder="оставьте пустым, чтобы не переключаться" />
+            <p class="hint">
+              Если основная модель ответила 429, запрос автоматически уходит сюда. Квота считается для каждой модели
+              отдельно, поэтому запасная обычно ещё доступна. В тултипе это видно подписью «запасная модель».
+            </p>
+          </div>
+
+          <div id="api-key-field" class="mt-4">
+            <label class="label" for="api-key">API-ключ</label>
+            <div class="flex gap-2">
+              <input
+                id="api-key"
+                class="input font-mono text-[13px]"
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Вставьте ключ"
+              />
+              <button id="toggle-key" class="btn shrink-0" type="button">Показать</button>
+            </div>
+            <p id="provider-hint" class="hint"></p>
+          </div>
+
+          <div class="mt-4">
+            <label class="label" for="base-url">Базовый URL</label>
+            <input id="base-url" class="input font-mono text-[13px]" autocomplete="off" spellcheck="false" />
+            <p class="hint">Меняйте, только если используете прокси или совместимый сервис (OpenRouter, LM Studio, vLLM).</p>
+          </div>
+
+          <div id="gemini-options" class="mt-4 hidden">
+            <label class="switch-row" for="gemini-thinking">
+              <input id="gemini-thinking" class="checkbox" type="checkbox" />
+              <span>
+                <span class="text-[14px]">Отключить «мышление» модели (thinkingBudget: 0)</span>
+                <span class="mt-0.5 block text-[12px] text-ink-400">
+                  Ответ начинает печататься заметно раньше, а лимит токенов не тратится на скрытые рассуждения.
+                  Для pro-моделей параметр не применяется; если модель его не примет, запрос автоматически
+                  повторится без него.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-ink-700/60 pt-4">
+            <button id="test-btn" class="btn-primary" type="button">Проверить соединение</button>
+            <span id="test-status" class="text-[13px] text-ink-400"></span>
+          </div>
+          <div
+            id="test-output"
+            class="jpm-md mt-3 hidden max-h-64 overflow-y-auto rounded-xl border border-ink-700 bg-ink-950/60 p-4 text-[13px] leading-relaxed"
+          ></div>
+        </section>
+
+        <!-- Системный промпт -->
+        <section class="card">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="card-title">Системный промпт</h2>
+              <p class="card-subtitle">Определяет формат разбора. Выделенный фрагмент и предложение подставляются отдельно.</p>
+            </div>
+            <button id="reset-prompt" class="btn-ghost shrink-0" type="button">Вернуть стандартный</button>
+          </div>
+          <textarea id="system-prompt" class="textarea" spellcheck="false"></textarea>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="temperature">
+                Температура <span id="temperature-value" class="badge ml-1">0.3</span>
+              </label>
+              <input id="temperature" class="range" type="range" min="0" max="1.5" step="0.05" />
+              <p class="hint">Ниже — стабильнее и точнее для грамматики.</p>
+            </div>
+            <div>
+              <label class="label" for="max-tokens">Максимум токенов ответа</label>
+              <input id="max-tokens" class="input" type="number" min="64" max="8192" step="32" />
+              <p class="hint">800 хватает на разбор из трёх пунктов.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Профиль ученика -->
+        <section class="card">
+          <h2 class="card-title">Профиль ученика</h2>
+          <p class="card-subtitle">
+            Подмешивается к системному промпту отдельным блоком. Модель перестаёт объяснять то, что вы и так знаете,
+            и разворачивает то, что для вас ново.
+          </p>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="level">Уровень</label>
+              <select id="level" class="input"></select>
+              <p id="level-hint" class="hint"></p>
+            </div>
+            <div>
+              <label class="label" for="about">Что стоит знать о вас</label>
+              <textarea
+                id="about"
+                class="input min-h-[96px] resize-y text-[13px] leading-relaxed"
+                placeholder="Например: знаю каны и базовую грамматику, путаюсь в переходности глаголов, ромадзи не нужен."
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Anki -->
+        <section class="card">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="card-title">Anki</h2>
+              <p class="card-subtitle">
+                Запрос уходит из фонового процесса расширения, поэтому CORS-настройки AnkiConnect менять обычно не нужно.
+              </p>
+            </div>
+            <button id="anki-check" class="btn shrink-0" type="button">Проверить</button>
+          </div>
+
+          <label class="switch-row" for="anki-enabled">
+            <input id="anki-enabled" class="checkbox" type="checkbox" />
+            <span>
+              <span class="text-[14px]">Показывать кнопку Anki в тултипе</span>
+              <span class="mt-0.5 block text-[12px] text-ink-400">
+                Кнопка появляется, только если AnkiConnect отвечает — при закрытом Anki её просто нет.
+              </span>
+            </span>
+          </label>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="anki-url">Адрес AnkiConnect</label>
+              <input id="anki-url" class="input font-mono text-[13px]" placeholder="http://127.0.0.1:8765" />
+            </div>
+            <div>
+              <label class="label" for="anki-tags">Теги новых карточек</label>
+              <input id="anki-tags" class="input" placeholder="jp-mnemonic" />
+            </div>
+            <div>
+              <label class="label" for="anki-deck">Колода по умолчанию</label>
+              <select id="anki-deck" class="input"><option value="">— проверьте соединение —</option></select>
+            </div>
+            <div>
+              <label class="label" for="anki-model">Тип заметки по умолчанию</label>
+              <select id="anki-model" class="input"><option value="">— проверьте соединение —</option></select>
+            </div>
+          </div>
+
+          <label class="switch-row mt-3" for="anki-audio">
+            <input id="anki-audio" class="checkbox" type="checkbox" />
+            <span>
+              <span class="text-[14px]">Подставлять озвучку слова</span>
+              <span class="mt-0.5 block text-[12px] text-ink-400">
+                Готовая запись носителя из того же публичного словаря произношений, которым пользуется Yomitan.
+                Если записи для слова нет, поле остаётся пустым. Аудио предложения не трогается — оно за asbplayer.
+              </span>
+            </span>
+          </label>
+
+          <label class="switch-row mt-3" for="anki-keep">
+            <input id="anki-keep" class="checkbox" type="checkbox" />
+            <span>
+              <span class="text-[14px]">При дополнении не трогать заполненные поля</span>
+              <span class="mt-0.5 block text-[12px] text-ink-400">
+                Чтения, питч и частотность от Yomitan точнее того, что предложит модель, — их лучше не перезаписывать.
+              </span>
+            </span>
+          </label>
+
+          <p id="anki-status" class="hint mt-3"></p>
+          <div id="anki-fields" class="mt-3 hidden rounded-xl border border-ink-700 bg-ink-950/60 p-4 text-[12px] leading-relaxed"></div>
+        </section>
+
+        <!-- Поведение -->
+        <section class="card">
+          <h2 class="card-title">Поведение</h2>
+          <p class="card-subtitle">Когда и на что реагирует расширение.</p>
+
+          <div class="flex flex-col gap-1">
+            <label class="switch-row" for="trigger-on-selection">
+              <input id="trigger-on-selection" class="checkbox" type="checkbox" />
+              <span>
+                <span class="text-[14px]">Показывать разбор сразу после выделения мышью</span>
+                <span class="mt-0.5 block text-[12px] text-ink-400">
+                  Если выключить, тултип будет открываться только по хоткею или через контекстное меню.
+                </span>
+              </span>
+            </label>
+
+            <label class="switch-row" for="japanese-only">
+              <input id="japanese-only" class="checkbox" type="checkbox" />
+              <span>
+                <span class="text-[14px]">Реагировать только на японский текст</span>
+                <span class="mt-0.5 block text-[12px] text-ink-400">
+                  Выделение без кандзи и каны игнорируется — расширение не мешает обычному чтению.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="context-mode">Что отправлять как контекст</label>
+              <select id="context-mode" class="input">
+                <option value="sentence">Предложение вокруг выделения</option>
+                <option value="block">Весь блок / строку субтитра</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="hotkey">Хоткей внутри страницы</label>
+              <input id="hotkey" class="input font-mono text-[13px]" placeholder="Alt+Q" autocomplete="off" />
+              <p class="hint">Формат: <span class="badge">Alt+Q</span>, <span class="badge">Ctrl+Shift+J</span>. Работает при любой раскладке.</p>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-xl border border-ink-700/60 bg-ink-850/50 p-4">
+            <p class="text-[13px] text-ink-300">
+              Глобальная команда браузера настраивается отдельно, на странице горячих клавиш Chrome.
+            </p>
+            <button id="open-shortcuts" class="btn mt-3" type="button">Открыть chrome://extensions/shortcuts</button>
+          </div>
+        </section>
+
+        <!-- Внешний вид -->
+        <section class="card">
+          <h2 class="card-title">Внешний вид тултипа</h2>
+          <p class="card-subtitle">Тултип живёт в Shadow DOM, поэтому стили сайта на него не влияют.</p>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="theme">Тема</label>
+              <select id="theme" class="input">
+                <option value="dark">Тёмная</option>
+                <option value="light">Светлая</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="font-size">
+                Размер шрифта <span id="font-size-value" class="badge ml-1">14px</span>
+              </label>
+              <input id="font-size" class="range" type="range" min="11" max="22" step="1" />
+            </div>
+          </div>
+        </section>
+
+        <footer class="flex items-center justify-between gap-4 pb-6 pt-1">
+          <p class="text-[12px] text-ink-400">
+            Выделите японский текст на странице или наведите курсор на субтитр и нажмите хоткей.
+          </p>
+          <button id="reset-all" class="btn-ghost" type="button">Сбросить все настройки</button>
+        </footer>
+      </main>
+    </div>
+
+    <script type="module" src="/src/options/options.ts"></script>
+  </body>
+</html>

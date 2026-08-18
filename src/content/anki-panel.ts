@@ -1,0 +1,501 @@
+import { mapFields } from '../shared/anki-fields';
+import { truncate } from '../shared/japanese';
+import type { AnkiResponse, CardFields, CardToken, Settings } from '../types';
+import { captureVideoFrame, type FrameCapture } from './capture';
+
+/** Откуда взялось значение поля — подпись справа от него. */
+const SOURCE_LABEL: Partial<Record<keyof CardFields, string>> = {
+  term: 'модель',
+  reading: 'модель',
+  furigana: 'собрано',
+  surface: 'страница',
+  surfaceReading: 'модель',
+  meaning: 'модель',
+  sentence: 'страница',
+  sentenceTranslation: 'модель',
+  notes: 'модель',
+  conjugation: 'модель',
+  url: 'страница',
+  clozePrefix: 'страница',
+  clozeSuffix: 'страница',
+  picture: 'кадр',
+};
+
+async function ankiCall<T>(request: unknown): Promise<AnkiResponse<T>> {
+  try {
+    return (await chrome.runtime.sendMessage(request)) as AnkiResponse<T>;
+  } catch {
+    return { ok: false, message: 'Расширение перезагружено — обновите страницу.' };
+  }
+}
+
+export interface AnkiPanelHost {
+  /** Запросить поля карточки; selection задаёт другое целевое слово из предложения. */
+  requestCard: (selection?: string) => void;
+}
+
+/** Слово предложения вместе с его позицией — нужна для объединения соседних слов. */
+interface TokenSpan extends CardToken {
+  start: number;
+  end: number;
+}
+
+export class AnkiPanel {
+  private readonly root: HTMLDivElement;
+  private readonly host: AnkiPanelHost;
+  private settings: Settings;
+
+  private deckSelect: HTMLSelectElement | null = null;
+  private modelSelect: HTMLSelectElement | null = null;
+  private tokensEl: HTMLDivElement | null = null;
+  private tableEl: HTMLDivElement | null = null;
+  private statusEl: HTMLDivElement | null = null;
+  private shotEl: HTMLDivElement | null = null;
+
+  private fieldNames: string[] = [];
+  private card: CardFields | null = null;
+  /** Список слов строится один раз: перегенерация не должна перетасовывать чипы. */
+  private tokens: TokenSpan[] = [];
+  private anchor = -1;
+  private focus = -1;
+  private activeToken = '';
+  /** Уже собранные карточки: возврат к слову не тратит запрос. */
+  private readonly cards = new Map<string, CardFields>();
+  private values = new Map<string, string>();
+  private frame: FrameCapture | null = null;
+  private attachFrame = true;
+  private busy = false;
+
+  constructor(settings: Settings, host: AnkiPanelHost) {
+    this.settings = settings;
+    this.host = host;
+    this.root = document.createElement('div');
+    this.root.className = 'jpm-anki';
+    this.render();
+    this.grabFrame();
+    void this.loadMeta();
+  }
+
+  get element(): HTMLDivElement {
+    return this.root;
+  }
+
+  setCard(card: CardFields): void {
+    this.card = card;
+    this.cards.set(card.surface, card);
+
+    // Список слов фиксируем по первому ответу: иначе при каждой перегенерации
+    // подписи менялись бы и чипы прыгали бы по строкам.
+    if (this.tokens.length === 0 && card.tokens.length > 0) {
+      this.tokens = withPositions(card.tokens, card.sentencePlain);
+      const inside = this.tokens
+        .filter((token) => card.surface.includes(token.surface))
+        .sort((a, b) => b.surface.length - a.surface.length)[0];
+      const index = inside ? this.tokens.indexOf(inside) : -1;
+      this.anchor = index;
+      this.focus = index;
+    }
+
+    this.activeToken = card.surface;
+    this.renderTokens();
+    this.applyCard();
+    this.setStatus('Проверьте значения и добавьте карточку.', 'idle');
+  }
+
+  setError(message: string): void {
+    this.setStatus(message, 'error');
+  }
+
+  /* ------------------------------- разметка ------------------------------ */
+
+  private render(): void {
+    this.root.innerHTML = `
+      <div class="jpm-anki-selects">
+        <label>Колода<select class="jpm-anki-select" data-role="deck"><option>загрузка…</option></select></label>
+        <label>Тип заметки<select class="jpm-anki-select" data-role="model"><option>загрузка…</option></select></label>
+      </div>
+      <div class="jpm-anki-tokens" data-role="tokens" hidden></div>
+      <div class="jpm-anki-shot" data-role="shot" hidden></div>
+      <div class="jpm-anki-table" data-role="table"></div>
+      <div class="jpm-anki-status" data-role="status">Готовим поля…</div>
+      <div class="jpm-anki-actions">
+        <button class="jpm-chip" data-anki="regen">Пересобрать</button>
+        <button class="jpm-chip" data-anki="update">Дополнить последнюю</button>
+        <button class="jpm-anki-primary" data-anki="add">Создать карточку</button>
+      </div>
+    `;
+
+    this.deckSelect = this.root.querySelector('[data-role="deck"]');
+    this.modelSelect = this.root.querySelector('[data-role="model"]');
+    this.tokensEl = this.root.querySelector('[data-role="tokens"]');
+    this.tableEl = this.root.querySelector('[data-role="table"]');
+    this.statusEl = this.root.querySelector('[data-role="status"]');
+    this.shotEl = this.root.querySelector('[data-role="shot"]');
+
+    this.modelSelect?.addEventListener('change', () => {
+      this.settings.anki.model = this.modelSelect?.value ?? '';
+      void this.loadFields();
+    });
+    this.deckSelect?.addEventListener('change', () => {
+      this.settings.anki.deck = this.deckSelect?.value ?? '';
+    });
+
+    this.root.addEventListener('click', this.onClick);
+  }
+
+  private onClick = (event: MouseEvent): void => {
+    const target = event.target as HTMLElement | null;
+    if (!target || this.busy) return;
+
+    const token = target.closest<HTMLElement>('[data-index]');
+    if (token) {
+      // Ctrl, а не Shift: Shift+клик перехватывает Yomitan для своего поиска.
+      this.pickToken(Number(token.dataset['index']), event.ctrlKey || event.metaKey);
+      return;
+    }
+
+    if (target.closest('[data-shot-toggle]')) {
+      this.attachFrame = !this.attachFrame;
+      this.renderFrame();
+      return;
+    }
+    if (target.closest('[data-shot-retake]')) {
+      this.grabFrame();
+      return;
+    }
+
+    const button = target.closest<HTMLButtonElement>('[data-anki]');
+    if (!button) return;
+
+    const action = button.dataset['anki'];
+    if (action === 'regen') {
+      this.card = null;
+      this.applyCard();
+      this.setStatus('Пересобираем поля…', 'idle');
+      this.host.requestCard(this.activeToken || undefined);
+      return;
+    }
+    void this.submit(action === 'update' ? 'anki:update' : 'anki:add');
+  };
+
+  /* --------------------------- слова предложения ------------------------- */
+
+  /**
+   * Обычный клик выбирает одно слово, Ctrl+клик тянет выделение до соседних —
+   * так собирается целая фраза, и карточка делается на неё целиком.
+   */
+  private pickToken(index: number, extend: boolean): void {
+    if (!Number.isInteger(index) || !this.tokens[index]) return;
+
+    if (extend && this.anchor >= 0) this.focus = index;
+    else {
+      this.anchor = index;
+      this.focus = index;
+    }
+
+    const surface = this.selectedSurface();
+    if (!surface) return;
+    this.renderTokens();
+
+    const cached = this.cards.get(surface);
+    if (cached) {
+      // Уже собирали это слово в текущей сессии — второй раз модель не дёргаем.
+      this.card = cached;
+      this.activeToken = surface;
+      this.applyCard();
+      this.setStatus('Из ранее собранных — запрос не потрачен.', 'ok');
+      return;
+    }
+
+    this.card = null;
+    this.activeToken = surface;
+    this.applyCard();
+    this.setStatus(`Готовим карточку для 「${truncate(surface, 30)}」…`, 'idle');
+    this.host.requestCard(surface);
+  }
+
+  /** Текст от первого выбранного слова до последнего — вместе с тем, что между ними. */
+  private selectedSurface(): string {
+    const from = Math.min(this.anchor, this.focus);
+    const to = Math.max(this.anchor, this.focus);
+    const first = this.tokens[from];
+    const last = this.tokens[to];
+    if (!first || !last) return '';
+    const sentence = this.card?.sentencePlain ?? this.cards.values().next().value?.sentencePlain ?? '';
+    return sentence ? sentence.slice(first.start, last.end) : first.surface;
+  }
+
+  private renderTokens(): void {
+    if (!this.tokensEl) return;
+    if (this.tokens.length === 0) {
+      this.tokensEl.hidden = true;
+      return;
+    }
+
+    const from = Math.min(this.anchor, this.focus);
+    const to = Math.max(this.anchor, this.focus);
+
+    this.tokensEl.hidden = false;
+    this.tokensEl.replaceChildren(
+      ...this.tokens.map((token, index) => {
+        const chip = document.createElement('button');
+        const selected = this.anchor >= 0 && index >= from && index <= to;
+        chip.className = selected ? 'jpm-token jpm-token-active' : 'jpm-token';
+        chip.dataset['index'] = String(index);
+        chip.title = `${token.meaning}\nCtrl+клик — расширить выбор до этого слова`;
+        chip.innerHTML = `<span class="jpm-jp">${escapeHtml(token.surface)}</span><span class="jpm-token-gloss">${escapeHtml(truncate(token.meaning, 18))}</span>`;
+        return chip;
+      }),
+    );
+  }
+
+  /* -------------------------------- кадр --------------------------------- */
+
+  private grabFrame(): void {
+    const result = captureVideoFrame();
+    this.frame = result.ok ? result.frame : null;
+    this.renderFrame(result.ok ? undefined : result.reason);
+  }
+
+  private renderFrame(reason?: string): void {
+    if (!this.shotEl) return;
+
+    if (!this.frame) {
+      // Нет видео — на обычной странице это норма, блок просто не показываем.
+      this.shotEl.hidden = !reason || reason.includes('не нашлось');
+      this.shotEl.innerHTML = reason ? `<span class="jpm-anki-shot-note">${escapeHtml(reason)}</span>` : '';
+      return;
+    }
+
+    this.shotEl.hidden = false;
+    this.shotEl.innerHTML = `
+      <img class="jpm-anki-shot-img" src="${this.frame.dataUrl}" alt="кадр видео" />
+      <div class="jpm-anki-shot-side">
+        <label class="jpm-anki-shot-toggle" data-shot-toggle>
+          <input type="checkbox" ${this.attachFrame ? 'checked' : ''} />
+          <span>Прикрепить кадр</span>
+        </label>
+        <span class="jpm-anki-shot-note">${this.frame.width}×${this.frame.height}, без всплывающих окон</span>
+        <button class="jpm-chip" data-shot-retake>Снять заново</button>
+      </div>`;
+  }
+
+  /* -------------------------------- поля --------------------------------- */
+
+  private async loadMeta(): Promise<void> {
+    const response = await ankiCall<{ decks: string[]; models: string[] }>({ type: 'anki:meta' });
+    if (!response.ok) {
+      this.setStatus(response.hint ? `${response.message} ${response.hint}` : response.message, 'error');
+      return;
+    }
+
+    fillSelect(this.deckSelect, response.data.decks, this.settings.anki.deck);
+    fillSelect(this.modelSelect, response.data.models, this.settings.anki.model);
+    this.settings.anki.deck = this.deckSelect?.value ?? '';
+    this.settings.anki.model = this.modelSelect?.value ?? '';
+    await this.loadFields();
+  }
+
+  private async loadFields(): Promise<void> {
+    const model = this.settings.anki.model;
+    if (!model) return;
+
+    const response = await ankiCall<{ fields: string[] }>({ type: 'anki:fields', model });
+    if (!response.ok) {
+      this.setStatus(response.message, 'error');
+      return;
+    }
+    this.fieldNames = response.data.fields;
+    this.applyCard();
+  }
+
+  /** Порядок строк — как поля идут в самом типе заметки, а не как удобно коду. */
+  private applyCard(): void {
+    if (!this.tableEl) return;
+    this.tableEl.replaceChildren();
+    this.values.clear();
+
+    const mapping = mapFields(this.fieldNames);
+    if (mapping.size === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'jpm-anki-row';
+      empty.textContent = 'Ни одно поле этого типа заметки не распознано — выберите другой тип.';
+      this.tableEl.append(empty);
+      return;
+    }
+
+    for (const fieldName of this.fieldNames) {
+      const key = mapping.get(fieldName);
+      if (!key) continue;
+
+      const value = this.card && key !== 'picture' && key !== 'wordAudio' ? this.card[key] : '';
+      this.values.set(fieldName, value);
+
+      const line = document.createElement('div');
+      line.className = 'jpm-anki-row';
+
+      const name = document.createElement('div');
+      name.className = 'jpm-anki-name';
+      name.textContent = fieldName;
+
+      const source = document.createElement('div');
+      source.className = 'jpm-anki-source';
+      source.textContent = SOURCE_LABEL[key] ?? '';
+
+      if (key === 'picture') {
+        const note = document.createElement('div');
+        note.className = 'jpm-anki-value jpm-anki-muted';
+        note.textContent = this.frame ? 'кадр видео (см. выше)' : 'нет кадра';
+        line.append(name, note, source);
+      } else if (key === 'wordAudio') {
+        const note = document.createElement('div');
+        note.className = 'jpm-anki-value jpm-anki-muted';
+        const audio = this.card?.wordAudioData;
+        if (audio) {
+          note.textContent = 'озвучка найдена · ';
+          const play = document.createElement('button');
+          play.className = 'jpm-anki-link';
+          play.textContent = 'прослушать';
+          play.addEventListener('click', () => void new Audio(audio).play().catch(() => undefined));
+          note.append(play);
+        } else {
+          note.textContent = this.card ? 'записи для слова нет' : '…';
+        }
+        line.append(name, note, source);
+      } else {
+        const input = document.createElement('textarea');
+        input.className = 'jpm-anki-value';
+        input.rows = 1;
+        input.value = value;
+        input.placeholder = this.card ? '—' : '…';
+        input.addEventListener('input', () => {
+          this.values.set(fieldName, input.value);
+          grow(input);
+        });
+        line.append(name, input, source);
+        requestAnimationFrame(() => grow(input));
+      }
+
+      this.tableEl.append(line);
+    }
+  }
+
+  /* ------------------------------ отправка ------------------------------- */
+
+  private async submit(action: 'anki:add' | 'anki:update'): Promise<void> {
+    if (!this.settings.anki.deck || !this.settings.anki.model) {
+      this.setStatus('Не выбрана колода или тип заметки.', 'error');
+      return;
+    }
+
+    const fields: Record<string, string> = {};
+    for (const [name, value] of this.values) {
+      if (value.trim()) fields[name] = value;
+    }
+
+    this.busy = true;
+    this.setStatus(action === 'anki:add' ? 'Создаём карточку…' : 'Дополняем последнюю заметку…', 'idle');
+
+    const mapping = [...mapFields(this.fieldNames)];
+
+    // Медиа сначала кладём в медиатеку Anki, потом ссылаемся на них из полей.
+    if (this.frame && this.attachFrame) {
+      const pictureField = mapping.find(([, key]) => key === 'picture')?.[0];
+      if (pictureField) {
+        const media = await ankiCall<{ filename: string }>({
+          type: 'anki:media',
+          filename: `jpm_${Date.now()}.jpg`,
+          dataUrl: this.frame.dataUrl,
+        });
+        if (media.ok) fields[pictureField] = `<img src="${media.data.filename}">`;
+        else this.setStatus(`Кадр не сохранился: ${media.message}`, 'error');
+      }
+    }
+
+    if (this.card?.wordAudioData) {
+      const audioField = mapping.find(([, key]) => key === 'wordAudio')?.[0];
+      if (audioField) {
+        const media = await ankiCall<{ filename: string }>({
+          type: 'anki:media',
+          filename: `jpm_${this.card.term.replace(/[^\p{L}\p{N}]/gu, '') || 'word'}_${Date.now()}.mp3`,
+          dataUrl: this.card.wordAudioData,
+        });
+        if (media.ok) fields[audioField] = `[sound:${media.data.filename}]`;
+      }
+    }
+
+    if (Object.keys(fields).length === 0) {
+      this.busy = false;
+      this.setStatus('Все поля пустые — добавлять нечего.', 'error');
+      return;
+    }
+
+    const response = await ankiCall<{ noteId: number; created: boolean; written?: string[] }>({
+      type: action,
+      note: { deck: this.settings.anki.deck, model: this.settings.anki.model, fields, tags: [] },
+    });
+    this.busy = false;
+
+    if (!response.ok) {
+      this.setStatus(response.hint ? `${response.message} ${response.hint}` : response.message, 'error');
+      return;
+    }
+
+    const { noteId, created, written } = response.data;
+    this.setStatus(
+      created ? `Карточка создана · #${noteId}` : `Дополнено полей: ${written?.length ?? 0} · #${noteId}`,
+      'ok',
+    );
+
+    const open = document.createElement('button');
+    open.className = 'jpm-anki-link';
+    open.textContent = 'Открыть в Anki';
+    open.addEventListener('click', () => void ankiCall({ type: 'anki:browse', noteId }));
+    this.statusEl?.append(' ', open);
+  }
+
+  private setStatus(text: string, tone: 'idle' | 'ok' | 'error'): void {
+    if (!this.statusEl) return;
+    this.statusEl.textContent = text;
+    this.statusEl.dataset['tone'] = tone;
+  }
+}
+
+function grow(input: HTMLTextAreaElement): void {
+  input.style.height = 'auto';
+  input.style.height = `${Math.min(input.scrollHeight, 90)}px`;
+}
+
+function fillSelect(select: HTMLSelectElement | null, values: string[], preferred: string): void {
+  if (!select) return;
+  select.replaceChildren(
+    ...values.map((value) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = value;
+      return option;
+    }),
+  );
+  if (preferred && values.includes(preferred)) select.value = preferred;
+}
+
+/** Проставляет словам позиции в предложении, идя слева направо. */
+function withPositions(tokens: CardToken[], sentence: string): TokenSpan[] {
+  const spans: TokenSpan[] = [];
+  let cursor = 0;
+  for (const token of tokens) {
+    const at = sentence.indexOf(token.surface, cursor);
+    if (at < 0) continue;
+    spans.push({ ...token, start: at, end: at + token.surface.length });
+    cursor = at + token.surface.length;
+  }
+  return spans;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}

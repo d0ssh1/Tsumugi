@@ -1,0 +1,310 @@
+import { appendHistory } from '../shared/history';
+import { CONTEXT_MENU_ID, EXPLAIN_COMMAND, PORT_NAME } from '../shared/messages';
+import { buildUserPrompt } from '../shared/prompt';
+import {
+  DEFAULT_SETTINGS,
+  PROVIDER_IDS,
+  composeSystemPrompt,
+  loadSettings,
+  normalizeSettings,
+  saveSettings,
+} from '../shared/settings';
+import type {
+  AnkiRequest,
+  AnkiResponse,
+  ClientMessage,
+  ExplainRequest,
+  ProviderId,
+  ServerMessage,
+  TriggerMessage,
+} from '../types';
+import {
+  ankiAddNote,
+  ankiBrowse,
+  ankiFields,
+  ankiMeta,
+  ankiStoreMedia,
+  ankiUpdateLatest,
+  ankiVersion,
+} from './anki';
+import { cacheKey, readCache, writeCache } from './cache';
+import { generateCard } from './card';
+import { describeError, getProviderStream, isRetryable } from './providers';
+
+/* ------------------------------------------------------------------ */
+/* Установка: значения по умолчанию + контекстное меню                 */
+/* ------------------------------------------------------------------ */
+
+/** Ключ можно один раз положить в .env.local (VITE_DEFAULT_API_KEY) — он попадёт в storage при установке. */
+const SEED_API_KEY = (import.meta.env['VITE_DEFAULT_API_KEY'] as string | undefined) ?? '';
+const SEED_PROVIDER = (import.meta.env['VITE_DEFAULT_PROVIDER'] as string | undefined) ?? '';
+
+async function bootstrapSettings(): Promise<void> {
+  const stored = await chrome.storage.local.get('settings');
+  const settings = normalizeSettings(stored['settings']);
+
+  if (SEED_PROVIDER && PROVIDER_IDS.includes(SEED_PROVIDER as ProviderId)) {
+    settings.provider = SEED_PROVIDER as ProviderId;
+  }
+  const target = settings.providers[settings.provider];
+  if (SEED_API_KEY && !target.apiKey) {
+    target.apiKey = SEED_API_KEY;
+  }
+
+  await saveSettings(settings);
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  void bootstrapSettings();
+
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: CONTEXT_MENU_ID,
+      title: 'Разобрать грамматику: «%s»',
+      contexts: ['selection'],
+    });
+  });
+});
+
+chrome.action.onClicked.addListener(() => {
+  void chrome.runtime.openOptionsPage();
+});
+
+/* ------------------------------------------------------------------ */
+/* Разовые запросы: настройки и Anki                                   */
+/* ------------------------------------------------------------------ */
+
+chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+  const type = (message as { type?: string })?.type;
+
+  if (type === 'jpm-open-options') {
+    void chrome.runtime.openOptionsPage();
+    return false;
+  }
+
+  if (typeof type === 'string' && type.startsWith('anki:')) {
+    void handleAnki(message as AnkiRequest).then(sendResponse);
+    return true; // ответ придёт асинхронно
+  }
+
+  return false;
+});
+
+async function handleAnki(request: AnkiRequest): Promise<AnkiResponse> {
+  const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);
+  const { url, tags, keepFilledFields } = settings.anki;
+
+  try {
+    switch (request.type) {
+      case 'anki:status':
+        return { ok: true, data: { version: await ankiVersion(url) } };
+      case 'anki:meta':
+        return { ok: true, data: await ankiMeta(url) };
+      case 'anki:fields':
+        return { ok: true, data: { fields: await ankiFields(url, request.model) } };
+      case 'anki:add': {
+        const noteId = await ankiAddNote(url, { ...request.note, tags: parseTags(tags) });
+        return { ok: true, data: { noteId, created: true } };
+      }
+      case 'anki:update': {
+        const result = await ankiUpdateLatest(url, { ...request.note, tags: parseTags(tags) }, keepFilledFields);
+        return { ok: true, data: { ...result, created: false } };
+      }
+      case 'anki:browse':
+        await ankiBrowse(url, request.noteId);
+        return { ok: true, data: null };
+      case 'anki:media': {
+        const base64 = request.dataUrl.slice(request.dataUrl.indexOf(',') + 1);
+        const stored = await ankiStoreMedia(url, request.filename, base64);
+        return { ok: true, data: { filename: stored } };
+      }
+    }
+  } catch (error) {
+    const { message, hint } = describeError(error, settings.provider);
+    return hint ? { ok: false, message, hint } : { ok: false, message };
+  }
+}
+
+function parseTags(raw: string): string[] {
+  return raw
+    .split(/[\s,]+/)
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+}
+
+/* ------------------------------------------------------------------ */
+/* Триггеры: хоткей и контекстное меню -> content script               */
+/* ------------------------------------------------------------------ */
+
+function notifyTab(tabId: number, message: TriggerMessage, frameId?: number): void {
+  const options = typeof frameId === 'number' ? { frameId } : undefined;
+  chrome.tabs.sendMessage(tabId, message, options ?? {}).catch(() => {
+    // Вкладка без content script (chrome://, интернет-магазин расширений, PDF) — молча игнорируем.
+  });
+}
+
+chrome.commands.onCommand.addListener((command) => {
+  if (command !== EXPLAIN_COMMAND) return;
+  chrome.tabs.query({ active: true, lastFocusedWindow: true }, ([tab]) => {
+    if (tab?.id !== undefined) notifyTab(tab.id, { type: 'jpm-trigger' });
+  });
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId !== CONTEXT_MENU_ID || tab?.id === undefined) return;
+  notifyTab(tab.id, { type: 'jpm-trigger', selectionText: info.selectionText }, info.frameId);
+});
+
+/* ------------------------------------------------------------------ */
+/* Стриминг ответа модели через chrome.runtime.Port                    */
+/* ------------------------------------------------------------------ */
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== PORT_NAME) return;
+
+  let controller: AbortController | null = null;
+  let alive = true;
+
+  const post = (message: ServerMessage): void => {
+    if (!alive) return;
+    try {
+      port.postMessage(message);
+    } catch {
+      // Порт уже закрыт (вкладка/тултип исчезли) — прекращаем работу.
+      alive = false;
+      controller?.abort();
+    }
+  };
+
+  port.onDisconnect.addListener(() => {
+    alive = false;
+    controller?.abort();
+  });
+
+  port.onMessage.addListener((raw) => {
+    const message = raw as ClientMessage;
+
+    if (message.type === 'abort') {
+      controller?.abort();
+      return;
+    }
+    if (message.type !== 'explain' && message.type !== 'card') return;
+
+    // Новый запрос по тому же порту отменяет предыдущий (кнопка «Повторить»).
+    controller?.abort();
+    const current = new AbortController();
+    controller = current;
+
+    if (message.type === 'card') void runCard(message.request, current, post);
+    else void run(message.request, current, post);
+  });
+});
+
+async function runCard(
+  request: ExplainRequest,
+  controller: AbortController,
+  post: (message: ServerMessage) => void,
+): Promise<void> {
+  const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);
+  try {
+    const fields = await generateCard(request, settings, controller.signal);
+    if (!controller.signal.aborted) post({ type: 'card', fields });
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    const { message, hint } = describeError(error, settings.provider);
+    post(hint ? { type: 'error', message, hint } : { type: 'error', message });
+  }
+}
+
+async function run(
+  request: ExplainRequest,
+  controller: AbortController,
+  post: (message: ServerMessage) => void,
+): Promise<void> {
+  const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);
+  const providerId = settings.provider;
+  const config = settings.providers[providerId];
+  const systemPrompt = composeSystemPrompt(settings);
+  const isFollowUp = (request.turns?.length ?? 0) > 0;
+
+  // Кэшируем только первый разбор: уточняющие вопросы уникальны, кэшировать их незачем.
+  const key = isFollowUp ? '' : cacheKey(request, settings, systemPrompt);
+  if (key && !request.noCache) {
+    const cached = await readCache(key);
+    if (cached) {
+      post({ type: 'meta', provider: providerId, model: cached.model, cached: true });
+      post({ type: 'delta', text: cached.text });
+      post({ type: 'done' });
+      // Поднимаем запись наверх истории: фрагмент только что смотрели.
+      void appendHistory({
+        selection: request.selection,
+        context: request.context,
+        answer: cached.text,
+        model: cached.model,
+        provider: providerId,
+        pageTitle: request.pageTitle,
+        url: request.url,
+      });
+      return;
+    }
+  }
+
+  post({ type: 'meta', provider: providerId, model: config.model });
+
+  const messages = [{ role: 'user' as const, content: buildUserPrompt(request) }, ...(request.turns ?? [])];
+  let answer = '';
+  let usedModel = config.model;
+
+  const stream = (model: string): Promise<void> =>
+    getProviderStream(providerId)({
+      settings,
+      config: { ...config, model },
+      // Профиль ученика и правила оформления подмешиваются к пользовательскому промпту.
+      systemPrompt,
+      messages,
+      signal: controller.signal,
+      onDelta: (text) => {
+        answer += text;
+        post({ type: 'delta', text });
+      },
+    });
+
+  try {
+    try {
+      await stream(config.model);
+    } catch (error) {
+      // Лимит модели исчерпан — квота считается для каждой модели отдельно,
+      // поэтому запасная обычно ещё жива. Переключаемся, только если ничего не успели напечатать.
+      const canFallback =
+        isRetryable(error) &&
+        answer.length === 0 &&
+        Boolean(config.fallbackModel) &&
+        config.fallbackModel !== config.model &&
+        !controller.signal.aborted;
+      if (!canFallback) throw error;
+
+      usedModel = config.fallbackModel;
+      post({ type: 'meta', provider: providerId, model: usedModel, fallback: true });
+      await stream(usedModel);
+    }
+
+    if (controller.signal.aborted) return;
+    post({ type: 'done' });
+    if (key && answer.trim()) {
+      void writeCache({ key, text: answer, model: usedModel, provider: providerId });
+      void appendHistory({
+        selection: request.selection,
+        context: request.context,
+        answer,
+        model: usedModel,
+        provider: providerId,
+        pageTitle: request.pageTitle,
+        url: request.url,
+      });
+    }
+  } catch (error) {
+    if (controller.signal.aborted) return; // отмена — не ошибка
+    const { message, hint } = describeError(error, providerId);
+    post(hint ? { type: 'error', message, hint } : { type: 'error', message });
+  }
+}

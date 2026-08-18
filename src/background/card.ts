@@ -1,0 +1,112 @@
+import { buildFurigana } from '../shared/furigana';
+import { collapseWhitespace } from '../shared/japanese';
+import { CARD_SYSTEM_PROMPT, buildCardPrompt, extractJson } from '../shared/prompt';
+import type { CardFields, CardToken, ExplainRequest, GeneratedCard, Settings } from '../types';
+import { fetchWordAudio } from './audio';
+import { ApiError, getProviderStream } from './providers';
+
+const KANA_ONLY = /^[ぁ-ゟ゠-ヿー・\s]+$/;
+
+function text(value: unknown): string {
+  return typeof value === 'string' ? collapseWhitespace(value) : '';
+}
+
+/** Части карточки, которые считаются локально — модели их спрашивать незачем. */
+function mechanicalFields(
+  request: ExplainRequest,
+): Pick<CardFields, 'sentence' | 'sentencePlain' | 'surface' | 'url' | 'clozePrefix' | 'clozeSuffix'> {
+  const plain = collapseWhitespace(request.context) || collapseWhitespace(request.selection);
+  const surface = collapseWhitespace(request.selection);
+  const at = plain.indexOf(surface);
+
+  // Целевое слово выделяем прямо в предложении: шаблоны Kaishi и Yomitan красят <b>
+  // своим акцентным цветом, поэтому на карточке сразу видно, о чём она.
+  const sentence =
+    at >= 0 && surface
+      ? `${plain.slice(0, at)}<b>${surface}</b>${plain.slice(at + surface.length)}`
+      : plain;
+
+  return {
+    sentence,
+    sentencePlain: plain,
+    surface,
+    url: request.url,
+    clozePrefix: at >= 0 ? plain.slice(0, at) : '',
+    clozeSuffix: at >= 0 ? plain.slice(at + surface.length) : '',
+  };
+}
+
+/**
+ * Просит модель вернуть JSON и собирает из него поля карточки.
+ * Используется тот же стриминговый канал, что и для разбора: ответ копится целиком,
+ * парсится в конце. Это дешевле, чем поддерживать отдельный JSON-режим у четырёх провайдеров.
+ */
+export async function generateCard(
+  request: ExplainRequest,
+  settings: Settings,
+  signal: AbortSignal,
+): Promise<CardFields> {
+  const config = settings.providers[settings.provider];
+  let raw = '';
+
+  await getProviderStream(settings.provider)({
+    // JSON с русскими значениями заметно длиннее разбора: на 800 токенах ответ обрывался
+    // на середине и не парсился. Температуру снижаем — нужна предсказуемость, не фантазия.
+    settings: {
+      ...settings,
+      temperature: Math.min(settings.temperature, 0.2),
+      maxTokens: Math.max(settings.maxTokens, 1400),
+    },
+    config,
+    systemPrompt: CARD_SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: buildCardPrompt(request) }],
+    signal,
+    onDelta: (chunk) => {
+      raw += chunk;
+    },
+  });
+
+  const parsed = extractJson(raw);
+  if (!parsed) {
+    throw new ApiError(
+      'Модель вернула не JSON — поля карточки собрать не удалось.',
+      'Попробуйте повторить или выбрать другую модель; поля можно заполнить руками.',
+    );
+  }
+
+  const card = parsed as unknown as Partial<GeneratedCard>;
+  const mechanical = mechanicalFields(request);
+  // Слова ищем в чистом предложении, без тегов подсветки.
+  const sentence = collapseWhitespace(request.context) || collapseWhitespace(request.selection);
+
+  // Оставляем только те единицы, которые действительно есть в предложении:
+  // модель иногда возвращает словарную форму вместо той, что стоит в тексте.
+  const tokens: CardToken[] = (Array.isArray(card.tokens) ? card.tokens : [])
+    .map((token) => ({ surface: text(token?.surface), meaning: text(token?.meaning) }))
+    .filter((token) => token.surface && sentence.includes(token.surface))
+    .slice(0, 24);
+
+  const term = text(card.term) || mechanical.surface;
+  const reading = text(card.reading);
+  const surfaceReading = text(card.surfaceReading);
+
+  // Озвучка ищется параллельно с разбором и не мешает ему: нет записи — просто нет звука.
+  const audio = settings.anki.wordAudio ? await fetchWordAudio(term, reading) : null;
+
+  return {
+    ...mechanical,
+    term,
+    // Чтение, в котором проскочили кандзи или латиница, в фуригану пускать нельзя.
+    reading: KANA_ONLY.test(reading) ? reading : '',
+    surfaceReading: KANA_ONLY.test(surfaceReading) ? surfaceReading : '',
+    furigana: KANA_ONLY.test(reading) ? buildFurigana(term, reading) : '',
+    meaning: text(card.meaning),
+    sentenceTranslation: text(card.sentenceTranslation),
+    notes: text(card.notes),
+    conjugation: text(card.conjugation),
+    picture: '',
+    wordAudio: '',
+    wordAudioData: audio?.dataUrl ?? '',
+    tokens,
+  };
+}

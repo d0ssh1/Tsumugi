@@ -1,0 +1,31 @@
+{
+  "name": "jp-mnemonic",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Chrome MV3 extension: instant Japanese grammar breakdown for selected text on any page or subtitle track.",
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "build:main": "vite build",
+    "build:content": "vite build --config vite.content.config.ts",
+    "build": "npm run clean && npm run typecheck && npm run build:main && npm run build:content",
+    "dev": "npm run clean && concurrently -n main,content -c blue,magenta \"vite build --watch --mode development\" \"vite build --config vite.content.config.ts --watch --mode development\"",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.6.13",
+    "dompurify": "^3.2.4",
+    "marked": "^15.0.7"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.304",
+    "@types/node": "^22.13.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

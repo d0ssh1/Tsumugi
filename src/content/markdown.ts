@@ -1,0 +1,95 @@
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
+import { JAPANESE_RUN } from '../shared/japanese';
+
+marked.setOptions({ gfm: true, breaks: true });
+
+const SKIP_TAGS = new Set(['CODE', 'PRE', 'SCRIPT', 'STYLE']);
+
+/**
+ * Модели иногда сваливаются в LaTeX ($\rightarrow$ и подобное) — в тултипе это выглядит
+ * как мусор. Заменяем ходовые команды символами и снимаем обёртку $…$.
+ */
+const MATH_COMMANDS: Array<[RegExp, string]> = [
+  [/\\(?:rightarrow|Rightarrow|to|longrightarrow)\b/g, '→'],
+  [/\\(?:leftarrow|Leftarrow|gets|longleftarrow)\b/g, '←'],
+  [/\\(?:leftrightarrow|Leftrightarrow)\b/g, '↔'],
+  [/\\(?:times)\b/g, '×'],
+  [/\\(?:approx)\b/g, '≈'],
+  [/\\(?:neq|ne)\b/g, '≠'],
+  [/\\(?:ldots|dots)\b/g, '…'],
+  [/\\text\{([^{}]*)\}/g, '$1'],
+  [/\\mathrm\{([^{}]*)\}/g, '$1'],
+];
+
+function stripMath(markdown: string): string {
+  let result = markdown;
+  for (const [pattern, replacement] of MATH_COMMANDS) result = result.replace(pattern, replacement);
+  // $…$ и \(…\) вокруг короткого содержимого — снимаем скобки, содержимое оставляем
+  result = result.replace(/\$\$?([^$\n]{1,120}?)\$\$?/g, '$1');
+  result = result.replace(/\\\(([^\n]{1,120}?)\\\)/g, '$1');
+  return result;
+}
+
+/**
+ * Оборачивает японские последовательности в <span class="jpm-jp">,
+ * чтобы иероглифы рендерились японским шрифтом и подсвечивались.
+ */
+function highlightJapanese(root: HTMLElement): void {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (!parent || SKIP_TAGS.has(parent.tagName) || parent.classList.contains('jpm-jp')) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      // JAPANESE_RUN объявлена с флагом /g: .test() двигает lastIndex и на следующем
+      // узле начинает поиск не с начала. Сбрасываем перед каждой проверкой.
+      JAPANESE_RUN.lastIndex = 0;
+      return JAPANESE_RUN.test(node.nodeValue ?? '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    },
+  });
+
+  const targets: Text[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    targets.push(node as Text);
+  }
+
+  for (const textNode of targets) {
+    const value = textNode.nodeValue ?? '';
+    const fragment = document.createDocumentFragment();
+    let lastIndex = 0;
+
+    JAPANESE_RUN.lastIndex = 0;
+    for (let match = JAPANESE_RUN.exec(value); match; match = JAPANESE_RUN.exec(value)) {
+      if (match.index > lastIndex) {
+        fragment.append(value.slice(lastIndex, match.index));
+      }
+      const span = document.createElement('span');
+      span.className = 'jpm-jp';
+      span.textContent = match[0];
+      fragment.append(span);
+      lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < value.length) fragment.append(value.slice(lastIndex));
+    textNode.replaceWith(fragment);
+  }
+}
+
+/** Markdown -> безопасный HTML внутри Shadow DOM. Вызывается на каждый кадр стриминга. */
+export function renderMarkdown(markdown: string, target: HTMLElement): void {
+  const html = marked.parse(stripMath(markdown), { async: false }) as string;
+
+  target.innerHTML = DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ['style', 'form', 'input', 'button'],
+    FORBID_ATTR: ['style', 'srcset'],
+  });
+
+  for (const anchor of Array.from(target.querySelectorAll('a'))) {
+    anchor.setAttribute('target', '_blank');
+    anchor.setAttribute('rel', 'noopener noreferrer');
+  }
+
+  highlightJapanese(target);
+}
