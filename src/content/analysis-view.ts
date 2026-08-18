@@ -5,6 +5,23 @@ import { renderMarkdown } from './markdown';
 const CHEVRON = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
 const EXPAND = '<svg viewBox="0 0 24 24"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>';
 
+/** Полноширинная пунктуация, рядом с которой пробел в японском тексте не нужен. */
+const OPENING = '（(「『【〈《';
+const CLOSING = '）)」』】〉》、。，．！？…';
+
+/**
+ * Субтитры часто ставят пробел после скобки с именем говорящего: 「（女子） 次」.
+ * В японском наборе такого пробела нет — полноширинный знак и так несёт пустоту
+ * внутри своей ширины, и вдвоём они рвут строку. Убираем только эти пробелы,
+ * пробелы между словами субтитр оставляем как есть.
+ */
+function trimPunctuationSpaces(sentence: string): string {
+  return sentence
+    .replace(new RegExp(`([${OPENING}])[ 　]+`, 'g'), '$1')
+    .replace(new RegExp(`[ 　]+([${CLOSING}])`, 'g'), '$1')
+    .replace(new RegExp(`([${CLOSING}])[ 　]+`, 'g'), '$1');
+}
+
 /**
  * Разбор в виде карточек: предложение по словам сверху, под ним — раскрывающиеся
  * пояснения к каждой единице и общие нюансы.
@@ -23,6 +40,7 @@ export class AnalysisView {
   private proseEl: HTMLDivElement | null = null;
 
   private summaryEl: HTMLDivElement | null = null;
+  private readonly sentence: string;
 
   private words: AnalysisWord[] = [];
   private cards: HTMLDivElement[] = [];
@@ -43,12 +61,16 @@ export class AnalysisView {
   constructor(
     sentenceHost: HTMLElement,
     contentHost: HTMLElement,
-    private readonly sentence: string,
+    rawSentence: string,
     target = '',
   ) {
-    const at = target ? sentence.indexOf(target) : -1;
+    const sentence = trimPunctuationSpaces(rawSentence);
+    this.sentence = sentence;
+    // Выделение чистим так же, иначе оно перестанет находиться в предложении.
+    const fragment = trimPunctuationSpaces(target);
+    const at = fragment ? sentence.indexOf(fragment) : -1;
     this.targetStart = at;
-    this.targetEnd = at < 0 ? -1 : at + target.length;
+    this.targetEnd = at < 0 ? -1 : at + fragment.length;
 
     this.sentenceEl = document.createElement('div');
     // Открывающая скобка даже при palt оставляет слева воздух — выносим его за край строки,

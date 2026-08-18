@@ -15,10 +15,16 @@ export function buildUserPrompt(request: ExplainRequest): string {
 
   lines.push('Контекст (предложение целиком):', `「${context || selection}」`, '');
   lines.push('Разбираемый фрагмент:', `「${selection}」`);
+  // Напоминание рядом с данными: в длинном системном промпте это правило теряется.
+  lines.push('', `В строке T пометь двойными звёздочками перевод именно фрагмента 「${selection}」.`);
 
   const source = [request.pageTitle, request.url].filter(Boolean).join(' — ');
   if (source) {
-    lines.push('', `Источник (для понимания регистра речи, не разбирать): ${truncate(source, 200)}`);
+    lines.push(
+      '',
+      `Источник страницы: ${truncate(source, 200)}`,
+      'Источник нужен только чтобы понять регистр речи. Не делай из него выводов о содержании фразы, о персонажах, сюжете и о том, кто и о чём говорит, и не упоминай его в разборе.',
+    );
   }
 
   return lines.join('\n');

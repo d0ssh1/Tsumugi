@@ -95,6 +95,7 @@ export class ExplainTooltip {
 
   private port: chrome.runtime.Port | null = null;
   private stopAutoUpdate: (() => void) | null = null;
+  private updatePosition: (() => void) | null = null;
   private disposers: Array<() => void> = [];
 
   private params: OpenParams | null = null;
@@ -172,6 +173,7 @@ export class ExplainTooltip {
 
     this.stopAutoUpdate?.();
     this.stopAutoUpdate = null;
+    this.updatePosition = null;
     this.userPlaced = false;
 
     for (const dispose of this.disposers.splice(0)) dispose();
@@ -340,8 +342,12 @@ export class ExplainTooltip {
     this.historyBtn = panel.querySelector<HTMLButtonElement>('[data-action="history"]');
 
     if (this.userSize) {
-      panel.style.width = `${this.userSize.width}px`;
-      panel.style.height = `${this.userSize.height}px`;
+      // Размер запомнен на всю страницу, а открыться тултип может внутри кадра плеера:
+      // там окно меньше, и сохранённые размеры пришлось бы обрезать по краям.
+      const width = clamp(this.userSize.width, MIN_WIDTH, window.innerWidth - 16);
+      const height = clamp(this.userSize.height, MIN_HEIGHT, window.innerHeight - 16);
+      panel.style.width = `${width}px`;
+      panel.style.height = `${height}px`;
       panel.style.maxWidth = 'none';
       panel.style.maxHeight = 'none';
     }
@@ -550,7 +556,19 @@ export class ExplainTooltip {
       });
     };
 
+    this.updatePosition = update;
     this.stopAutoUpdate = autoUpdate(anchor, panel, update);
+  }
+
+  /**
+   * Пересчёт позиции после того, как содержимое выросло.
+   *
+   * autoUpdate следит за окном и за якорем, но прибавление карточек к уже открытому
+   * окну до него не доходит: панель разрасталась вниз и вправо и вылезала за край —
+   * особенно заметно внутри кадра плеера, где окно маленькое и всё лишнее обрезается.
+   */
+  private reposition(): void {
+    this.updatePosition?.();
   }
 
   /* ------------------------------ события ------------------------------ */
@@ -676,6 +694,8 @@ export class ExplainTooltip {
         element.classList.add(inClass);
         element.addEventListener('animationend', () => element.classList.remove(inClass), { once: true });
       }
+      // У панели Anki и истории своя высота — окно надо переставить под неё.
+      this.reposition();
     }, 150);
   }
 
@@ -1148,6 +1168,7 @@ export class ExplainTooltip {
       }
       this.analysis?.update(analysis);
       if (hasContent(analysis)) this.alertEl?.replaceChildren();
+      this.reposition();
       return;
     }
 
@@ -1155,6 +1176,7 @@ export class ExplainTooltip {
     const atBottom = this.bodyEl.scrollHeight - this.bodyEl.scrollTop - this.bodyEl.clientHeight < 24;
     if (this.output) renderMarkdown(this.raw, this.output);
     if (atBottom) this.bodyEl.scrollTop = this.bodyEl.scrollHeight;
+    this.reposition();
   }
 
   private showError(message: string, hint?: string): void {
