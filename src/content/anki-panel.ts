@@ -68,7 +68,11 @@ export class AnkiPanel {
   private attachFrame = true;
   private busy = false;
 
-  constructor(settings: Settings, host: AnkiPanelHost) {
+  /**
+   * @param units единицы из уже показанного разбора: чипы должны совпадать с карточками
+   *              на экране, иначе слово, которое видно в разборе, нельзя было бы замайнить
+   */
+  constructor(settings: Settings, host: AnkiPanelHost, private units: CardToken[] = []) {
     this.settings = settings;
     this.host = host;
     this.root = document.createElement('div');
@@ -96,14 +100,8 @@ export class AnkiPanel {
 
     // Список слов фиксируем по первому ответу: иначе при каждой перегенерации
     // подписи менялись бы и чипы прыгали бы по строкам.
-    if (this.tokens.length === 0 && card.tokens.length > 0) {
-      this.tokens = withPositions(card.tokens, card.sentencePlain);
-      const inside = this.tokens
-        .filter((token) => card.surface.includes(token.surface))
-        .sort((a, b) => b.surface.length - a.surface.length)[0];
-      const index = inside ? this.tokens.indexOf(inside) : -1;
-      this.anchor = index;
-      this.focus = index;
+    if (this.tokens.length === 0) {
+      this.adoptTokens(this.units.length > 0 ? this.units : card.tokens, card);
     }
 
     this.activeToken = card.surface;
@@ -112,8 +110,33 @@ export class AnkiPanel {
     this.setStatus('Проверьте значения и добавьте карточку.', 'idle');
   }
 
+  /**
+   * Разбор дописался уже после открытия панели — забираем единицы из него.
+   * Если чипы уже построены, не трогаем: перестройка на ходу заставила бы их прыгать.
+   */
+  setUnits(units: CardToken[]): void {
+    if (units.length === 0) return;
+    this.units = units;
+    if (this.tokens.length > 0 || !this.card) return;
+
+    this.adoptTokens(units, this.card);
+    this.renderTokens();
+  }
+
   setError(message: string): void {
     this.setStatus(message, 'error');
+  }
+
+  /** Раскладывает единицы по предложению и подсвечивает ту, что попала в целевое слово. */
+  private adoptTokens(source: CardToken[], card: CardFields): void {
+    if (source.length === 0) return;
+    this.tokens = withPositions(source, card.sentencePlain);
+    const inside = this.tokens
+      .filter((token) => card.surface.includes(token.surface))
+      .sort((a, b) => b.surface.length - a.surface.length)[0];
+    const index = inside ? this.tokens.indexOf(inside) : -1;
+    this.anchor = index;
+    this.focus = index;
   }
 
   /* ------------------------------- разметка ------------------------------ */

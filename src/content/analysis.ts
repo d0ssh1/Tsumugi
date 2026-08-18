@@ -50,6 +50,22 @@ function clean(value: string | undefined): string {
     .replace(/^[•\-–—]\s*/, '');
 }
 
+/**
+ * В русском предложении полноширинные скобки 「（）」 занимают целый кегль и рвут строку:
+ * 「過ぎる（すぎる, превышать）в форме…」 читается с провалами. Внутри пояснений заменяем их
+ * обычными и приводим пробелы в порядок. Само японское предложение это не трогает.
+ */
+function normalizeParens(value: string): string {
+  return value
+    .replace(/\s*（\s*/g, ' (')
+    .replace(/\s*）\s*/g, ') ')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/\s+([,.;:!?»…])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 /** Русские значения модель нередко пишет со строчной — в интерфейсе это выглядит недописанным. */
 function sentenceCase(value: string): string {
   const first = value.charAt(0);
@@ -76,12 +92,11 @@ export function parseAnalysis(raw: string, final: boolean): Analysis {
     const rest = bar > 0 ? text.slice(bar + 1) : '';
 
     if (tag === 'T') {
-      // Пометку фрагмента (**…**) в переводе оставляем: её рисует интерфейс.
-      analysis.translation = sentenceCase(collapseWhitespace(rest));
+      analysis.translation = sentenceCase(clean(rest));
     } else if (tag === 'S') {
-      analysis.summary = sentenceCase(clean(rest));
+      analysis.summary = sentenceCase(normalizeParens(clean(rest)));
     } else if (tag === 'N') {
-      const note = clean(rest);
+      const note = normalizeParens(clean(rest));
       if (note) analysis.notes.push(sentenceCase(note));
     } else if (tag === 'W') {
       const word = parseWord(rest);
@@ -111,9 +126,9 @@ function parseWord(rest: string): AnalysisWord | null {
     // Заодно отсекаем мусор — в это поле иногда попадает ромадзи или перевод.
     reading: hasKanji(surface) && KANA_ONLY.test(reading) && reading !== surface ? reading : '',
     kind: clean(parts[2]),
-    meaning: sentenceCase(clean(parts[3])),
+    meaning: sentenceCase(normalizeParens(clean(parts[3]))),
     // Пояснение может само содержать «|» — собираем хвост обратно.
-    detail: sentenceCase(clean(parts.slice(4).join('|'))),
+    detail: sentenceCase(normalizeParens(clean(parts.slice(4).join('|')))),
   };
 }
 

@@ -353,10 +353,6 @@
 .jpm-sentence-target {
   color: var(--jpm-accent);
 }
-.jpm-sentence-ru strong {
-  color: var(--jpm-accent);
-  font-weight: 600;
-}
 .jpm-word-target {
   border-color: color-mix(in srgb, var(--jpm-accent) 55%, var(--jpm-border));
 }
@@ -368,7 +364,7 @@
   margin: 9px 0 0;
   font-size: 1.14em;
   line-height: 1.5;
-  color: var(--jpm-text);
+  color: var(--jpm-accent);
 }
 .jpm-sentence-ru:empty {
   display: none;

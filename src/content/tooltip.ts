@@ -7,6 +7,7 @@ import { collapseWhitespace, truncate } from '../shared/japanese';
 import type {
   AnalysisScope,
   AnkiResponse,
+  CardToken,
   ChatMessage,
   ExplainRequest,
   PanelSize,
@@ -90,6 +91,8 @@ export class ExplainTooltip {
   private userSize: PanelSize | null = null;
   /** Карточки разбора первого ответа. */
   private analysis: AnalysisView | null = null;
+  /** Последний разобранный ответ — из него берутся единицы для панели Anki. */
+  private lastAnalysis: Analysis | null = null;
   /** Элемент, в который печатается ответ на уточняющий вопрос. */
   private output: HTMLDivElement | null = null;
 
@@ -196,6 +199,7 @@ export class ExplainTooltip {
     this.chipsEl = null;
     this.ankiBtn = null;
     this.analysis = null;
+    this.lastAnalysis = null;
     this.output = null;
     this.params = null;
     this.anchorRect = null;
@@ -758,6 +762,14 @@ export class ExplainTooltip {
     if (icon) icon.outerHTML = open ? ICONS.back : ICONS.plus;
   }
 
+  /** Единицы разбора в том виде, в каком их ждёт панель Anki. */
+  private units(): CardToken[] {
+    return (this.lastAnalysis?.words ?? []).map((word) => ({
+      surface: word.surface,
+      meaning: word.meaning,
+    }));
+  }
+
   private toggleAnki(): void {
     if (this.viewTimer) return;
 
@@ -781,7 +793,13 @@ export class ExplainTooltip {
         this.historyBtn?.classList.remove('jpm-btn-active');
       }
 
-      const panel = new AnkiPanel(settings, { requestCard: (selection) => this.requestCard(selection) });
+      const panel = new AnkiPanel(
+        settings,
+        { requestCard: (selection) => this.requestCard(selection) },
+        // Чипы берём из показанного разбора: что видно на экране, то и можно замайнить.
+        // Пока разбор печатается, список неполный — панель дополнит его по готовности.
+        this.streaming ? [] : this.units(),
+      );
       this.ankiPanel = panel;
 
       this.hideMainView();
@@ -1166,7 +1184,10 @@ export class ExplainTooltip {
       if (this.scope === 'fragment') {
         analysis = limitToFragment(analysis, this.params?.request.selection ?? '');
       }
+      this.lastAnalysis = analysis;
       this.analysis?.update(analysis);
+      // Панель Anki могли открыть, пока разбор ещё печатался — доносим единицы.
+      if (!this.streaming) this.ankiPanel?.setUnits(this.units());
       if (hasContent(analysis)) this.alertEl?.replaceChildren();
       this.reposition();
       return;

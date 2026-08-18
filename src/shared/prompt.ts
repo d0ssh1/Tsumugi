@@ -15,8 +15,6 @@ export function buildUserPrompt(request: ExplainRequest): string {
 
   lines.push('Контекст (предложение целиком):', `「${context || selection}」`, '');
   lines.push('Разбираемый фрагмент:', `「${selection}」`);
-  // Напоминание рядом с данными: в длинном системном промпте это правило теряется.
-  lines.push('', `В строке T пометь двойными звёздочками перевод именно фрагмента 「${selection}」.`);
 
   const source = [request.pageTitle, request.url].filter(Boolean).join(' — ');
   if (source) {
@@ -51,6 +49,7 @@ export const CARD_SYSTEM_PROMPT = `Ты готовишь данные для к�
 Требования:
 - reading и surfaceReading обязаны быть только каной — это чтение попадёт в фуригану, ошибка испортит карточку;
 - term — именно словарная форма, а не форма из предложения;
+- если целевой фрагмент состоит из нескольких слов, term — весь фрагмент целиком, а не одно из его слов: у 「かわい過ぎて笑っちゃう」 term будет 「かわい過ぎて笑っちゃう」, а не 「笑っちゃう」. К словарной форме приводи только последнюю изменяемую часть, и то если это не ломает фразу;
 - никакого LaTeX, никакого markdown внутри значений.`;
 
 export function buildCardPrompt(request: ExplainRequest): string {

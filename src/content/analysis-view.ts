@@ -110,10 +110,10 @@ export class AnalysisView {
   }
 
   update(analysis: Analysis): void {
-    if (this.translationEl.dataset['raw'] !== analysis.translation) {
-      this.translationEl.dataset['raw'] = analysis.translation;
-      // Перевод приходит с **пометкой** той части, что соответствует фрагменту.
-      renderMarkdown(analysis.translation, this.translationEl);
+    if (this.translationEl.textContent !== analysis.translation) {
+      // Раньше модель помечала здесь часть, отвечающую фрагменту, но попадала мимо
+      // чаще, чем в цель. Теперь перевод целиком идёт акцентным цветом.
+      this.translationEl.textContent = analysis.translation;
     }
 
     if (analysis.summary !== this.summary) {
