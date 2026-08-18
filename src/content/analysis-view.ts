@@ -30,7 +30,6 @@ export class AnalysisView {
   private prose = '';
   private summary = '';
   private expandedAll = false;
-  private autoExpanded = false;
   /** Границы выделенного фрагмента внутри предложения: по ним подсвечиваются слова. */
   private readonly targetStart: number;
   private readonly targetEnd: number;
@@ -39,13 +38,13 @@ export class AnalysisView {
    * @param sentenceHost неподвижная шапка: предложение и перевод
    * @param contentHost  прокручиваемая часть: карточки слов и нюансы
    * @param sentence     предложение целиком — по нему раскладываются слова
-   * @param target       выделенный фрагмент: его карточка раскрывается сама
+   * @param target       выделенный фрагмент: подсвечивается в предложении и на карточках
    */
   constructor(
     sentenceHost: HTMLElement,
     contentHost: HTMLElement,
     private readonly sentence: string,
-    private readonly target = '',
+    target = '',
   ) {
     const at = target ? sentence.indexOf(target) : -1;
     this.targetStart = at;
@@ -240,13 +239,6 @@ export class AnalysisView {
 
     this.wordsEl.append(card);
     this.cards.push(card);
-
-    // Ученик выделил конкретный фрагмент — его пояснение открываем сразу,
-    // остальные оставляем свёрнутыми, чтобы разбор читался целиком.
-    if (!this.autoExpanded && word.detail && this.target && this.target.includes(word.surface)) {
-      this.autoExpanded = true;
-      this.setOpen(card, true);
-    }
   }
 
   private onWordClick = (event: MouseEvent): void => {

@@ -138,6 +138,25 @@ export function splitSentence(sentence: string, words: AnalysisWord[]): Sentence
   return parts;
 }
 
+/**
+ * Режим «фрагмент»: оставляем только те единицы, которые пересекаются с выделением.
+ * Промпт просит о том же, но полагаться на послушность модели тут нельзя — иначе
+ * переключатель обещал бы одно, а показывал другое.
+ */
+export function limitToFragment(analysis: Analysis, fragment: string): Analysis {
+  const target = collapseWhitespace(fragment);
+  if (!target) return analysis;
+
+  return {
+    ...analysis,
+    // Единица либо лежит внутри выделения, либо накрывает его целиком —
+    // выделение часто обрывает слово на середине, и тогда нужна вся единица.
+    words: analysis.words.filter(
+      (word) => target.includes(word.surface) || word.surface.includes(target),
+    ),
+  };
+}
+
 /** Читаемый текст разбора — то, что уходит в буфер обмена. */
 export function analysisToText(analysis: Analysis): string {
   const lines: string[] = [];

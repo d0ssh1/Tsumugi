@@ -34,7 +34,7 @@ function findVideo(): HTMLVideoElement | null {
  *
  * На DRM-видео (Netflix, Prime) canvas «пачкается» и экспорт запрещён — честно сообщаем.
  */
-export function captureVideoFrame(maxWidth = 720): CaptureResult {
+export function captureVideoFrame(maxWidth = 1440): CaptureResult {
   const video = findVideo();
   if (!video) return { ok: false, reason: 'На странице не нашлось готового видео.' };
 
@@ -51,7 +51,7 @@ export function captureVideoFrame(maxWidth = 720): CaptureResult {
 
   try {
     context.drawImage(video, 0, 0, width, height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
     if (dataUrl.length < 2000) return { ok: false, reason: 'Кадр получился пустым.' };
     return { ok: true, frame: { dataUrl, width, height } };
   } catch {

@@ -1106,7 +1106,7 @@
   display: none;
 }
 .jpm-anki-shot-img {
-  width: 168px;
+  width: 210px;
   border-radius: var(--jpm-r-md);
   border: 1px solid var(--jpm-border);
   display: block;

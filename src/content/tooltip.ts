@@ -13,7 +13,7 @@ import type {
   ServerMessage,
   Settings,
 } from '../types';
-import { analysisToText, parseAnalysis, type Analysis } from './analysis';
+import { analysisToText, limitToFragment, parseAnalysis, type Analysis } from './analysis';
 import { AnalysisView } from './analysis-view';
 import { AnkiPanel } from './anki-panel';
 import { HistoryPanel } from './history-panel';
@@ -1118,7 +1118,10 @@ export class ExplainTooltip {
     if (this.turns.length === 0) {
       // Первый ответ — разбор по словам. Незавершённую последнюю строку пропускаем:
       // карточка появляется целиком и больше не перерисовывается.
-      const analysis = parseAnalysis(this.raw, !this.streaming);
+      let analysis = parseAnalysis(this.raw, !this.streaming);
+      if (this.scope === 'fragment') {
+        analysis = limitToFragment(analysis, this.params?.request.selection ?? '');
+      }
       this.analysis?.update(analysis);
       if (hasContent(analysis)) this.alertEl?.replaceChildren();
     } else if (this.output) {

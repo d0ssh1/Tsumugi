@@ -300,7 +300,7 @@ export class AnkiPanel {
           <input type="checkbox" ${this.attachFrame ? 'checked' : ''} />
           <span>Прикрепить кадр</span>
         </label>
-        <span class="jpm-anki-shot-note">${this.frame.width}×${this.frame.height}, без всплывающих окон</span>
+        <span class="jpm-anki-shot-note">${this.frame.width}×${this.frame.height} · без всплывающих окон</span>
         <button class="jpm-chip" data-shot-retake>Снять заново</button>
       </div>`;
   }
