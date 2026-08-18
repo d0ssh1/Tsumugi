@@ -648,7 +648,21 @@ export class ExplainTooltip {
    * нажатия игнорируются — иначе виды наложились бы друг на друга.
    */
   private swapView(forward: boolean, apply: () => void): void {
-    const leaving = this.currentView();
+    this.animateSwap(this.currentView(), forward, apply, () => this.currentView());
+  }
+
+  /**
+   * @param leaving  что уезжает
+   * @param forward  вперёд (влево) или назад (вправо)
+   * @param apply    подмена содержимого — выполняется, когда старое уже скрылось
+   * @param entering что показать после подмены
+   */
+  private animateSwap(
+    leaving: HTMLElement[],
+    forward: boolean,
+    apply: () => void,
+    entering: () => HTMLElement[],
+  ): void {
     const outClass = forward ? 'jpm-view-out-left' : 'jpm-view-out-right';
     const inClass = forward ? 'jpm-view-in-right' : 'jpm-view-in-left';
     for (const element of leaving) element.classList.add(outClass);
@@ -658,7 +672,7 @@ export class ExplainTooltip {
       for (const element of leaving) element.classList.remove(outClass);
       apply();
 
-      for (const element of this.currentView()) {
+      for (const element of entering()) {
         element.classList.add(inClass);
         element.addEventListener('animationend', () => element.classList.remove(inClass), { once: true });
       }
@@ -1080,17 +1094,27 @@ export class ExplainTooltip {
   }
 
   private switchScope(scope: AnalysisScope): void {
-    if (scope === this.scope || this.streaming || !this.params) return;
+    if (scope === this.scope || this.streaming || this.viewTimer || !this.params) return;
     this.scope = scope;
     saveScope(scope);
     this.markScope();
 
-    this.turns = [];
-    this.raw = '';
-    this.threadEl?.replaceChildren();
-    this.chipsEl?.removeAttribute('hidden');
-    this.showLoading();
-    this.startStream(this.params.request);
+    // Меняется не вид, а его содержимое, поэтому едут только предложение и разбор:
+    // сам переключатель должен остаться на месте.
+    const moving = [this.sentenceBodyEl, this.bodyEl].filter((el): el is HTMLDivElement => el !== null);
+    this.animateSwap(
+      moving,
+      scope === 'fragment',
+      () => {
+        this.turns = [];
+        this.raw = '';
+        this.threadEl?.replaceChildren();
+        this.chipsEl?.removeAttribute('hidden');
+        this.showLoading();
+        if (this.params) this.startStream(this.params.request);
+      },
+      () => moving,
+    );
   }
 
   /** Новый блок ответа в ленте вопросов. */
@@ -1113,21 +1137,23 @@ export class ExplainTooltip {
 
   private flushRender(): void {
     if (!this.bodyEl) return;
-    const atBottom = this.bodyEl.scrollHeight - this.bodyEl.scrollTop - this.bodyEl.clientHeight < 24;
 
     if (this.turns.length === 0) {
       // Первый ответ — разбор по словам. Незавершённую последнюю строку пропускаем:
       // карточка появляется целиком и больше не перерисовывается.
+      // Список при этом не прокручиваем: читать разбор начинают сверху.
       let analysis = parseAnalysis(this.raw, !this.streaming);
       if (this.scope === 'fragment') {
         analysis = limitToFragment(analysis, this.params?.request.selection ?? '');
       }
       this.analysis?.update(analysis);
       if (hasContent(analysis)) this.alertEl?.replaceChildren();
-    } else if (this.output) {
-      renderMarkdown(this.raw, this.output);
+      return;
     }
 
+    // Ответ на вопрос дописывается внизу — за ним имеет смысл следовать.
+    const atBottom = this.bodyEl.scrollHeight - this.bodyEl.scrollTop - this.bodyEl.clientHeight < 24;
+    if (this.output) renderMarkdown(this.raw, this.output);
     if (atBottom) this.bodyEl.scrollTop = this.bodyEl.scrollHeight;
   }
 

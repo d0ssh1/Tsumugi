@@ -1282,6 +1282,17 @@
   }
 }
 
+/* Дописанный абзац ответа: проявляется, а не возникает рывком. */
+.jpm-fade-in {
+  animation: jpm-fade-in 260ms ease-out;
+}
+@keyframes jpm-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
 /* ------------------------------- состояния ------------------------------ */
 
 .jpm-skeleton {
@@ -1463,7 +1474,8 @@
   .jpm-view-out-left,
   .jpm-view-out-right,
   .jpm-view-in-left,
-  .jpm-view-in-right {
+  .jpm-view-in-right,
+  .jpm-fade-in {
     animation-duration: 1ms;
   }
   .jpm-word-detail-wrap,

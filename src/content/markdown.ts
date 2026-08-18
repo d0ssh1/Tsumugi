@@ -86,20 +86,49 @@ function highlightJapanese(root: HTMLElement): void {
   }
 }
 
+/**
+ * Переносит разметку в живой блок поабзацно.
+ *
+ * Полная подмена innerHTML на каждом кадре стриминга перерисовывала весь ответ:
+ * текст мигал и появлялся рывками. Здесь совпадающее начало остаётся нетронутым,
+ * меняется только хвост, а действительно новые абзацы проявляются плавно.
+ */
+function patchBlocks(live: HTMLElement, staged: HTMLElement): void {
+  const before = Array.from(live.children);
+  const after = Array.from(staged.children);
+
+  let same = 0;
+  while (same < before.length && same < after.length && before[same]?.outerHTML === after[same]?.outerHTML) {
+    same += 1;
+  }
+
+  for (let index = before.length - 1; index >= same; index -= 1) before[index]?.remove();
+  for (let index = same; index < after.length; index += 1) {
+    const block = after[index];
+    if (!block) continue;
+    // Дописанный абзац проявляем; тот, что просто дорос, оставляем как есть,
+    // иначе анимация перезапускалась бы на каждом кадре.
+    if (index >= before.length) block.classList.add('jpm-fade-in');
+    live.append(block);
+  }
+}
+
 /** Markdown -> безопасный HTML внутри Shadow DOM. Вызывается на каждый кадр стриминга. */
 export function renderMarkdown(markdown: string, target: HTMLElement): void {
   const html = marked.parse(closeCjkEmphasis(stripMath(markdown)), { async: false }) as string;
 
-  target.innerHTML = DOMPurify.sanitize(html, {
+  const staged = document.createElement('div');
+  staged.innerHTML = DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     FORBID_TAGS: ['style', 'form', 'input', 'button'],
     FORBID_ATTR: ['style', 'srcset'],
   });
 
-  for (const anchor of Array.from(target.querySelectorAll('a'))) {
+  for (const anchor of Array.from(staged.querySelectorAll('a'))) {
     anchor.setAttribute('target', '_blank');
     anchor.setAttribute('rel', 'noopener noreferrer');
   }
 
-  highlightJapanese(target);
+  highlightJapanese(staged);
+  patchBlocks(target, staged);
 }
