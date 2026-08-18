@@ -257,9 +257,9 @@ async function run(
   let answer = '';
   let usedModel = config.model;
 
-  // Пословный разбор длиннее сплошного текста: на маленьком лимите последние слова
-  // предложения обрывались на середине строки и не доезжали до интерфейса.
-  const budget = isFollowUp ? settings : { ...settings, maxTokens: Math.max(settings.maxTokens, 1200) };
+  // Пословный разбор с подробными пояснениями длиннее сплошного текста: на маленьком
+  // лимите последние слова обрывались на середине строки и не доезжали до интерфейса.
+  const budget = isFollowUp ? settings : { ...settings, maxTokens: Math.max(settings.maxTokens, 2000) };
 
   const stream = (model: string): Promise<void> =>
     getProviderStream(providerId)({

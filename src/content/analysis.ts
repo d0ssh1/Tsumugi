@@ -1,4 +1,4 @@
-import { collapseWhitespace, hasKanji } from '../shared/japanese';
+import { collapseWhitespace, containsJapanese, hasKanji } from '../shared/japanese';
 
 /**
  * Разбор ответа модели в структуру для интерфейса.
@@ -9,6 +9,9 @@ import { collapseWhitespace, hasKanji } from '../shared/japanese';
  */
 
 const KANA_ONLY = /^[ぁ-ゟ゠-ヿー・]+$/;
+
+/** Скобки, кавычки и прочая пунктуация вокруг единицы — в разбор она не входит. */
+const EDGE_PUNCTUATION = /^[\s（）()「」『』【】《》〈〉、。，．,.!?！？…‥・:：;；♪♫“”"'—–\-]+|[\s（）()「」『』【】《》〈〉、。，．,.!?！？…‥・:：;；♪♫“”"'—–\-]+$/g;
 
 export interface AnalysisWord {
   /** Единица ровно так, как она стоит в предложении. */
@@ -79,8 +82,12 @@ export function parseAnalysis(raw: string, final: boolean): Analysis {
 
 function parseWord(rest: string): AnalysisWord | null {
   const parts = rest.split('|');
-  const surface = clean(parts[0]);
-  if (!surface) return null;
+  // Знаки препинания по краям модель иногда прихватывает к слову — обрезаем их,
+  // иначе единица не найдётся в предложении и карточка повиснет отдельно.
+  const surface = clean(parts[0]).replace(EDGE_PUNCTUATION, '');
+  // Разбирать «?», «B» или пометку говорящего «（女子）» незачем: карточки с ними
+  // только засоряют разбор. Оставляем лишь то, в чём есть японский текст.
+  if (!surface || !containsJapanese(surface)) return null;
 
   const reading = clean(parts[1]);
   return {

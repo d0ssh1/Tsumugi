@@ -18,7 +18,6 @@ const SOURCE_LABEL: Partial<Record<keyof CardFields, string>> = {
   url: 'страница',
   clozePrefix: 'страница',
   clozeSuffix: 'страница',
-  picture: 'кадр',
 };
 
 async function ankiCall<T>(request: unknown): Promise<AnkiResponse<T>> {
@@ -48,12 +47,15 @@ export class AnkiPanel {
   private deckSelect: HTMLSelectElement | null = null;
   private modelSelect: HTMLSelectElement | null = null;
   private tokensEl: HTMLDivElement | null = null;
+  private targetEl: HTMLDivElement | null = null;
   private tableEl: HTMLDivElement | null = null;
   private statusEl: HTMLDivElement | null = null;
   private shotEl: HTMLDivElement | null = null;
 
   private fieldNames: string[] = [];
   private card: CardFields | null = null;
+  /** Слово, для которого сейчас идёт запрос: ответ на прошлое слово не должен его перебить. */
+  private pending = '';
   /** Список слов строится один раз: перегенерация не должна перетасовывать чипы. */
   private tokens: TokenSpan[] = [];
   private anchor = -1;
@@ -81,6 +83,14 @@ export class AnkiPanel {
   }
 
   setCard(card: CardFields): void {
+    // Пока ответ шёл, могли выбрать другое слово — иначе в полях оказался бы
+    // разбор одного слова, а подсвеченным в списке осталось бы другое.
+    if (this.pending && card.surface !== this.pending) {
+      this.cards.set(card.surface, card);
+      return;
+    }
+    this.pending = '';
+
     this.card = card;
     this.cards.set(card.surface, card);
 
@@ -115,6 +125,7 @@ export class AnkiPanel {
         <label>Тип заметки<select class="jpm-anki-select" data-role="model"><option>загрузка…</option></select></label>
       </div>
       <div class="jpm-anki-tokens" data-role="tokens" hidden></div>
+      <div class="jpm-anki-target" data-role="target" hidden></div>
       <div class="jpm-anki-shot" data-role="shot" hidden></div>
       <div class="jpm-anki-table" data-role="table"></div>
       <div class="jpm-anki-status" data-role="status">Готовим поля…</div>
@@ -128,6 +139,7 @@ export class AnkiPanel {
     this.deckSelect = this.root.querySelector('[data-role="deck"]');
     this.modelSelect = this.root.querySelector('[data-role="model"]');
     this.tokensEl = this.root.querySelector('[data-role="tokens"]');
+    this.targetEl = this.root.querySelector('[data-role="target"]');
     this.tableEl = this.root.querySelector('[data-role="table"]');
     this.statusEl = this.root.querySelector('[data-role="status"]');
     this.shotEl = this.root.querySelector('[data-role="shot"]');
@@ -170,6 +182,7 @@ export class AnkiPanel {
     const action = button.dataset['anki'];
     if (action === 'regen') {
       this.card = null;
+      this.pending = this.activeToken;
       this.applyCard();
       this.setStatus('Пересобираем поля…', 'idle');
       this.host.requestCard(this.activeToken || undefined);
@@ -200,6 +213,7 @@ export class AnkiPanel {
     const cached = this.cards.get(surface);
     if (cached) {
       // Уже собирали это слово в текущей сессии — второй раз модель не дёргаем.
+      this.pending = '';
       this.card = cached;
       this.activeToken = surface;
       this.applyCard();
@@ -209,6 +223,7 @@ export class AnkiPanel {
 
     this.card = null;
     this.activeToken = surface;
+    this.pending = surface;
     this.applyCard();
     this.setStatus(`Готовим карточку для 「${truncate(surface, 30)}」…`, 'idle');
     this.host.requestCard(surface);
@@ -234,19 +249,29 @@ export class AnkiPanel {
 
     const from = Math.min(this.anchor, this.focus);
     const to = Math.max(this.anchor, this.focus);
-
     this.tokensEl.hidden = false;
-    this.tokensEl.replaceChildren(
-      ...this.tokens.map((token, index) => {
-        const chip = document.createElement('button');
-        const selected = this.anchor >= 0 && index >= from && index <= to;
-        chip.className = selected ? 'jpm-token jpm-token-active' : 'jpm-token';
-        chip.dataset['index'] = String(index);
-        chip.title = `${token.meaning}\nCtrl+клик — расширить выбор до этого слова`;
-        chip.innerHTML = `<span class="jpm-token-surface">${escapeHtml(token.surface)}</span><span class="jpm-token-gloss">${escapeHtml(truncate(token.meaning, 18))}</span>`;
-        return chip;
-      }),
-    );
+
+    // Чипы создаются один раз. Пересоздавать их на каждый ответ модели нельзя:
+    // если замена случится между нажатием и отпусканием кнопки мыши, click по
+    // старому узлу вообще не родится — клик по слову молча пропадал.
+    if (this.tokensEl.childElementCount !== this.tokens.length) {
+      this.tokensEl.replaceChildren(
+        ...this.tokens.map((token, index) => {
+          const chip = document.createElement('button');
+          chip.className = 'jpm-token';
+          chip.dataset['index'] = String(index);
+          chip.title = `${token.meaning}\nCtrl+клик — расширить выбор до этого слова`;
+          chip.innerHTML = `<span class="jpm-token-surface">${escapeHtml(token.surface)}</span><span class="jpm-token-gloss">${escapeHtml(truncate(token.meaning, 18))}</span>`;
+          return chip;
+        }),
+      );
+    }
+
+    const chips = this.tokensEl.children;
+    for (let index = 0; index < this.tokens.length; index += 1) {
+      const selected = this.anchor >= 0 && index >= from && index <= to;
+      chips[index]?.classList.toggle('jpm-token-active', selected);
+    }
   }
 
   /* -------------------------------- кадр --------------------------------- */
@@ -309,8 +334,23 @@ export class AnkiPanel {
     this.applyCard();
   }
 
+  /** Подпись «карточка делается вот для этого слова» — чтобы состояние панели читалось однозначно. */
+  private renderTarget(): void {
+    if (!this.targetEl) return;
+    const word = this.activeToken;
+    this.targetEl.hidden = !word;
+    if (!word) return;
+
+    this.targetEl.replaceChildren('Карточка для ');
+    const term = document.createElement('span');
+    term.className = 'jpm-anki-target-word';
+    term.textContent = `「${truncate(word, 40)}」`;
+    this.targetEl.append(term);
+  }
+
   /** Порядок строк — как поля идут в самом типе заметки, а не как удобно коду. */
   private applyCard(): void {
+    this.renderTarget();
     if (!this.tableEl) return;
     this.tableEl.replaceChildren();
     this.values.clear();
@@ -327,8 +367,10 @@ export class AnkiPanel {
     for (const fieldName of this.fieldNames) {
       const key = mapping.get(fieldName);
       if (!key) continue;
+      // Кадром управляет блок с превью и галочкой выше — строка в таблице только повторяла бы его.
+      if (key === 'picture') continue;
 
-      const value = this.card && key !== 'picture' && key !== 'wordAudio' ? this.card[key] : '';
+      const value = this.card && key !== 'wordAudio' ? this.card[key] : '';
       this.values.set(fieldName, value);
 
       const line = document.createElement('div');
@@ -342,12 +384,7 @@ export class AnkiPanel {
       source.className = 'jpm-anki-source';
       source.textContent = SOURCE_LABEL[key] ?? '';
 
-      if (key === 'picture') {
-        const note = document.createElement('div');
-        note.className = 'jpm-anki-value jpm-anki-muted';
-        note.textContent = this.frame ? 'кадр видео (см. выше)' : 'нет кадра';
-        line.append(name, note, source);
-      } else if (key === 'wordAudio') {
+      if (key === 'wordAudio') {
         const note = document.createElement('div');
         note.className = 'jpm-anki-value jpm-anki-muted';
         const audio = this.card?.wordAudioData;

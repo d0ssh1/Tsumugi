@@ -135,7 +135,12 @@ export class AnalysisView {
     }
 
     this.setOpen(card, true);
-    card.scrollIntoView({ block: 'nearest' });
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // Короткая вспышка по краю карточки: видно, куда именно уехал список.
+    card.classList.remove('jpm-word-flash');
+    void card.offsetWidth; // перезапуск анимации: без чтения раскладки класс вернётся тем же кадром
+    card.classList.add('jpm-word-flash');
   }
 
   /* -------------------------------- слова --------------------------------- */
@@ -186,11 +191,20 @@ export class AnalysisView {
       chevron.innerHTML = CHEVRON;
       side.append(chevron);
 
-      const detail = document.createElement('div');
-      detail.className = 'jpm-word-detail jpm-md';
-      detail.hidden = true;
-      renderMarkdown(word.detail, detail);
-      card.append(detail);
+      // Обёртка нужна для плавного раскрытия: анимируется grid-template-rows
+      // с 0fr до 1fr, поэтому высоту содержимого знать заранее не нужно.
+      const wrap = document.createElement('div');
+      wrap.className = 'jpm-word-detail-wrap';
+      // Средний слой обрезает содержимое и потому не может нести отступы и линейку:
+      // при нулевой высоте они всё равно рисовались бы. Их несёт внутренний блок.
+      const clip = document.createElement('div');
+      clip.className = 'jpm-word-detail';
+      const inner = document.createElement('div');
+      inner.className = 'jpm-word-detail-inner jpm-md';
+      renderMarkdown(word.detail, inner);
+      clip.append(inner);
+      wrap.append(clip);
+      card.append(wrap);
     } else {
       card.classList.add('jpm-word-flat');
     }
@@ -209,13 +223,11 @@ export class AnalysisView {
   private onWordClick = (event: MouseEvent): void => {
     const card = (event.target as HTMLElement | null)?.closest<HTMLDivElement>('.jpm-word');
     if (!card || card.classList.contains('jpm-word-flat')) return;
-    this.setOpen(card, card.querySelector<HTMLElement>('.jpm-word-detail')?.hidden ?? false);
+    this.setOpen(card, !card.classList.contains('jpm-word-open'));
   };
 
   private setOpen(card: HTMLDivElement, open: boolean): void {
-    const detail = card.querySelector<HTMLElement>('.jpm-word-detail');
-    if (!detail) return;
-    detail.hidden = !open;
+    if (!card.querySelector('.jpm-word-detail-wrap')) return;
     card.classList.toggle('jpm-word-open', open);
   }
 

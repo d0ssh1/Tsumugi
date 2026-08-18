@@ -14,12 +14,14 @@
   --jpm-bg-card: #1a1e2d;
   --jpm-border: #2a3040;
   --jpm-text: #e8ebf2;
+  /* Пояснения — сплошной текст, читать его муторным серым тяжело. */
+  --jpm-text-soft: #c3cad9;
   --jpm-muted: #8b93a7;
   /* Акцент — тот же жёлтый, которым подсвечивается японский текст: один цвет на всё. */
-  --jpm-accent: #ffd479;
-  --jpm-fill: #ffd479;
+  --jpm-accent: #fcd750;
+  --jpm-fill: #fcd750;
   --jpm-on-fill: #14171f;
-  --jpm-jp: #ffd479;
+  --jpm-jp: #fcd750;
   --jpm-ok: #6fd39a;
   --jpm-danger: #ff8f8f;
   --jpm-shadow: 0 12px 40px -8px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.04);
@@ -61,9 +63,10 @@
   --jpm-bg-card: #f7f8fc;
   --jpm-border: #d8dde9;
   --jpm-text: #171a21;
+  --jpm-text-soft: #3c4453;
   --jpm-muted: #667085;
   --jpm-accent: #a35a00;
-  --jpm-fill: #f0b429;
+  --jpm-fill: #fcd750;
   --jpm-on-fill: #21160a;
   --jpm-jp: #a35a00;
   --jpm-ok: #1f8a4c;
@@ -74,8 +77,8 @@
 .jpm-panel {
   position: fixed;
   width: max-content;
-  min-width: 320px;
-  max-width: min(520px, calc(100vw - 24px));
+  min-width: 340px;
+  max-width: min(580px, calc(100vw - 24px));
   background: var(--jpm-bg);
   backdrop-filter: blur(14px);
   border: 1px solid var(--jpm-border);
@@ -127,7 +130,7 @@
 .jpm-source {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 0.8em;
+  font-size: 0.84em;
   color: var(--jpm-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -224,7 +227,7 @@
   border-radius: var(--jpm-r-md);
   background: var(--jpm-fill);
   color: var(--jpm-on-fill);
-  font-size: 0.82em;
+  font-size: 0.88em;
   font-weight: 650;
   cursor: pointer;
   transition: filter 120ms ease, background-color 120ms ease;
@@ -269,9 +272,9 @@
   border-radius: var(--jpm-r-md);
   background: var(--jpm-bg-soft);
   color: var(--jpm-muted);
-  font-size: 0.78em;
+  font-size: 0.84em;
   line-height: 1.5;
-  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
 }
 .jpm-chip:hover {
   color: var(--jpm-text);
@@ -288,7 +291,7 @@
   border-radius: var(--jpm-r-sm);
   background: var(--jpm-bg-soft);
   color: var(--jpm-muted);
-  font-size: 0.68em;
+  font-size: 0.75em;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -307,32 +310,34 @@
 
 .jpm-sentence-jp {
   font-family: theme('fontFamily.jp');
-  font-size: 1.32em;
+  font-size: 1.62em;
   font-weight: 700;
-  line-height: 1.7;
+  line-height: 1.65;
   overflow-wrap: anywhere;
 }
 
 /* Все слова одного цвета: разбор не должен наугад выделять одно из них. */
 .jpm-sentence-word {
-  padding: 1px 2px;
+  padding: 2px 3px;
+  margin: 0 -1px;
   border-radius: var(--jpm-r-sm);
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
 }
 .jpm-sentence-word:hover {
   background: var(--jpm-bg-soft);
 }
 .jpm-sentence-word-active {
-  background: color-mix(in srgb, var(--jpm-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--jpm-accent) 20%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jpm-accent) 45%, transparent);
 }
 .jpm-sentence-gap {
   color: var(--jpm-muted);
 }
 
 .jpm-sentence-ru {
-  margin: 7px 0 0;
-  font-size: 0.94em;
+  margin: 8px 0 0;
+  font-size: 1.02em;
   line-height: 1.5;
   color: var(--jpm-text);
 }
@@ -368,7 +373,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 0 2px;
-  font-size: 0.76em;
+  font-size: 0.84em;
   color: var(--jpm-muted);
 }
 .jpm-section[hidden] {
@@ -461,18 +466,18 @@
 }
 .jpm-word-surface {
   font-family: theme('fontFamily.jp');
-  font-size: 1.05em;
+  font-size: 1.26em;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 .jpm-word-reading {
   font-family: theme('fontFamily.jp');
-  font-size: 0.78em;
+  font-size: 0.88em;
   color: var(--jpm-muted);
 }
 .jpm-word-meaning {
-  margin-top: 2px;
-  font-size: 0.84em;
+  margin-top: 3px;
+  font-size: 0.96em;
   line-height: 1.5;
   color: var(--jpm-text);
 }
@@ -502,15 +507,34 @@
   transform: rotate(180deg);
 }
 
-.jpm-word-detail {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--jpm-border);
-  font-size: 0.84em;
-  color: var(--jpm-muted);
+/*
+ * Плавное раскрытие без замеров высоты: строка грид-контейнера едет с 0fr до 1fr,
+ * содержимое при этом обрезается overflow. display:none тут нельзя — он не анимируется.
+ */
+.jpm-word-detail-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-.jpm-word-detail[hidden] {
-  display: none;
+.jpm-word-open .jpm-word-detail-wrap {
+  grid-template-rows: 1fr;
+}
+.jpm-word-detail {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease 40ms;
+}
+.jpm-word-open .jpm-word-detail {
+  opacity: 1;
+}
+.jpm-word-detail-inner {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--jpm-border);
+  font-size: 0.93em;
+  line-height: 1.62;
+  color: var(--jpm-text-soft);
 }
 
 @keyframes jpm-word-in {
@@ -521,6 +545,21 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Вспышка по краю карточки, к которой подвели список кликом по слову */
+.jpm-word-flash {
+  animation: jpm-flash 900ms ease-out;
+}
+@keyframes jpm-flash {
+  0% {
+    border-color: var(--jpm-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--jpm-accent) 22%, transparent);
+  }
+  100% {
+    border-color: var(--jpm-border);
+    box-shadow: 0 0 0 3px transparent;
   }
 }
 
@@ -536,10 +575,10 @@
   display: none;
 }
 .jpm-notes-head {
-  font-size: 0.78em;
+  font-size: 0.88em;
   font-weight: 600;
   color: var(--jpm-text);
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 .jpm-notes ul {
   margin: 0;
@@ -550,11 +589,12 @@
   gap: 5px;
 }
 .jpm-notes li {
+  animation: jpm-word-in 160ms ease-out;
   position: relative;
-  padding-left: 14px;
-  font-size: 0.84em;
-  line-height: 1.55;
-  color: var(--jpm-muted);
+  padding-left: 15px;
+  font-size: 0.93em;
+  line-height: 1.6;
+  color: var(--jpm-text-soft);
 }
 .jpm-notes li::before {
   content: '';
@@ -571,7 +611,8 @@
 }
 
 .jpm-prose {
-  font-size: 0.9em;
+  font-size: 0.95em;
+  color: var(--jpm-text-soft);
 }
 
 /* ------------------------------- спросить AI ----------------------------- */
@@ -590,7 +631,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.78em;
+  font-size: 0.88em;
   font-weight: 600;
 }
 .jpm-ai-dot {
@@ -616,7 +657,7 @@
   background: var(--jpm-bg);
   color: var(--jpm-text);
   font-family: inherit;
-  font-size: 0.86em;
+  font-size: 0.94em;
   line-height: 1.5;
   resize: none;
   overflow-y: auto;
@@ -695,7 +736,7 @@
 .jpm-ask {
   padding: 1px 0 1px 9px;
   border-left: 2px solid var(--jpm-accent);
-  font-size: 0.84em;
+  font-size: 0.92em;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -704,7 +745,8 @@
   border: 1px solid var(--jpm-border);
   border-radius: var(--jpm-r-md);
   background: var(--jpm-bg);
-  font-size: 0.86em;
+  font-size: 0.94em;
+  animation: jpm-word-in 160ms ease-out;
 }
 
 /* -------------------------------- подвал --------------------------------- */
@@ -721,7 +763,7 @@
   flex: 1 1 auto;
   min-width: 0;
   color: var(--jpm-muted);
-  font-size: 0.72em;
+  font-size: 0.78em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -885,7 +927,7 @@
 .jpm-anki-selects label {
   flex: 1 1 0;
   min-width: 0;
-  font-size: 0.7em;
+  font-size: 0.76em;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--jpm-muted);
@@ -929,7 +971,7 @@
   border-radius: var(--jpm-r-md);
   background: var(--jpm-bg-card);
   cursor: pointer;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 .jpm-token:hover {
   border-color: var(--jpm-muted);
@@ -940,16 +982,29 @@
 }
 .jpm-token-surface {
   font-family: theme('fontFamily.jp');
-  font-size: 0.95em;
+  font-size: 1.06em;
   font-weight: 600;
 }
 .jpm-token-gloss {
-  font-size: 0.72em;
+  font-size: 0.8em;
   color: var(--jpm-muted);
 }
 .jpm-token:focus-visible {
   outline: 2px solid var(--jpm-accent);
   outline-offset: 1px;
+}
+
+.jpm-anki-target {
+  font-size: 0.84em;
+  color: var(--jpm-muted);
+}
+.jpm-anki-target[hidden] {
+  display: none;
+}
+.jpm-anki-target-word {
+  font-family: theme('fontFamily.jp');
+  font-weight: 600;
+  color: var(--jpm-text);
 }
 
 /* Кадр видео */
@@ -978,7 +1033,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.82em;
+  font-size: 0.88em;
   cursor: pointer;
 }
 .jpm-anki-shot-toggle input {
@@ -986,7 +1041,7 @@
   cursor: pointer;
 }
 .jpm-anki-shot-note {
-  font-size: 0.72em;
+  font-size: 0.78em;
   color: var(--jpm-muted);
   line-height: 1.45;
 }
@@ -1034,7 +1089,7 @@
 }
 .jpm-anki-name {
   font-family: theme('fontFamily.mono');
-  font-size: 0.74em;
+  font-size: 0.8em;
   line-height: 1.9;
   color: var(--jpm-muted);
   overflow-wrap: anywhere;
@@ -1048,7 +1103,7 @@
   background: var(--jpm-bg-soft);
   color: var(--jpm-text);
   font-family: inherit;
-  font-size: 0.86em;
+  font-size: 0.92em;
   line-height: 1.5;
   resize: none;
   overflow: hidden;
@@ -1069,7 +1124,7 @@
 }
 
 .jpm-anki-status {
-  font-size: 0.8em;
+  font-size: 0.86em;
   color: var(--jpm-muted);
 }
 .jpm-anki-status[data-tone='ok'] {
@@ -1265,7 +1320,15 @@
 @media (prefers-reduced-motion: reduce) {
   .jpm-skeleton span,
   .jpm-caret::after,
-  .jpm-word {
+  .jpm-word,
+  .jpm-word-flash,
+  .jpm-notes li,
+  .jpm-answer {
     animation: none;
+  }
+  .jpm-word-detail-wrap,
+  .jpm-word-detail,
+  .jpm-word-chevron {
+    transition: none;
   }
 }
