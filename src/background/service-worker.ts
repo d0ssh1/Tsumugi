@@ -227,7 +227,9 @@ async function run(
   const config = settings.providers[providerId];
   const isFollowUp = (request.turns?.length ?? 0) > 0;
   // Разбор идёт записями по строкам, уточняющий вопрос — обычным текстом.
-  const systemPrompt = isFollowUp ? composeChatPrompt(settings) : composeSystemPrompt(settings);
+  const systemPrompt = isFollowUp
+    ? composeChatPrompt(settings)
+    : composeSystemPrompt(settings, request.scope ?? 'sentence');
 
   // Кэшируем только первый разбор: уточняющие вопросы уникальны, кэшировать их незачем.
   const key = isFollowUp ? '' : cacheKey(request, settings, systemPrompt);

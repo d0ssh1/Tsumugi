@@ -2,9 +2,17 @@ import { autoUpdate, computePosition, flip, offset, shift, size } from '@floatin
 import type { VirtualElement } from '@floating-ui/dom';
 
 import { PORT_NAME } from '../shared/messages';
-import { PROVIDERS, loadPanelSize, savePanelSize } from '../shared/settings';
+import { PROVIDERS, loadPanelSize, loadScope, savePanelSize, saveScope } from '../shared/settings';
 import { collapseWhitespace, truncate } from '../shared/japanese';
-import type { AnkiResponse, ChatMessage, ExplainRequest, PanelSize, ServerMessage, Settings } from '../types';
+import type {
+  AnalysisScope,
+  AnkiResponse,
+  ChatMessage,
+  ExplainRequest,
+  PanelSize,
+  ServerMessage,
+  Settings,
+} from '../types';
 import { analysisToText, parseAnalysis, type Analysis } from './analysis';
 import { AnalysisView } from './analysis-view';
 import { AnkiPanel } from './anki-panel';
@@ -32,9 +40,6 @@ const MIN_HEIGHT = 220;
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), Math.max(min, max));
 }
-
-/** Заготовки вопросов — показываются один раз, пока диалог не начат. */
-const QUICK_ASKS = ['Ещё примеры', 'Похожие конструкции', 'Разговорный вариант'] as const;
 
 const STOPPED_EVENTS = [
   'pointerdown',
@@ -64,6 +69,8 @@ export class ExplainTooltip {
   private shadow: ShadowRoot | null = null;
   private panel: HTMLDivElement | null = null;
   private sentenceEl: HTMLDivElement | null = null;
+  private sentenceBodyEl: HTMLDivElement | null = null;
+  private scopeEl: HTMLDivElement | null = null;
   private bodyEl: HTMLDivElement | null = null;
   private analysisEl: HTMLDivElement | null = null;
   private alertEl: HTMLDivElement | null = null;
@@ -101,11 +108,16 @@ export class ExplainTooltip {
   private hintTimer = 0;
   /** Идёт анимация смены вида — новые переключения в это время игнорируются. */
   private viewTimer = 0;
+  /** Разбирать всё предложение или только выделенный фрагмент. Помнится между вызовами. */
+  private scope: AnalysisScope = 'sentence';
 
   constructor() {
     // Размер, до которого пользователь растянул окно в прошлый раз.
     void loadPanelSize().then((size) => {
       this.userSize = size;
+    });
+    void loadScope().then((scope) => {
+      this.scope = scope;
     });
   }
 
@@ -169,6 +181,8 @@ export class ExplainTooltip {
     this.shadow = null;
     this.panel = null;
     this.sentenceEl = null;
+    this.sentenceBodyEl = null;
+    this.scopeEl = null;
     this.bodyEl = null;
     this.analysisEl = null;
     this.alertEl = null;
@@ -273,7 +287,13 @@ export class ExplainTooltip {
           <button class="jpm-btn" data-action="close" title="Закрыть (Esc)" aria-label="Закрыть">${ICONS.close}</button>
         </div>
       </div>
-      <div class="jpm-sentence" data-role="sentence"></div>
+      <div class="jpm-sentence" data-role="sentence">
+        <div data-role="sentence-body"></div>
+        <div class="jpm-scope" data-role="scope" hidden>
+          <button class="jpm-scope-btn" data-scope="sentence" title="Разобрать всё предложение по словам">Предложение</button>
+          <button class="jpm-scope-btn" data-scope="fragment" title="Разобрать только выделенный фрагмент и то, как его части связаны">Фрагмент</button>
+        </div>
+      </div>
       <div class="jpm-body" tabindex="-1">
         <div data-role="analysis"></div>
         <div class="jpm-alert" data-role="alert"></div>
@@ -305,6 +325,8 @@ export class ExplainTooltip {
     this.shadow = shadow;
     this.panel = panel;
     this.sentenceEl = panel.querySelector<HTMLDivElement>('[data-role="sentence"]');
+    this.sentenceBodyEl = panel.querySelector<HTMLDivElement>('[data-role="sentence-body"]');
+    this.scopeEl = panel.querySelector<HTMLDivElement>('[data-role="scope"]');
     this.bodyEl = panel.querySelector<HTMLDivElement>('.jpm-body');
     this.analysisEl = panel.querySelector<HTMLDivElement>('[data-role="analysis"]');
     this.alertEl = panel.querySelector<HTMLDivElement>('[data-role="alert"]');
@@ -334,8 +356,10 @@ export class ExplainTooltip {
       source.textContent = truncate(request.pageTitle || hostnameOf(request.url) || 'Разбор фрагмента', 70);
     }
 
+    this.setupScope();
+
     this.chipsEl?.append(
-      ...QUICK_ASKS.map((text) => {
+      ...this.quickAsks().map((text) => {
         const chip = document.createElement('button');
         chip.className = 'jpm-chip';
         chip.dataset['ask'] = text;
@@ -577,6 +601,12 @@ export class ExplainTooltip {
       return;
     }
 
+    const scope = target?.closest<HTMLButtonElement>('[data-scope]');
+    if (scope) {
+      this.switchScope(scope.dataset['scope'] === 'fragment' ? 'fragment' : 'sentence');
+      return;
+    }
+
     const button = target?.closest<HTMLButtonElement>('[data-action]');
     if (!button) return;
 
@@ -805,6 +835,19 @@ export class ExplainTooltip {
     input.style.height = `${Math.min(input.scrollHeight, 92)}px`;
   };
 
+  /**
+   * Заготовки вопросов. В подписи стоит сам фрагмент: «Ещё примеры» не говорило,
+   * примеры чего именно будут показаны.
+   */
+  private quickAsks(): string[] {
+    const target = truncate(collapseWhitespace(this.params?.request.selection ?? ''), 16);
+    return [
+      target ? `Примеры с 「${target}」` : 'Примеры употребления',
+      'Похожие конструкции',
+      'Как сказать это вежливо',
+    ];
+  }
+
   /** Задать уточняющий вопрос по текущему фрагменту. */
   private ask(question: string): void {
     const text = question.trim();
@@ -955,7 +998,7 @@ export class ExplainTooltip {
     });
 
     try {
-      port.postMessage({ type: 'explain', request });
+      port.postMessage({ type: 'explain', request: { ...request, scope: this.scope } });
     } catch {
       this.streaming = false;
       this.showError('Не удалось отправить запрос.', 'Перезагрузите страницу и попробуйте снова.');
@@ -997,9 +1040,9 @@ export class ExplainTooltip {
   /* ------------------------------ рендеринг ---------------------------- */
 
   private showLoading(): void {
-    if (!this.analysisEl || !this.sentenceEl || !this.alertEl) return;
+    if (!this.analysisEl || !this.sentenceBodyEl || !this.alertEl) return;
 
-    this.sentenceEl.replaceChildren();
+    this.sentenceBodyEl.replaceChildren();
     this.analysisEl.replaceChildren();
     this.alertEl.innerHTML = '<div class="jpm-skeleton"><span></span><span></span><span></span></div>';
     this.output = null;
@@ -1008,13 +1051,46 @@ export class ExplainTooltip {
     const request = this.params?.request;
     const sentence = collapseWhitespace(request?.context ?? '') || collapseWhitespace(request?.selection ?? '');
     this.analysis = new AnalysisView(
-      this.sentenceEl,
+      this.sentenceBodyEl,
       this.analysisEl,
       sentence,
       collapseWhitespace(request?.selection ?? ''),
     );
 
     if (this.statusEl) this.statusEl.textContent = 'Запрос…';
+  }
+
+  /* -------------------------- режим разбора ---------------------------- */
+
+  /** Переключатель показывается, только когда выделен кусок предложения, а не оно целиком. */
+  private setupScope(): void {
+    const request = this.params?.request;
+    if (!this.scopeEl || !request) return;
+
+    const selection = collapseWhitespace(request.selection);
+    const sentence = collapseWhitespace(request.context);
+    this.scopeEl.hidden = !selection || !sentence || selection === sentence;
+    this.markScope();
+  }
+
+  private markScope(): void {
+    for (const button of this.scopeEl?.querySelectorAll<HTMLButtonElement>('[data-scope]') ?? []) {
+      button.classList.toggle('jpm-scope-btn-on', button.dataset['scope'] === this.scope);
+    }
+  }
+
+  private switchScope(scope: AnalysisScope): void {
+    if (scope === this.scope || this.streaming || !this.params) return;
+    this.scope = scope;
+    saveScope(scope);
+    this.markScope();
+
+    this.turns = [];
+    this.raw = '';
+    this.threadEl?.replaceChildren();
+    this.chipsEl?.removeAttribute('hidden');
+    this.showLoading();
+    this.startStream(this.params.request);
   }
 
   /** Новый блок ответа в ленте вопросов. */

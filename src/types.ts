@@ -16,6 +16,8 @@ export interface ProviderConfig {
 }
 
 export type ContextMode = 'sentence' | 'block';
+/** Что разбирать: всё предложение по словам или только выделенный фрагмент целиком. */
+export type AnalysisScope = 'sentence' | 'fragment';
 export type ThemeMode = 'dark' | 'light';
 export type JlptLevel = 'unknown' | 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
 
@@ -147,6 +149,8 @@ export interface ExplainRequest {
   context: string;
   pageTitle: string;
   url: string;
+  /** Разбирать всё предложение или сосредоточиться на выделенном фрагменте. */
+  scope?: AnalysisScope;
   /**
    * Продолжение диалога после первого разбора: уточняющие вопросы и ответы.
    * Первая реплика (сам разбор) собирается в service worker из selection/context.

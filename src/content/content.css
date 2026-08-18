@@ -314,6 +314,16 @@
   font-weight: 700;
   line-height: 1.6;
   overflow-wrap: anywhere;
+  /*
+   * Полноширинные скобки и знаки препинания занимают целый кегль, из-за чего строка,
+   * начинающаяся с 「（」, выглядела отодвинутой от края. palt переводит их на
+   * пропорциональную ширину — так делает японская типографика.
+   */
+  font-feature-settings: 'palt' 1;
+}
+/* Остаток пустоты у открывающей скобки выносим за край — только там, где она есть. */
+.jpm-sentence-hang {
+  text-indent: -0.08em;
 }
 
 /*
@@ -339,6 +349,21 @@
   color: var(--jpm-muted);
 }
 
+/* Выделенный фрагмент — тот же цвет в предложении, в переводе и на карточках. */
+.jpm-sentence-target {
+  color: var(--jpm-accent);
+}
+.jpm-sentence-ru strong {
+  color: var(--jpm-accent);
+  font-weight: 600;
+}
+.jpm-word-target {
+  border-color: color-mix(in srgb, var(--jpm-accent) 55%, var(--jpm-border));
+}
+.jpm-word-target .jpm-word-surface {
+  color: var(--jpm-accent);
+}
+
 .jpm-sentence-ru {
   margin: 9px 0 0;
   font-size: 1.14em;
@@ -347,6 +372,45 @@
 }
 .jpm-sentence-ru:empty {
   display: none;
+}
+.jpm-sentence-ru p {
+  margin: 0;
+}
+
+/* Переключатель «всё предложение / только фрагмент» */
+.jpm-scope {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 2px;
+  border: 1px solid var(--jpm-border);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg-soft);
+}
+.jpm-scope[hidden] {
+  display: none;
+}
+.jpm-scope-btn {
+  all: unset;
+  box-sizing: border-box;
+  padding: 4px 12px;
+  border-radius: var(--jpm-r-sm);
+  color: var(--jpm-muted);
+  font-size: 0.78em;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.jpm-scope-btn:hover {
+  color: var(--jpm-text);
+}
+.jpm-scope-btn-on {
+  background: var(--jpm-bg-card);
+  color: var(--jpm-text);
+  box-shadow: inset 0 0 0 1px var(--jpm-border);
+}
+.jpm-scope-btn:focus-visible {
+  outline: 2px solid var(--jpm-accent);
+  outline-offset: 1px;
 }
 
 /* --------------------------------- тело ---------------------------------- */
@@ -567,6 +631,26 @@
   }
 }
 
+/* --------------------------- разбор фрагмента ---------------------------- */
+
+/* Показывается в режиме «фрагмент»: как части выделенного куска связаны между собой. */
+.jpm-summary {
+  border: 1px solid color-mix(in srgb, var(--jpm-accent) 40%, var(--jpm-border));
+  border-radius: var(--jpm-r-md);
+  background: color-mix(in srgb, var(--jpm-accent) 7%, var(--jpm-bg-card));
+  padding: 10px 12px;
+  font-size: 1em;
+  line-height: 1.62;
+  color: var(--jpm-text-soft);
+  animation: jpm-word-in 160ms ease-out;
+}
+.jpm-summary-head {
+  margin-bottom: 6px;
+  font-size: 0.88em;
+  font-weight: 600;
+  color: var(--jpm-accent);
+}
+
 /* -------------------------------- нюансы --------------------------------- */
 
 .jpm-notes {
@@ -592,9 +676,14 @@
   flex-direction: column;
   gap: 8px;
 }
-/* Без маркеров: пункты и так отделены друг от друга, точки только дробили текст. */
+/*
+ * Вместо точек-маркеров — тонкая линейка слева: пункты видно как отдельные мысли,
+ * а текст не дробится на список.
+ */
 .jpm-notes li {
   animation: jpm-word-in 160ms ease-out;
+  padding-left: 11px;
+  border-left: 2px solid color-mix(in srgb, var(--jpm-accent) 40%, transparent);
   font-size: 1em;
   line-height: 1.62;
   color: var(--jpm-text-soft);
@@ -665,6 +754,13 @@
 }
 .jpm-input:disabled {
   opacity: 0.55;
+}
+/* Поле само подрастает под текст, поэтому полоса прокрутки в нём только мусорит. */
+.jpm-input {
+  scrollbar-width: none;
+}
+.jpm-input::-webkit-scrollbar {
+  display: none;
 }
 
 .jpm-send {

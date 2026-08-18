@@ -22,6 +22,16 @@ const MATH_COMMANDS: Array<[RegExp, string]> = [
   [/\\mathrm\{([^{}]*)\}/g, '$1'],
 ];
 
+/**
+ * CommonMark не закрывает **жирный**, если перед закрывающими звёздочками стоит
+ * японская пунктуация: в 「**深夜（しんや）**にラーメン」 закрывающая пара не считается
+ * «правофланговой», и звёздочки остаются видны в тексте. Закрываем такие пары сами —
+ * результат всё равно проходит через DOMPurify.
+ */
+function closeCjkEmphasis(markdown: string): string {
+  return markdown.replace(/\*\*(?!\s)([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+}
+
 function stripMath(markdown: string): string {
   let result = markdown;
   for (const [pattern, replacement] of MATH_COMMANDS) result = result.replace(pattern, replacement);
@@ -78,7 +88,7 @@ function highlightJapanese(root: HTMLElement): void {
 
 /** Markdown -> безопасный HTML внутри Shadow DOM. Вызывается на каждый кадр стриминга. */
 export function renderMarkdown(markdown: string, target: HTMLElement): void {
-  const html = marked.parse(stripMath(markdown), { async: false }) as string;
+  const html = marked.parse(closeCjkEmphasis(stripMath(markdown)), { async: false }) as string;
 
   target.innerHTML = DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },

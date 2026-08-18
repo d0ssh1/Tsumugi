@@ -22,12 +22,18 @@ export class AnalysisView {
   private readonly notesEl: HTMLDivElement;
   private proseEl: HTMLDivElement | null = null;
 
+  private summaryEl: HTMLDivElement | null = null;
+
   private words: AnalysisWord[] = [];
   private cards: HTMLDivElement[] = [];
   private notesShown = 0;
   private prose = '';
+  private summary = '';
   private expandedAll = false;
   private autoExpanded = false;
+  /** Границы выделенного фрагмента внутри предложения: по ним подсвечиваются слова. */
+  private readonly targetStart: number;
+  private readonly targetEnd: number;
 
   /**
    * @param sentenceHost неподвижная шапка: предложение и перевод
@@ -41,8 +47,15 @@ export class AnalysisView {
     private readonly sentence: string,
     private readonly target = '',
   ) {
+    const at = target ? sentence.indexOf(target) : -1;
+    this.targetStart = at;
+    this.targetEnd = at < 0 ? -1 : at + target.length;
+
     this.sentenceEl = document.createElement('div');
-    this.sentenceEl.className = 'jpm-sentence-jp';
+    // Открывающая скобка даже при palt оставляет слева воздух — выносим его за край строки,
+    // чтобы японский текст начинался ровно там же, где перевод под ним.
+    const hanging = /^[（(「『【〈《]/.test(sentence);
+    this.sentenceEl.className = hanging ? 'jpm-sentence-jp jpm-sentence-hang' : 'jpm-sentence-jp';
     this.sentenceEl.textContent = sentence;
 
     this.translationEl = document.createElement('p');
@@ -76,8 +89,15 @@ export class AnalysisView {
   }
 
   update(analysis: Analysis): void {
-    if (this.translationEl.textContent !== analysis.translation) {
-      this.translationEl.textContent = analysis.translation;
+    if (this.translationEl.dataset['raw'] !== analysis.translation) {
+      this.translationEl.dataset['raw'] = analysis.translation;
+      // Перевод приходит с **пометкой** той части, что соответствует фрагменту.
+      renderMarkdown(analysis.translation, this.translationEl);
+    }
+
+    if (analysis.summary !== this.summary) {
+      this.summary = analysis.summary;
+      this.renderSummary();
     }
 
     if (analysis.words.length > this.words.length) {
@@ -99,6 +119,11 @@ export class AnalysisView {
 
   /* ------------------------------ предложение ----------------------------- */
 
+  /** Кусок предложения попадает в выделенный фрагмент хотя бы частично. */
+  private isTarget(start: number, length: number): boolean {
+    return this.targetStart >= 0 && start < this.targetEnd && start + length > this.targetStart;
+  }
+
   private renderSentence(): void {
     const parts = splitSentence(this.sentence, this.words);
     if (parts.length === 0) return;
@@ -107,12 +132,16 @@ export class AnalysisView {
       ...parts.map((part) => {
         const span = document.createElement('span');
         span.textContent = part.text;
+        const target = this.isTarget(part.start, part.text.length);
+
         if (part.index < 0) {
-          span.className = 'jpm-sentence-gap';
+          span.className = target ? 'jpm-sentence-gap jpm-sentence-target' : 'jpm-sentence-gap';
         } else {
-          span.className = 'jpm-sentence-word';
+          span.className = target ? 'jpm-sentence-word jpm-sentence-target' : 'jpm-sentence-word';
           span.dataset['word'] = String(part.index);
           span.title = this.words[part.index]?.meaning ?? '';
+          // Карточка того же слова красится в тот же цвет — связь видно сразу.
+          this.cards[part.index]?.classList.toggle('jpm-word-target', target);
         }
         return span;
       }),
@@ -247,6 +276,23 @@ export class AnalysisView {
     renderMarkdown(note, item);
     list.append(item);
     this.notesEl.hidden = false;
+  }
+
+  /** Разбор фрагмента целиком: как его части связаны между собой. */
+  private renderSummary(): void {
+    if (!this.summary) {
+      this.summaryEl?.remove();
+      this.summaryEl = null;
+      return;
+    }
+    if (!this.summaryEl) {
+      this.summaryEl = document.createElement('div');
+      this.summaryEl.className = 'jpm-summary';
+      this.summaryEl.innerHTML = '<div class="jpm-summary-head">Как это работает вместе</div><div class="jpm-md"></div>';
+      this.headEl.before(this.summaryEl);
+    }
+    const body = this.summaryEl.querySelector<HTMLElement>('.jpm-md');
+    if (body) renderMarkdown(this.summary, body);
   }
 
   /** Модель ответила не по формату — показываем её текст как есть, а не теряем ответ. */

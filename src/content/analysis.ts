@@ -25,7 +25,10 @@ export interface AnalysisWord {
 }
 
 export interface Analysis {
+  /** Перевод предложения; часть, отвечающая фрагменту, помечена **звёздочками**. */
   translation: string;
+  /** Разбор выделенного фрагмента целиком — только в режиме «фрагмент». */
+  summary: string;
   words: AnalysisWord[];
   notes: string[];
   /** Всё, что не легло в формат: страховка на случай ответа обычным текстом. */
@@ -35,13 +38,22 @@ export interface Analysis {
 /** Кусок предложения: либо разобранное слово (с индексом карточки), либо связка между ними. */
 export interface SentencePart {
   text: string;
+  /** Индекс карточки разбора; -1 — кусок, который модель не разобрала. */
   index: number;
+  /** Смещение куска от начала предложения. */
+  start: number;
 }
 
 function clean(value: string | undefined): string {
   return collapseWhitespace(value ?? '')
     .replace(/\*\*/g, '')
     .replace(/^[•\-–—]\s*/, '');
+}
+
+/** Русские значения модель нередко пишет со строчной — в интерфейсе это выглядит недописанным. */
+function sentenceCase(value: string): string {
+  const first = value.charAt(0);
+  return first && first !== first.toUpperCase() ? first.toUpperCase() + value.slice(1) : value;
 }
 
 /**
@@ -52,7 +64,7 @@ export function parseAnalysis(raw: string, final: boolean): Analysis {
   const lines = raw.split('\n');
   if (!final) lines.pop();
 
-  const analysis: Analysis = { translation: '', words: [], notes: [], prose: '' };
+  const analysis: Analysis = { translation: '', summary: '', words: [], notes: [], prose: '' };
   const prose: string[] = [];
 
   for (const line of lines) {
@@ -64,10 +76,13 @@ export function parseAnalysis(raw: string, final: boolean): Analysis {
     const rest = bar > 0 ? text.slice(bar + 1) : '';
 
     if (tag === 'T') {
-      analysis.translation = clean(rest);
+      // Пометку фрагмента (**…**) в переводе оставляем: её рисует интерфейс.
+      analysis.translation = sentenceCase(collapseWhitespace(rest));
+    } else if (tag === 'S') {
+      analysis.summary = sentenceCase(clean(rest));
     } else if (tag === 'N') {
       const note = clean(rest);
-      if (note) analysis.notes.push(note);
+      if (note) analysis.notes.push(sentenceCase(note));
     } else if (tag === 'W') {
       const word = parseWord(rest);
       if (word) analysis.words.push(word);
@@ -96,9 +111,9 @@ function parseWord(rest: string): AnalysisWord | null {
     // Заодно отсекаем мусор — в это поле иногда попадает ромадзи или перевод.
     reading: hasKanji(surface) && KANA_ONLY.test(reading) && reading !== surface ? reading : '',
     kind: clean(parts[2]),
-    meaning: clean(parts[3]),
+    meaning: sentenceCase(clean(parts[3])),
     // Пояснение может само содержать «|» — собираем хвост обратно.
-    detail: clean(parts.slice(4).join('|')),
+    detail: sentenceCase(clean(parts.slice(4).join('|'))),
   };
 }
 
@@ -114,19 +129,20 @@ export function splitSentence(sentence: string, words: AnalysisWord[]): Sentence
   words.forEach((word, index) => {
     const at = sentence.indexOf(word.surface, cursor);
     if (at < 0) return;
-    if (at > cursor) parts.push({ text: sentence.slice(cursor, at), index: -1 });
-    parts.push({ text: word.surface, index });
+    if (at > cursor) parts.push({ text: sentence.slice(cursor, at), index: -1, start: cursor });
+    parts.push({ text: word.surface, index, start: at });
     cursor = at + word.surface.length;
   });
 
-  if (cursor < sentence.length) parts.push({ text: sentence.slice(cursor), index: -1 });
+  if (cursor < sentence.length) parts.push({ text: sentence.slice(cursor), index: -1, start: cursor });
   return parts;
 }
 
 /** Читаемый текст разбора — то, что уходит в буфер обмена. */
 export function analysisToText(analysis: Analysis): string {
   const lines: string[] = [];
-  if (analysis.translation) lines.push(analysis.translation, '');
+  if (analysis.translation) lines.push(analysis.translation.replace(/\*\*/g, ''), '');
+  if (analysis.summary) lines.push(analysis.summary, '');
 
   for (const word of analysis.words) {
     const head = [word.surface, word.reading && `(${word.reading})`, word.kind && `— ${word.kind}`]
