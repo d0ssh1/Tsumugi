@@ -547,16 +547,24 @@ export class ExplainTooltip {
           size({
             padding: 12,
             apply({ availableHeight, elements }) {
-              // Заданную пользователем высоту не переопределяем.
-              if (hasUserSize) return;
-              elements.floating.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.min(availableHeight, 560))}px`;
+              // Высоту окна ограничиваем всегда, в том числе запомненную: сохранена она
+              // для большого окна, а открыться тултип может в маленьком кадре плеера.
+              // Без этого потолка панель не помещалась в кадр и уезжала за его край.
+              const wanted = hasUserSize ? Number.POSITIVE_INFINITY : 560;
+              elements.floating.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.min(availableHeight, wanted))}px`;
             },
           }),
         ],
       }).then(({ x, y }) => {
         if (this.userPlaced) return;
-        panel.style.left = `${Math.round(x)}px`;
-        panel.style.top = `${Math.round(y)}px`;
+        // Последняя страховка от ухода за край. flip переносит панель выше выделения,
+        // а shift по умолчанию правит только горизонталь — и когда места сверху не
+        // хватало, шапка оказывалась над верхом кадра: окно уже нельзя было ни
+        // прочитать, ни перетащить. Если панель выше кадра, прижимаем её к верху —
+        // шапка с кнопками и уголок перетаскивания обязаны остаться доступными.
+        const rect = panel.getBoundingClientRect();
+        panel.style.left = `${Math.round(clamp(x, 8, window.innerWidth - rect.width - 8))}px`;
+        panel.style.top = `${Math.round(clamp(y, 8, window.innerHeight - rect.height - 8))}px`;
       });
     };
 
@@ -799,6 +807,7 @@ export class ExplainTooltip {
         // Чипы берём из показанного разбора: что видно на экране, то и можно замайнить.
         // Пока разбор печатается, список неполный — панель дополнит его по готовности.
         this.streaming ? [] : this.units(),
+        collapseWhitespace(this.params?.request.selection ?? ''),
       );
       this.ankiPanel = panel;
 

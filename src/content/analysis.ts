@@ -72,6 +72,51 @@ function sentenceCase(value: string): string {
   return first && first !== first.toUpperCase() ? first.toUpperCase() + value.slice(1) : value;
 }
 
+/** Длина, после которой значение перестаёт быть подписью и становится абзацем. */
+const MAX_MEANING = 90;
+
+/** Ярлыки типа из формата разбора: их нельзя принять за уехавшее значение. */
+const TYPE_LABEL =
+  /^(сущ|глагол|и-прил|い-прил|な-прил|на-прил|частиц|союз|наречие|фраза|грамматика|суффикс|префикс|местоимение|числительное|связка|междометие|счётн)/i;
+
+/** Делит текст после первой законченной фразы: голова остаётся подписью, хвост уходит в пояснение. */
+function splitFirstSentence(text: string): [string, string] | null {
+  if (text.length <= MAX_MEANING) return null;
+  const at = text.search(/[.!?…]\s+\S/);
+  if (at < 0) return null;
+
+  const head = text.slice(0, at + 1).trim();
+  const tail = text.slice(at + 1).trim();
+  return head && tail ? [head, tail] : null;
+}
+
+/**
+ * Возвращает поля на свои места.
+ *
+ * У частиц модель обычно пропускает поле типа — у 「に」 и 「が」 тип и значение для неё
+ * одно и то же. Поля тогда съезжают: значение оказывается в «типе», пояснение — в
+ * «значении», а последнее поле пустует. Карточка из-за этого теряла раскрывашку и
+ * вываливала абзац прямо в заголовок: рядом с обычными карточками это выглядело как
+ * пропавший спойлер. Сдвигаем поля обратно, длинное всегда прячем под раскрывашку.
+ */
+function balance(word: AnalysisWord): AnalysisWord {
+  let { kind, meaning, detail } = word;
+
+  if (!detail && meaning.length > MAX_MEANING && kind && !TYPE_LABEL.test(kind)) {
+    detail = meaning;
+    meaning = sentenceCase(normalizeParens(kind));
+    kind = '';
+  }
+
+  // Типа не было вовсе — подписью оставляем первую фразу, остальное уходит вниз.
+  if (!detail) {
+    const split = splitFirstSentence(meaning);
+    if (split) [meaning, detail] = split;
+  }
+
+  return { ...word, kind, meaning, detail: sentenceCase(detail) };
+}
+
 /**
  * @param raw   всё, что пришло от модели к этому моменту
  * @param final поток завершён; пока нет — последняя строка может быть недописана
@@ -120,7 +165,7 @@ function parseWord(rest: string): AnalysisWord | null {
   if (!surface || !containsJapanese(surface)) return null;
 
   const reading = clean(parts[1]);
-  return {
+  return balance({
     surface,
     // Чтение показываем только там, где есть кандзи: подписывать кану каной незачем.
     // Заодно отсекаем мусор — в это поле иногда попадает ромадзи или перевод.
@@ -129,7 +174,7 @@ function parseWord(rest: string): AnalysisWord | null {
     meaning: sentenceCase(normalizeParens(clean(parts[3]))),
     // Пояснение может само содержать «|» — собираем хвост обратно.
     detail: sentenceCase(normalizeParens(clean(parts.slice(4).join('|')))),
-  };
+  });
 }
 
 /**

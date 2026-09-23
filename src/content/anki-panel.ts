@@ -73,10 +73,16 @@ export class AnkiPanel {
   private busy = false;
 
   /**
-   * @param units единицы из уже показанного разбора: чипы должны совпадать с карточками
-   *              на экране, иначе слово, которое видно в разборе, нельзя было бы замайнить
+   * @param units  единицы из уже показанного разбора: чипы должны совпадать с карточками
+   *               на экране, иначе слово, которое видно в разборе, нельзя было бы замайнить
+   * @param target выделенный фрагмент целиком — карточка по умолчанию делается на него
    */
-  constructor(settings: Settings, host: AnkiPanelHost, private units: CardToken[] = []) {
+  constructor(
+    settings: Settings,
+    host: AnkiPanelHost,
+    private units: CardToken[] = [],
+    private readonly target = '',
+  ) {
     this.settings = settings;
     this.host = host;
     this.root = document.createElement('div');
@@ -131,16 +137,43 @@ export class AnkiPanel {
     this.setStatus(message, 'error');
   }
 
-  /** Раскладывает единицы по предложению и подсвечивает ту, что попала в целевое слово. */
+  /** Раскладывает единицы по предложению и выбирает те, что попали в выделенный фрагмент. */
   private adoptTokens(source: CardToken[], card: CardFields): void {
     if (source.length === 0) return;
     this.tokens = withPositions(source, card.sentencePlain);
+
+    // Выделение берём целиком, а не одно слово из него. Разбор дробит фразу на части —
+    // 「肩身が狭い」 превращается в 肩身 + が + 狭い, — и карточка на одну из этих частей
+    // теряет само выражение. По умолчанию выбран весь фрагмент, отдельное слово
+    // по-прежнему доступно кликом.
+    const span = this.targetSpan(card.sentencePlain);
+    if (span) {
+      [this.anchor, this.focus] = span;
+      return;
+    }
+
     const inside = this.tokens
       .filter((token) => card.surface.includes(token.surface))
       .sort((a, b) => b.surface.length - a.surface.length)[0];
     const index = inside ? this.tokens.indexOf(inside) : -1;
     this.anchor = index;
     this.focus = index;
+  }
+
+  /** Первый и последний чип, попавшие в выделенный фрагмент. */
+  private targetSpan(sentence: string): [number, number] | null {
+    const at = this.target ? sentence.indexOf(this.target) : -1;
+    if (at < 0) return null;
+
+    const end = at + this.target.length;
+    const inside: number[] = [];
+    this.tokens.forEach((token, index) => {
+      if (token.start >= at && token.end <= end) inside.push(index);
+    });
+
+    const first = inside[0];
+    const last = inside[inside.length - 1];
+    return first === undefined || last === undefined ? null : [first, last];
   }
 
   /* ------------------------------- разметка ------------------------------ */
@@ -185,6 +218,11 @@ export class AnkiPanel {
   private onClick = (event: MouseEvent): void => {
     const target = event.target as HTMLElement | null;
     if (!target || this.busy) return;
+
+    if (target.closest('[data-whole]')) {
+      this.pickWhole();
+      return;
+    }
 
     const token = target.closest<HTMLElement>('[data-index]');
     if (token) {
@@ -232,7 +270,19 @@ export class AnkiPanel {
       this.anchor = index;
       this.focus = index;
     }
+    this.applySelection();
+  }
 
+  /** Возврат к выделенному фрагменту целиком после клика по отдельному слову. */
+  private pickWhole(): void {
+    const span = this.targetSpan(this.sentence());
+    if (!span) return;
+    [this.anchor, this.focus] = span;
+    this.applySelection();
+  }
+
+  /** Собирает карточку по выбранному диапазону чипов. */
+  private applySelection(): void {
     const surface = this.selectedSurface();
     if (!surface) return;
     this.renderTokens();
@@ -256,6 +306,11 @@ export class AnkiPanel {
     this.host.requestCard(surface);
   }
 
+  /** Предложение из любой уже собранной карточки — позиции чипов считаются по нему. */
+  private sentence(): string {
+    return this.card?.sentencePlain ?? this.cards.values().next().value?.sentencePlain ?? '';
+  }
+
   /** Текст от первого выбранного слова до последнего — вместе с тем, что между ними. */
   private selectedSurface(): string {
     const from = Math.min(this.anchor, this.focus);
@@ -263,7 +318,7 @@ export class AnkiPanel {
     const first = this.tokens[from];
     const last = this.tokens[to];
     if (!first || !last) return '';
-    const sentence = this.card?.sentencePlain ?? this.cards.values().next().value?.sentencePlain ?? '';
+    const sentence = this.sentence();
     return sentence ? sentence.slice(first.start, last.end) : first.surface;
   }
 
@@ -373,6 +428,16 @@ export class AnkiPanel {
     term.className = 'jpm-anki-target-word';
     term.textContent = `「${truncate(word, 40)}」`;
     this.targetEl.append(term);
+
+    // Вернуться ко всему выражению после клика по отдельному слову — одним нажатием,
+    // без Ctrl+клика по второму краю фразы.
+    if (this.target && word !== this.target && this.targetSpan(this.sentence())) {
+      const whole = document.createElement('button');
+      whole.className = 'jpm-anki-link';
+      whole.dataset['whole'] = '';
+      whole.textContent = `весь фрагмент 「${truncate(this.target, 24)}」`;
+      this.targetEl.append(' · ', whole);
+    }
   }
 
   /** Порядок строк — как поля идут в самом типе заметки, а не как удобно коду. */

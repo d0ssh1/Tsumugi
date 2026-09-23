@@ -303,9 +303,24 @@
   padding: 11px 13px 12px;
   border-bottom: 1px solid var(--jpm-border);
   background: rgb(255 255 255 / 0.02);
+  /*
+   * В невысоком кадре — окне плеера, маленьком окне браузера — неподвижная шапка
+   * с предложением съедала панель целиком: на разбор оставалось два десятка пикселей.
+   * Выше трети кадра она не поднимается и при необходимости прокручивается сама.
+   */
+  max-height: 32vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .jpm-sentence[hidden] {
   display: none;
+}
+.jpm-sentence::-webkit-scrollbar {
+  width: 8px;
+}
+.jpm-sentence::-webkit-scrollbar-thumb {
+  background: var(--jpm-border);
+  border-radius: 99px;
 }
 
 .jpm-sentence-jp {
@@ -551,6 +566,13 @@
   align-items: center;
   gap: 7px;
   flex: none;
+  /* Тип иногда приходит не ярлыком, а фразой: без потолка он отжимал слово к левому краю. */
+  max-width: 45%;
+}
+.jpm-word-side .jpm-badge {
+  white-space: normal;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 .jpm-word-chevron {
   display: grid;
