@@ -2,14 +2,24 @@ import { autoUpdate, computePosition, flip, offset, shift, size } from '@floatin
 import type { VirtualElement } from '@floating-ui/dom';
 
 import { PORT_NAME } from '../shared/messages';
-import { PROVIDERS, loadPanelSize, loadScope, savePanelSize, saveScope } from '../shared/settings';
+import {
+  PROVIDERS,
+  loadMode,
+  loadPanelSize,
+  loadScope,
+  savePanelSize,
+  saveMode,
+  saveScope,
+} from '../shared/settings';
 import { collapseWhitespace, truncate } from '../shared/japanese';
 import type {
   AnalysisScope,
   AnkiResponse,
+  CardFields,
   CardToken,
   ChatMessage,
   ExplainRequest,
+  PanelMode,
   PanelSize,
   ServerMessage,
   Settings,
@@ -19,6 +29,20 @@ import { AnalysisView } from './analysis-view';
 import { AnkiPanel } from './anki-panel';
 import { HistoryPanel } from './history-panel';
 import { renderMarkdown } from './markdown';
+import { MiniView } from './mini-view';
+import {
+  TIMING,
+  boxOf,
+  fadeOut,
+  flyFrom,
+  markOf,
+  morphBox,
+  reducedMotion,
+  settled,
+  spinIcon,
+  stagger,
+  type Mark,
+} from './motion';
 // Tailwind-бандл как строка: вставляем его <style>-тегом внутрь Shadow Root.
 import shadowStyles from './content.css?inline';
 
@@ -32,6 +56,8 @@ const ICONS = {
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
   back: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
   history: '<svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v4h4"/><path d="M12 8v4.5l3 1.8"/></svg>',
+  compact: '<svg viewBox="0 0 24 24"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></svg>',
+  expand: '<svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>',
 };
 
 /** Ниже этих размеров окно сжимать нельзя — иначе разбор нечитаем. */
@@ -96,9 +122,22 @@ export class ExplainTooltip {
   /** Элемент, в который печатается ответ на уточняющий вопрос. */
   private output: HTMLDivElement | null = null;
 
+  /** Компактная карточка: живёт рядом с разбором и показывается вместо него. */
+  private miniView: MiniView | null = null;
+  private modeBtn: HTMLButtonElement | null = null;
+  /** Поля карточки для выделенного фрагмента: один ответ кормит и мини-вид, и Anki. */
+  private card: CardFields | null = null;
+  /** Разбор уже запрашивался — при возврате к полному виду второй раз не идём. */
+  private analysisRequested = false;
+  private cardRequested = false;
+  /** Идёт смена формы окна: повторные переключения в это время игнорируются. */
+  private morphing = false;
+  /** На время морфинга позицию держит анимация — autoUpdate не должен в неё вмешиваться. */
+  private positionLocked = false;
+
   private port: chrome.runtime.Port | null = null;
   private stopAutoUpdate: (() => void) | null = null;
-  private updatePosition: (() => void) | null = null;
+  private updatePosition: (() => Promise<void>) | null = null;
   private disposers: Array<() => void> = [];
 
   private params: OpenParams | null = null;
@@ -114,6 +153,8 @@ export class ExplainTooltip {
   private viewTimer = 0;
   /** Разбирать всё предложение или только выделенный фрагмент. Помнится между вызовами. */
   private scope: AnalysisScope = 'sentence';
+  /** Полный разбор или компактная карточка. Тоже помнится: майнинг идёт сериями. */
+  private mode: PanelMode = 'full';
 
   constructor() {
     // Размер, до которого пользователь растянул окно в прошлый раз.
@@ -122,6 +163,9 @@ export class ExplainTooltip {
     });
     void loadScope().then((scope) => {
       this.scope = scope;
+    });
+    void loadMode().then((mode) => {
+      this.mode = mode;
     });
   }
 
@@ -145,7 +189,11 @@ export class ExplainTooltip {
     this.showLoading();
     this.attachGlobalListeners();
     this.position();
-    this.startStream(params.request);
+
+    // В компактном режиме разбор не запрашивается вовсе: полей карточки хватает и на
+    // перевод, и на майнинг, а это один короткий ответ вместо длинного разбора.
+    if (this.mode === 'mini') this.requestCard();
+    else this.startAnalysis(params.request);
   }
 
   close(): void {
@@ -173,6 +221,13 @@ export class ExplainTooltip {
     this.ankiPanel = null;
     this.historyPanel = null;
     this.historyBtn = null;
+    this.miniView = null;
+    this.modeBtn = null;
+    this.card = null;
+    this.analysisRequested = false;
+    this.cardRequested = false;
+    this.morphing = false;
+    this.positionLocked = false;
 
     this.stopAutoUpdate?.();
     this.stopAutoUpdate = null;
@@ -288,6 +343,7 @@ export class ExplainTooltip {
         <span class="jpm-dot"></span>
         <div class="jpm-source" data-role="source"></div>
         <div class="jpm-actions">
+          <button class="jpm-btn" data-action="mode" data-role="mode"></button>
           <button class="jpm-btn" data-action="history" title="История разборов" aria-label="История разборов">${ICONS.history}</button>
           <button class="jpm-btn" data-action="retry" title="Повторить запрос" aria-label="Повторить запрос">${ICONS.retry}</button>
           <button class="jpm-btn" data-action="close" title="Закрыть (Esc)" aria-label="Закрыть">${ICONS.close}</button>
@@ -344,17 +400,15 @@ export class ExplainTooltip {
     this.chipsEl = panel.querySelector<HTMLDivElement>('.jpm-chips');
     this.ankiBtn = panel.querySelector<HTMLButtonElement>('[data-action="anki"]');
     this.historyBtn = panel.querySelector<HTMLButtonElement>('[data-action="history"]');
+    this.modeBtn = panel.querySelector<HTMLButtonElement>('[data-role="mode"]');
 
-    if (this.userSize) {
-      // Размер запомнен на всю страницу, а открыться тултип может внутри кадра плеера:
-      // там окно меньше, и сохранённые размеры пришлось бы обрезать по краям.
-      const width = clamp(this.userSize.width, MIN_WIDTH, window.innerWidth - 16);
-      const height = clamp(this.userSize.height, MIN_HEIGHT, window.innerHeight - 16);
-      panel.style.width = `${width}px`;
-      panel.style.height = `${height}px`;
-      panel.style.maxWidth = 'none';
-      panel.style.maxHeight = 'none';
-    }
+    // Компактная карточка создаётся сразу и ждёт своего часа рядом с разбором: так
+    // переключение режима — это показать и спрятать, а не собрать вид заново.
+    this.miniView = new MiniView(collapseWhitespace(this.params?.request.selection ?? ''));
+    panel.querySelector('.jpm-footer')?.before(this.miniView.element);
+    this.applyModeChrome();
+
+    this.applyPanelSizing();
 
     panel.querySelector('.jpm-header')?.addEventListener('pointerdown', this.onHeaderPointerDown as EventListener);
     panel.querySelector('.jpm-resize')?.addEventListener('pointerdown', this.onResizePointerDown as EventListener);
@@ -397,6 +451,197 @@ export class ExplainTooltip {
     const fullscreen = document.fullscreenElement;
     if (fullscreen instanceof HTMLElement) return fullscreen;
     return document.body ?? document.documentElement;
+  }
+
+  /* ---------------------------- компактный вид -------------------------- */
+
+  /**
+   * Размеры окна под текущий режим.
+   *
+   * Запомненный размер — это размер окна с разбором, компактной карточке он не идёт:
+   * она должна быть маленькой, иначе весь смысл режима теряется. Поэтому в мини-виде
+   * инлайновые размеры снимаются и ширину задаёт стиль, а при возврате восстанавливаются.
+   */
+  private applyPanelSizing(): void {
+    const panel = this.panel;
+    if (!panel) return;
+
+    if (this.mode === 'mini' || !this.userSize) {
+      panel.style.width = '';
+      panel.style.height = '';
+      panel.style.maxWidth = '';
+      panel.style.maxHeight = '';
+      return;
+    }
+
+    // Размер запомнен на всю страницу, а открыться тултип может внутри кадра плеера:
+    // там окно меньше, и сохранённые размеры пришлось бы обрезать по краям.
+    panel.style.width = `${clamp(this.userSize.width, MIN_WIDTH, window.innerWidth - 16)}px`;
+    panel.style.height = `${clamp(this.userSize.height, MIN_HEIGHT, window.innerHeight - 16)}px`;
+    panel.style.maxWidth = 'none';
+    panel.style.maxHeight = 'none';
+  }
+
+  /** Обвязка режима: атрибут панели, иконка переключателя, что показано, какие размеры. */
+  private applyModeChrome(animate = false): void {
+    const mini = this.mode === 'mini';
+    if (this.panel) this.panel.dataset['mode'] = this.mode;
+
+    if (this.modeBtn) {
+      this.modeBtn.innerHTML = mini ? ICONS.expand : ICONS.compact;
+      const title = mini ? 'Полный разбор' : 'Компактно: слово, чтение, перевод';
+      this.modeBtn.title = title;
+      this.modeBtn.setAttribute('aria-label', title);
+      this.modeBtn.classList.toggle('jpm-btn-active', mini);
+
+      // Иконку только что подменили — новая должна встать на место с подскоком,
+      // иначе кнопка выглядит так, будто на нажатие не ответила.
+      const icon = this.modeBtn.querySelector<HTMLElement>('svg');
+      if (animate && icon && !reducedMotion()) spinIcon(icon, !mini);
+    }
+
+    this.sentenceEl?.toggleAttribute('hidden', mini);
+    this.bodyEl?.toggleAttribute('hidden', mini);
+    this.miniView?.element.toggleAttribute('hidden', !mini);
+    this.applyPanelSizing();
+  }
+
+  /**
+   * Общий элемент перехода: выделенное слово в предложении или заголовок карточки.
+   * Один и тот же текст в обоих видах — именно он и перелетает между ними.
+   */
+  private termElement(): HTMLElement | null {
+    if (this.mode === 'mini') return this.miniView?.termElement ?? null;
+    return this.analysis?.targetElement() ?? null;
+  }
+
+  /**
+   * Смена режима с морфингом окна.
+   *
+   * Порядок важен: сначала старое содержимое уходит, потом подменяется вид и окно
+   * встаёт на новое место, и только после этого запускается анимация — она играет
+   * из прошлой геометрии в уже посчитанную новую. Поэтому анимацию можно оборвать
+   * в любой момент, и вёрстка останется верной.
+   */
+  private async switchMode(next: PanelMode): Promise<void> {
+    const panel = this.panel;
+    if (!panel || next === this.mode || this.morphing || this.viewTimer) return;
+    // Из панели Anki или истории режим не переключаем: кнопка на это время выключена.
+    if (this.ankiPanel || this.historyPanel) return;
+
+    this.morphing = true;
+    panel.classList.add('jpm-morphing');
+
+    const quick = reducedMotion();
+    const from = boxOf(panel);
+    const termFrom = this.readTermMark();
+    const leaving = this.mainView();
+
+    if (quick) {
+      for (const element of leaving) element.style.opacity = '0';
+    } else {
+      await Promise.all(leaving.map((element) => settled(fadeOut(element), TIMING.out + 80)));
+    }
+
+    // Пока уходило старое содержимое, окно могли закрыть — доигрывать переход не на чем.
+    if (this.panel !== panel) {
+      this.morphing = false;
+      return;
+    }
+
+    this.mode = next;
+    saveMode(next);
+    this.applyModeChrome(true);
+    // Анимацию ухода снимаем вручную: с fill: 'both' она продолжала бы держать
+    // прозрачность, и вид, к которому вернутся позже, остался бы невидимым.
+    for (const element of leaving) {
+      element.style.opacity = '';
+      for (const animation of element.getAnimations()) animation.cancel();
+    }
+    this.applyMode();
+
+    const entering = this.mainView();
+    // Пока коробка едет, содержимое держим в его конечной ширине: иначе текст
+    // переверстался бы дважды — сначала по старой ширине, потом по новой.
+    const pinned = entering.map((element) => {
+      const width = element.getBoundingClientRect().width;
+      element.style.width = `${width}px`;
+      return element;
+    });
+
+    if (this.userPlaced) this.clampIntoView();
+    else await this.reposition();
+
+    const unpin = (): void => {
+      for (const element of pinned) element.style.width = '';
+    };
+
+    if (quick) {
+      unpin();
+      this.finishMorph();
+      return;
+    }
+
+    this.positionLocked = true;
+    const box = morphBox(panel, from);
+    const termTo = this.termElement();
+    if (termFrom && termTo) flyFrom(termTo, termFrom);
+    stagger(this.enteringRows(entering));
+
+    void settled(box, TIMING.box + 120).then(() => {
+      unpin();
+      this.finishMorph();
+    });
+  }
+
+  private finishMorph(): void {
+    this.positionLocked = false;
+    this.morphing = false;
+    this.panel?.classList.remove('jpm-morphing');
+    // Содержимое могло оказаться выше, чем было в момент замера, — окно подвинем.
+    if (this.userPlaced) this.clampIntoView();
+    else void this.reposition();
+  }
+
+  /** Строки, которые проявляются лесенкой. Заголовок исключён — он прилетает сам. */
+  private enteringRows(entering: HTMLElement[]): HTMLElement[] {
+    if (this.mode === 'mini') return this.miniView?.rows() ?? [];
+    return entering;
+  }
+
+  private readTermMark(): Mark | null {
+    const element = this.termElement();
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 ? markOf(element) : null;
+  }
+
+  /** Запускает то, чего в новом режиме ещё нет: разбор или поля карточки. */
+  private applyMode(): void {
+    if (this.mode === 'mini') {
+      // Разбор в компактном режиме не нужен — обрываем, чтобы не жечь токены впустую.
+      if (this.streaming && this.turns.length === 0) {
+        this.stopStream();
+        this.analysisRequested = false;
+      }
+      if (!this.cardRequested) this.requestCard();
+      else if (this.card) this.setMiniCard(this.card);
+      return;
+    }
+
+    if (!this.analysisRequested && this.params) {
+      this.showLoading();
+      this.startAnalysis(this.params.request);
+    }
+  }
+
+  /** Окно, переставленное руками, после смены формы может не поместиться в кадр. */
+  private clampIntoView(): void {
+    const panel = this.panel;
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    panel.style.left = `${Math.round(clamp(rect.left, 8, window.innerWidth - rect.width - 8))}px`;
+    panel.style.top = `${Math.round(clamp(rect.top, 8, window.innerHeight - rect.height - 8))}px`;
   }
 
   /* --------------------------- позиционирование ------------------------ */
@@ -535,9 +780,11 @@ export class ExplainTooltip {
     const anchor = this.virtualAnchor();
     const hasUserSize = this.userSize !== null;
 
-    const update = (): void => {
-      if (this.userPlaced) return;
-      void computePosition(anchor, panel, {
+    const update = (): Promise<void> => {
+      // Во время морфинга геометрию держит анимация: пересчёт по промежуточному
+      // размеру оставил бы окно сдвинутым, когда анимация закончится.
+      if (this.userPlaced || this.positionLocked) return Promise.resolve();
+      return computePosition(anchor, panel, {
         strategy: 'fixed',
         placement: 'bottom-start',
         middleware: [
@@ -569,7 +816,7 @@ export class ExplainTooltip {
     };
 
     this.updatePosition = update;
-    this.stopAutoUpdate = autoUpdate(anchor, panel, update);
+    this.stopAutoUpdate = autoUpdate(anchor, panel, () => void update());
   }
 
   /**
@@ -579,8 +826,8 @@ export class ExplainTooltip {
    * окну до него не доходит: панель разрасталась вниз и вправо и вылезала за край —
    * особенно заметно внутри кадра плеера, где окно маленькое и всё лишнее обрезается.
    */
-  private reposition(): void {
-    this.updatePosition?.();
+  private reposition(): Promise<void> {
+    return this.updatePosition?.() ?? Promise.resolve();
   }
 
   /* ------------------------------ события ------------------------------ */
@@ -660,16 +907,25 @@ export class ExplainTooltip {
       case 'history':
         this.toggleHistory();
         break;
+      case 'mode':
+        void this.switchMode(this.mode === 'mini' ? 'full' : 'mini');
+        break;
     }
   };
 
   /* ---------------------------- смена вида ----------------------------- */
 
+  /** Основное содержимое текущего режима: полный разбор или компактная карточка. */
+  private mainView(): HTMLElement[] {
+    if (this.mode === 'mini') return this.miniView ? [this.miniView.element] : [];
+    return [this.sentenceEl, this.bodyEl].filter((el): el is HTMLDivElement => el !== null);
+  }
+
   /** Что сейчас занимает место между шапкой и подвалом. */
   private currentView(): HTMLElement[] {
     if (this.ankiPanel) return [this.ankiPanel.element];
     if (this.historyPanel) return [this.historyPanel.element];
-    return [this.sentenceEl, this.bodyEl].filter((el): el is HTMLDivElement => el !== null);
+    return this.mainView();
   }
 
   /**
@@ -697,24 +953,39 @@ export class ExplainTooltip {
     const inClass = forward ? 'jpm-view-in-right' : 'jpm-view-in-left';
     for (const element of leaving) element.classList.add(outClass);
 
-    this.viewTimer = window.setTimeout(() => {
-      this.viewTimer = 0;
-      for (const element of leaving) element.classList.remove(outClass);
-      apply();
+    const panel = this.panel;
+    const from = panel ? boxOf(panel) : null;
 
-      for (const element of entering()) {
-        element.classList.add(inClass);
-        element.addEventListener('animationend', () => element.classList.remove(inClass), { once: true });
-      }
-      // У панели Anki и истории своя высота — окно надо переставить под неё.
-      this.reposition();
+    this.viewTimer = window.setTimeout(() => {
+      void (async () => {
+        this.viewTimer = 0;
+        for (const element of leaving) element.classList.remove(outClass);
+        apply();
+
+        for (const element of entering()) {
+          element.classList.add(inClass);
+          element.addEventListener('animationend', () => element.classList.remove(inClass), { once: true });
+        }
+
+        // У панели Anki и истории своя высота — окно надо переставить под неё.
+        // Разница бывает в сотни пикселей (особенно из компактного вида), поэтому
+        // коробка доезжает до нового размера, а не перескакивает.
+        await this.reposition();
+        if (!panel || !from || reducedMotion()) return;
+
+        this.positionLocked = true;
+        void settled(morphBox(panel, from), TIMING.box + 120).then(() => {
+          this.positionLocked = false;
+          void this.reposition();
+        });
+      })();
     }, 150);
   }
 
   /* ------------------------------- история ----------------------------- */
 
   private toggleHistory(): void {
-    if (this.viewTimer) return;
+    if (this.viewTimer || this.morphing) return;
 
     if (this.historyPanel) {
       this.swapView(false, () => {
@@ -722,6 +993,7 @@ export class ExplainTooltip {
         this.historyPanel = null;
         this.historyBtn?.classList.remove('jpm-btn-active');
         this.showMainView();
+        this.setSubPanel(false);
       });
       return;
     }
@@ -737,17 +1009,21 @@ export class ExplainTooltip {
       this.hideMainView();
       this.panel?.querySelector('.jpm-footer')?.before(this.historyPanel.element);
       this.historyBtn?.classList.add('jpm-btn-active');
+      this.setSubPanel(true);
     });
   }
 
   private hideMainView(): void {
-    this.sentenceEl?.setAttribute('hidden', '');
-    this.bodyEl?.setAttribute('hidden', '');
+    for (const element of this.mainView()) element.setAttribute('hidden', '');
   }
 
   private showMainView(): void {
-    this.sentenceEl?.removeAttribute('hidden');
-    this.bodyEl?.removeAttribute('hidden');
+    for (const element of this.mainView()) element.removeAttribute('hidden');
+  }
+
+  /** Из панели Anki или истории режим не переключается: сначала нужно вернуться к разбору. */
+  private setSubPanel(open: boolean): void {
+    if (this.modeBtn) this.modeBtn.disabled = open;
   }
 
   /* -------------------------------- Anki ------------------------------- */
@@ -779,13 +1055,14 @@ export class ExplainTooltip {
   }
 
   private toggleAnki(): void {
-    if (this.viewTimer) return;
+    if (this.viewTimer || this.morphing) return;
 
     if (this.ankiPanel) {
       this.swapView(false, () => {
         this.dropAnki();
         this.showMainView();
         this.setAnkiButton(false);
+        this.setSubPanel(false);
       });
       return;
     }
@@ -814,8 +1091,12 @@ export class ExplainTooltip {
       this.hideMainView();
       this.panel?.querySelector('.jpm-footer')?.before(panel.element);
       this.setAnkiButton(true);
+      this.setSubPanel(true);
 
-      this.requestCard();
+      // В компактном режиме поля уже получены — повторный запрос был бы тратой впустую.
+      // Ровно ради этого мини-вид и ходит за теми же данными, что нужны карточке.
+      if (this.card) panel.setCard(this.card);
+      else this.requestCard();
     });
   }
 
@@ -836,27 +1117,93 @@ export class ExplainTooltip {
     if (!this.params) return;
     this.cardPort?.disconnect();
 
+    // Карточка для другого слова предложения — своя; общий ответ по выделенному
+    // фрагменту она не замещает, иначе компактный вид показывал бы не то слово.
+    const own = !selection;
+    if (own) this.cardRequested = true;
+    if (own && this.mode === 'mini' && this.statusEl) this.statusEl.textContent = 'Перевод…';
+
     let port: chrome.runtime.Port;
     try {
       port = chrome.runtime.connect({ name: PORT_NAME });
     } catch {
-      this.ankiPanel?.setError('Расширение перезагружено — обновите страницу.');
+      const dead = 'Расширение перезагружено — обновите страницу.';
+      this.ankiPanel?.setError(dead);
+      if (own) {
+        this.cardRequested = false;
+        this.miniView?.setError(dead);
+      }
       return;
     }
     this.cardPort = port;
 
     port.onMessage.addListener((raw) => {
       const message = raw as ServerMessage;
-      if (message.type === 'card') this.ankiPanel?.setCard(message.fields);
-      else if (message.type === 'error') {
-        this.ankiPanel?.setError(message.hint ? `${message.message} ${message.hint}` : message.message);
+      if (message.type === 'card') {
+        this.ankiPanel?.setCard(message.fields);
+        if (own) this.setMiniCard(message.fields);
+      } else if (message.type === 'error') {
+        const text = message.hint ? `${message.message} ${message.hint}` : message.message;
+        this.ankiPanel?.setError(text);
+        if (own) {
+          this.cardRequested = false;
+          this.miniView?.setError(message.message);
+          if (this.mode === 'mini' && this.statusEl) this.statusEl.textContent = 'Ошибка';
+        }
       }
     });
 
-    const request = selection
-      ? { ...this.params.request, selection }
-      : this.params.request;
+    const request = selection ? { ...this.params.request, selection } : this.params.request;
     port.postMessage({ type: 'card', request });
+  }
+
+  /** Готовые поля: их ждут и компактный вид, и панель Anki — запрос на двоих один. */
+  private setMiniCard(card: CardFields): void {
+    this.card = card;
+
+    // Не в компактном виде карточка просто лежит наготове: откроют Anki — пригодится.
+    if (this.mode !== 'mini') {
+      this.miniView?.setCard(card);
+      return;
+    }
+    if (this.statusEl) this.statusEl.textContent = '';
+
+    // Идёт смена режима — её анимация и доведёт окно до нужного размера.
+    if (this.morphing) {
+      this.miniView?.setCard(card);
+      return;
+    }
+
+    void this.morphAfter(() => {
+      this.miniView?.setCard(card);
+      // Строки набегают одна за другой: видно, как карточка собирается, а не возникает.
+      if (!reducedMotion()) stagger(this.miniView?.rows() ?? [], TIMING.stagger, TIMING.in);
+    });
+  }
+
+  /**
+   * Меняет содержимое и доводит коробку до нового размера анимацией.
+   *
+   * Нужно там, где окно растёт само по себе — например, когда поля карточки пришли
+   * уже после того, как окно встало на место. Без этого карточка «выстреливала» в
+   * полную высоту одним кадром.
+   */
+  private async morphAfter(change: () => void): Promise<void> {
+    const panel = this.panel;
+    if (!panel || reducedMotion()) {
+      change();
+      await this.reposition();
+      return;
+    }
+
+    const from = boxOf(panel);
+    change();
+    if (this.userPlaced) this.clampIntoView();
+    else await this.reposition();
+
+    this.positionLocked = true;
+    await settled(morphBox(panel, from), TIMING.box + 120);
+    this.positionLocked = false;
   }
 
   /* ------------------------------- диалог ------------------------------ */
@@ -968,7 +1315,16 @@ export class ExplainTooltip {
   }
 
   private retry(): void {
-    if (!this.params || this.streaming) return;
+    if (!this.params || this.streaming || this.morphing) return;
+
+    // В компактном режиме повторять нечего, кроме полей карточки: разбора здесь нет.
+    if (this.mode === 'mini') {
+      this.card = null;
+      this.cardRequested = false;
+      this.miniView?.reset(collapseWhitespace(this.params.request.selection));
+      this.requestCard();
+      return;
+    }
 
     // Уточняющий вопрос перезапрашиваем без потери диалога, первый разбор — с нуля.
     // noCache: «Повторить» всегда идёт к модели, иначе кнопка возвращала бы тот же ответ.
@@ -984,12 +1340,27 @@ export class ExplainTooltip {
     this.raw = '';
     this.threadEl?.replaceChildren();
     this.showLoading();
-    this.startStream({ ...this.params.request, noCache: true });
+    this.startAnalysis({ ...this.params.request, noCache: true });
+  }
+
+  /** Компактная карточка в буфер обмена: слово, чтение, значение — в том же порядке. */
+  private miniText(): string {
+    const fragment = collapseWhitespace(this.params?.request.selection ?? '');
+    const card = this.card;
+    if (!card) return fragment;
+
+    const lines = [[card.surface || fragment, card.surfaceReading || card.reading].filter(Boolean).join(' · ')];
+    if (card.meaning) lines.push(card.meaning);
+    if (card.term && card.term !== card.surface) lines.push(`словарная форма: ${card.term}`);
+    if (card.conjugation) lines.push(`форма: ${card.conjugation}`);
+    if (card.sentenceTranslation) lines.push('', card.sentenceTranslation);
+    return lines.join('\n').trim();
   }
 
   /** Копируется весь диалог, а не только последний ответ. */
   private transcript(): string {
     if (!this.params) return this.raw;
+    if (this.mode === 'mini') return this.miniText();
     const parts: string[] = [`「${this.params.request.context || this.params.request.selection}」`, ''];
 
     this.turns.forEach((turn, index) => {
@@ -1028,6 +1399,32 @@ export class ExplainTooltip {
   }
 
   /* ------------------------------ стриминг ----------------------------- */
+
+  /** Первый запрос разбора. Флаг нужен, чтобы возврат к полному виду не ходил повторно. */
+  private startAnalysis(request: ExplainRequest): void {
+    this.analysisRequested = true;
+    this.startStream(request);
+  }
+
+  /**
+   * Обрывает разбор, не записывая недописанный ответ в диалог.
+   *
+   * Отличается от «Остановить» в блоке вопросов: там половина ответа всё-таки ответ,
+   * а здесь мы уходим из режима и кусок разбора только мешал бы при возврате.
+   */
+  private stopStream(): void {
+    if (!this.port) return;
+    try {
+      this.port.postMessage({ type: 'abort' });
+    } catch {
+      /* порт уже мёртв */
+    }
+    this.port.disconnect();
+    this.port = null;
+    this.streaming = false;
+    this.raw = '';
+    this.setBusy(false);
+  }
 
   private startStream(request: ExplainRequest): void {
     this.port?.disconnect();

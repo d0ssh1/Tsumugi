@@ -77,7 +77,7 @@ export class AnalysisView {
     // чтобы японский текст начинался ровно там же, где перевод под ним.
     const hanging = /^[（(「『【〈《]/.test(sentence);
     this.sentenceEl.className = hanging ? 'jpm-sentence-jp jpm-sentence-hang' : 'jpm-sentence-jp';
-    this.sentenceEl.textContent = sentence;
+    this.renderPlainSentence();
 
     this.translationEl = document.createElement('p');
     this.translationEl.className = 'jpm-sentence-ru';
@@ -145,6 +145,43 @@ export class AnalysisView {
   /** Кусок предложения попадает в выделенный фрагмент хотя бы частично. */
   private isTarget(start: number, length: number): boolean {
     return this.targetStart >= 0 && start < this.targetEnd && start + length > this.targetStart;
+  }
+
+  /**
+   * Предложение до прихода разбора: выделенный фрагмент уже отмечен.
+   *
+   * Раньше здесь лежал голый текст, и подсветка появлялась только вместе с первыми
+   * карточками. Теперь видно сразу, что именно разбирается, а компактному режиму
+   * есть откуда забрать слово при переходе — ему нужен настоящий элемент, а не
+   * позиция в текстовом узле.
+   */
+  private renderPlainSentence(): void {
+    if (this.targetStart < 0) {
+      this.sentenceEl.textContent = this.sentence;
+      return;
+    }
+
+    const pieces: Array<[string, boolean]> = [
+      [this.sentence.slice(0, this.targetStart), false],
+      [this.sentence.slice(this.targetStart, this.targetEnd), true],
+      [this.sentence.slice(this.targetEnd), false],
+    ];
+
+    this.sentenceEl.replaceChildren(
+      ...pieces
+        .filter(([text]) => text.length > 0)
+        .map(([text, target]) => {
+          const span = document.createElement('span');
+          span.className = target ? 'jpm-sentence-gap jpm-sentence-target' : 'jpm-sentence-gap';
+          span.textContent = text;
+          return span;
+        }),
+    );
+  }
+
+  /** Элемент выделенного фрагмента — общий элемент для перехода в компактный вид. */
+  targetElement(): HTMLElement | null {
+    return this.sentenceEl.querySelector<HTMLElement>('.jpm-sentence-target');
   }
 
   private renderSentence(): void {

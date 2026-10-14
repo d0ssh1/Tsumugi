@@ -3,6 +3,7 @@ import type {
   AnalysisScope,
   AnkiSettings,
   JlptLevel,
+  PanelMode,
   ProviderConfig,
   ProviderId,
   ProviderMeta,
@@ -382,6 +383,22 @@ export async function loadScope(): Promise<AnalysisScope> {
 
 export function saveScope(scope: AnalysisScope): void {
   write(SCOPE_KEY, scope);
+}
+
+/* ---------------------- вид окна (отдельный ключ) ------------------------ */
+
+const MODE_KEY = 'panelMode';
+
+/**
+ * Выбранный вид помнится между вызовами: майнинг слов — занятие серийное,
+ * и переключать компактный режим на каждом слове пришлось бы вручную.
+ */
+export async function loadMode(): Promise<PanelMode> {
+  return (await read(MODE_KEY)) === 'mini' ? 'mini' : 'full';
+}
+
+export function saveMode(mode: PanelMode): void {
+  write(MODE_KEY, mode);
 }
 
 export async function loadSettings(): Promise<Settings> {

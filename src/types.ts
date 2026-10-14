@@ -18,6 +18,11 @@ export interface ProviderConfig {
 export type ContextMode = 'sentence' | 'block';
 /** Что разбирать: всё предложение по словам или только выделенный фрагмент целиком. */
 export type AnalysisScope = 'sentence' | 'fragment';
+/**
+ * Вид окна: полный разбор или компактная карточка под быстрый майнинг.
+ * В мини-режиме разбор не запрашивается вовсе — хватает одного запроса полей карточки.
+ */
+export type PanelMode = 'full' | 'mini';
 export type ThemeMode = 'dark' | 'light';
 export type JlptLevel = 'unknown' | 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
 
