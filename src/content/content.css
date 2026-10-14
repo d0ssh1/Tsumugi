@@ -239,6 +239,19 @@
   outline: 2px solid var(--jpm-accent);
   outline-offset: 2px;
 }
+/*
+ * Anki не запущен. Кнопку не прячем: без неё кажется, что майнинга в расширении нет
+ * вовсе. Серая кнопка с подписью, чего не хватает, честнее пустого подвала.
+ */
+.jpm-primary:disabled {
+  background: var(--jpm-bg-soft);
+  border-color: var(--jpm-border);
+  color: var(--jpm-muted);
+  cursor: default;
+}
+.jpm-primary:disabled:hover {
+  filter: none;
+}
 .jpm-primary[hidden] {
   display: none;
 }

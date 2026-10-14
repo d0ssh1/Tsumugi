@@ -64,6 +64,9 @@ const ICONS = {
 const MIN_WIDTH = 320;
 const MIN_HEIGHT = 220;
 
+/** Предел, после которого смена формы считается сорвавшейся и замок снимается силой. */
+const MORPH_WATCHDOG = 2200;
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), Math.max(min, max));
 }
@@ -132,6 +135,10 @@ export class ExplainTooltip {
   private cardRequested = false;
   /** Идёт смена формы окна: повторные переключения в это время игнорируются. */
   private morphing = false;
+  /** Сторожевой таймер замка: не даёт сорвавшейся анимации запереть окно насовсем. */
+  private morphTimer = 0;
+  /** Режим, которого попросили посреди перехода: применится, как только тот закончится. */
+  private pendingMode: PanelMode | null = null;
   /** На время морфинга позицию держит анимация — autoUpdate не должен в неё вмешиваться. */
   private positionLocked = false;
 
@@ -201,10 +208,12 @@ export class ExplainTooltip {
     if (this.copyTimer) clearTimeout(this.copyTimer);
     if (this.hintTimer) clearTimeout(this.hintTimer);
     if (this.viewTimer) clearTimeout(this.viewTimer);
+    if (this.morphTimer) clearTimeout(this.morphTimer);
     this.frame = 0;
     this.copyTimer = 0;
     this.hintTimer = 0;
     this.viewTimer = 0;
+    this.morphTimer = 0;
 
     if (this.port) {
       try {
@@ -228,6 +237,7 @@ export class ExplainTooltip {
     this.cardRequested = false;
     this.morphing = false;
     this.positionLocked = false;
+    this.pendingMode = null;
 
     this.stopAutoUpdate?.();
     this.stopAutoUpdate = null;
@@ -373,7 +383,7 @@ export class ExplainTooltip {
       <div class="jpm-footer">
         <button class="jpm-btn jpm-btn-sm" data-action="copy" title="Скопировать разбор" aria-label="Скопировать разбор">${ICONS.copy}</button>
         <span class="jpm-status" data-role="status"></span>
-        <button class="jpm-primary" data-action="anki" hidden>
+        <button class="jpm-primary" data-action="anki" disabled>
           <span data-role="anki-label">Сделать карточку</span>${ICONS.plus}
         </button>
       </div>
@@ -412,6 +422,10 @@ export class ExplainTooltip {
 
     panel.querySelector('.jpm-header')?.addEventListener('pointerdown', this.onHeaderPointerDown as EventListener);
     panel.querySelector('.jpm-resize')?.addEventListener('pointerdown', this.onResizePointerDown as EventListener);
+
+    // Выключенная в настройках интеграция прячет кнопку совсем; включённая показывает
+    // её всегда — серой, пока не выяснится, отвечает ли AnkiConnect.
+    if (this.ankiBtn) this.ankiBtn.hidden = !settings.anki.enabled;
     if (settings.anki.enabled) void this.probeAnki();
 
     const source = panel.querySelector<HTMLDivElement>('[data-role="source"]');
@@ -525,82 +539,104 @@ export class ExplainTooltip {
    */
   private async switchMode(next: PanelMode): Promise<void> {
     const panel = this.panel;
-    if (!panel || next === this.mode || this.morphing || this.viewTimer) return;
+    if (!panel) return;
     // Из панели Anki или истории режим не переключаем: кнопка на это время выключена.
     if (this.ankiPanel || this.historyPanel) return;
 
-    this.morphing = true;
-    panel.classList.add('jpm-morphing');
+    // Нажатие посреди перехода раньше просто терялось: жмёшь — и ничего не происходит,
+    // ровно то ощущение, что кнопка залипла. Теперь последнее нажатие ждёт своей очереди.
+    if (this.morphing || this.viewTimer) {
+      this.pendingMode = next;
+      return;
+    }
+    if (next === this.mode) return;
 
+    this.beginMorph();
     const quick = reducedMotion();
     const from = boxOf(panel);
     const termFrom = this.readTermMark();
     const leaving = this.mainView();
+    let pinned: HTMLElement[] = [];
 
-    if (quick) {
-      for (const element of leaving) element.style.opacity = '0';
-    } else {
-      await Promise.all(leaving.map((element) => settled(fadeOut(element), TIMING.out + 80)));
-    }
+    try {
+      if (quick) {
+        for (const element of leaving) element.style.opacity = '0';
+      } else {
+        await Promise.all(leaving.map((element) => settled(fadeOut(element), TIMING.out + 80)));
+      }
 
-    // Пока уходило старое содержимое, окно могли закрыть — доигрывать переход не на чем.
-    if (this.panel !== panel) {
-      this.morphing = false;
-      return;
-    }
+      // Пока уходило старое содержимое, окно могли закрыть — доигрывать переход не на чем.
+      if (this.panel !== panel) return;
 
-    this.mode = next;
-    saveMode(next);
-    this.applyModeChrome(true);
-    // Анимацию ухода снимаем вручную: с fill: 'both' она продолжала бы держать
-    // прозрачность, и вид, к которому вернутся позже, остался бы невидимым.
-    for (const element of leaving) {
-      element.style.opacity = '';
-      for (const animation of element.getAnimations()) animation.cancel();
-    }
-    this.applyMode();
+      this.mode = next;
+      saveMode(next);
+      this.applyModeChrome(true);
+      // Анимацию ухода снимаем вручную: с fill: 'both' она продолжала бы держать
+      // прозрачность, и вид, к которому вернутся позже, остался бы невидимым.
+      for (const element of leaving) {
+        element.style.opacity = '';
+        for (const animation of element.getAnimations()) animation.cancel();
+      }
+      this.applyMode();
 
-    const entering = this.mainView();
-    // Пока коробка едет, содержимое держим в его конечной ширине: иначе текст
-    // переверстался бы дважды — сначала по старой ширине, потом по новой.
-    const pinned = entering.map((element) => {
-      const width = element.getBoundingClientRect().width;
-      element.style.width = `${width}px`;
-      return element;
-    });
+      const entering = this.mainView();
+      // Пока коробка едет, содержимое держим в его конечной ширине: иначе текст
+      // переверстался бы дважды — сначала по старой ширине, потом по новой.
+      pinned = entering.map((element) => {
+        element.style.width = `${element.getBoundingClientRect().width}px`;
+        return element;
+      });
 
-    if (this.userPlaced) this.clampIntoView();
-    else await this.reposition();
+      if (this.userPlaced) this.clampIntoView();
+      else await this.reposition();
+      if (this.panel !== panel) return;
+      if (quick) return;
 
-    const unpin = (): void => {
+      this.positionLocked = true;
+      const termTo = this.termElement();
+      const box = morphBox(panel, from);
+      if (termFrom && termTo) flyFrom(termTo, termFrom);
+      stagger(this.enteringRows(entering));
+
+      await settled(box, TIMING.box + 120);
+    } finally {
+      // Что бы ни случилось по дороге — отказ позиционирования, закрытие окна, сбой
+      // анимации, — замок снимается здесь. Иначе одно неудачное переключение запирало
+      // кнопку режима насовсем, и окно оставалось «залипшим».
       for (const element of pinned) element.style.width = '';
-    };
+      this.endMorph();
+      if (this.panel === panel) {
+        // Содержимое могло оказаться выше, чем было в момент замера, — окно подвинем.
+        if (this.userPlaced) this.clampIntoView();
+        else void this.reposition();
 
-    if (quick) {
-      unpin();
-      this.finishMorph();
-      return;
+        const queued = this.pendingMode;
+        this.pendingMode = null;
+        if (queued && queued !== this.mode) void this.switchMode(queued);
+      }
     }
-
-    this.positionLocked = true;
-    const box = morphBox(panel, from);
-    const termTo = this.termElement();
-    if (termFrom && termTo) flyFrom(termTo, termFrom);
-    stagger(this.enteringRows(entering));
-
-    void settled(box, TIMING.box + 120).then(() => {
-      unpin();
-      this.finishMorph();
-    });
   }
 
-  private finishMorph(): void {
+  /**
+   * Замок на время смены формы окна.
+   *
+   * Сторожевой таймер обязателен: анимация может не доиграть никогда (вкладка ушла
+   * в фон, таймлайн остановлен), а флаг, оставшийся поднятым, запирает переключатель
+   * режима и панели целиком.
+   */
+  private beginMorph(): void {
+    this.morphing = true;
+    this.panel?.classList.add('jpm-morphing');
+    if (this.morphTimer) clearTimeout(this.morphTimer);
+    this.morphTimer = window.setTimeout(() => this.endMorph(), MORPH_WATCHDOG);
+  }
+
+  private endMorph(): void {
+    if (this.morphTimer) clearTimeout(this.morphTimer);
+    this.morphTimer = 0;
     this.positionLocked = false;
     this.morphing = false;
     this.panel?.classList.remove('jpm-morphing');
-    // Содержимое могло оказаться выше, чем было в момент замера, — окно подвинем.
-    if (this.userPlaced) this.clampIntoView();
-    else void this.reposition();
   }
 
   /** Строки, которые проявляются лесенкой. Заголовок исключён — он прилетает сам. */
@@ -973,11 +1009,14 @@ export class ExplainTooltip {
         await this.reposition();
         if (!panel || !from || reducedMotion()) return;
 
-        this.positionLocked = true;
-        void settled(morphBox(panel, from), TIMING.box + 120).then(() => {
-          this.positionLocked = false;
+        this.beginMorph();
+        try {
+          this.positionLocked = true;
+          await settled(morphBox(panel, from), TIMING.box + 120);
+        } finally {
+          this.endMorph();
           void this.reposition();
-        });
+        }
       })();
     }, 150);
   }
@@ -1028,14 +1067,32 @@ export class ExplainTooltip {
 
   /* -------------------------------- Anki ------------------------------- */
 
-  /** Кнопка появляется только если AnkiConnect реально отвечает. */
+  /**
+   * Состояние кнопки Anki.
+   *
+   * Раньше кнопка просто не появлялась, пока AnkiConnect не ответит, и выглядело это
+   * так, будто майнинга в расширении нет вовсе. Теперь она видна всегда, но серая,
+   * пока Anki не отвечает, и подпись объясняет, чего не хватает.
+   */
   private async probeAnki(): Promise<void> {
+    const button = this.ankiBtn;
+    if (!button) return;
+
+    button.disabled = true;
+    button.title = 'Проверяем связь с Anki…';
+
+    let ok = false;
     try {
-      const response = (await chrome.runtime.sendMessage({ type: 'anki:status' })) as AnkiResponse;
-      if (response?.ok && this.ankiBtn) this.ankiBtn.hidden = false;
+      const response = (await chrome.runtime.sendMessage({ type: 'anki:status' })) as AnkiResponse | undefined;
+      ok = response?.ok === true;
     } catch {
-      /* Anki не запущен или расширение перезагружено — кнопку не показываем */
+      /* Anki не запущен или расширение перезагружено — кнопка останется серой */
     }
+
+    button.disabled = !ok;
+    button.title = ok
+      ? 'Собрать карточку для Anki'
+      : 'Anki не отвечает: запустите Anki с дополнением AnkiConnect';
   }
 
   private setAnkiButton(open: boolean): void {
@@ -1080,7 +1137,7 @@ export class ExplainTooltip {
 
       const panel = new AnkiPanel(
         settings,
-        { requestCard: (selection) => this.requestCard(selection) },
+        { requestCard: (selection, noCache) => this.requestCard(selection, noCache) },
         // Чипы берём из показанного разбора: что видно на экране, то и можно замайнить.
         // Пока разбор печатается, список неполный — панель дополнит его по готовности.
         this.streaming ? [] : this.units(),
@@ -1113,7 +1170,7 @@ export class ExplainTooltip {
    * selection позволяет собрать карточку не на выделенный фрагмент, а на другое
    * слово того же предложения — по клику в списке разобранных единиц.
    */
-  private requestCard(selection?: string): void {
+  private requestCard(selection?: string, noCache = false): void {
     if (!this.params) return;
     this.cardPort?.disconnect();
 
@@ -1139,7 +1196,13 @@ export class ExplainTooltip {
 
     port.onMessage.addListener((raw) => {
       const message = raw as ServerMessage;
-      if (message.type === 'card') {
+      if (message.type === 'meta') {
+        // В полном виде подвал занят сведениями о разборе — туда эту строку не пускаем.
+        if (own && this.mode === 'mini' && this.statusEl) {
+          const suffix = message.cached ? ' · из кэша' : '';
+          this.statusEl.textContent = `${PROVIDERS[message.provider].label} · ${message.model}${suffix}`;
+        }
+      } else if (message.type === 'card') {
         this.ankiPanel?.setCard(message.fields);
         if (own) this.setMiniCard(message.fields);
       } else if (message.type === 'error') {
@@ -1153,8 +1216,8 @@ export class ExplainTooltip {
       }
     });
 
-    const request = selection ? { ...this.params.request, selection } : this.params.request;
-    port.postMessage({ type: 'card', request });
+    const base = selection ? { ...this.params.request, selection } : this.params.request;
+    port.postMessage({ type: 'card', request: noCache ? { ...base, noCache: true } : base });
   }
 
   /** Готовые поля: их ждут и компактный вид, и панель Anki — запрос на двоих один. */
@@ -1166,7 +1229,6 @@ export class ExplainTooltip {
       this.miniView?.setCard(card);
       return;
     }
-    if (this.statusEl) this.statusEl.textContent = '';
 
     // Идёт смена режима — её анимация и доведёт окно до нужного размера.
     if (this.morphing) {
@@ -1197,13 +1259,20 @@ export class ExplainTooltip {
     }
 
     const from = boxOf(panel);
-    change();
-    if (this.userPlaced) this.clampIntoView();
-    else await this.reposition();
+    // Тот же замок, что и у смены режима: иначе переключение, случившееся посреди
+    // этой анимации, считало бы позицию по недоехавшей коробке.
+    this.beginMorph();
+    try {
+      change();
+      if (this.userPlaced) this.clampIntoView();
+      else await this.reposition();
+      if (this.panel !== panel) return;
 
-    this.positionLocked = true;
-    await settled(morphBox(panel, from), TIMING.box + 120);
-    this.positionLocked = false;
+      this.positionLocked = true;
+      await settled(morphBox(panel, from), TIMING.box + 120);
+    } finally {
+      this.endMorph();
+    }
   }
 
   /* ------------------------------- диалог ------------------------------ */
@@ -1322,7 +1391,8 @@ export class ExplainTooltip {
       this.card = null;
       this.cardRequested = false;
       this.miniView?.reset(collapseWhitespace(this.params.request.selection));
-      this.requestCard();
+      // «Повторить» всегда идёт к модели — иначе кнопка возвращала бы тот же ответ из кэша.
+      this.requestCard(undefined, true);
       return;
     }
 

@@ -3,7 +3,15 @@ import { collapseWhitespace } from '../shared/japanese';
 import { CARD_SYSTEM_PROMPT, buildCardPrompt, extractJson } from '../shared/prompt';
 import type { CardFields, CardToken, ExplainRequest, GeneratedCard, Settings } from '../types';
 import { fetchWordAudio } from './audio';
+import { cardCacheKey, readCache, writeCache } from './cache';
 import { ApiError, getProviderStream } from './providers';
+
+/** Поля карточки вместе с пометкой, достались они из кэша или стоили запроса. */
+export interface CardResult {
+  fields: CardFields;
+  cached: boolean;
+  model: string;
+}
 
 const KANA_ONLY = /^[ぁ-ゟ゠-ヿー・\s]+$/;
 
@@ -45,26 +53,34 @@ export async function generateCard(
   request: ExplainRequest,
   settings: Settings,
   signal: AbortSignal,
-): Promise<CardFields> {
+): Promise<CardResult> {
   const config = settings.providers[settings.provider];
-  let raw = '';
 
-  await getProviderStream(settings.provider)({
-    // JSON с русскими значениями заметно длиннее разбора: на 800 токенах ответ обрывался
-    // на середине и не парсился. Температуру снижаем — нужна предсказуемость, не фантазия.
-    settings: {
-      ...settings,
-      temperature: Math.min(settings.temperature, 0.2),
-      maxTokens: Math.max(settings.maxTokens, 1400),
-    },
-    config,
-    systemPrompt: CARD_SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: buildCardPrompt(request) }],
-    signal,
-    onDelta: (chunk) => {
-      raw += chunk;
-    },
-  });
+  // Кэшируется только ответ модели: механические поля, фуригана и озвучка считаются
+  // заново при каждом обращении. Так в сессионном хранилище лежит короткий JSON, а не
+  // base64 звука, и попадание в кэш не тащит за собой устаревшие вычисленные поля.
+  const key = cardCacheKey(request, settings);
+  const hit = request.noCache ? null : await readCache(key);
+  let raw = hit?.text ?? '';
+
+  if (!hit) {
+    await getProviderStream(settings.provider)({
+      // JSON с русскими значениями заметно длиннее разбора: на 800 токенах ответ обрывался
+      // на середине и не парсился. Температуру снижаем — нужна предсказуемость, не фантазия.
+      settings: {
+        ...settings,
+        temperature: Math.min(settings.temperature, 0.2),
+        maxTokens: Math.max(settings.maxTokens, 1400),
+      },
+      config,
+      systemPrompt: CARD_SYSTEM_PROMPT,
+      messages: [{ role: 'user', content: buildCardPrompt(request) }],
+      signal,
+      onDelta: (chunk) => {
+        raw += chunk;
+      },
+    });
+  }
 
   const parsed = extractJson(raw);
   if (!parsed) {
@@ -73,6 +89,9 @@ export async function generateCard(
       'Попробуйте повторить или выбрать другую модель; поля можно заполнить руками.',
     );
   }
+
+  // Пишем только разобравшийся ответ: кэшировать обрывок значило бы закрепить поломку.
+  if (!hit) void writeCache({ key, text: raw, model: config.model, provider: settings.provider });
 
   const card = parsed as unknown as Partial<GeneratedCard>;
   const mechanical = mechanicalFields(request);
@@ -93,7 +112,7 @@ export async function generateCard(
   // Озвучка ищется параллельно с разбором и не мешает ему: нет записи — просто нет звука.
   const audio = settings.anki.wordAudio ? await fetchWordAudio(term, reading) : null;
 
-  return {
+  const fields: CardFields = {
     ...mechanical,
     term,
     // Чтение, в котором проскочили кандзи или латиница, в фуригану пускать нельзя.
@@ -109,4 +128,6 @@ export async function generateCard(
     wordAudioData: audio?.dataUrl ?? '',
     tokens,
   };
+
+  return { fields, cached: hit !== null, model: hit?.model ?? config.model };
 }

@@ -33,8 +33,11 @@ async function ankiCall<T>(request: unknown): Promise<AnkiResponse<T>> {
 }
 
 export interface AnkiPanelHost {
-  /** Запросить поля карточки; selection задаёт другое целевое слово из предложения. */
-  requestCard: (selection?: string) => void;
+  /**
+   * Запросить поля карточки; selection задаёт другое целевое слово из предложения,
+   * noCache обходит сессионный кэш — это нужно только кнопке «Пересобрать».
+   */
+  requestCard: (selection?: string, noCache?: boolean) => void;
 }
 
 /** Слово предложения вместе с его позицией — нужна для объединения соседних слов. */
@@ -250,7 +253,7 @@ export class AnkiPanel {
       this.pending = this.activeToken;
       this.applyCard();
       this.setStatus('Пересобираем поля…', 'idle');
-      this.host.requestCard(this.activeToken || undefined);
+      this.host.requestCard(this.activeToken || undefined, true);
       return;
     }
     void this.submit(action === 'update' ? 'anki:update' : 'anki:add');

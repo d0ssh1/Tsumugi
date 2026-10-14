@@ -208,8 +208,11 @@ async function runCard(
 ): Promise<void> {
   const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);
   try {
-    const fields = await generateCard(request, settings, controller.signal);
-    if (!controller.signal.aborted) post({ type: 'card', fields });
+    const { fields, cached, model } = await generateCard(request, settings, controller.signal);
+    if (controller.signal.aborted) return;
+    // Компактный режим показывает это в подвале: видно, стоил ли повтор запроса.
+    post({ type: 'meta', provider: settings.provider, model, cached });
+    post({ type: 'card', fields });
   } catch (error) {
     if (controller.signal.aborted) return;
     const { message, hint } = describeError(error, settings.provider);
