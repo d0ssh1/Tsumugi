@@ -12,13 +12,24 @@ interface GeminiChunk {
 }
 
 /**
- * thinkingBudget: 0 сильно снижает время до первого токена, но принимается не всеми моделями
- * (например, gemini-flash-lite-latest отвечает 400, а pro требует бюджет > 0).
- * Поэтому параметр добавляется опционально, а на 400 запрос повторяется без него.
+ * Как у модели выключается «мышление».
+ *
+ * Названия параметров у Gemini разошлись по поколениям: модели 3.x принимают
+ * `thinkingLevel`, модели 2.x — `thinkingBudget: 0`, и каждая отвечает 400 на чужой
+ * параметр. Угадывать по имени модели нельзя — именно на этом всё и сломалось:
+ * Google переставил алиас `*-latest` на новое поколение, имя осталось прежним,
+ * параметр стал другим, и быстрый режим молча перестал работать. Время до первого
+ * токена при этом выросло втрое (замер: 6272 мс против 2008 мс на одной модели).
+ *
+ * Поэтому способ подбирается запросом и запоминается: 400 на параметр приходит без
+ * генерации, стоит доли секунды и случается один раз на модель.
  */
-// pro требует бюджет > 0, lite-модели отвечают 400 на сам параметр.
-// Лишний 400 — это лишний круг к серверу, а при жёстких квотах каждый запрос на счету.
-const NO_ZERO_THINKING = /pro|lite|thinking/i;
+type FastMode = 'level' | 'budget' | 'off';
+
+/** Порядок перебора: сначала то, что принимают актуальные поколения. */
+const FAST_ORDER: FastMode[] = ['level', 'budget', 'off'];
+
+const learned = new Map<string, FastMode>();
 
 export const streamGemini: StreamFn = async ({ config, settings, systemPrompt, messages, signal, onDelta }) => {
   if (!config.apiKey) {
@@ -27,12 +38,14 @@ export const streamGemini: StreamFn = async ({ config, settings, systemPrompt, m
 
   const url = `${joinUrl(config.baseUrl, `models/${encodeURIComponent(config.model)}:streamGenerateContent`)}?alt=sse`;
 
-  const request = (withThinkingConfig: boolean): Promise<Response> => {
+  const request = (mode: FastMode): Promise<Response> => {
     const generationConfig: Record<string, unknown> = {
       temperature: settings.temperature,
       maxOutputTokens: settings.maxTokens,
     };
-    if (withThinkingConfig) generationConfig['thinkingConfig'] = { thinkingBudget: 0 };
+    // «none» ни одна модель не принимает, минимум — «low»; у 2.x минимум это бюджет 0.
+    if (mode === 'level') generationConfig['thinkingConfig'] = { thinkingLevel: 'low' };
+    else if (mode === 'budget') generationConfig['thinkingConfig'] = { thinkingBudget: 0 };
 
     return fetch(url, {
       method: 'POST',
@@ -53,12 +66,26 @@ export const streamGemini: StreamFn = async ({ config, settings, systemPrompt, m
     });
   };
 
-  const wantsFastMode = settings.disableGeminiThinking && !NO_ZERO_THINKING.test(config.model);
-  let response = await request(wantsFastMode);
+  const fast = settings.disableGeminiThinking;
+  // Запомненный способ идёт первым, остальные остаются в запасе: поколение под
+  // алиасом может смениться в любой момент, и подбор обязан пережить это сам.
+  const remembered = fast ? learned.get(config.model) : undefined;
+  const queue: FastMode[] = !fast
+    ? ['off']
+    : remembered
+      ? [remembered, ...FAST_ORDER.filter((mode) => mode !== remembered)]
+      : FAST_ORDER;
 
-  // Модель не приняла thinkingConfig — повторяем без него, чтобы не показывать пользователю 400.
-  if (!response.ok && response.status === 400 && wantsFastMode) {
-    response = await request(false);
+  let response!: Response;
+  for (const mode of queue) {
+    response = await request(mode);
+    if (response.ok) {
+      if (fast) learned.set(config.model, mode);
+      break;
+    }
+    // 400 означает «такой параметр модель не принимает»; остальное — настоящая ошибка,
+    // и перебирать дальше нельзя: лимит или неверный ключ от смены параметра не пройдут.
+    if (response.status !== 400) break;
   }
 
   await assertOk(response, 'gemini');

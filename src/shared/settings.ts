@@ -181,15 +181,19 @@ export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
     // Квота на бесплатном тарифе считается для каждой модели отдельно,
     // поэтому запасная модель реально спасает при 429.
     defaultFallbackModel: 'gemini-flash-lite-latest',
+    // Порядок — по замеренному времени до первого токена на разборе предложения.
+    // Алиасы *-latest переживают вывод конкретной версии, прибитые версии быстрее;
+    // на 404 запасная модель не включается, поэтому по умолчанию стоит алиас.
     suggestedModels: [
+      'gemini-3.5-flash-lite',
+      'gemini-flash-lite-latest',
+      'gemini-3.5-flash',
       'gemini-flash-latest',
       'gemini-3.7-flash',
-      'gemini-3.5-flash',
-      'gemini-flash-lite-latest',
       'gemini-pro-latest',
     ],
     needsApiKey: true,
-    hint: 'Ключ из Google AI Studio (aistudio.google.com/apikey). Список доступных моделей зависит от ключа.',
+    hint: 'Ключ из Google AI Studio (aistudio.google.com/apikey). Список доступных моделей зависит от ключа. Самый быстрый отклик на замере дал gemini-3.5-flash-lite.',
   },
   openai: {
     id: 'openai',
