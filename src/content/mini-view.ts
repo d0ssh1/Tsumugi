@@ -1,5 +1,15 @@
 import { truncate } from '../shared/japanese';
 import type { CardFields } from '../types';
+import { fitText, visualLength } from './fit-text';
+
+/** Заголовок карточки: крупный на слове, мельче на длинной фразе, но не мельче пояснений. */
+const TERM_FIT = { lines: 2, max: 2.05, min: 1.15, fallbackWidth: 320 };
+
+/**
+ * Длиннее этого заголовок делит строку с меткой формы плохо: метке достаётся треть
+ * ширины, а заголовку остаётся узкая колонка. Начиная отсюда метка уходит под него.
+ */
+const STACK_AT = 7;
 
 /**
  * Компактная карточка: слово, чтение, значение — и всё.
@@ -11,6 +21,7 @@ import type { CardFields } from '../types';
 export class MiniView {
   readonly element: HTMLDivElement;
 
+  private readonly headEl: HTMLDivElement;
   private readonly termEl: HTMLDivElement;
   private readonly readingEl: HTMLDivElement;
   private readonly meaningEl: HTMLDivElement;
@@ -35,6 +46,7 @@ export class MiniView {
       <div class="jpm-mini-extra" data-role="extra" hidden></div>
     `;
 
+    this.headEl = this.element.querySelector<HTMLDivElement>('.jpm-mini-head')!;
     this.termEl = this.element.querySelector<HTMLDivElement>('[data-role="term"]')!;
     this.readingEl = this.element.querySelector<HTMLDivElement>('[data-role="reading"]')!;
     this.meaningEl = this.element.querySelector<HTMLDivElement>('[data-role="meaning"]')!;
@@ -42,11 +54,30 @@ export class MiniView {
     this.formEl = this.element.querySelector<HTMLSpanElement>('[data-role="form"]')!;
 
     this.termEl.textContent = fragment;
+    this.layoutHead();
   }
 
   /** Заголовок карточки — он же общий элемент для перелёта из предложения и обратно. */
   get termElement(): HTMLElement {
     return this.termEl;
+  }
+
+  /**
+   * Раскладка заголовка под его длину: куда деть метку формы и каким кеглем набрать.
+   *
+   * Порядок важен. Сначала решается судьба метки — от неё зависит, достанется ли
+   * заголовку вся ширина карточки или только часть, — и лишь потом считается кегль
+   * по уже доставшейся ширине.
+   */
+  private layoutHead(): void {
+    const units = visualLength(this.termEl.textContent ?? '');
+    this.headEl.classList.toggle('jpm-mini-head-stacked', !this.formEl.hidden && units > STACK_AT);
+    fitText(this.termEl, TERM_FIT);
+  }
+
+  /** Пересчёт после того, как карточку показали: у скрытой ширину не померить. */
+  refit(): void {
+    this.layoutHead();
   }
 
   /** Строки для появления лесенкой. Заголовок исключён: он прилетает сам. */
@@ -69,6 +100,8 @@ export class MiniView {
 
     this.formEl.hidden = !card.conjugation;
     this.formEl.textContent = card.conjugation;
+    // Заголовок мог смениться на форму из предложения, а метка — появиться: пересчитываем.
+    this.layoutHead();
 
     const lines: Array<[string, string]> = [];
     // Словарная форма нужна только тогда, когда она отличается: иначе строка дублирует заголовок.
@@ -105,6 +138,7 @@ export class MiniView {
     this.formEl.hidden = true;
     this.extraEl.hidden = true;
     this.extraEl.replaceChildren();
+    this.layoutHead();
   }
 
   setError(message: string): void {

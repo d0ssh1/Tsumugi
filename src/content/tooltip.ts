@@ -417,6 +417,8 @@ export class ExplainTooltip {
     this.miniView = new MiniView(collapseWhitespace(this.params?.request.selection ?? ''));
     panel.querySelector('.jpm-footer')?.before(this.miniView.element);
     this.applyModeChrome();
+    // Карточка уже в документе — кегль заголовка можно посчитать по настоящей ширине.
+    this.miniView.refit();
 
     this.applyPanelSizing();
 
@@ -805,6 +807,9 @@ export class ExplainTooltip {
       () => {
         this.userSize = { width: panel.offsetWidth, height: panel.offsetHeight };
         savePanelSize(this.userSize);
+        // Окно стало шире или уже — в строку теперь влезает другое число знаков.
+        this.analysis?.refit();
+        this.miniView?.refit();
       },
     );
   };

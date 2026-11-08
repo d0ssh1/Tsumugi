@@ -1,6 +1,10 @@
 import type { Analysis, AnalysisWord } from './analysis';
 import { splitSentence } from './analysis';
+import { fitText } from './fit-text';
 import { renderMarkdown } from './markdown';
+
+/** Предложение в шапке: крупное на короткой реплике, мельче на длинной фразе. */
+const SENTENCE_FIT = { lines: 2, max: 1.9, min: 1.05, fallbackWidth: 560 };
 
 const CHEVRON = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
 const EXPAND = '<svg viewBox="0 0 24 24"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>';
@@ -78,6 +82,9 @@ export class AnalysisView {
     const hanging = /^[（(「『【〈《]/.test(sentence);
     this.sentenceEl.className = hanging ? 'jpm-sentence-jp jpm-sentence-hang' : 'jpm-sentence-jp';
     this.renderPlainSentence();
+    // Кегль ставим до вставки в документ: ширина там ещё неизвестна, зато первый
+    // кадр уже не мигнёт крупным текстом, который тут же уменьшится.
+    fitText(this.sentenceEl, SENTENCE_FIT);
 
     this.translationEl = document.createElement('p');
     this.translationEl.className = 'jpm-sentence-ru';
@@ -184,6 +191,11 @@ export class AnalysisView {
     return this.sentenceEl.querySelector<HTMLElement>('.jpm-sentence-target');
   }
 
+  /** Пересчёт кегля предложения: ширина окна изменилась, строк теперь влезает иначе. */
+  refit(): void {
+    fitText(this.sentenceEl, SENTENCE_FIT);
+  }
+
   private renderSentence(): void {
     const parts = splitSentence(this.sentence, this.words);
     if (parts.length === 0) return;
@@ -206,6 +218,9 @@ export class AnalysisView {
         return span;
       }),
     );
+
+    // Здесь предложение уже в документе: пересчитываем по настоящей ширине окна.
+    this.refit();
   }
 
   private onSentenceClick = (event: MouseEvent): void => {

@@ -1305,18 +1305,41 @@
 }
 
 /*
+ * Длинный заголовок получает всю ширину, а метка формы уезжает под него: рядом она
+ * отъедала треть полосы, и фрагмент в три десятка знаков разворачивался вчетверо.
+ */
+.jpm-mini-head-stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.jpm-mini-head-stacked .jpm-mini-form {
+  margin-top: 0;
+  max-width: 100%;
+  text-align: left;
+}
+
+/*
  * Заголовок набран тем же шрифтом и тем же цветом, что и выделение в предложении:
  * при переходе слово перелетает из одного вида в другой, и расхождение в цвете
  * выдало бы подмену.
  */
 .jpm-mini-term {
   font-family: theme('fontFamily.jp');
+  /* Кегль подбирается под длину в fit-text.ts; здесь — размер для короткого слова. */
   font-size: 2.05em;
   font-weight: 700;
   line-height: 1.3;
   color: var(--jpm-accent);
   overflow-wrap: anywhere;
   font-feature-settings: 'palt' 1;
+  /*
+   * Заголовок всегда занимает всю доставшуюся полосу, а не ширину своего текста:
+   * иначе измеренная ширина поехала бы вслед за кеглем, и подбор размера начал бы
+   * раскачивать сам себя от вызова к вызову.
+   */
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .jpm-mini-form {
   flex: none;
