@@ -51,10 +51,27 @@ export function findContextElement(node: Node): HTMLElement {
   return (element ?? document.body ?? document.documentElement) as HTMLElement;
 }
 
+/**
+ * Текст диапазона без фуриганы.
+ *
+ * На страницах с разметкой <ruby> обычный range.toString() забирает и подпись:
+ * 図書館 с чтением としょかん превращается в «図書館としょかん». Такой фрагмент и
+ * вдвое длиннее настоящего, и для модели бессмыслица — она разбирает слово,
+ * которого в тексте нет, а в карточку Anki уходит склейка слова с его чтением.
+ *
+ * Берём копию содержимого и выбрасываем сами подписи вместе со скобками-запасками
+ * <rp>, которые показываются браузерам без поддержки ruby.
+ */
+function rangeText(range: Range): string {
+  const fragment = range.cloneContents();
+  for (const annotation of fragment.querySelectorAll('rt, rp')) annotation.remove();
+  return fragment.textContent ?? '';
+}
+
 function contentsText(element: HTMLElement): string {
   const range = document.createRange();
   range.selectNodeContents(element);
-  return range.toString();
+  return rangeText(range);
 }
 
 /** Длина текста контейнера до начала выделения — даёт точные офсеты внутри contentsText(). */
@@ -63,7 +80,9 @@ function offsetOfRangeStart(element: HTMLElement, range: Range): number {
     const probe = document.createRange();
     probe.selectNodeContents(element);
     probe.setEnd(range.startContainer, range.startOffset);
-    return probe.toString().length;
+    // Той же мерой, что и contentsText: иначе смещение не сойдётся с текстом,
+    // по которому ищутся границы предложения, и срез уедет на длину всех чтений.
+    return rangeText(probe).length;
   } catch {
     return -1;
   }
@@ -89,7 +108,8 @@ function expandToSentence(text: string, start: number, end: number): string {
 
 /** Собирает фрагмент + окружающий контекст для запроса к модели. */
 export function captureContext(range: Range, mode: ContextMode): CapturedContext {
-  const selection = collapseWhitespace(range.toString());
+  const raw = rangeText(range);
+  const selection = collapseWhitespace(raw);
   const element = findContextElement(range.commonAncestorContainer);
   const full = contentsText(element);
 
@@ -102,7 +122,7 @@ export function captureContext(range: Range, mode: ContextMode): CapturedContext
     return { selection, context: collapseWhitespace(full).slice(0, MAX_SENTENCE) || selection };
   }
 
-  const sentence = collapseWhitespace(expandToSentence(full, start, start + range.toString().length));
+  const sentence = collapseWhitespace(expandToSentence(full, start, start + raw.length));
   // Если разбор офсетов дал бессмыслицу — лучше отдать сам фрагмент, чем обрывок.
   return { selection, context: sentence.includes(selection) || sentence.length > selection.length ? sentence : selection };
 }
