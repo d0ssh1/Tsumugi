@@ -1,7 +1,6 @@
-import { collapseWhitespace } from '../shared/japanese';
+import { collapseWhitespace, isBoundary, sentenceAround } from '../shared/japanese';
 import type { ContextMode } from '../types';
 
-const SENTENCE_BOUNDARY = /[。．｡!！?？…‥\n\r]/;
 const MAX_BLOCK = 1200;
 const MAX_SENTENCE = 600;
 
@@ -88,20 +87,24 @@ function offsetOfRangeStart(element: HTMLElement, range: Range): number {
   }
 }
 
-function expandToSentence(text: string, start: number, end: number): string {
-  let from = start;
-  while (from > 0 && !SENTENCE_BOUNDARY.test(text[from - 1] ?? '')) from -= 1;
+/**
+ * Окно блока вокруг выделения.
+ *
+ * Раньше длинный блок просто резался с начала, и у страницы вроде учебного текста
+ * выделение за тысяча-двухсотым знаком в контекст не попадало вовсе: модель получала
+ * абзац, в котором разбираемого слова нет. Теперь окно строится от выделения, а края
+ * подводятся к границам предложений, чтобы оно не начиналось с середины слова.
+ */
+function windowAround(text: string, start: number, end: number, max: number): string {
+  if (text.length <= max) return text;
 
-  let to = end;
-  while (to < text.length && !SENTENCE_BOUNDARY.test(text[to] ?? '')) to += 1;
-  if (to < text.length) to += 1; // включаем саму точку/восклицательный знак
+  const pad = Math.max(40, Math.floor((max - (end - start)) / 2));
+  let from = Math.max(0, start - pad);
+  let to = Math.min(text.length, end + pad);
 
-  // Слишком длинный «абзац без точек» подрезаем симметрично вокруг выделения.
-  if (to - from > MAX_SENTENCE) {
-    const pad = Math.floor((MAX_SENTENCE - (end - start)) / 2);
-    from = Math.max(from, start - Math.max(pad, 40));
-    to = Math.min(to, end + Math.max(pad, 40));
-  }
+  while (from > 0 && from < start && !isBoundary(text, from - 1)) from += 1;
+  const limit = Math.min(text.length, from + max);
+  while (to < limit && !isBoundary(text, to - 1)) to += 1;
 
   return text.slice(from, to);
 }
@@ -113,16 +116,19 @@ export function captureContext(range: Range, mode: ContextMode): CapturedContext
   const element = findContextElement(range.commonAncestorContainer);
   const full = contentsText(element);
 
-  if (mode === 'block') {
-    return { selection, context: collapseWhitespace(full).slice(0, MAX_BLOCK) || selection };
-  }
-
   const start = offsetOfRangeStart(element, range);
   if (start < 0) {
-    return { selection, context: collapseWhitespace(full).slice(0, MAX_SENTENCE) || selection };
+    // Где выделение внутри блока — неизвестно (обычно его текст лежит в чужом
+    // shadow root). Контекст без разбираемого слова вреднее, чем его отсутствие.
+    return { selection, context: selection };
+  }
+  const end = start + raw.length;
+
+  if (mode === 'block') {
+    return { selection, context: collapseWhitespace(windowAround(full, start, end, MAX_BLOCK)) || selection };
   }
 
-  const sentence = collapseWhitespace(expandToSentence(full, start, start + raw.length));
+  const sentence = collapseWhitespace(sentenceAround(full, start, end, MAX_SENTENCE));
   // Если разбор офсетов дал бессмыслицу — лучше отдать сам фрагмент, чем обрывок.
   return { selection, context: sentence.includes(selection) || sentence.length > selection.length ? sentence : selection };
 }

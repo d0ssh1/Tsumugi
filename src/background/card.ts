@@ -1,5 +1,5 @@
 import { buildFurigana } from '../shared/furigana';
-import { collapseWhitespace } from '../shared/japanese';
+import { collapseWhitespace, sentenceAround } from '../shared/japanese';
 import { CARD_SYSTEM_PROMPT, buildCardPrompt, extractJson } from '../shared/prompt';
 import type { CardFields, CardToken, ExplainRequest, GeneratedCard, Settings } from '../types';
 import { fetchWordAudio } from './audio';
@@ -19,12 +19,26 @@ function text(value: unknown): string {
   return typeof value === 'string' ? collapseWhitespace(value) : '';
 }
 
+/**
+ * Длиннее этого предложение на карточке бессмысленно: учить по абзацу невозможно.
+ * Контекст для разбора при этом может быть шире — это разные вещи.
+ */
+const MAX_CARD_SENTENCE = 300;
+
 /** Части карточки, которые считаются локально — модели их спрашивать незачем. */
 function mechanicalFields(
   request: ExplainRequest,
 ): Pick<CardFields, 'sentence' | 'sentencePlain' | 'surface' | 'url' | 'clozePrefix' | 'clozeSuffix'> {
-  const plain = collapseWhitespace(request.context) || collapseWhitespace(request.selection);
   const surface = collapseWhitespace(request.selection);
+  const whole = collapseWhitespace(request.context) || surface;
+
+  // В заметку идёт ровно одно предложение, даже когда контекст взят шире. В режиме
+  // «весь блок» сюда приходил абзац из пяти предложений: модели он помогает понять
+  // фразу, а карточка с таким предложением для повторения непригодна.
+  const found = whole.indexOf(surface);
+  const plain =
+    found >= 0 ? sentenceAround(whole, found, found + surface.length, MAX_CARD_SENTENCE) : whole;
+
   const at = plain.indexOf(surface);
 
   // Целевое слово выделяем прямо в предложении: шаблоны Kaishi и Yomitan красят <b>
@@ -55,11 +69,18 @@ export async function generateCard(
   signal: AbortSignal,
 ): Promise<CardResult> {
   const config = settings.providers[settings.provider];
+  const mechanical = mechanicalFields(request);
+
+  // Модель получает то же одно предложение, что ляжет в заметку. Иначе на карточке
+  // предложение и его перевод относились бы к разному тексту: в поле — одна фраза,
+  // а переводила модель абзац. Заодно и кэш попадает чаще: окно блока может
+  // отличаться, а предложение вокруг слова — одно и то же.
+  const cardRequest: ExplainRequest = { ...request, context: mechanical.sentencePlain };
 
   // Кэшируется только ответ модели: механические поля, фуригана и озвучка считаются
   // заново при каждом обращении. Так в сессионном хранилище лежит короткий JSON, а не
   // base64 звука, и попадание в кэш не тащит за собой устаревшие вычисленные поля.
-  const key = cardCacheKey(request, settings);
+  const key = cardCacheKey(cardRequest, settings);
   const hit = request.noCache ? null : await readCache(key);
   let raw = hit?.text ?? '';
 
@@ -74,7 +95,7 @@ export async function generateCard(
       },
       config,
       systemPrompt: CARD_SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: buildCardPrompt(request) }],
+      messages: [{ role: 'user', content: buildCardPrompt(cardRequest) }],
       signal,
       onDelta: (chunk) => {
         raw += chunk;
@@ -94,9 +115,9 @@ export async function generateCard(
   if (!hit) void writeCache({ key, text: raw, model: config.model, provider: settings.provider });
 
   const card = parsed as unknown as Partial<GeneratedCard>;
-  const mechanical = mechanicalFields(request);
-  // Слова ищем в чистом предложении, без тегов подсветки.
-  const sentence = collapseWhitespace(request.context) || collapseWhitespace(request.selection);
+  // Слова ищем в том же предложении, что уходит в заметку: чипы для майнинга должны
+  // совпадать с тем, что на карточке, а не с абзацем вокруг неё.
+  const sentence = mechanical.sentencePlain;
 
   // Оставляем только те единицы, которые действительно есть в предложении:
   // модель иногда возвращает словарную форму вместо той, что стоит в тексте.

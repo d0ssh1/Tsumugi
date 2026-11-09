@@ -32,3 +32,47 @@ export function collapseWhitespace(text: string): string {
 export function truncate(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
 }
+
+/** Чем кончается японское предложение. Перенос строки считаем границей наравне с точкой. */
+export const SENTENCE_BOUNDARY = /[。．｡!！?？…‥\n\r]/;
+
+/** Закрывающие кавычки и скобки: точка перед ними принадлежит цитате, а не фразе. */
+const CLOSING_QUOTE = /[」』）)】〉》”’]/;
+
+/**
+ * Настоящая ли это граница предложения.
+ *
+ * Точка внутри кавычек фразу не заканчивает: в 「どうしよう。」と思って… предложение
+ * одно. Без этой проверки срез начинался сразу после такой точки и оставлял висячую
+ * кавычку в начале — 「」と思って…」, — а сама цитата в контекст не попадала.
+ */
+export function isBoundary(text: string, index: number): boolean {
+  if (!SENTENCE_BOUNDARY.test(text[index] ?? '')) return false;
+  return !CLOSING_QUOTE.test(text[index + 1] ?? '');
+}
+
+/**
+ * Предложение, внутри которого лежит кусок [start, end).
+ *
+ * Нужно в двух местах сразу: content script режет им контекст на странице, а фон —
+ * предложение для заметки Anki. Правило одно, и расходиться они не должны.
+ *
+ * Абзац без единой точки подрезается симметрично вокруг самого куска: иначе
+ * вернулся бы весь абзац целиком, а это ровно то, чего мы избегаем.
+ */
+export function sentenceAround(text: string, start: number, end: number, max: number): string {
+  let from = start;
+  while (from > 0 && !isBoundary(text, from - 1)) from -= 1;
+
+  let to = end;
+  while (to < text.length && !isBoundary(text, to)) to += 1;
+  if (to < text.length) to += 1; // включаем саму точку
+
+  if (to - from > max) {
+    const pad = Math.floor((max - (end - start)) / 2);
+    from = Math.max(from, start - Math.max(pad, 40));
+    to = Math.min(to, end + Math.max(pad, 40));
+  }
+
+  return text.slice(from, to);
+}
