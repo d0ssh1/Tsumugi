@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
-import type { VirtualElement } from '@floating-ui/dom';
+import type { Placement, VirtualElement } from '@floating-ui/dom';
 
 import { PORT_NAME } from '../shared/messages';
 import {
@@ -63,6 +63,23 @@ const ICONS = {
 /** Ниже этих размеров окно сжимать нельзя — иначе разбор нечитаем. */
 const MIN_WIDTH = 320;
 const MIN_HEIGHT = 220;
+
+/**
+ * Потолок ширины окна.
+ *
+ * Запомненный размер снимал ограничение `max-width` из стилей совсем, и уголок
+ * растягивался до края экрана. Панель на всю ширину браузера накрывает читаемый
+ * текст, а строка перевода в ней уходит за полторы сотни знаков — читать её
+ * невозможно. Разбор идёт одной колонкой, шире этого ему попросту нечем занять
+ * место; запас против стилевых 620 оставлен на таблицу полей Anki.
+ */
+const MAX_WIDTH = 900;
+
+/** Предел ширины из стилей: по нему оцениваем, до чего окно дорастёт к концу разбора. */
+const CSS_MAX_WIDTH = 620;
+
+/** Зазор между окном и колонкой текста, когда окно встаёт на поле страницы. */
+const SIDE_GAP = 16;
 
 /** Предел, после которого смена формы считается сорвавшейся и замок снимается силой. */
 const MORPH_WATCHDOG = 2200;
@@ -492,7 +509,9 @@ export class ExplainTooltip {
 
     // Размер запомнен на всю страницу, а открыться тултип может внутри кадра плеера:
     // там окно меньше, и сохранённые размеры пришлось бы обрезать по краям.
-    panel.style.width = `${clamp(this.userSize.width, MIN_WIDTH, window.innerWidth - 16)}px`;
+    // Потолок применяется и к уже сохранённому размеру: иначе однажды растянутое
+    // на весь экран окно осталось бы таким навсегда.
+    panel.style.width = `${clamp(this.userSize.width, MIN_WIDTH, Math.min(MAX_WIDTH, window.innerWidth - 16))}px`;
     panel.style.height = `${clamp(this.userSize.height, MIN_HEIGHT, window.innerHeight - 16)}px`;
     panel.style.maxWidth = 'none';
     panel.style.maxHeight = 'none';
@@ -701,6 +720,44 @@ export class ExplainTooltip {
     };
   }
 
+  /**
+   * Якорь для бокового размещения: по горизонтали — колонка текста, по вертикали —
+   * само выделение. Тогда окно встаёт на поле страницы, но на высоте разбираемого
+   * слова, а не у верхнего края абзаца.
+   */
+  private sideAnchor(block: DOMRect): VirtualElement {
+    return {
+      getBoundingClientRect: () => {
+        const selection = this.virtualAnchor().getBoundingClientRect();
+        return new DOMRect(block.left, selection.top, block.width, selection.height);
+      },
+      contextElement: document.body,
+    };
+  }
+
+  /**
+   * Есть ли на поле страницы место под окно.
+   *
+   * Окно над выделением или под ним неизбежно ложится на соседние строки, и на
+   * странице со сплошным текстом читать становится нечем. Если сбоку от колонки
+   * текста помещается всё окно целиком — ставим туда: видно и разбор, и текст.
+   *
+   * Ширину берём предельную, а не текущую: в момент открытия окно пустое и узкое,
+   * а к концу разбора дорастает до предела — и залезло бы на текст.
+   */
+  private sideRoom(): { side: 'right' | 'left'; block: DOMRect } | null {
+    const range = this.params?.range;
+    if (!range) return null;
+
+    const block = textBlockRect(range);
+    if (!block) return null;
+
+    const width = Math.min(this.userSize?.width ?? CSS_MAX_WIDTH, MAX_WIDTH);
+    if (window.innerWidth - block.right >= width + SIDE_GAP) return { side: 'right', block };
+    if (block.left >= width + SIDE_GAP) return { side: 'left', block };
+    return null;
+  }
+
   /** После перетаскивания/растягивания окно больше не бегает за выделением. */
   private detachAutoUpdate(): void {
     this.stopAutoUpdate?.();
@@ -799,7 +856,8 @@ export class ExplainTooltip {
     this.startPointerDrag(
       event,
       (moveEvent) => {
-        const width = clamp(rect.width + moveEvent.clientX - startX, MIN_WIDTH, window.innerWidth - rect.left - 8);
+        const widthRoom = Math.min(MAX_WIDTH, window.innerWidth - rect.left - 8);
+        const width = clamp(rect.width + moveEvent.clientX - startX, MIN_WIDTH, widthRoom);
         const height = clamp(rect.height + moveEvent.clientY - startY, MIN_HEIGHT, window.innerHeight - rect.top - 8);
         panel.style.width = `${Math.round(width)}px`;
         panel.style.height = `${Math.round(height)}px`;
@@ -818,8 +876,16 @@ export class ExplainTooltip {
     const panel = this.panel;
     if (!panel) return;
 
-    const anchor = this.virtualAnchor();
     const hasUserSize = this.userSize !== null;
+
+    // Сторону выбираем один раз при открытии. Пересчитывать её на каждое обновление
+    // нельзя: окно растёт по мере разбора и прыгало бы с поля на текст и обратно.
+    const room = this.sideRoom();
+    const anchor = room ? this.sideAnchor(room.block) : this.virtualAnchor();
+    const placement: Placement = room ? (room.side === 'right' ? 'right-start' : 'left-start') : 'bottom-start';
+    const fallbacks: Placement[] = room
+      ? ['left-start', 'right-start', 'bottom-start', 'top-start']
+      : ['top-start', 'bottom-end', 'top-end'];
 
     const update = (): Promise<void> => {
       // Во время морфинга геометрию держит анимация: пересчёт по промежуточному
@@ -827,10 +893,10 @@ export class ExplainTooltip {
       if (this.userPlaced || this.positionLocked) return Promise.resolve();
       return computePosition(anchor, panel, {
         strategy: 'fixed',
-        placement: 'bottom-start',
+        placement,
         middleware: [
-          offset(10),
-          flip({ padding: 12, fallbackPlacements: ['top-start', 'bottom-end', 'top-end'] }),
+          offset(room ? SIDE_GAP : 10),
+          flip({ padding: 12, fallbackPlacements: fallbacks }),
           shift({ padding: 12 }),
           size({
             padding: 12,
@@ -1723,6 +1789,26 @@ export class ExplainTooltip {
 
 function hasContent(analysis: Analysis): boolean {
   return Boolean(analysis.translation || analysis.words.length > 0 || analysis.prose);
+}
+
+/**
+ * Прямоугольник колонки текста, из которой сделано выделение.
+ *
+ * Поднимаемся от выделения до первого предка, который по размеру похож на колонку,
+ * а не на отдельное слово. Именно его края отделяют текст от полей страницы: окно,
+ * поставленное за ними, ничего не закрывает.
+ */
+function textBlockRect(range: Range): DOMRect | null {
+  const node = range.commonAncestorContainer;
+  let element: Element | null =
+    node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
+
+  for (let depth = 0; element && depth < 8; depth += 1) {
+    const rect = element.getBoundingClientRect();
+    if (rect.width >= 200 && rect.height >= 24) return rect;
+    element = element.parentElement;
+  }
+  return null;
 }
 
 function hostnameOf(url: string): string {
