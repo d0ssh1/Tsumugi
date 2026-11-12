@@ -4,7 +4,8 @@ import { CARD_SYSTEM_PROMPT, buildCardPrompt, extractJson } from '../shared/prom
 import type { CardFields, CardToken, ExplainRequest, GeneratedCard, Settings } from '../types';
 import { fetchWordAudio } from './audio';
 import { cardCacheKey, readCache, writeCache } from './cache';
-import { ApiError, getProviderStream } from './providers';
+import { ApiError } from './providers';
+import { streamWithFallback } from './providers/fallback';
 
 /** Поля карточки вместе с пометкой, достались они из кэша или стоили запроса. */
 export interface CardResult {
@@ -98,8 +99,12 @@ export async function generateCard(
   const hit = request.noCache ? null : await readCache(key);
   let raw = hit?.text ?? '';
 
+  // На 429 карточка уходит на запасную модель так же, как разбор: в компактном
+  // режиме это единственный запрос, и падать на исчерпанной квоте ему нельзя.
+  let usedModel = hit?.model ?? config.model;
   if (!hit) {
-    await getProviderStream(settings.provider)({
+    usedModel = await streamWithFallback({
+      provider: settings.provider,
       // JSON с русскими значениями заметно длиннее разбора: на 800 токенах ответ обрывался
       // на середине и не парсился. Температуру снижаем — нужна предсказуемость, не фантазия.
       settings: {
@@ -126,7 +131,7 @@ export async function generateCard(
   }
 
   // Пишем только разобравшийся ответ: кэшировать обрывок значило бы закрепить поломку.
-  if (!hit) void writeCache({ key, text: raw, model: config.model, provider: settings.provider });
+  if (!hit) void writeCache({ key, text: raw, model: usedModel, provider: settings.provider });
 
   const card = parsed as unknown as Partial<GeneratedCard>;
   // Слова ищем в том же предложении, что уходит в заметку: чипы для майнинга должны
@@ -165,5 +170,5 @@ export async function generateCard(
     tokens,
   };
 
-  return { fields, cached: hit !== null, model: hit?.model ?? config.model };
+  return { fields, cached: hit !== null, model: usedModel };
 }

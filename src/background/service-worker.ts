@@ -30,7 +30,8 @@ import {
 } from './anki';
 import { cacheKey, readCache, writeCache } from './cache';
 import { generateCard } from './card';
-import { describeError, getProviderStream, isRetryable } from './providers';
+import { describeError } from './providers';
+import { streamWithFallback } from './providers/fallback';
 
 /* ------------------------------------------------------------------ */
 /* Установка: значения по умолчанию + контекстное меню                 */
@@ -265,16 +266,16 @@ async function run(
 
   const messages = [{ role: 'user' as const, content: buildUserPrompt(request) }, ...(request.turns ?? [])];
   let answer = '';
-  let usedModel = config.model;
 
   // Пословный разбор с подробными пояснениями длиннее сплошного текста: на маленьком
   // лимите последние слова обрывались на середине строки и не доезжали до интерфейса.
   const budget = isFollowUp ? settings : { ...settings, maxTokens: Math.max(settings.maxTokens, 2600) };
 
-  const stream = (model: string): Promise<void> =>
-    getProviderStream(providerId)({
+  try {
+    const usedModel = await streamWithFallback({
+      provider: providerId,
       settings: budget,
-      config: { ...config, model },
+      config,
       // Профиль ученика и правила оформления подмешиваются к пользовательскому промпту.
       systemPrompt,
       messages,
@@ -283,26 +284,8 @@ async function run(
         answer += text;
         post({ type: 'delta', text });
       },
+      onFallback: (model) => post({ type: 'meta', provider: providerId, model, fallback: true }),
     });
-
-  try {
-    try {
-      await stream(config.model);
-    } catch (error) {
-      // Лимит модели исчерпан — квота считается для каждой модели отдельно,
-      // поэтому запасная обычно ещё жива. Переключаемся, только если ничего не успели напечатать.
-      const canFallback =
-        isRetryable(error) &&
-        answer.length === 0 &&
-        Boolean(config.fallbackModel) &&
-        config.fallbackModel !== config.model &&
-        !controller.signal.aborted;
-      if (!canFallback) throw error;
-
-      usedModel = config.fallbackModel;
-      post({ type: 'meta', provider: providerId, model: usedModel, fallback: true });
-      await stream(usedModel);
-    }
 
     if (controller.signal.aborted) return;
     post({ type: 'done' });
