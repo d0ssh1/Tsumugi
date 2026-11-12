@@ -413,6 +413,20 @@ export async function saveSettings(settings: Settings): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEY]: settings });
 }
 
+/**
+ * Колода и тип заметки, выбранные прямо в панели Anki.
+ *
+ * Пишем точечно поверх свежих настроек, а не сохраняем объект из content script
+ * целиком: тот мог устареть, и сохранение затёрло бы правки со страницы настроек.
+ */
+export async function saveAnkiTarget(deck: string, model: string): Promise<void> {
+  const settings = normalizeSettings(await read(STORAGE_KEY));
+  if (settings.anki.deck === deck && settings.anki.model === model) return;
+  settings.anki.deck = deck;
+  settings.anki.model = model;
+  write(STORAGE_KEY, settings);
+}
+
 /** Подписка на изменения настроек (например, из страницы опций во время работы). */
 export function watchSettings(callback: (settings: Settings) => void): () => void {
   const listener = (

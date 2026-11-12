@@ -1,6 +1,7 @@
 import { mapFields } from '../shared/anki-fields';
 import { extensionAlive } from '../shared/messages';
 import { truncate } from '../shared/japanese';
+import { saveAnkiTarget } from '../shared/settings';
 import type { AnkiResponse, CardFields, CardToken, Settings } from '../types';
 import { captureVideoFrame, type FrameCapture } from './capture';
 
@@ -207,12 +208,16 @@ export class AnkiPanel {
     this.statusEl = this.root.querySelector('[data-role="status"]');
     this.shotEl = this.root.querySelector('[data-role="shot"]');
 
+    // Выбор запоминается: раньше он жил только до закрытия панели, и при пустой
+    // настройке каждый раз подставлялась первая колода по алфавиту.
     this.modelSelect?.addEventListener('change', () => {
       this.settings.anki.model = this.modelSelect?.value ?? '';
+      this.rememberTarget();
       void this.loadFields();
     });
     this.deckSelect?.addEventListener('change', () => {
       this.settings.anki.deck = this.deckSelect?.value ?? '';
+      this.rememberTarget();
     });
 
     this.root.addEventListener('click', this.onClick);
@@ -391,6 +396,10 @@ export class AnkiPanel {
   }
 
   /* -------------------------------- поля --------------------------------- */
+
+  private rememberTarget(): void {
+    void saveAnkiTarget(this.settings.anki.deck, this.settings.anki.model).catch(() => undefined);
+  }
 
   private async loadMeta(): Promise<void> {
     const response = await ankiCall<{ decks: string[]; models: string[] }>({ type: 'anki:meta' });
@@ -574,6 +583,8 @@ export class AnkiPanel {
     }
 
     const { noteId, created, written } = response.data;
+    // Карточка ушла в эту колоду — значит, выбор подтверждён, даже если его не меняли.
+    this.rememberTarget();
     this.setStatus(
       created ? `Карточка создана · #${noteId}` : `Дополнено полей: ${written?.length ?? 0} · #${noteId}`,
       'ok',
