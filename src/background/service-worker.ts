@@ -40,11 +40,16 @@ import { describeError, getProviderStream, isRetryable } from './providers';
 const SEED_API_KEY = (import.meta.env['VITE_DEFAULT_API_KEY'] as string | undefined) ?? '';
 const SEED_PROVIDER = (import.meta.env['VITE_DEFAULT_PROVIDER'] as string | undefined) ?? '';
 
-async function bootstrapSettings(): Promise<void> {
+/**
+ * @param firstInstall onInstalled срабатывает и на обновление, и на перезагрузку
+ *   расширения. Провайдер из .env.local подставляем только при первой установке —
+ *   иначе выбор в настройках сбрасывался после каждой пересборки.
+ */
+async function bootstrapSettings(firstInstall: boolean): Promise<void> {
   const stored = await chrome.storage.local.get('settings');
   const settings = normalizeSettings(stored['settings']);
 
-  if (SEED_PROVIDER && PROVIDER_IDS.includes(SEED_PROVIDER as ProviderId)) {
+  if (firstInstall && SEED_PROVIDER && PROVIDER_IDS.includes(SEED_PROVIDER as ProviderId)) {
     settings.provider = SEED_PROVIDER as ProviderId;
   }
   const target = settings.providers[settings.provider];
@@ -55,8 +60,8 @@ async function bootstrapSettings(): Promise<void> {
   await saveSettings(settings);
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  void bootstrapSettings();
+chrome.runtime.onInstalled.addListener((details) => {
+  void bootstrapSettings(details.reason === chrome.runtime.OnInstalledReason.INSTALL);
 
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
