@@ -12,6 +12,15 @@ const TERM_FIT = { lines: 2, max: 2.05, min: 1.15, fallbackWidth: 320 };
 const STACK_AT = 7;
 
 /**
+ * Поля карточки приходят экранированными под HTML-поля Anki; на экране нужен текст.
+ * DOMParser скриптов не исполняет, а результат всё равно идёт в textContent.
+ */
+export function decode(value: string): string {
+  if (!value.includes('&')) return value;
+  return new DOMParser().parseFromString(value, 'text/html').documentElement.textContent ?? value;
+}
+
+/**
  * Компактная карточка: слово, чтение, значение — и всё.
  *
  * Берёт данные из того же ответа, который потом уходит в поля Anki, поэтому за
@@ -96,17 +105,17 @@ export class MiniView {
     if (reading) this.readingEl.textContent = reading;
 
     this.meaningEl.replaceChildren();
-    this.meaningEl.textContent = card.meaning || '—';
+    this.meaningEl.textContent = decode(card.meaning) || '—';
 
     this.formEl.hidden = !card.conjugation;
-    this.formEl.textContent = card.conjugation;
+    this.formEl.textContent = decode(card.conjugation);
     // Заголовок мог смениться на форму из предложения, а метка — появиться: пересчитываем.
     this.layoutHead();
 
     const lines: Array<[string, string]> = [];
     // Словарная форма нужна только тогда, когда она отличается: иначе строка дублирует заголовок.
-    if (card.term && card.term !== card.surface) lines.push(['словарная форма', card.term]);
-    if (card.sentenceTranslation) lines.push(['предложение', card.sentenceTranslation]);
+    if (card.term && card.term !== card.surface) lines.push(['словарная форма', decode(card.term)]);
+    if (card.sentenceTranslation) lines.push(['предложение', decode(card.sentenceTranslation)]);
 
     this.extraEl.replaceChildren(
       ...lines.map(([label, value]) => {

@@ -29,7 +29,7 @@ import { AnalysisView } from './analysis-view';
 import { AnkiPanel } from './anki-panel';
 import { HistoryPanel } from './history-panel';
 import { renderMarkdown } from './markdown';
-import { MiniView } from './mini-view';
+import { MiniView, decode } from './mini-view';
 import {
   TIMING,
   boxOf,
@@ -1491,10 +1491,10 @@ export class ExplainTooltip {
     if (!card) return fragment;
 
     const lines = [[card.surface || fragment, card.surfaceReading || card.reading].filter(Boolean).join(' · ')];
-    if (card.meaning) lines.push(card.meaning);
-    if (card.term && card.term !== card.surface) lines.push(`словарная форма: ${card.term}`);
-    if (card.conjugation) lines.push(`форма: ${card.conjugation}`);
-    if (card.sentenceTranslation) lines.push('', card.sentenceTranslation);
+    if (card.meaning) lines.push(decode(card.meaning));
+    if (card.term && card.term !== card.surface) lines.push(`словарная форма: ${decode(card.term)}`);
+    if (card.conjugation) lines.push(`форма: ${decode(card.conjugation)}`);
+    if (card.sentenceTranslation) lines.push('', decode(card.sentenceTranslation));
     return lines.join('\n').trim();
   }
 

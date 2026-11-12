@@ -20,6 +20,18 @@ function text(value: unknown): string {
 }
 
 /**
+ * Поля заметки Anki — это HTML. Текст страницы и ответ модели вставлялись туда как
+ * есть: «<» или «&» ломали карточку, а разметка со страницы исполнилась бы в окне Anki.
+ */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
  * Длиннее этого предложение на карточке бессмысленно: учить по абзацу невозможно.
  * Контекст для разбора при этом может быть шире — это разные вещи.
  */
@@ -43,18 +55,20 @@ function mechanicalFields(
 
   // Целевое слово выделяем прямо в предложении: шаблоны Kaishi и Yomitan красят <b>
   // своим акцентным цветом, поэтому на карточке сразу видно, о чём она.
+  // Экранируем куски до того, как обернуть слово в <b>: сам тег должен остаться тегом.
+  // sentencePlain остаётся сырым — по нему считаются позиции слов.
+  const prefix = at >= 0 ? escapeHtml(plain.slice(0, at)) : '';
+  const suffix = at >= 0 ? escapeHtml(plain.slice(at + surface.length)) : '';
   const sentence =
-    at >= 0 && surface
-      ? `${plain.slice(0, at)}<b>${surface}</b>${plain.slice(at + surface.length)}`
-      : plain;
+    at >= 0 && surface ? `${prefix}<b>${escapeHtml(surface)}</b>${suffix}` : escapeHtml(plain);
 
   return {
     sentence,
     sentencePlain: plain,
     surface,
     url: request.url,
-    clozePrefix: at >= 0 ? plain.slice(0, at) : '',
-    clozeSuffix: at >= 0 ? plain.slice(at + surface.length) : '',
+    clozePrefix: prefix,
+    clozeSuffix: suffix,
   };
 }
 
@@ -133,17 +147,18 @@ export async function generateCard(
   // Озвучка ищется параллельно с разбором и не мешает ему: нет записи — просто нет звука.
   const audio = settings.anki.wordAudio ? await fetchWordAudio(term, reading) : null;
 
+  // Звук и фуригана считаются по сырому слову, в поля уходит экранированное.
   const fields: CardFields = {
     ...mechanical,
-    term,
+    term: escapeHtml(term),
     // Чтение, в котором проскочили кандзи или латиница, в фуригану пускать нельзя.
     reading: KANA_ONLY.test(reading) ? reading : '',
     surfaceReading: KANA_ONLY.test(surfaceReading) ? surfaceReading : '',
-    furigana: KANA_ONLY.test(reading) ? buildFurigana(term, reading) : '',
-    meaning: text(card.meaning),
-    sentenceTranslation: text(card.sentenceTranslation),
-    notes: text(card.notes),
-    conjugation: text(card.conjugation),
+    furigana: KANA_ONLY.test(reading) ? escapeHtml(buildFurigana(term, reading)) : '',
+    meaning: escapeHtml(text(card.meaning)),
+    sentenceTranslation: escapeHtml(text(card.sentenceTranslation)),
+    notes: escapeHtml(text(card.notes)),
+    conjugation: escapeHtml(text(card.conjugation)),
     picture: '',
     wordAudio: '',
     wordAudioData: audio?.dataUrl ?? '',
