@@ -26,15 +26,8 @@ export function buildUserPrompt(request: ExplainRequest): string {
     );
   }
 
-  const source = [request.pageTitle, request.url].filter(Boolean).join(' — ');
-  if (source) {
-    lines.push(
-      '',
-      `Источник страницы: ${truncate(source, 200)}`,
-      'Источник нужен только чтобы понять регистр речи. Не делай из него выводов о содержании фразы, о персонажах, сюжете и о том, кто и о чём говорит, и не упоминай его в разборе.',
-    );
-  }
-
+  // Заголовок и адрес страницы модели не отправляются: URL с параметрами уходил бы
+  // провайдеру, а модель всё равно делала из названия выводы о сюжете.
   return lines.join('\n');
 }
 
