@@ -120,7 +120,9 @@ export function renderMarkdown(markdown: string, target: HTMLElement): void {
   const staged = document.createElement('div');
   staged.innerHTML = DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
-    FORBID_TAGS: ['style', 'form', 'input', 'button'],
+    // img запрещён: через текст страницы в контексте модель можно уговорить вставить
+    // картинку с чужого сервера, и тултип сам сходил бы по этому адресу.
+    FORBID_TAGS: ['style', 'form', 'input', 'button', 'img'],
     FORBID_ATTR: ['style', 'srcset'],
   });
 
