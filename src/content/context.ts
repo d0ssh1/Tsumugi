@@ -58,13 +58,34 @@ export function findContextElement(node: Node): HTMLElement {
  * вдвое длиннее настоящего, и для модели бессмыслица — она разбирает слово,
  * которого в тексте нет, а в карточку Anki уходит склейка слова с его чтением.
  *
- * Берём копию содержимого и выбрасываем сами подписи вместе со скобками-запасками
- * <rp>, которые показываются браузерам без поддержки ruby.
+ * Пропускаем сами подписи вместе со скобками-запасками <rp>, которые показываются
+ * браузерам без поддержки ruby, а заодно текст скриптов и стилей.
+ *
+ * Обходим текстовые узлы, а не копируем содержимое через cloneContents(): копия
+ * клонирует и картинки, а клон тут же пытается их загрузить уже от имени нашего
+ * content script. На YouTube в блок попадали иконки SponsorBlock, и Chrome сыпал
+ * в журнал расширения «Unsafe attempt to load URL chrome-extension://…».
  */
+const SKIPPED_TEXT = 'rt, rp, script, style, noscript';
+
 function rangeText(range: Range): string {
-  const fragment = range.cloneContents();
-  for (const annotation of fragment.querySelectorAll('rt, rp')) annotation.remove();
-  return fragment.textContent ?? '';
+  const root = range.commonAncestorContainer;
+  const skipped = (node: Node): boolean => Boolean(node.parentElement?.closest(SKIPPED_TEXT));
+  const piece = (node: Node): string => {
+    const value = node.nodeValue ?? '';
+    const from = node === range.startContainer ? range.startOffset : 0;
+    const to = node === range.endContainer ? range.endOffset : value.length;
+    return value.slice(from, to);
+  };
+
+  if (root.nodeType === Node.TEXT_NODE) return skipped(root) ? '' : piece(root);
+
+  let text = '';
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (range.intersectsNode(node) && !skipped(node)) text += piece(node);
+  }
+  return text;
 }
 
 function contentsText(element: HTMLElement): string {
