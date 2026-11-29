@@ -69,6 +69,8 @@ export interface Settings {
   japaneseOnly: boolean;
   /** Прятать перевод предложения под спойлер до клика. */
   hideTranslation: boolean;
+  /** Разрешить выделять и копировать субтитры YouTube. */
+  youtubeCopyCaptions: boolean;
   /** Что отправлять как контекст: предложение вокруг выделения или весь блок. */
   contextMode: ContextMode;
   /** Резервный внутристраничный хоткей (работает и при нелатинской раскладке). */

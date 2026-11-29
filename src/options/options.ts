@@ -40,6 +40,7 @@ const ui = {
   triggerOnSelection: el<HTMLInputElement>('trigger-on-selection'),
   japaneseOnly: el<HTMLInputElement>('japanese-only'),
   hideTranslation: el<HTMLInputElement>('hide-translation'),
+  youtubeCopyCaptions: el<HTMLInputElement>('youtube-copy'),
   contextMode: el<HTMLSelectElement>('context-mode'),
   hotkey: el<HTMLInputElement>('hotkey'),
   openShortcuts: el<HTMLButtonElement>('open-shortcuts'),
@@ -104,6 +105,7 @@ function render(): void {
   ui.triggerOnSelection.checked = settings.triggerOnSelection;
   ui.japaneseOnly.checked = settings.japaneseOnly;
   ui.hideTranslation.checked = settings.hideTranslation;
+  ui.youtubeCopyCaptions.checked = settings.youtubeCopyCaptions;
   ui.contextMode.value = settings.contextMode;
   ui.hotkey.value = settings.hotkey;
   ui.geminiThinking.checked = settings.disableGeminiThinking;
@@ -142,6 +144,7 @@ function collect(): void {
   settings.triggerOnSelection = ui.triggerOnSelection.checked;
   settings.japaneseOnly = ui.japaneseOnly.checked;
   settings.hideTranslation = ui.hideTranslation.checked;
+  settings.youtubeCopyCaptions = ui.youtubeCopyCaptions.checked;
   settings.contextMode = ui.contextMode.value === 'block' ? 'block' : 'sentence';
   settings.hotkey = ui.hotkey.value.trim() || DEFAULT_SETTINGS.hotkey;
   settings.disableGeminiThinking = ui.geminiThinking.checked;
@@ -202,6 +205,7 @@ function bindEvents(): void {
     ui.triggerOnSelection,
     ui.japaneseOnly,
     ui.hideTranslation,
+    ui.youtubeCopyCaptions,
     ui.contextMode,
     ui.geminiThinking,
     ui.about,

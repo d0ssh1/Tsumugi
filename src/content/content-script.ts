@@ -14,12 +14,63 @@ let lastTriggerAt = 0;
 void loadSettings()
   .then((loaded) => {
     settings = loaded;
+    applyCaptionCopy();
   })
   .catch(() => undefined);
 
 watchSettings((updated) => {
   settings = updated;
+  applyCaptionCopy();
 });
+
+/* ------------------------- субтитры YouTube ---------------------------- */
+
+/**
+ * Выделение субтитров YouTube.
+ *
+ * Плеер ставит субтитрам user-select: none, а нажатие мыши на них забирает себе —
+ * начинает перетаскивать окно субтитров, а щелчок ставит видео на паузу. Другие
+ * расширения включают выделение один раз при загрузке страницы и промахиваются:
+ * YouTube — одностраничное приложение, субтитры и плеер пересоздаются позже, и
+ * правило не доставалось новым элементам.
+ *
+ * Поэтому обе части сделаны так, чтобы не зависеть от времени:
+ * - стиль — это правило в <head>, а не атрибут на элементах: оно само действует на
+ *   любые субтитры, сколько бы раз плеер их ни пересоздал;
+ * - нажатия перехватываются на window в фазе перехвата — раньше любого обработчика
+ *   плеера. Распространение обрываем, но действие по умолчанию не отменяем, поэтому
+ *   браузер начинает обычное выделение текста.
+ */
+const IS_YOUTUBE = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
+const CAPTION_SELECTOR = '.ytp-caption-segment, .caption-visual-line, .captions-text, .ytp-caption-window-container .caption-window';
+const CAPTION_STYLE_ID = 'jpm-youtube-captions';
+const CAPTION_EVENTS = ['mousedown', 'pointerdown', 'click', 'dblclick'] as const;
+
+function onCaptionPointer(event: Event): void {
+  const target = event.target as Element | null;
+  if (!target?.closest?.('.ytp-caption-segment, .caption-visual-line')) return;
+  event.stopPropagation();
+}
+
+let captionCopyOn = false;
+
+function applyCaptionCopy(): void {
+  if (!IS_YOUTUBE) return;
+  const want = settings.youtubeCopyCaptions;
+  if (want === captionCopyOn) return;
+  captionCopyOn = want;
+
+  if (want) {
+    const style = document.createElement('style');
+    style.id = CAPTION_STYLE_ID;
+    style.textContent = `${CAPTION_SELECTOR} { user-select: text !important; -webkit-user-select: text !important; cursor: text !important; pointer-events: auto !important; }`;
+    (document.head ?? document.documentElement).append(style);
+    for (const type of CAPTION_EVENTS) window.addEventListener(type, onCaptionPointer, true);
+  } else {
+    document.getElementById(CAPTION_STYLE_ID)?.remove();
+    for (const type of CAPTION_EVENTS) window.removeEventListener(type, onCaptionPointer, true);
+  }
+}
 
 /* ------------------------------- хоткей ------------------------------- */
 
