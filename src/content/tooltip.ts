@@ -353,6 +353,14 @@ export class ExplainTooltip {
     root.className = 'jpm-root';
     root.dataset['theme'] = settings.theme;
     root.style.fontSize = `${settings.fontSize}px`;
+    // Перевод под спойлером: размыт до клика, чтобы сначала попробовать понять фразу самому.
+    if (settings.hideTranslation) {
+      root.classList.add('jpm-hide-translation');
+      root.addEventListener('click', (event) => {
+        const spoiler = (event.target as HTMLElement | null)?.closest('.jpm-sentence-ru, .jpm-mini-ru');
+        spoiler?.classList.add('jpm-revealed');
+      });
+    }
 
     shadow.append(style, root);
     return { host, shadow, root };

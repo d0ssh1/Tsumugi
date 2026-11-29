@@ -1689,3 +1689,20 @@
     transition: none;
   }
 }
+
+/* Перевод под спойлером (настройка «Прятать перевод предложения»). */
+.jpm-hide-translation .jpm-sentence-ru:not(.jpm-revealed):not(:empty),
+.jpm-hide-translation .jpm-mini-ru:not(.jpm-revealed) {
+  filter: blur(6px);
+  cursor: pointer;
+  user-select: none;
+  transition: filter 220ms ease;
+}
+.jpm-hide-translation .jpm-sentence-ru:not(.jpm-revealed):not(:empty):hover,
+.jpm-hide-translation .jpm-mini-ru:not(.jpm-revealed):hover {
+  filter: blur(4px);
+}
+.jpm-hide-translation .jpm-revealed {
+  filter: none;
+  transition: filter 220ms ease;
+}
