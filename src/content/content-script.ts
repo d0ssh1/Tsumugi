@@ -44,12 +44,16 @@ watchSettings((updated) => {
 const IS_YOUTUBE = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
 const CAPTION_SELECTOR = '.ytp-caption-segment, .caption-visual-line, .captions-text, .ytp-caption-window-container .caption-window';
 const CAPTION_STYLE_ID = 'jpm-youtube-captions';
-const CAPTION_EVENTS = ['mousedown', 'pointerdown', 'click', 'dblclick'] as const;
+const CAPTION_EVENTS = ['mousedown', 'pointerdown', 'click', 'dblclick', 'dragstart'] as const;
 
 function onCaptionPointer(event: Event): void {
   const target = event.target as Element | null;
-  if (!target?.closest?.('.ytp-caption-segment, .caption-visual-line')) return;
+  const node = target instanceof Element ? target : (target as Node | null)?.parentElement;
+  if (!node?.closest?.('.ytp-caption-segment, .caption-visual-line, .caption-window')) return;
   event.stopPropagation();
+  // Окно субтитров помечено как перетаскиваемое: вместо выделения Chrome тащил его
+  // «призрачную» копию, а на неё реагировали цели сброса других расширений.
+  if (event.type === 'dragstart') event.preventDefault();
 }
 
 let captionCopyOn = false;
@@ -63,7 +67,7 @@ function applyCaptionCopy(): void {
   if (want) {
     const style = document.createElement('style');
     style.id = CAPTION_STYLE_ID;
-    style.textContent = `${CAPTION_SELECTOR} { user-select: text !important; -webkit-user-select: text !important; cursor: text !important; pointer-events: auto !important; }`;
+    style.textContent = `${CAPTION_SELECTOR} { user-select: text !important; -webkit-user-select: text !important; cursor: text !important; pointer-events: auto !important; -webkit-user-drag: none !important; }`;
     (document.head ?? document.documentElement).append(style);
     for (const type of CAPTION_EVENTS) window.addEventListener(type, onCaptionPointer, true);
   } else {
