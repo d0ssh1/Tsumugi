@@ -269,6 +269,7 @@ export class ExplainTooltip {
     this.stopAutoUpdate = null;
     this.updatePosition = null;
     this.userPlaced = false;
+    this.beforeTall = null;
 
     for (const dispose of this.disposers.splice(0)) dispose();
 
@@ -383,7 +384,7 @@ export class ExplainTooltip {
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', 'Разбор японской грамматики');
     panel.innerHTML = `
-      <div class="jpm-header">
+      <div class="jpm-header" title="Перетащить · двойной щелчок — на всю высоту экрана и обратно">
         <span class="jpm-dot"></span>
         <div class="jpm-source" data-role="source"></div>
         <div class="jpm-actions">
@@ -457,6 +458,7 @@ export class ExplainTooltip {
     this.applyPanelSizing();
 
     panel.querySelector('.jpm-header')?.addEventListener('pointerdown', this.onHeaderPointerDown as EventListener);
+    panel.querySelector('.jpm-header')?.addEventListener('dblclick', this.onHeaderDoubleClick as EventListener);
     panel.querySelector('.jpm-resize')?.addEventListener('pointerdown', this.onResizePointerDown as EventListener);
 
     // Выключенная в настройках интеграция прячет кнопку совсем; включённая показывает
@@ -915,6 +917,65 @@ export class ExplainTooltip {
         panel.style.top = `${Math.round(clamp(moveEvent.clientY - shiftY, 4, window.innerHeight - rect.height - 4))}px`;
       },
       () => panel.classList.remove('jpm-dragging'),
+    );
+  };
+
+  /** Где было окно до раскрытия на всю высоту — чтобы вернуть его туда же. */
+  private beforeTall: { top: number; height: number; maxHeight: string; inlineHeight: string } | null = null;
+
+  /**
+   * Двойной щелчок по шапке раскрывает окно на всю высоту экрана и обратно.
+   *
+   * Нужно, когда выделение стоит высоко (субтитры сверху кадра, строка в начале
+   * страницы) и для окна остаётся узкая полоска. Раскрытие временное: запомненный
+   * размер окна не меняется, следующий разбор откроется как обычно.
+   */
+  private onHeaderDoubleClick = (event: MouseEvent): void => {
+    const target = event.target as HTMLElement | null;
+    const panel = this.panel;
+    if (!panel || target?.closest('button')) return;
+    event.preventDefault();
+    window.getSelection()?.removeAllRanges();
+
+    this.glide?.cancel();
+    this.glide = null;
+    const from = panel.getBoundingClientRect();
+    this.detachAutoUpdate();
+
+    let top: number;
+    let height: number;
+    if (this.beforeTall) {
+      const saved = this.beforeTall;
+      this.beforeTall = null;
+      top = clamp(saved.top, 8, window.innerHeight - saved.height - 8);
+      height = saved.height;
+      panel.style.height = saved.inlineHeight;
+      panel.style.maxHeight = saved.maxHeight;
+      panel.classList.remove('jpm-tall');
+    } else {
+      this.beforeTall = {
+        top: from.top,
+        height: from.height,
+        maxHeight: panel.style.maxHeight,
+        inlineHeight: panel.style.height,
+      };
+      top = 8;
+      height = window.innerHeight - 16;
+      panel.style.height = `${height}px`;
+      panel.style.maxHeight = 'none';
+      panel.classList.add('jpm-tall');
+    }
+    panel.style.left = `${Math.round(from.left)}px`;
+    panel.style.top = `${Math.round(top)}px`;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Плавно, как и переезд: та же длительность и кривая.
+    panel.animate(
+      [
+        { top: `${from.top}px`, height: `${from.height}px` },
+        { top: `${top}px`, height: `${panel.getBoundingClientRect().height || height}px` },
+      ],
+      { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' },
     );
   };
 
