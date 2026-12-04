@@ -200,7 +200,18 @@ export function captureContext(range: Range, mode: ContextMode): CapturedContext
   const raw = rangeText(range);
   const selection = collapseWhitespace(raw);
   const ocr = ocrLines(range);
-  if (ocr && !/[。．！？!?]/.test(ocr.textContent ?? '')) return captureOcrByLine(range, ocr, selection);
+  if (ocr && !/[。．！？!?]/.test(ocr.textContent ?? '')) {
+    // «Весь блок» — значит все строки с кадра: без знаков препинания их склеиваем через
+    // пробел, чтобы реплики не слились в одно слово.
+    if (mode === 'block') {
+      const block = Array.from(ocr.querySelectorAll<HTMLElement>('[data-line]'))
+        .map((line) => collapseWhitespace(line.textContent ?? ''))
+        .filter(Boolean)
+        .join(' ');
+      return { selection, context: block.slice(0, MAX_BLOCK) || selection };
+    }
+    return captureOcrByLine(range, ocr, selection);
+  }
   const element = ocr ?? findContextElement(range.commonAncestorContainer);
   const full = contentsText(element);
 
