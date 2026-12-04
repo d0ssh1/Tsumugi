@@ -21,7 +21,14 @@ export class ModelPicker {
   /** Список фильтруется только после того, как пользователь начал печатать. */
   private typed = false;
 
-  constructor(private readonly input: HTMLInputElement) {
+  /**
+   * @param multi поле со списком через запятую (цепочка запасных моделей): выбор из
+   * списка добавляет модель в конец или убирает её, а не заменяет всё поле.
+   */
+  constructor(
+    private readonly input: HTMLInputElement,
+    private readonly multi = false,
+  ) {
     input.removeAttribute('list');
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
@@ -93,10 +100,19 @@ export class ModelPicker {
     this.input.setAttribute('aria-expanded', 'false');
   }
 
+  private chosen(): string[] {
+    return this.input.value
+      .split(/[,\s]+/)
+      .map((model) => model.trim())
+      .filter(Boolean);
+  }
+
   private render(): void {
-    const query = this.typed ? this.input.value.trim().toLowerCase() : '';
+    // В поле-списке фильтруем по слову, которое сейчас печатают, — после последней запятой.
+    const typing = this.multi ? (this.input.value.split(',').pop() ?? '') : this.input.value;
+    const query = this.typed ? typing.trim().toLowerCase() : '';
     this.shown = query ? this.options.filter((option) => option.value.toLowerCase().includes(query)) : this.options;
-    const current = this.input.value.trim();
+    const chosen = this.multi ? this.chosen() : [this.input.value.trim()];
     if (this.active >= this.shown.length) this.active = -1;
 
     this.list.replaceChildren(
@@ -105,7 +121,7 @@ export class ModelPicker {
         item.className = 'model-picker-item';
         item.dataset['index'] = String(index);
         item.setAttribute('role', 'option');
-        item.setAttribute('aria-selected', String(option.value === current));
+        item.setAttribute('aria-selected', String(chosen.includes(option.value)));
         if (index === this.active) item.classList.add('is-active');
 
         const name = document.createElement('span');
@@ -128,11 +144,27 @@ export class ModelPicker {
   private pick(index: number): void {
     const option = this.shown[index];
     if (!option) return;
-    this.input.value = option.value;
+    if (this.multi) {
+      // Уже выбранную модель повторный выбор убирает, новую — добавляет в конец цепочки.
+      const typedPart = this.typed ? (this.input.value.split(',').pop() ?? '').trim() : '';
+      const current = this.chosen().filter((model) => model !== typedPart || this.options.some((o) => o.value === model));
+      const next = current.includes(option.value)
+        ? current.filter((model) => model !== option.value)
+        : [...current, option.value];
+      this.input.value = next.join(', ');
+    } else {
+      this.input.value = option.value;
+    }
     // Те же события, что от ручного ввода: на них висит автосохранение настроек.
     this.input.dispatchEvent(new Event('input', { bubbles: true }));
     this.input.dispatchEvent(new Event('change', { bubbles: true }));
-    this.close();
+    // Цепочку удобно собирать за один заход: список остаётся открытым.
+    if (this.multi) {
+      this.typed = false;
+      this.render();
+    } else {
+      this.close();
+    }
   }
 
   private onKey(event: KeyboardEvent): void {

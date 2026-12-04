@@ -1,4 +1,5 @@
 import { ApiError, assertOk, isRetryable } from './providers/errors';
+import { markExhausted, modelOrder } from './providers/fallback';
 import { joinUrl, parseJson } from './providers/stream';
 import type { Settings } from '../types';
 
@@ -85,13 +86,14 @@ export async function ocrFrame(settings: Settings, dataUrl: string): Promise<{ l
   if (!match) throw new ApiError('Не удалось прочитать кадр.');
   const [, mime = 'image/jpeg', base64 = ''] = match;
 
-  const models = [...new Set([OCR_MODEL, config.fallbackModel, config.model].filter(Boolean))];
+  const { order } = await modelOrder(OCR_MODEL, `${config.fallbackModel},${config.model}`);
   let lastError: unknown;
-  for (const model of models) {
+  for (const model of order) {
     try {
       return { lines: await recognize(settings, model, base64, mime), model };
     } catch (error) {
       lastError = error;
+      if (error instanceof ApiError && error.status === 429 && error.quota === 'суточный') void markExhausted(model);
       if (!isRetryable(error)) throw error;
     }
   }

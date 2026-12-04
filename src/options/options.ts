@@ -94,7 +94,7 @@ function renderProviderSection(): void {
 }
 
 const modelPicker = new ModelPicker(ui.model);
-const fallbackPicker = new ModelPicker(ui.fallbackModel);
+const fallbackPicker = new ModelPicker(ui.fallbackModel, true);
 
 /**
  * Короткая пометка к модели в списке. Только то, что проверено: Lite быстрее, но на

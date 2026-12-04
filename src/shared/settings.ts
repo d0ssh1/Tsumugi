@@ -172,6 +172,9 @@ export const DEFAULT_ANKI: AnkiSettings = {
   sentenceAudio: false,
 };
 
+/** Прежние запасные модели по умолчанию: нетронутые заменяются новой цепочкой. */
+const LEGACY_FALLBACKS = ['gemini-flash-lite-latest'];
+
 export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
   gemini: {
     id: 'gemini',
@@ -179,18 +182,20 @@ export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
     defaultBaseUrl: 'https://generativelanguage.googleapis.com/v1beta',
     // Алиас *-latest не ломается, когда Google выводит конкретную версию из обращения.
     defaultModel: 'gemini-flash-latest',
-    // Квота на бесплатном тарифе считается для каждой модели отдельно,
-    // поэтому запасная модель реально спасает при 429.
-    defaultFallbackModel: 'gemini-flash-lite-latest',
+    // Квота на бесплатном тарифе считается для каждой модели отдельно: у каждой Flash
+    // своих 20 запросов в сутки, у Flash Lite — 500. Цепочка даёт около 60 разборов
+    // уровня Flash в день и только потом переходит на Lite.
+    defaultFallbackModel: 'gemini-3.6-flash, gemini-3-flash-preview, gemini-flash-lite-latest',
     // Порядок — по замеренному времени до первого токена на разборе предложения.
     // Алиасы *-latest переживают вывод конкретной версии, прибитые версии быстрее;
     // на 404 запасная модель не включается, поэтому по умолчанию стоит алиас.
     suggestedModels: [
-      'gemini-3.5-flash-lite',
-      'gemini-flash-lite-latest',
-      'gemini-3.5-flash',
       'gemini-flash-latest',
-      'gemini-3.7-flash',
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-3-flash-preview',
+      'gemini-flash-lite-latest',
+      'gemini-3.5-flash-lite',
       'gemini-pro-latest',
     ],
     needsApiKey: true,
@@ -298,7 +303,9 @@ export function normalizeSettings(raw: unknown): Settings {
           ? saved.baseUrl.trim().replace(/\/+$/, '')
           : fallback.baseUrl,
       fallbackModel:
-        typeof saved.fallbackModel === 'string' ? saved.fallbackModel.trim() : fallback.fallbackModel,
+        typeof saved.fallbackModel === 'string' && !LEGACY_FALLBACKS.includes(saved.fallbackModel.trim())
+          ? saved.fallbackModel.trim()
+          : fallback.fallbackModel,
     };
   }
 
