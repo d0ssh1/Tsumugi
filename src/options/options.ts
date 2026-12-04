@@ -13,6 +13,7 @@ import {
 } from '../shared/settings';
 import type { AnkiResponse, JlptLevel, ProviderId, ServerMessage, Settings } from '../types';
 import { ModelPicker } from './model-picker';
+import { freshUsage, limitsFor, resetIn, USAGE_KEY, type Usage } from '../shared/quota';
 import './options.css';
 
 function el<T extends HTMLElement>(id: string): T {
@@ -487,3 +488,32 @@ async function init(): Promise<void> {
 }
 
 void init();
+
+/* ------------------------- расход бесплатной квоты ------------------------- */
+
+/**
+ * Сколько запросов расширение уже потратило сегодня — по каждой модели и против её
+ * суточного лимита. Счёт свой, приблизительный: на тот же ключ могут тратить и другие.
+ */
+async function showUsage(): Promise<void> {
+  const target = document.getElementById('quota-usage');
+  if (!target) return;
+  const stored = (await chrome.storage.local.get(USAGE_KEY))[USAGE_KEY] as Usage | undefined;
+  const usage = freshUsage(stored);
+  const parts = Object.entries(usage.models)
+    .filter(([, entry]) => entry.day > 0)
+    .sort(([, a], [, b]) => b.day - a.day)
+    .map(([model, entry]) => {
+      const limits = limitsFor(model);
+      return limits ? `${model} ${Math.min(entry.day, limits.rpd)}/${limits.rpd}` : `${model} ${entry.day}`;
+    });
+  target.classList.toggle('hidden', parts.length === 0);
+  target.textContent = parts.length
+    ? `Сегодня по счёту расширения: ${parts.join(' · ')}. Суточные лимиты сбросятся через ${resetIn()} (полночь по тихоокеанскому времени).`
+    : '';
+}
+
+void showUsage();
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && USAGE_KEY in changes) void showUsage();
+});

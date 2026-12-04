@@ -1,6 +1,7 @@
 import type { ProviderId } from '../../types';
 import { ApiError, isRetryable } from './errors';
 import { getProviderStream } from './index';
+import { checkQuota } from './quota';
 import type { StreamParams } from './types';
 
 export interface FallbackParams extends StreamParams {
@@ -112,6 +113,17 @@ export async function streamWithFallback(params: FallbackParams): Promise<string
   let lastError: unknown;
 
   for (const [index, model] of order.entries()) {
+    // Бесплатный Gemini: если по счётчику лимит модели уже выбран, не тратим запрос
+    // на заведомый отказ. Последнюю модель цепочки пробуем всё равно.
+    if (provider === 'gemini' && index < order.length - 1) {
+      const gate = await checkQuota(model, signal);
+      if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+      if (!gate.go) {
+        if (gate.reason === 'суточный') void markExhausted(model);
+        if (!reason && model === config.model) reason = `${gate.reason} лимит основной`;
+        continue;
+      }
+    }
     if (model !== config.model && (index > 0 || reason)) onFallback?.(model, reason || 'сбой основной');
     try {
       await run(model);

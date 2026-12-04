@@ -1,4 +1,5 @@
 import { ApiError, assertOk } from './errors';
+import { recordRequest } from './quota';
 import { iterateSse, joinUrl, parseJson } from './stream';
 import type { StreamFn } from './types';
 
@@ -79,6 +80,8 @@ export const streamGemini: StreamFn = async ({ config, settings, systemPrompt, m
   let response!: Response;
   for (const mode of queue) {
     response = await request(mode);
+    // 400 на параметр и 429 квоту не тратят; всё остальное дошло до модели.
+    if (response.status !== 400 && response.status !== 429) void recordRequest(config.model);
     if (response.ok) {
       if (fast) learned.set(config.model, mode);
       break;

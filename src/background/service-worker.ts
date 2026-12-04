@@ -34,6 +34,7 @@ import { generateCard } from './card';
 import { describeError } from './providers';
 import { ocrFrame } from './ocr';
 import { streamWithFallback } from './providers/fallback';
+import { usageNote } from './providers/quota';
 
 /* ------------------------------------------------------------------ */
 /* Установка: значения по умолчанию + контекстное меню                 */
@@ -310,6 +311,7 @@ async function run(
   const budget = isFollowUp ? settings : { ...settings, maxTokens: Math.max(settings.maxTokens, 2600) };
 
   const release = keepAlive();
+  let fellBack: string | undefined;
   try {
     const usedModel = await streamWithFallback({
       provider: providerId,
@@ -323,10 +325,24 @@ async function run(
         answer += text;
         post({ type: 'delta', text });
       },
-      onFallback: (model, reason) => post({ type: 'meta', provider: providerId, model, fallback: true, reason }),
+      onFallback: (model, reason) => {
+        fellBack = reason;
+        post({ type: 'meta', provider: providerId, model, fallback: true, reason });
+      },
     });
 
     if (controller.signal.aborted) return;
+    // Суточный лимит ответившей модели на исходе — предупреждаем заранее, в подвале.
+    const usage = providerId === 'gemini' ? await usageNote(usedModel) : undefined;
+    if (usage) {
+      post({
+        type: 'meta',
+        provider: providerId,
+        model: usedModel,
+        ...(fellBack !== undefined ? { fallback: true, reason: fellBack } : {}),
+        usage,
+      });
+    }
     post({ type: 'done' });
     if (key && answer.trim()) {
       void writeCache({ key, text: answer, model: usedModel, provider: providerId });

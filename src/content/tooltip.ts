@@ -1382,7 +1382,8 @@ export class ExplainTooltip {
         // В полном виде подвал занят сведениями о разборе — туда эту строку не пускаем.
         if (own && this.mode === 'mini' && this.statusEl) {
           const suffix = message.cached ? ' · из кэша' : '';
-          this.statusEl.textContent = `${PROVIDERS[message.provider].label} · ${message.model}${suffix}`;
+          const usage = message.usage ? ` · ${message.usage}` : '';
+          this.statusEl.textContent = `${PROVIDERS[message.provider].label} · ${message.model}${suffix}${usage}`;
         }
       } else if (message.type === 'card') {
         this.ankiPanel?.setCard(message.fields);

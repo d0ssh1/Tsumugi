@@ -1,5 +1,6 @@
 import { ApiError, assertOk, isRetryable } from './providers/errors';
 import { markExhausted, modelOrder } from './providers/fallback';
+import { checkQuota, recordRequest } from './providers/quota';
 import { joinUrl, parseJson } from './providers/stream';
 import type { Settings } from '../types';
 
@@ -51,6 +52,7 @@ async function recognize(settings: Settings, model: string, base64: string, mime
   let response!: Response;
   for (const thinking of [{ thinkingLevel: 'low' }, { thinkingBudget: 0 }, null]) {
     response = await send(thinking);
+    if (response.status !== 400 && response.status !== 429) void recordRequest(model);
     if (response.status !== 400) break;
   }
   await assertOk(response, 'gemini');
@@ -97,7 +99,15 @@ export async function ocrFrame(
     ? await modelOrder(config.model, `${config.fallbackModel},${OCR_MODEL}`)
     : await modelOrder(OCR_MODEL, `${config.fallbackModel},${config.model}`);
   let lastError: unknown;
-  for (const model of order) {
+  for (const [index, model] of order.entries()) {
+    // По нашему счёту лимит модели выбран — сразу к следующей, не тратя запрос на отказ.
+    if (index < order.length - 1) {
+      const gate = await checkQuota(model);
+      if (!gate.go) {
+        if (gate.reason === 'суточный') void markExhausted(model);
+        continue;
+      }
+    }
     try {
       return { lines: await recognize(settings, model, base64, mime), model };
     } catch (error) {
