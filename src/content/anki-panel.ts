@@ -1,7 +1,7 @@
 import { mapFields } from '../shared/anki-fields';
 import { extensionAlive } from '../shared/messages';
 import { truncate } from '../shared/japanese';
-import { saveAnkiTarget } from '../shared/settings';
+import { saveAnkiTarget, saveSentenceAudio } from '../shared/settings';
 import type { AnkiResponse, CardFields, CardToken, Settings } from '../types';
 import { recordSentence, type RecordedAudio } from './audio-capture';
 import type { CueTiming } from './caption-history';
@@ -78,9 +78,11 @@ export class AnkiPanel {
   private attachFrame = true;
   private busy = false;
   private voiceEl: HTMLDivElement | null = null;
+  private moreEl: HTMLButtonElement | null = null;
+  /** Список слов развёрнут целиком; по умолчанию — две строки. */
+  private tokensOpen = false;
   /** Записанная фраза: уходит в Sentence Audio, если стоит галочка. */
   private voice: RecordedAudio | null = null;
-  private attachVoice = true;
   private recording = false;
   private voiceError = '';
 
@@ -103,6 +105,9 @@ export class AnkiPanel {
     this.render();
     this.grabFrame();
     this.renderVoice();
+    // Тумблер включили раньше — значит, звук фразы нужен: пишем сразу, чтобы его
+    // можно было прослушать до того, как карточка уйдёт в Anki.
+    if (this.settings.anki.sentenceAudio && this.timing) void this.recordVoice();
     void this.loadMeta();
   }
 
@@ -199,21 +204,27 @@ export class AnkiPanel {
         <label>Тип заметки<select class="jpm-anki-select" data-role="model"><option>загрузка…</option></select></label>
       </div>
       <div class="jpm-anki-tokens" data-role="tokens" hidden></div>
+      <button class="jpm-anki-link jpm-anki-more" data-role="more" hidden></button>
       <div class="jpm-anki-target" data-role="target" hidden></div>
-      <div class="jpm-anki-shot" data-role="shot" hidden></div>
-      <div class="jpm-anki-voice" data-role="voice" hidden></div>
+      <div class="jpm-anki-media">
+        <div class="jpm-anki-shot" data-role="shot" hidden></div>
+        <div class="jpm-anki-voice" data-role="voice" hidden></div>
+      </div>
       <div class="jpm-anki-table" data-role="table"></div>
-      <div class="jpm-anki-status" data-role="status">Готовим поля…</div>
-      <div class="jpm-anki-actions">
-        <button class="jpm-chip" data-anki="regen">Пересобрать</button>
-        <button class="jpm-chip" data-anki="update">Дополнить последнюю</button>
-        <button class="jpm-primary" data-anki="add">Создать карточку</button>
+      <div class="jpm-anki-footer">
+        <div class="jpm-anki-status" data-role="status">Готовим поля…</div>
+        <div class="jpm-anki-actions">
+          <button class="jpm-chip" data-anki="regen">Пересобрать</button>
+          <button class="jpm-chip" data-anki="update">Дополнить последнюю</button>
+          <button class="jpm-primary" data-anki="add">Создать карточку</button>
+        </div>
       </div>
     `;
 
     this.deckSelect = this.root.querySelector('[data-role="deck"]');
     this.modelSelect = this.root.querySelector('[data-role="model"]');
     this.tokensEl = this.root.querySelector('[data-role="tokens"]');
+    this.moreEl = this.root.querySelector('[data-role="more"]');
     this.targetEl = this.root.querySelector('[data-role="target"]');
     this.tableEl = this.root.querySelector('[data-role="table"]');
     this.statusEl = this.root.querySelector('[data-role="status"]');
@@ -251,17 +262,26 @@ export class AnkiPanel {
       return;
     }
 
+    if (target.closest('[data-role="more"]')) {
+      this.tokensOpen = !this.tokensOpen;
+      this.fitTokens();
+      return;
+    }
+
     if (target.closest('[data-voice-record]')) {
       void this.recordVoice();
       return;
     }
-    if (target.closest('[data-voice-toggle]')) {
-      this.attachVoice = !this.attachVoice;
-      this.renderVoice();
+    // Галочка вложена в <label>: клик по тексту порождает ещё и синтетический клик
+    // по самой галочке. Реагируем только на него — иначе переключатель срабатывал
+    // дважды и тут же отменял сам себя.
+    if (target.closest('[data-voice-switch]')) {
+      if (target instanceof HTMLInputElement) this.switchVoice();
       return;
     }
 
     if (target.closest('[data-shot-toggle]')) {
+      if (!(target instanceof HTMLInputElement)) return;
       this.attachFrame = !this.attachFrame;
       this.renderFrame();
       return;
@@ -384,6 +404,34 @@ export class AnkiPanel {
       const selected = this.anchor >= 0 && index >= from && index <= to;
       chips[index]?.classList.toggle('jpm-token-active', selected);
     }
+    this.fitTokens();
+  }
+
+  /**
+   * Список слов — не выше двух строк, остальное по кнопке «все слова».
+   *
+   * Длинная фраза давала десяток чипов, и они съедали полпанели: таблица полей
+   * уезжала вниз, и без прокрутки не было видно даже значения слова. Какое слово
+   * выбрано, и так написано строкой «Карточка для …» сразу под списком.
+   */
+  private fitTokens(): void {
+    const list = this.tokensEl;
+    const more = this.moreEl;
+    if (!list || !more) return;
+
+    const first = list.firstElementChild as HTMLElement | null;
+    if (list.hidden || !first) {
+      more.hidden = true;
+      return;
+    }
+    const gap = Number.parseFloat(getComputedStyle(list).rowGap) || 5;
+    const twoRows = first.offsetHeight * 2 + gap;
+
+    list.style.maxHeight = '';
+    const overflows = list.scrollHeight > twoRows + 2;
+    list.style.maxHeight = overflows && !this.tokensOpen ? `${twoRows}px` : '';
+    more.hidden = !overflows;
+    more.textContent = this.tokensOpen ? 'свернуть слова' : `все слова (${this.tokens.length})`;
   }
 
   /* -------------------------------- кадр --------------------------------- */
@@ -391,43 +439,51 @@ export class AnkiPanel {
   /* ----------------------------- аудио фразы ----------------------------- */
 
   /**
-   * Блок записи фразы. Виден, только если запись включена в настройках: сама
-   * она никогда не запускается — только по кнопке.
+   * Тумблер «Аудио фразы» рядом с кадром.
+   *
+   * Сам по себе ничего не записывает: запись идёт, только когда тумблер включён.
+   * Его положение запоминается — включили один раз, и дальше звук фразы пишется
+   * при каждом открытии панели, пока его не выключат.
    */
   private renderVoice(): void {
     const el = this.voiceEl;
     if (!el) return;
-    el.hidden = !this.settings.anki.sentenceAudio;
+    // Тайминги есть только у выделения в субтитрах YouTube — без них писать нечего.
+    el.hidden = !this.timing;
     if (el.hidden) return;
 
-    if (!this.timing) {
-      el.innerHTML =
-        '<span class="jpm-anki-shot-note">Аудио фразы записывается только из субтитров YouTube: выделите текст прямо в субтитрах видео.</span>';
-      return;
-    }
+    const on = this.settings.anki.sentenceAudio;
+    const parts = [
+      `<label class="jpm-anki-shot-toggle" data-voice-switch>
+        <input type="checkbox" ${on ? 'checked' : ''} ${this.recording ? 'disabled' : ''} />
+        <span>Аудио фразы${this.voice && on ? ` · ${this.voice.seconds.toFixed(1)} с` : ''}</span>
+      </label>`,
+    ];
 
     if (this.recording) {
-      el.innerHTML = '<span class="jpm-anki-shot-note">Записываю фразу… видео вернётся на место само.</span>';
-      return;
+      parts.push('<span class="jpm-anki-shot-note">Записываю фразу — видео вернётся на место само.</span>');
+    } else if (on && this.voice) {
+      parts.push(`<audio controls src="${this.voice.dataUrl}"></audio>`);
+      parts.push('<button class="jpm-chip" data-voice-record>Перезаписать</button>');
+    } else if (!on) {
+      parts.push('<span class="jpm-anki-shot-note">Перемотаю к началу реплики, запишу её звук в Sentence Audio и верну видео.</span>');
+    }
+    if (this.voiceError) {
+      parts.push(`<span class="jpm-anki-shot-note jpm-anki-voice-error">${escapeHtml(this.voiceError)}</span>`);
+      if (on && !this.voice && !this.recording) parts.push('<button class="jpm-chip" data-voice-record>Повторить запись</button>');
     }
 
-    const error = this.voiceError
-      ? `<span class="jpm-anki-shot-note jpm-anki-voice-error">${escapeHtml(this.voiceError)}</span>`
-      : '';
+    el.innerHTML = parts.join('');
+  }
 
-    if (!this.voice) {
-      el.innerHTML = `<button class="jpm-chip" data-voice-record>Записать фразу</button>
-        <span class="jpm-anki-shot-note">Перемотаю к началу реплики, запишу её звук и верну видео.</span>${error}`;
-      return;
-    }
-
-    el.innerHTML = `
-      <audio controls src="${this.voice.dataUrl}"></audio>
-      <label class="jpm-anki-shot-toggle" data-voice-toggle>
-        <input type="checkbox" ${this.attachVoice ? 'checked' : ''} />
-        <span>Прикрепить · ${this.voice.seconds.toFixed(1)} с</span>
-      </label>
-      <button class="jpm-chip" data-voice-record>Перезаписать</button>${error}`;
+  private switchVoice(): void {
+    if (this.recording) return;
+    const on = !this.settings.anki.sentenceAudio;
+    this.settings.anki.sentenceAudio = on;
+    void saveSentenceAudio(on).catch(() => undefined);
+    this.voiceError = '';
+    if (on && !this.voice) void this.recordVoice();
+    else this.renderVoice();
   }
 
   private async recordVoice(): Promise<void> {
@@ -437,7 +493,6 @@ export class AnkiPanel {
     this.renderVoice();
     try {
       this.voice = await recordSentence(this.timing);
-      this.attachVoice = true;
     } catch (error) {
       this.voiceError = error instanceof Error ? error.message : 'Не удалось записать фразу.';
     } finally {
@@ -638,7 +693,7 @@ export class AnkiPanel {
       }
     }
 
-    if (this.voice && this.attachVoice) {
+    if (this.voice && this.settings.anki.sentenceAudio) {
       const voiceField = mapping.find(([, key]) => key === 'sentenceAudio')?.[0];
       if (!voiceField) {
         this.setStatus('В этом типе заметки нет поля Sentence Audio — запись фразы не прикреплена.', 'error');

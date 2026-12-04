@@ -1026,18 +1026,56 @@
 /* -------------------------------- Anki ---------------------------------- */
 
 /*
- * Панель делится на неподвижную шапку (колода, слова, кадр) и прокручиваемую
- * таблицу полей. Раньше прокручивалась вся панель целиком, из-за чего чипы слов
- * уезжали, стоило модели вернуть значения другой длины.
+ * Панель прокручивается целиком, а кнопки прилипают к низу. Раньше прокручивалась
+ * только таблица полей, и всё, что выше — чипы слов, кадр, — забирало место первым:
+ * при длинной фразе таблице оставалось меньше сотни пикселей на шесть-семь полей.
  */
 .jpm-anki {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 11px 12px 12px;
-  overflow: hidden;
+  padding: 11px 12px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   flex: 1 1 auto;
   min-height: 0;
+}
+.jpm-anki::-webkit-scrollbar {
+  width: 8px;
+}
+.jpm-anki::-webkit-scrollbar-thumb {
+  background: var(--jpm-border);
+  border-radius: 99px;
+}
+
+/* Статус и кнопки всегда под рукой, сколько бы полей ни было выше. */
+.jpm-anki-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 -12px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--jpm-border);
+  background: var(--jpm-bg-card);
+  flex: none;
+}
+
+/* Кадр и аудио фразы — в одну строку: справа от кадра было пустое место. */
+.jpm-anki-media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 18px;
+  flex: none;
+}
+.jpm-anki-media:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.jpm-anki-media > .jpm-anki-voice {
+  flex: 1 1 200px;
+  min-width: 0;
 }
 
 .jpm-anki-selects {
@@ -1169,9 +1207,9 @@
 /* Запись аудио фразы: кнопка, плеер для прослушивания и галочка «прикрепить». */
 .jpm-anki-voice {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
 .jpm-anki-voice[hidden] {
   display: none;
@@ -1181,7 +1219,6 @@
   max-width: 100%;
 }
 .jpm-anki-voice-error {
-  flex-basis: 100%;
   color: var(--jpm-danger);
 }
 
@@ -1192,25 +1229,21 @@
   border: 1px solid var(--jpm-border);
   border-radius: var(--jpm-r-md);
   background: var(--jpm-border);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  flex: 1 1 auto;
-  min-height: 96px;
-}
-.jpm-anki-table::-webkit-scrollbar {
-  width: 8px;
-}
-.jpm-anki-table::-webkit-scrollbar-thumb {
-  background: var(--jpm-bg-soft);
-  border-radius: 99px;
+  flex: none;
 }
 
-/* Список слов не должен разрастаться на всю панель */
+/* Список слов: две строки, остальное по кнопке. Без вложенной прокрутки. */
 .jpm-anki-tokens {
-  max-height: 92px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   flex: none;
+  overflow: hidden;
+}
+.jpm-anki-more {
+  align-self: flex-start;
+  margin-top: -4px;
+  font-size: 0.84em;
+}
+.jpm-anki-more[hidden] {
+  display: none;
 }
 .jpm-anki-selects,
 .jpm-anki-shot,
@@ -1301,6 +1334,13 @@
   /* Чуть мягче обычного: форма тоже меняется, и это видно по ходу морфинга. */
   border-radius: 16px;
 }
+/* Пока открыта панель Anki или история, компактное окно становится обычной ширины. */
+.jpm-panel[data-mode='mini'][data-sub='open'] {
+  width: min(620px, calc(100vw - 24px));
+  max-width: min(620px, calc(100vw - 24px));
+  border-radius: var(--jpm-r-lg);
+}
+
 /* Растягивать компактную карточку незачем — и запомненный размер она бы испортила. */
 .jpm-panel[data-mode='mini'] .jpm-resize {
   display: none;

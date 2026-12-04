@@ -193,7 +193,8 @@ function explain(range: Range, source: TriggerSource): boolean {
     range: range.cloneRange(),
     point: { ...pointer },
     // Тайминг фиксируем сразу: пока открыта панель, видео может уйти дальше.
-    timing: settings.anki.sentenceAudio && isCaptionNode(range.commonAncestorContainer) ? cueTiming() : null,
+    // Берём его всегда: тумблер записи живёт в панели и его могут включить уже там.
+    timing: isCaptionNode(range.commonAncestorContainer) ? cueTiming() : null,
   });
   return true;
 }

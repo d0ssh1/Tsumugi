@@ -1145,6 +1145,9 @@ export class ExplainTooltip {
   /** Из панели Anki или истории режим не переключается: сначала нужно вернуться к разбору. */
   private setSubPanel(open: boolean): void {
     if (this.modeBtn) this.modeBtn.disabled = open;
+    // Панели Anki и истории нужна обычная ширина: в компактных 360px таблица полей
+    // пряталась под чипами слов, и её не было видно без прокрутки.
+    if (this.panel) this.panel.dataset['sub'] = open ? 'open' : '';
   }
 
   /* -------------------------------- Anki ------------------------------- */

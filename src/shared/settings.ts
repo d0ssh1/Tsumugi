@@ -425,6 +425,13 @@ export async function saveSettings(settings: Settings): Promise<void> {
  * Пишем точечно поверх свежих настроек, а не сохраняем объект из content script
  * целиком: тот мог устареть, и сохранение затёрло бы правки со страницы настроек.
  */
+/** Тумблер «Аудио фразы» из панели Anki — тоже точечно поверх свежих настроек. */
+export async function saveSentenceAudio(on: boolean): Promise<void> {
+  const settings = normalizeSettings(await read(STORAGE_KEY));
+  settings.anki.sentenceAudio = on;
+  write(STORAGE_KEY, settings);
+}
+
 export async function saveAnkiTarget(deck: string, model: string): Promise<void> {
   const settings = normalizeSettings(await read(STORAGE_KEY));
   if (settings.anki.deck === deck && settings.anki.model === model) return;
