@@ -199,7 +199,17 @@ export type AnkiRequest =
   | { type: 'anki:add'; note: AnkiNoteDraft }
   | { type: 'anki:update'; note: AnkiNoteDraft }
   | { type: 'anki:browse'; noteId: number }
+  | { type: 'anki:lookup'; surface: string }
   | { type: 'anki:media'; filename: string; dataUrl: string };
+
+/** Заметка, в которой это слово уже есть: показывается вместо запроса к модели. */
+export interface ExistingNote {
+  noteId: number;
+  deck: string;
+  term: string;
+  reading: string;
+  meaning: string;
+}
 
 export type AnkiResponse<T = unknown> = { ok: true; data: T } | { ok: false; message: string; hint?: string };
 

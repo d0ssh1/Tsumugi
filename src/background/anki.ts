@@ -1,5 +1,6 @@
 import { ApiError } from './providers/errors';
-import type { AnkiNoteDraft } from '../types';
+import { mapFields } from '../shared/anki-fields';
+import type { AnkiNoteDraft, ExistingNote } from '../types';
 
 interface AnkiEnvelope<T> {
   result: T;
@@ -11,11 +12,17 @@ interface AnkiEnvelope<T> {
  * который AnkiConnect пропускает. Тот же запрос со страницы (например, с youtube.com)
  * вернул бы 403 по CORS.
  */
-async function invoke<T>(url: string, action: string, params: Record<string, unknown> = {}): Promise<T> {
+async function invoke<T>(
+  url: string,
+  action: string,
+  params: Record<string, unknown> = {},
+  signal?: AbortSignal,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(url, {
       method: 'POST',
+      signal,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, version: 6, params }),
     });
@@ -135,4 +142,70 @@ export async function ankiBrowse(url: string, noteId: number): Promise<void> {
 /** Кладёт кадр в медиатеку Anki и возвращает имя файла для тега <img>. */
 export async function ankiStoreMedia(url: string, filename: string, base64: string): Promise<string> {
   return invoke<string>(url, 'storeMediaFile', { filename, data: base64 });
+}
+
+interface CardInfo {
+  note: number;
+  deckName: string;
+  fields: Record<string, { value: string; order: number }>;
+}
+
+/** Текст поля без разметки: в поля Anki кладут <b>, фуригану в скобках и прочее. */
+function plain(value: string | undefined): string {
+  return (value ?? '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .trim();
+}
+
+/** Кавычки, обратная косая и подстановочные знаки поиска Anki экранируются. */
+function searchValue(value: string): string {
+  return value.replace(/[\\"*_:]/g, (char) => `\\${char}`);
+}
+
+/**
+ * Есть ли слово уже в колоде — до того, как тратить запрос к модели.
+ *
+ * Ищется точное совпадение поля слова (Word, Expression, Term — по тем же правилам,
+ * что заполняют поля) в выбранном типе заметки, по всем колодам. Совпадение именно
+ * точное: поиск по подстроке находил бы любое предложение, где слово встречается.
+ * Проверка короткая — если Anki не отвечает, она не должна задерживать разбор.
+ */
+export async function ankiLookup(url: string, model: string, surface: string): Promise<ExistingNote | null> {
+  const word = surface.trim();
+  if (!model || !word) return null;
+
+  const signal = AbortSignal.timeout(1500);
+  const fields = await invoke<string[]>(url, 'modelFieldNames', { modelName: model }, signal);
+  const mapping = mapFields(fields);
+  const wordFields = fields.filter((name) => {
+    const key = mapping.get(name);
+    return key === 'term' || key === 'surface';
+  });
+  if (wordFields.length === 0) return null;
+
+  const query = `"note:${searchValue(model)}" (${wordFields
+    .map((name) => `"${searchValue(name)}:${searchValue(word)}"`)
+    .join(' OR ')})`;
+  const cards = await invoke<number[]>(url, 'findCards', { query }, signal);
+  if (cards.length === 0) return null;
+
+  const [info] = await invoke<CardInfo[]>(url, 'cardsInfo', { cards: [cards[0]] }, signal);
+  if (!info) return null;
+
+  const pick = (key: string): string => {
+    const name = fields.find((field) => mapping.get(field) === key);
+    return name ? plain(info.fields[name]?.value) : '';
+  };
+
+  return {
+    noteId: info.note,
+    deck: info.deckName,
+    term: pick('term') || word,
+    reading: pick('reading'),
+    meaning: pick('meaning'),
+  };
 }

@@ -1,7 +1,7 @@
 import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
 import type { Placement, VirtualElement } from '@floating-ui/dom';
 
-import { PORT_NAME } from '../shared/messages';
+import { PORT_NAME, extensionAlive } from '../shared/messages';
 import {
   PROVIDERS,
   loadMode,
@@ -16,6 +16,7 @@ import type {
   AnalysisScope,
   AnkiResponse,
   CardFields,
+  ExistingNote,
   CardToken,
   ChatMessage,
   ExplainRequest,
@@ -152,6 +153,9 @@ export class ExplainTooltip {
   private card: CardFields | null = null;
   /** Разбор уже запрашивался — при возврате к полному виду второй раз не идём. */
   private analysisRequested = false;
+  /** Слово уже есть в колоде — тогда модель в компактном режиме не спрашиваем. */
+  private existing: ExistingNote | null = null;
+  private lookupDone = false;
   private cardRequested = false;
   /** Идёт смена формы окна: повторные переключения в это время игнорируются. */
   private morphing = false;
@@ -219,7 +223,7 @@ export class ExplainTooltip {
 
     // В компактном режиме разбор не запрашивается вовсе: полей карточки хватает и на
     // перевод, и на майнинг, а это один короткий ответ вместо длинного разбора.
-    if (this.mode === 'mini') this.requestCard();
+    if (this.mode === 'mini') this.requestMiniCard();
     else this.startAnalysis(params.request);
   }
 
@@ -255,6 +259,8 @@ export class ExplainTooltip {
     this.card = null;
     this.analysisRequested = false;
     this.cardRequested = false;
+    this.existing = null;
+    this.lookupDone = false;
     this.morphing = false;
     this.positionLocked = false;
     this.pendingMode = null;
@@ -692,7 +698,7 @@ export class ExplainTooltip {
         this.stopStream();
         this.analysisRequested = false;
       }
-      if (!this.cardRequested) this.requestCard();
+      if (!this.cardRequested) this.requestMiniCard();
       else if (this.card) this.setMiniCard(this.card);
       return;
     }
@@ -1028,6 +1034,14 @@ export class ExplainTooltip {
       case 'mode':
         void this.switchMode(this.mode === 'mini' ? 'full' : 'mini');
         break;
+      case 'mini-browse':
+        if (this.existing) void sendAnki({ type: 'anki:browse', noteId: this.existing.noteId });
+        break;
+      case 'mini-force':
+        // Слово в колоде есть, но разбор всё-таки нужен — например, тут другое значение.
+        this.miniView?.reset(collapseWhitespace(this.params?.request.selection ?? ''));
+        this.requestCard();
+        break;
     }
   };
 
@@ -1238,6 +1252,7 @@ export class ExplainTooltip {
 
       // В компактном режиме поля уже получены — повторный запрос был бы тратой впустую.
       // Ровно ради этого мини-вид и ходит за теми же данными, что нужны карточке.
+      if (this.existing) panel.markExisting(this.existing);
       if (this.card) panel.setCard(this.card);
       else this.requestCard();
     });
@@ -1256,6 +1271,37 @@ export class ExplainTooltip {
    * selection позволяет собрать карточку не на выделенный фрагмент, а на другое
    * слово того же предложения — по клику в списке разобранных единиц.
    */
+  /**
+   * Компактный режим: сначала спрашиваем Anki, есть ли это слово в колоде.
+   *
+   * В компактном режиме карточка и есть весь запрос к модели, и если слово уже
+   * выучено или ждёт повторения, тратить его незачем: значение и чтение берутся
+   * прямо из вашей заметки. Anki не запущен или слова нет — идём к модели как обычно.
+   */
+  private requestMiniCard(): void {
+    const params = this.params;
+    if (!params) return;
+    if (this.lookupDone || !params.settings.anki.enabled) {
+      this.requestCard();
+      return;
+    }
+
+    this.lookupDone = true;
+    this.cardRequested = true;
+    if (this.statusEl) this.statusEl.textContent = 'Проверяю колоду Anki…';
+
+    void lookupInAnki(collapseWhitespace(params.request.selection)).then((note) => {
+      if (this.params !== params) return;
+      if (!note) {
+        this.requestCard();
+        return;
+      }
+      this.existing = note;
+      if (this.statusEl) this.statusEl.textContent = 'Уже в Anki · запрос к модели не потрачен';
+      void this.morphAfter(() => this.miniView?.setExisting(note));
+    });
+  }
+
   private requestCard(selection?: string, noCache = false): void {
     if (!this.params) return;
     this.cardPort?.disconnect();
@@ -1824,6 +1870,21 @@ function textBlockRect(range: Range): DOMRect | null {
     element = element.parentElement;
   }
   return null;
+}
+
+/** Разовый запрос к фону; молчит, если контекст расширения уже мёртв или Anki не ответил. */
+async function sendAnki<T>(request: unknown): Promise<T | null> {
+  if (!extensionAlive()) return null;
+  try {
+    const response = (await chrome.runtime.sendMessage(request)) as AnkiResponse<T> | undefined;
+    return response?.ok ? response.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function lookupInAnki(surface: string): Promise<ExistingNote | null> {
+  return sendAnki<ExistingNote | null>({ type: 'anki:lookup', surface }).then((note) => note ?? null);
 }
 
 function hostnameOf(url: string): string {

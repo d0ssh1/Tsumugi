@@ -1,5 +1,5 @@
 import { truncate } from '../shared/japanese';
-import type { CardFields } from '../types';
+import type { CardFields, ExistingNote } from '../types';
 import { fitText, visualLength } from './fit-text';
 
 /** Заголовок карточки: крупный на слове, мельче на длинной фразе, но не мельче пояснений. */
@@ -135,6 +135,41 @@ export class MiniView {
       }),
     );
     this.extraEl.hidden = lines.length === 0;
+  }
+
+  /**
+   * Слово уже есть в колоде: показываем вашу же заметку вместо ответа модели.
+   * Запрос не тратится, а если разбор всё-таки нужен — есть кнопка.
+   */
+  setExisting(note: ExistingNote): void {
+    this.readingEl.hidden = !note.reading;
+    this.readingEl.replaceChildren();
+    if (note.reading) this.readingEl.textContent = note.reading;
+
+    this.meaningEl.classList.remove('jpm-mini-failed');
+    this.meaningEl.replaceChildren();
+    this.meaningEl.textContent = note.meaning || '—';
+    this.formEl.hidden = true;
+
+    const row = document.createElement('div');
+    row.className = 'jpm-mini-row';
+    const label = document.createElement('span');
+    label.className = 'jpm-mini-label';
+    label.textContent = 'уже в Anki';
+    const deck = document.createElement('span');
+    deck.className = 'jpm-mini-dict';
+    deck.textContent = note.term !== this.termEl.textContent ? `${note.deck} · ${note.term}` : note.deck;
+    row.append(label, deck);
+
+    const actions = document.createElement('div');
+    actions.className = 'jpm-mini-actions';
+    actions.innerHTML =
+      '<button class="jpm-chip" data-action="mini-browse">Открыть в Anki</button>' +
+      '<button class="jpm-chip" data-action="mini-force">Разобрать всё равно</button>';
+
+    this.extraEl.replaceChildren(row, actions);
+    this.extraEl.hidden = false;
+    this.layoutHead();
   }
 
   /** Возврат к состоянию ожидания — для кнопки «Повторить». */

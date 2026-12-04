@@ -1073,7 +1073,17 @@
 .jpm-anki-media:not(:has(> :not([hidden]))) {
   display: none;
 }
-.jpm-anki-media > .jpm-anki-voice {
+.jpm-anki-media > .jpm-anki-existing {
+  color: var(--jpm-accent);
+}
+.jpm-mini-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.jpm-anki-voice {
   flex: 1 1 200px;
   min-width: 0;
 }

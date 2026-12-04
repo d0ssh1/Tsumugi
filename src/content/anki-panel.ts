@@ -2,7 +2,7 @@ import { mapFields } from '../shared/anki-fields';
 import { extensionAlive } from '../shared/messages';
 import { truncate } from '../shared/japanese';
 import { saveAnkiTarget, saveSentenceAudio } from '../shared/settings';
-import type { AnkiResponse, CardFields, CardToken, Settings } from '../types';
+import type { AnkiResponse, CardFields, CardToken, ExistingNote, Settings } from '../types';
 import { recordSentence, type RecordedAudio } from './audio-capture';
 import type { CueTiming } from './caption-history';
 import { captureVideoFrame, type FrameCapture } from './capture';
@@ -79,6 +79,8 @@ export class AnkiPanel {
   private busy = false;
   private voiceEl: HTMLDivElement | null = null;
   private moreEl: HTMLButtonElement | null = null;
+  /** Заметка с этим словом уже есть: предупреждаем, чтобы не плодить дубликат. */
+  private existing: ExistingNote | null = null;
   /** Список слов развёрнут целиком; по умолчанию — две строки. */
   private tokensOpen = false;
   /** Записанная фраза: уходит в Sentence Audio, если стоит галочка. */
@@ -150,6 +152,11 @@ export class AnkiPanel {
 
     this.adoptTokens(units, this.card);
     this.renderTokens();
+  }
+
+  markExisting(note: ExistingNote): void {
+    this.existing = note;
+    this.renderTarget();
   }
 
   setError(message: string): void {
@@ -575,6 +582,13 @@ export class AnkiPanel {
     term.className = 'jpm-anki-target-word';
     term.textContent = `「${truncate(word, 40)}」`;
     this.targetEl.append(term);
+
+    if (this.existing && word === this.target) {
+      const warn = document.createElement('span');
+      warn.className = 'jpm-anki-existing';
+      warn.textContent = ` · уже есть в колоде «${this.existing.deck}»`;
+      this.targetEl.append(warn);
+    }
 
     // Вернуться ко всему выражению после клика по отдельному слову — одним нажатием,
     // без Ctrl+клика по второму краю фразы.

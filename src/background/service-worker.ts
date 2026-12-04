@@ -23,6 +23,7 @@ import {
   ankiAddNote,
   ankiBrowse,
   ankiFields,
+  ankiLookup,
   ankiMeta,
   ankiStoreMedia,
   ankiUpdateLatest,
@@ -120,6 +121,8 @@ async function handleAnki(request: AnkiRequest): Promise<AnkiResponse> {
       case 'anki:browse':
         await ankiBrowse(url, request.noteId);
         return { ok: true, data: null };
+      case 'anki:lookup':
+        return { ok: true, data: await ankiLookup(url, settings.anki.model, request.surface) };
       case 'anki:media': {
         const base64 = request.dataUrl.slice(request.dataUrl.indexOf(',') + 1);
         const stored = await ankiStoreMedia(url, request.filename, base64);
