@@ -1,12 +1,20 @@
 import type { ProviderId } from '../../types';
-import { isRetryable } from './errors';
+import { ApiError, isRetryable } from './errors';
 import { getProviderStream } from './index';
 import type { StreamParams } from './types';
 
 export interface FallbackParams extends StreamParams {
   provider: ProviderId;
   /** Сообщить, что дальше отвечает запасная модель, — чтобы подпись в подвале не врала. */
-  onFallback?: (model: string) => void;
+  onFallback?: (model: string, reason: string) => void;
+}
+
+/** Короткая причина для подписи: лимит и перегрузка лечатся по-разному. */
+function fallbackReason(error: unknown): string {
+  const status = error instanceof ApiError ? error.status : undefined;
+  if (status === 429) return 'лимит основной';
+  if (status === 503) return 'основная перегружена';
+  return 'сбой основной';
 }
 
 /**
@@ -46,7 +54,7 @@ export async function streamWithFallback(params: FallbackParams): Promise<string
       !signal.aborted;
     if (!canFallback) throw error;
 
-    onFallback?.(config.fallbackModel);
+    onFallback?.(config.fallbackModel, fallbackReason(error));
     await run(config.fallbackModel);
     return config.fallbackModel;
   }

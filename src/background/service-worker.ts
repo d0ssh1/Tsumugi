@@ -287,7 +287,7 @@ async function run(
         answer += text;
         post({ type: 'delta', text });
       },
-      onFallback: (model) => post({ type: 'meta', provider: providerId, model, fallback: true }),
+      onFallback: (model, reason) => post({ type: 'meta', provider: providerId, model, fallback: true, reason }),
     });
 
     if (controller.signal.aborted) return;

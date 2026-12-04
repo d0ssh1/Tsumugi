@@ -185,7 +185,7 @@ export type ClientMessage =
 
 /** Сообщения service worker -> content script по chrome.runtime.Port. */
 export type ServerMessage =
-  | { type: 'meta'; provider: ProviderId; model: string; cached?: boolean; fallback?: boolean }
+  | { type: 'meta'; provider: ProviderId; model: string; cached?: boolean; fallback?: boolean; reason?: string }
   | { type: 'delta'; text: string }
   | { type: 'done' }
   | { type: 'card'; fields: CardFields }

@@ -1669,7 +1669,9 @@ export class ExplainTooltip {
     switch (message.type) {
       case 'meta':
         if (this.statusEl) {
-          const suffix = message.cached ? ' · из кэша' : message.fallback ? ' · запасная модель' : '';
+          const suffix = message.cached ? ' · из кэша' : message.fallback
+              ? ` · запасная модель${message.reason ? ` (${message.reason})` : ''}`
+              : '';
           this.statusEl.textContent = `${PROVIDERS[message.provider].label} · ${message.model}${suffix}`;
         }
         break;
