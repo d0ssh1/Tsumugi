@@ -1628,7 +1628,7 @@ export class ExplainTooltip {
     this.setBusy(false);
   }
 
-  private startStream(request: ExplainRequest): void {
+  private startStream(request: ExplainRequest, attempt = 0): void {
     this.port?.disconnect();
     this.port = null;
 
@@ -1650,6 +1650,13 @@ export class ExplainTooltip {
       this.port = null;
       if (this.streaming) {
         this.streaming = false;
+        // Обрыв до первого символа ответа — почти всегда фон расширения уснул или
+        // перезапустился, пока ждал модель. Один тихий повтор: ответа ещё не было,
+        // склеивать нечего и платить дважды не за что.
+        if (attempt === 0 && !this.raw) {
+          this.startStream(request, 1);
+          return;
+        }
         this.showError(
           'Соединение с фоновым процессом прервано.',
           'Обычно помогает повторный запрос; если нет — перезагрузите страницу.',

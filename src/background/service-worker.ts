@@ -108,11 +108,14 @@ async function handleOcr(
   dataUrl: string,
 ): Promise<{ ok: true; lines: string[]; model: string } | { ok: false; message: string; hint?: string }> {
   const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);
+  const release = keepAlive();
   try {
     return { ok: true, ...(await ocrFrame(settings, dataUrl)) };
   } catch (error) {
     const { message, hint } = describeError(error, settings.provider);
     return hint ? { ok: false, message, hint } : { ok: false, message };
+  } finally {
+    release();
   }
 }
 
@@ -228,12 +231,26 @@ chrome.runtime.onConnect.addListener((port) => {
   });
 });
 
+/**
+ * Не даёт фону расширения уснуть, пока ждём модель.
+ *
+ * Chrome останавливает service worker после ~30 секунд без событий расширения. Ожидание
+ * сети таким событием не считается: длинный блок или «думающая» модель молчат дольше, и
+ * порт рвался посреди разбора («Соединение с фоновым процессом прервано»). Любой вызов
+ * API расширения продлевает жизнь — дёргаем самый дешёвый раз в 20 секунд.
+ */
+function keepAlive(): () => void {
+  const timer = setInterval(() => void chrome.runtime.getPlatformInfo().catch(() => undefined), 20_000);
+  return () => clearInterval(timer);
+}
+
 async function runCard(
   request: ExplainRequest,
   controller: AbortController,
   post: (message: ServerMessage) => void,
 ): Promise<void> {
   const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);
+  const release = keepAlive();
   try {
     const { fields, cached, model } = await generateCard(request, settings, controller.signal);
     if (controller.signal.aborted) return;
@@ -244,6 +261,8 @@ async function runCard(
     if (controller.signal.aborted) return;
     const { message, hint } = describeError(error, settings.provider);
     post(hint ? { type: 'error', message, hint } : { type: 'error', message });
+  } finally {
+    release();
   }
 }
 
@@ -292,6 +311,7 @@ async function run(
   // лимите последние слова обрывались на середине строки и не доезжали до интерфейса.
   const budget = isFollowUp ? settings : { ...settings, maxTokens: Math.max(settings.maxTokens, 2600) };
 
+  const release = keepAlive();
   try {
     const usedModel = await streamWithFallback({
       provider: providerId,
@@ -326,5 +346,7 @@ async function run(
     if (controller.signal.aborted) return; // отмена — не ошибка
     const { message, hint } = describeError(error, providerId);
     post(hint ? { type: 'error', message, hint } : { type: 'error', message });
+  } finally {
+    release();
   }
 }
