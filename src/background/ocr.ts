@@ -14,7 +14,7 @@ const OCR_MODEL = 'gemini-flash-lite-latest';
 
 const OCR_PROMPT = `На картинке — нижняя часть кадра видео с японскими субтитрами, вшитыми в изображение.
 Выпиши текст субтитров построчно, ровно как он написан: те же знаки, та же разбивка на строки, те же знаки препинания.
-Не добавляй ничего от себя и ничего не исправляй.
+Не добавляй ничего от себя и ничего не исправляй. Английские слова в субтитрах бывают — их выписывай латиницей как есть, а японские знаки латиницей не заменяй.
 Не выписывай: фуригану (мелкие чтения над кандзи), логотипы и водяные знаки, надписи на предметах и одежде, элементы интерфейса.
 Если субтитров на картинке нет, верни пустой список.`;
 
@@ -71,8 +71,15 @@ async function recognize(settings: Settings, model: string, base64: string, mime
     .filter(Boolean);
 }
 
-/** Строки субтитров с картинки. На лимите пробует запасную и основную модели. */
-export async function ocrFrame(settings: Settings, dataUrl: string): Promise<{ lines: string[]; model: string }> {
+/**
+ * Строки субтитров с картинки. На лимите пробует следующие модели цепочки.
+ * @param better перечитать моделью посильнее: начинаем с основной, а не с Lite.
+ */
+export async function ocrFrame(
+  settings: Settings,
+  dataUrl: string,
+  better = false,
+): Promise<{ lines: string[]; model: string }> {
   if (settings.provider !== 'gemini') {
     throw new ApiError(
       'Распознавание кадра пока работает только с Google Gemini.',
@@ -86,7 +93,9 @@ export async function ocrFrame(settings: Settings, dataUrl: string): Promise<{ l
   if (!match) throw new ApiError('Не удалось прочитать кадр.');
   const [, mime = 'image/jpeg', base64 = ''] = match;
 
-  const { order } = await modelOrder(OCR_MODEL, `${config.fallbackModel},${config.model}`);
+  const { order } = better
+    ? await modelOrder(config.model, `${config.fallbackModel},${OCR_MODEL}`)
+    : await modelOrder(OCR_MODEL, `${config.fallbackModel},${config.model}`);
   let lastError: unknown;
   for (const model of order) {
     try {

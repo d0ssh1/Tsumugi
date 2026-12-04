@@ -43,6 +43,8 @@ interface CachedBlock {
   video: string;
   mask: Mask;
   lines: string[];
+  /** Какая модель читала кадр — видно в подписи полосы. */
+  model: string;
 }
 
 const cache: CachedBlock[] = [];
@@ -164,7 +166,9 @@ function cropFrame(video: HTMLVideoElement, region: Region): string | null {
   if (!context) return null;
   try {
     context.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.9);
+    // PNG без сжатия: JPEG размывает мелкие штрихи каны и кандзи, а модель платит
+    // за картинку по её размеру в точках, а не в байтах.
+    return canvas.toDataURL('image/png');
   } catch {
     return null;
   }
@@ -182,65 +186,189 @@ function contentRect(video: HTMLVideoElement): DOMRect {
   return new DOMRect(box.left + (box.width - width) / 2, box.top + (box.height - height) / 2, width, height);
 }
 
+
 /* ------------------------------------ полоса ------------------------------------ */
 
+/** Где и какого размера показывать полосу — в долях кадра. Своя для каждого канала. */
+interface Layout {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const LAYOUTS_KEY = 'ocrLayouts';
+const OPACITY_KEY = 'ocrOpacity';
+const DEFAULT_OPACITY = 0.9;
+
+async function readStored<T>(key: string): Promise<T | undefined> {
+  try {
+    return (await chrome.storage.local.get(key))[key] as T | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function loadLayout(): Promise<Layout | null> {
+  return (await readStored<Record<string, Layout>>(LAYOUTS_KEY))?.[channelKey()] ?? null;
+}
+
+async function saveLayout(layout: Layout | null): Promise<void> {
+  const stored = (await readStored<Record<string, Layout>>(LAYOUTS_KEY)) ?? {};
+  if (layout) stored[channelKey()] = layout;
+  else delete stored[channelKey()];
+  await chrome.storage.local.set({ [LAYOUTS_KEY]: stored }).catch(() => undefined);
+}
+
+/** Короткое имя модели для подписи: gemini-flash-lite-latest → flash-lite. */
+function shortModel(model: string): string {
+  return model.replace(/^gemini-/, '').replace(/-latest$/, '');
+}
+
+const JAPANESE = /[぀-ヿ㐀-鿿ｦ-ﾟ]/;
+
+/**
+ * Подозрительный кусок латиницы: одна-четыре строчные буквы, вклеенные между японскими
+ * знаками без пробелов, как в 「切orsは」. Английские слова в речи (frenemy, iPhone) так
+ * обычно не выглядят, но исключать их нельзя — поэтому только мягкая пометка пунктиром,
+ * без автоматического перераспознавания и без правки текста.
+ */
+function isDoubtful(segment: string, before: string, after: string): boolean {
+  return /^[a-z]{1,4}$/.test(segment) && JAPANESE.test(before.slice(-1)) && JAPANESE.test(after.slice(0, 1));
+}
+
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
+
 const STYLE_ID = 'tsumugi-ocr-style';
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
 const STYLE = `
-.tsumugi-ocr { all: initial; position: fixed; z-index: 2147483646; display: flex; flex-direction: column;
-  justify-content: center; gap: 4px; box-sizing: border-box; padding: 8px 14px; border-radius: 10px;
-  background: rgba(14, 16, 22, 0.88); color: #f4f5f8; font-family: "Noto Sans JP", "Yu Gothic UI", "Hiragino Sans", "Meiryo", sans-serif;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); border: 1px solid rgba(252, 215, 80, 0.35); }
-.tsumugi-ocr[hidden] { display: none; }
-.tsumugi-ocr-lines { display: block; user-select: text; -webkit-user-select: text; cursor: text; }
-.tsumugi-ocr-line { display: block; line-height: 1.45; white-space: pre-wrap; text-align: center; }
-.tsumugi-ocr-status { font: 13px/1.4 system-ui, sans-serif; color: #b9bdc8; text-align: center; }
-.tsumugi-ocr-bar { position: absolute; top: -30px; right: 0; display: flex; gap: 4px; }
-.tsumugi-ocr-btn { all: initial; font: 12px/1 system-ui, sans-serif; color: #e7e9ee; cursor: pointer; padding: 6px 9px;
-  border-radius: 7px; background: rgba(14, 16, 22, 0.88); border: 1px solid rgba(255, 255, 255, 0.14); }
-.tsumugi-ocr-btn:hover { border-color: #fcd750; color: #fcd750; }
-.tsumugi-ocr-pick { all: initial; position: fixed; z-index: 2147483647; cursor: crosshair; background: rgba(0, 0, 0, 0.25); }
-.tsumugi-ocr-pick-box { position: absolute; border: 2px solid #fcd750; background: rgba(252, 215, 80, 0.12); }
-.tsumugi-ocr-pick-hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 10px;
-  border-radius: 8px; background: rgba(14, 16, 22, 0.9); color: #f4f5f8; font: 13px/1.4 system-ui, sans-serif; }
+@keyframes tsumugi-ocr-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes tsumugi-ocr-pulse { 50% { opacity: 0.45; } }
+.tsumugi-ocr { all: initial; position: fixed; z-index: 2147483646; box-sizing: border-box; display: flex;
+  flex-direction: column; justify-content: center; padding: 12px 18px; border-radius: 14px;
+  --tsumugi-alpha: ${DEFAULT_OPACITY};
+  background: rgba(13, 15, 20, var(--tsumugi-alpha)); backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  color: #f5f6f8; font-family: "Noto Sans JP", "Yu Gothic UI", "Hiragino Sans", "Meiryo", sans-serif;
+  animation: tsumugi-ocr-in 180ms ${EASE};
+  transition: left 200ms ${EASE}, top 200ms ${EASE}, bottom 200ms ${EASE}, width 200ms ${EASE},
+    height 200ms ${EASE}, opacity 160ms ${EASE}, transform 160ms ${EASE}; }
+.tsumugi-ocr.is-dragging { transition: none; }
+.tsumugi-ocr.is-hidden { opacity: 0; transform: translateY(6px); pointer-events: none; }
+.tsumugi-ocr-lines { display: flex; flex-direction: column; align-items: center; overflow: auto; min-height: 0;
+  user-select: text; -webkit-user-select: text; cursor: text; }
+.tsumugi-ocr-text { display: inline-block; text-align: left; max-width: 100%; }
+.tsumugi-ocr-line { display: block; line-height: 1.5; white-space: pre-wrap; letter-spacing: 0.01em; }
+.tsumugi-ocr-lines ::selection { background: rgba(252, 215, 80, 0.4); color: #fff; }
+.tsumugi-w { border-radius: 4px; transition: background-color 90ms linear; }
+.tsumugi-w:hover { background: rgba(252, 215, 80, 0.16); }
+.tsumugi-w-doubt { text-decoration: underline dotted rgba(252, 215, 80, 0.9); text-underline-offset: 5px; }
+.tsumugi-ocr-status { font: 14px/1.5 system-ui, sans-serif; color: #b9bdc8; text-align: center; }
+.tsumugi-ocr-status.is-busy { animation: tsumugi-ocr-pulse 1.1s ease-in-out infinite; }
+.tsumugi-ocr-tools { position: absolute; top: -40px; right: 0; display: flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 10px; background: rgba(13, 15, 20, 0.92); border: 1px solid rgba(255, 255, 255, 0.1);
+  opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity 140ms ${EASE}, transform 140ms ${EASE}; }
+.tsumugi-ocr:hover .tsumugi-ocr-tools, .tsumugi-ocr.is-dragging .tsumugi-ocr-tools
+  { opacity: 1; transform: none; pointer-events: auto; }
+.tsumugi-ocr-tools::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; }
+.tsumugi-ocr-btn { all: initial; box-sizing: border-box; height: 28px; min-width: 28px; padding: 0 8px; display: inline-flex;
+  align-items: center; justify-content: center; border-radius: 7px; color: #d9dce3; cursor: pointer;
+  font: 13px/1 system-ui, sans-serif; transition: background-color 100ms linear, color 100ms linear; }
+.tsumugi-ocr-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fcd750; }
+.tsumugi-ocr-handle { cursor: grab; }
+.tsumugi-ocr.is-dragging .tsumugi-ocr-handle { cursor: grabbing; }
+.tsumugi-ocr-alpha { width: 72px; height: 28px; margin: 0 6px; accent-color: #fcd750; cursor: pointer; }
+.tsumugi-ocr-sep { width: 1px; height: 18px; margin: 0 3px; background: rgba(255, 255, 255, 0.12); }
+.tsumugi-ocr-meta { position: absolute; left: 14px; bottom: -22px; font: 11px/1.4 system-ui, sans-serif; color: #b4b9c4;
+  white-space: nowrap; opacity: 0; transition: opacity 140ms linear; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.tsumugi-ocr:hover .tsumugi-ocr-meta { opacity: 1; }
+.tsumugi-ocr-resize { position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; cursor: nwse-resize;
+  opacity: 0; transition: opacity 140ms linear; border-right: 2px solid rgba(255, 255, 255, 0.4);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.4); border-bottom-right-radius: 6px; box-sizing: border-box; }
+.tsumugi-ocr:hover .tsumugi-ocr-resize { opacity: 1; }
+.tsumugi-ocr-pill { all: initial; position: fixed; z-index: 2147483646; height: 30px; padding: 0 12px; border-radius: 15px;
+  display: inline-flex; align-items: center; gap: 6px; background: rgba(13, 15, 20, 0.85); color: #fcd750; cursor: pointer;
+  border: 1px solid rgba(252, 215, 80, 0.4); font: 13px/1 "Noto Sans JP", system-ui, sans-serif;
+  animation: tsumugi-ocr-in 160ms ${EASE}; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
+.tsumugi-ocr-pill:hover { background: rgba(13, 15, 20, 0.95); }
+.tsumugi-ocr-pick { all: initial; position: fixed; z-index: 2147483647; cursor: crosshair; background: rgba(0, 0, 0, 0.3); }
+.tsumugi-ocr-pick-box { position: absolute; border: 2px solid #fcd750; border-radius: 6px; background: rgba(252, 215, 80, 0.12); }
+.tsumugi-ocr-pick-hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 7px 12px;
+  border-radius: 9px; background: rgba(13, 15, 20, 0.92); color: #f5f6f8; font: 13px/1.4 system-ui, sans-serif; }
+@media (prefers-reduced-motion: reduce) {
+  .tsumugi-ocr, .tsumugi-ocr-pill, .tsumugi-ocr-tools { animation: none; transition: none; }
+}
 `;
 
 /** Нажатия по полосе плееру не отдаём: иначе щелчок ставит видео на паузу. mouseup не трогаем — по нему ловится выделение. */
-const SWALLOWED = ['mousedown', 'pointerdown', 'click', 'dblclick'] as const;
+const SWALLOWED = ['mousedown', 'pointerdown', 'click', 'dblclick', 'wheel'] as const;
+
+export interface FrameOcrOptions {
+  /** Пока возвращает true, полосу не прячем: например, открыт разбор строки из неё. */
+  keep: () => boolean;
+  /** Щелчок по слову: разобрать его. */
+  pick: (range: Range) => void;
+}
+
+type Mode = 'normal' | 'again' | 'better';
 
 export class FrameOcr {
   private root: HTMLDivElement | null = null;
   private linesEl: HTMLDivElement | null = null;
+  private metaEl: HTMLDivElement | null = null;
+  private alphaEl: HTMLInputElement | null = null;
+  private pill: HTMLButtonElement | null = null;
   private video: HTMLVideoElement | null = null;
   private region: Region = DEFAULT_REGION;
+  private layout: Layout | null = null;
   private mask: Mask | null = null;
+  private lines: string[] = [];
+  private hidden = false;
   private shownAt = 0;
   private watch = 0;
   private busy = false;
 
-  /** @param keep пока возвращает true, полосу не прячем: например, открыт разбор строки из неё. */
-  constructor(private readonly keep: () => boolean = () => false) {
+  constructor(private readonly options: FrameOcrOptions) {
     document.addEventListener('fullscreenchange', () => this.place());
     window.addEventListener('resize', () => this.place());
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== 'Escape' || !this.root || this.options.keep()) return;
+        this.close();
+      },
+      true,
+    );
   }
 
-  /** Хоткей: показать строки текущего кадра — из памяти, а если блок новый, распознать. */
-  async trigger(force = false): Promise<string | null> {
+  /**
+   * Хоткей: показать строки текущего кадра — из памяти, а если блок новый, распознать.
+   * Повторное нажатие на том же блоке прячет полосу и возвращает её.
+   */
+  async trigger(mode: Mode = 'normal'): Promise<string | null> {
     if (this.busy) return null;
     const video = findVideo();
     if (!video) return 'На странице нет видео с готовым кадром.';
 
     this.video = video;
-    this.region = await loadRegion();
+    [this.region, this.layout] = await Promise.all([loadRegion(), loadLayout()]);
     const mask = fingerprint(video, this.region);
     if (!mask) return 'Кадр защищён от копирования (DRM) — распознать его нельзя.';
 
+    if (mode === 'normal' && this.root && this.mask && this.lines.length > 0 && similarity(mask, this.mask) >= SAME) {
+      this.setHidden(!this.hidden);
+      return null;
+    }
+
     const key = videoKey();
-    const cached = force ? null : findCached(key, mask);
+    const cached = mode === 'normal' ? findCached(key, mask) : null;
     this.mask = mask;
-    this.mount();
+    await this.mount();
+    this.setHidden(false);
 
     if (cached) {
-      this.showLines(cached.lines, 'из памяти');
+      this.showLines(cached.lines, cached.model, true);
       return null;
     }
 
@@ -248,18 +376,23 @@ export class FrameOcr {
     if (!image) return 'Не удалось снять кадр.';
 
     this.busy = true;
-    this.showStatus('Распознаю субтитры…');
+    this.showStatus(mode === 'better' ? 'Перечитываю моделью посильнее…' : 'Распознаю субтитры…', true);
     try {
-      const response = (await chrome.runtime.sendMessage({ type: 'ocr:frame', dataUrl: image })) as
-        | { ok: true; lines: string[]; model: string }
-        | { ok: false; message: string; hint?: string };
+      const response = (await chrome.runtime.sendMessage({
+        type: 'ocr:frame',
+        dataUrl: image,
+        better: mode === 'better',
+      })) as { ok: true; lines: string[]; model: string } | { ok: false; message: string; hint?: string };
       if (!response?.ok) {
         this.showStatus(response ? [response.message, response.hint].filter(Boolean).join(' ') : 'Нет ответа.');
         return null;
       }
-      remember({ video: key, mask, lines: response.lines });
+      // Перечитанный блок заменяет прежний: в памяти остаётся последний вариант.
+      const stale = cache.findIndex((block) => block.video === key && similarity(block.mask, mask) >= SAME);
+      if (stale >= 0) cache.splice(stale, 1);
+      remember({ video: key, mask, lines: response.lines, model: response.model });
       if (response.lines.length === 0) this.showStatus('Субтитров в этой области не нашлось. Поправьте область — «▭».');
-      else this.showLines(response.lines);
+      else this.showLines(response.lines, response.model, false);
       return null;
     } catch {
       this.showStatus('Расширение обновилось — перезагрузите страницу.');
@@ -273,11 +406,17 @@ export class FrameOcr {
     window.clearInterval(this.watch);
     this.watch = 0;
     this.root?.remove();
+    this.pill?.remove();
     this.root = null;
+    this.pill = null;
     this.linesEl = null;
+    this.metaEl = null;
+    this.alphaEl = null;
+    this.lines = [];
+    this.hidden = false;
   }
 
-  private mount(): void {
+  private async mount(): Promise<void> {
     if (!document.getElementById(STYLE_ID)) {
       const style = document.createElement('style');
       style.id = STYLE_ID;
@@ -288,76 +427,264 @@ export class FrameOcr {
       const root = document.createElement('div');
       root.className = 'tsumugi-ocr';
       root.innerHTML = `
-        <div class="tsumugi-ocr-bar">
-          <button class="tsumugi-ocr-btn" data-act="area" title="Указать, где на видео субтитры">▭ область</button>
-          <button class="tsumugi-ocr-btn" data-act="again" title="Распознать этот кадр заново">⟳</button>
+        <div class="tsumugi-ocr-tools">
+          <span class="tsumugi-ocr-btn tsumugi-ocr-handle" data-drag="move" title="Перетащить. Двойной щелчок — вернуть на место">⠿</span>
+          <input class="tsumugi-ocr-alpha" type="range" min="20" max="100" step="5" title="Прозрачность фона" />
+          <span class="tsumugi-ocr-sep"></span>
+          <button class="tsumugi-ocr-btn" data-act="hide" title="Скрыть на время (повторный хоткей — тоже)">◐</button>
+          <button class="tsumugi-ocr-btn" data-act="area" title="Указать, где на видео субтитры">▭</button>
+          <button class="tsumugi-ocr-btn" data-act="again" title="Распознать кадр заново">⟳</button>
+          <button class="tsumugi-ocr-btn" data-act="better" title="Перечитать кадр основной, более сильной моделью (тратит её запрос)">⟳✦</button>
           <button class="tsumugi-ocr-btn" data-act="close" title="Закрыть (Esc)">✕</button>
         </div>
-        <div class="tsumugi-ocr-lines" data-tsumugi-ocr></div>`;
+        <div class="tsumugi-ocr-lines" data-tsumugi-ocr></div>
+        <div class="tsumugi-ocr-meta"></div>
+        <div class="tsumugi-ocr-resize" data-drag="resize" title="Изменить размер"></div>`;
+
       root.addEventListener('click', (event) => {
-        const act = (event.target as Element).closest<HTMLElement>('[data-act]')?.dataset['act'];
+        const target = event.target as Element;
+        const act = target.closest<HTMLElement>('[data-act]')?.dataset['act'];
         if (act === 'close') this.close();
-        else if (act === 'again') void this.trigger(true);
+        else if (act === 'hide') this.setHidden(true);
+        else if (act === 'again') void this.trigger('again');
+        else if (act === 'better') void this.trigger('better');
         else if (act === 'area') this.pickRegion();
+        else this.pickWord(target);
       });
-      // Гасим на самой полосе, при всплытии: кнопки свои нажатия получают, а плеер
-      // (в полноэкранном режиме полоса лежит внутри него) — уже нет.
       for (const type of SWALLOWED) root.addEventListener(type, (event) => event.stopPropagation());
-      root.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') this.close();
+      root.addEventListener('pointerdown', (event) => this.startDrag(event));
+      root.querySelector('[data-drag="move"]')?.addEventListener('dblclick', () => {
+        this.layout = null;
+        void saveLayout(null);
+        this.place();
       });
+
+      const alpha = root.querySelector<HTMLInputElement>('.tsumugi-ocr-alpha');
+      this.alphaEl = alpha;
+      this.applyOpacity(root, (await readStored<number>(OPACITY_KEY)) ?? DEFAULT_OPACITY);
+      let saveTimer = 0;
+      alpha?.addEventListener('input', () => {
+        const value = Number(alpha.value) / 100;
+        this.applyOpacity(root, value);
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(
+          () => void chrome.storage.local.set({ [OPACITY_KEY]: value }).catch(() => undefined),
+          300,
+        );
+      });
+
       this.root = root;
       this.linesEl = root.querySelector<HTMLDivElement>('[data-tsumugi-ocr]');
+      this.metaEl = root.querySelector<HTMLDivElement>('.tsumugi-ocr-meta');
     }
     // В полноэкранном режиме видно только содержимое полноэкранного элемента.
     const host = document.fullscreenElement ?? document.body;
     if (this.root.parentElement !== host) host.append(this.root);
+    if (this.pill && this.pill.parentElement !== host) host.append(this.pill);
     this.place();
   }
 
-  /** Полоса ложится ровно на область субтитров поверх картинки видео. */
-  private place(): void {
-    if (!this.root || !this.video) return;
-    const frame = contentRect(this.video);
-    const left = frame.left + this.region.x * frame.width;
-    const top = frame.top + this.region.y * frame.height;
-    const width = this.region.w * frame.width;
-    const height = this.region.h * frame.height;
-    Object.assign(this.root.style, {
-      left: `${Math.round(left)}px`,
-      top: `${Math.round(top)}px`,
-      width: `${Math.round(width)}px`,
-      minHeight: `${Math.round(Math.min(height, 120))}px`,
-      maxHeight: `${Math.round(Math.max(height, 120))}px`,
-    });
-    const lines = this.linesEl?.childElementCount || 3;
-    const size = Math.max(16, Math.min(34, (height / Math.max(lines, 3)) * 0.55));
-    if (this.linesEl) this.linesEl.style.fontSize = `${Math.round(size)}px`;
+  private applyOpacity(root: HTMLElement, value: number): void {
+    const clamped = Math.min(1, Math.max(0.2, value));
+    root.style.setProperty('--tsumugi-alpha', String(clamped));
+    if (this.alphaEl) this.alphaEl.value = String(Math.round(clamped * 100));
   }
 
-  private showStatus(text: string): void {
-    if (!this.linesEl || !this.root) return;
+  /**
+   * По умолчанию полоса стоит над областью субтитров и прижата к её низу: субтитры растут
+   * снизу вверх, и так полоса накрывает их целиком, а не обрезает нижнюю строку. Если
+   * полосу перетащили или поменяли ей размер — стоит там, где её оставили.
+   */
+  private place(): void {
+    // Пока полосу тянут, её положение задаёт мышь: периодический пересчёт иначе дёргал её обратно.
+    if (!this.root || !this.video || this.root.classList.contains('is-dragging')) return;
+    const frame = contentRect(this.video);
+    let height: number;
+
+    if (this.layout) {
+      height = this.layout.h * frame.height;
+      Object.assign(this.root.style, {
+        left: `${Math.round(frame.left + this.layout.x * frame.width)}px`,
+        top: `${Math.round(frame.top + this.layout.y * frame.height)}px`,
+        bottom: 'auto',
+        width: `${Math.round(this.layout.w * frame.width)}px`,
+        height: `${Math.round(height)}px`,
+        maxHeight: 'none',
+      });
+    } else {
+      height = this.region.h * frame.height;
+      const bottom = window.innerHeight - (frame.top + (this.region.y + this.region.h) * frame.height);
+      Object.assign(this.root.style, {
+        left: `${Math.round(frame.left + this.region.x * frame.width)}px`,
+        top: 'auto',
+        bottom: `${Math.round(Math.max(0, bottom))}px`,
+        width: `${Math.round(this.region.w * frame.width)}px`,
+        height: 'auto',
+        maxHeight: `${Math.round(Math.max(height, 120))}px`,
+      });
+    }
+    const size = Math.max(15, Math.min(36, (height / Math.max(this.lines.length, 3)) * 0.55));
+    if (this.linesEl) this.linesEl.style.fontSize = `${Math.round(size)}px`;
+    this.placePill();
+  }
+
+  private placePill(): void {
+    if (!this.pill || !this.video) return;
+    const frame = contentRect(this.video);
+    Object.assign(this.pill.style, {
+      right: `${Math.round(window.innerWidth - frame.right + 16)}px`,
+      bottom: `${Math.round(window.innerHeight - frame.bottom + 64)}px`,
+    });
+  }
+
+  private setHidden(hidden: boolean): void {
+    this.hidden = hidden;
+    this.root?.classList.toggle('is-hidden', hidden);
+    if (hidden && !this.pill && this.root) {
+      const pill = document.createElement('button');
+      pill.className = 'tsumugi-ocr-pill';
+      pill.title = 'Показать распознанные строки';
+      pill.textContent = '「」 строки';
+      for (const type of SWALLOWED) pill.addEventListener(type, (event) => event.stopPropagation());
+      pill.addEventListener('click', () => this.setHidden(false));
+      (this.root.parentElement ?? document.body).append(pill);
+      this.pill = pill;
+      this.placePill();
+    } else if (!hidden) {
+      this.pill?.remove();
+      this.pill = null;
+    }
+  }
+
+  private showStatus(text: string, busy = false): void {
+    if (!this.linesEl) return;
     const status = document.createElement('div');
-    status.className = 'tsumugi-ocr-status';
+    status.className = `tsumugi-ocr-status${busy ? ' is-busy' : ''}`;
     status.textContent = text;
     this.linesEl.replaceChildren(status);
+    this.lines = [];
+    if (this.metaEl) this.metaEl.textContent = '';
     this.place();
   }
 
-  private showLines(lines: string[], note?: string): void {
+  /** Строка из слов-span'ов: по ним работают подсветка, щелчок и пометка сомнительного. */
+  private renderLine(text: string): { line: HTMLElement; doubtful: boolean } {
+    const line = document.createElement('div');
+    line.className = 'tsumugi-ocr-line';
+    line.dataset['line'] = '';
+    let doubtful = false;
+    if (!segmenter) {
+      line.textContent = text;
+      return { line, doubtful };
+    }
+    const segments = Array.from(segmenter.segment(text));
+    segments.forEach((part, index) => {
+      if (!part.isWordLike) {
+        line.append(part.segment);
+        return;
+      }
+      const word = document.createElement('span');
+      word.className = 'tsumugi-w';
+      word.textContent = part.segment;
+      if (isDoubtful(part.segment, segments[index - 1]?.segment ?? '', segments[index + 1]?.segment ?? '')) {
+        word.classList.add('tsumugi-w-doubt');
+        word.title = 'Возможно, ошибка распознавания. Если так — «⟳✦» перечитает кадр моделью посильнее.';
+        doubtful = true;
+      }
+      line.append(word);
+    });
+    return { line, doubtful };
+  }
+
+  private showLines(lines: string[], model: string, fromMemory: boolean): void {
     if (!this.linesEl) return;
-    this.linesEl.replaceChildren(
-      ...lines.map((text) => {
-        const line = document.createElement('div');
-        line.className = 'tsumugi-ocr-line';
-        line.dataset['line'] = '';
-        line.textContent = text;
-        return line;
-      }),
-    );
-    if (this.root) this.root.title = note ? `Строки ${note}: повторный запрос не понадобился` : '';
+    this.lines = lines;
+    const block = document.createElement('div');
+    block.className = 'tsumugi-ocr-text';
+    let doubtful = false;
+    for (const text of lines) {
+      const rendered = this.renderLine(text);
+      doubtful ||= rendered.doubtful;
+      block.append(rendered.line);
+    }
+    this.linesEl.replaceChildren(block);
+    block.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+    if (this.metaEl) {
+      this.metaEl.textContent = [
+        `прочитала ${shortModel(model)}`,
+        fromMemory ? 'из памяти, без запроса' : '',
+        doubtful ? 'пунктир — возможная ошибка распознавания' : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    }
     this.place();
     this.startWatch();
+  }
+
+  /** Щелчок по слову без протягивания: выделить слово целиком и разобрать. */
+  private pickWord(target: Element): void {
+    const word = target.closest<HTMLElement>('.tsumugi-w');
+    if (!word) return;
+    const selection = document.getSelection();
+    if (selection && !selection.isCollapsed) return; // это было протягивание — его разберёт обычный путь
+    const range = document.createRange();
+    range.selectNodeContents(word);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    this.options.pick(range);
+  }
+
+  /** Перетаскивание за ручку и изменение размера за уголок. Во время движения — без анимации. */
+  private startDrag(event: PointerEvent): void {
+    const kind = (event.target as Element).closest<HTMLElement>('[data-drag]')?.dataset['drag'];
+    if (!kind || !this.root || !this.video || event.button !== 0) return;
+    event.preventDefault();
+    const root = this.root;
+    const frame = contentRect(this.video);
+    const start = root.getBoundingClientRect();
+    const from = { x: event.clientX, y: event.clientY };
+    root.classList.add('is-dragging');
+    root.setPointerCapture(event.pointerId);
+    // Переходим к явным координатам: дальше полоса стоит там, где её оставили.
+    Object.assign(root.style, {
+      left: `${start.left}px`,
+      top: `${start.top}px`,
+      bottom: 'auto',
+      width: `${start.width}px`,
+      height: `${start.height}px`,
+      maxHeight: 'none',
+    });
+
+    const move = (moveEvent: PointerEvent): void => {
+      const dx = moveEvent.clientX - from.x;
+      const dy = moveEvent.clientY - from.y;
+      if (kind === 'move') {
+        root.style.left = `${Math.round(start.left + dx)}px`;
+        root.style.top = `${Math.round(start.top + dy)}px`;
+      } else {
+        root.style.width = `${Math.round(Math.max(220, start.width + dx))}px`;
+        root.style.height = `${Math.round(Math.max(60, start.height + dy))}px`;
+      }
+    };
+    const end = (): void => {
+      root.removeEventListener('pointermove', move);
+      root.removeEventListener('pointerup', end);
+      root.removeEventListener('pointercancel', end);
+      root.classList.remove('is-dragging');
+      const box = root.getBoundingClientRect();
+      this.layout = {
+        x: (box.left - frame.left) / frame.width,
+        y: (box.top - frame.top) / frame.height,
+        w: box.width / frame.width,
+        h: box.height / frame.height,
+      };
+      void saveLayout(this.layout);
+      this.place();
+    };
+    root.addEventListener('pointermove', move);
+    root.addEventListener('pointerup', end);
+    root.addEventListener('pointercancel', end);
   }
 
   /** Строки живут, пока на видео тот же блок. Сменился блок — прячем, чтобы не врать. */
@@ -367,10 +694,11 @@ export class FrameOcr {
     this.watch = window.setInterval(() => {
       if (!this.video || !this.mask || !this.root?.isConnected) return this.close();
       this.place();
-      if (Date.now() - this.shownAt < GRACE_MS || this.keep()) return;
-      // Пока пользователь выделяет текст или читает разбор, полосу не трогаем.
+      if (Date.now() - this.shownAt < GRACE_MS || this.options.keep() || this.hidden) return;
+      // Пока пользователь выделяет текст, держит мышь над полосой или читает разбор — не трогаем.
       const selection = document.getSelection();
       if (selection && !selection.isCollapsed && this.root.contains(selection.anchorNode)) return;
+      if (this.root.matches(':hover')) return;
       const now = fingerprint(this.video, this.region);
       if (now && similarity(now, this.mask) < SAME) this.close();
     }, WATCH_MS);
@@ -437,7 +765,8 @@ export class FrameOcr {
       done();
       if (x2 - x1 < 0.05 || y2 - y1 < 0.03) return; // случайный щелчок
       const region = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
-      void saveRegion(region).then(() => this.trigger());
+      // Новая область — и полоса возвращается на неё, а не остаётся там, куда её утащили.
+      void Promise.all([saveRegion(region), saveLayout(null)]).then(() => this.trigger('again'));
     });
     for (const type of ['mousedown', 'click', 'dblclick'] as const) {
       pick.addEventListener(type, (event) => event.stopPropagation());

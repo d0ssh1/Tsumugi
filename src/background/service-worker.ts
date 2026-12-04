@@ -92,7 +92,7 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
   }
 
   if (type === 'ocr:frame') {
-    void handleOcr((message as { dataUrl: string }).dataUrl).then(sendResponse);
+    void handleOcr(message as { dataUrl: string; better?: boolean }).then(sendResponse);
     return true;
   }
 
@@ -104,13 +104,11 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
   return false;
 });
 
-async function handleOcr(
-  dataUrl: string,
-): Promise<{ ok: true; lines: string[]; model: string } | { ok: false; message: string; hint?: string }> {
+async function handleOcr({ dataUrl, better }: { dataUrl: string; better?: boolean }): Promise<{ ok: true; lines: string[]; model: string } | { ok: false; message: string; hint?: string }> {
   const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);
   const release = keepAlive();
   try {
-    return { ok: true, ...(await ocrFrame(settings, dataUrl)) };
+    return { ok: true, ...(await ocrFrame(settings, dataUrl, better)) };
   } catch (error) {
     const { message, hint } = describeError(error, settings.provider);
     return hint ? { ok: false, message, hint } : { ok: false, message };

@@ -12,7 +12,12 @@ import { ExplainTooltip } from './tooltip';
 let settings: Settings = DEFAULT_SETTINGS;
 const tooltip = new ExplainTooltip();
 // Пока открыт разбор строки из распознанного кадра, сами строки не прячем.
-const frameOcr = new FrameOcr(() => tooltip.isOpen);
+const frameOcr = new FrameOcr({
+  keep: () => tooltip.isOpen,
+  pick: (range) => {
+    if (!throttled()) explain(range, 'explicit');
+  },
+});
 const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 let lastTriggerAt = 0;
 
