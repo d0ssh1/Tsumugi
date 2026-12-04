@@ -1,7 +1,7 @@
 import type { ProviderId } from '../../types';
 import { ApiError, isRetryable } from './errors';
 import { getProviderStream } from './index';
-import { checkQuota } from './quota';
+import { checkQuota, rememberCooldown, syncExhausted } from './quota';
 import type { StreamParams } from './types';
 
 export interface FallbackParams extends StreamParams {
@@ -73,6 +73,21 @@ export async function modelOrder(main: string, fallbacks: string): Promise<{ ord
   return { order: [...fresh, ...tired], skipped: tired };
 }
 
+/**
+ * Запоминаем, что ответил Google на отказ, — чтобы следующий запрос не спрашивал
+ * заведомо занятую модель. Суточный лимит — до полуночи по тихоокеанскому времени,
+ * минутный — на названный им срок.
+ */
+export function learnFromRefusal(model: string, error: unknown): void {
+  if (!(error instanceof ApiError) || error.status !== 429) return;
+  if (error.quota === 'суточный') {
+    void markExhausted(model);
+    void syncExhausted(model);
+  } else {
+    void rememberCooldown(model, error.retryAfter);
+  }
+}
+
 function reasonOf(error: unknown): string {
   const status = error instanceof ApiError ? error.status : undefined;
   if (status === 429) {
@@ -130,7 +145,7 @@ export async function streamWithFallback(params: FallbackParams): Promise<string
       return model;
     } catch (error) {
       lastError = error;
-      if (error instanceof ApiError && error.status === 429 && error.quota === 'суточный') void markExhausted(model);
+      learnFromRefusal(model, error);
       const canContinue = isRetryable(error) && !received && !signal.aborted && index < order.length - 1;
       if (!canContinue) throw error;
       if (!reason) reason = reasonOf(error);

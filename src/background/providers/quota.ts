@@ -22,6 +22,56 @@ async function read(): Promise<Usage> {
   }
 }
 
+/* ------------------- что сказал сам Google: пауза после отказа ------------------- */
+
+const COOLDOWN_KEY = 'modelCooldown';
+
+async function readCooldowns(): Promise<Record<string, number>> {
+  try {
+    const stored = (await chrome.storage.session.get(COOLDOWN_KEY))[COOLDOWN_KEY] as Record<string, number> | undefined;
+    const now = Date.now();
+    return Object.fromEntries(Object.entries(stored ?? {}).filter(([, until]) => until > now));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Google отказал по минутному лимиту (или не сказал, по какому) — до названного им
+ * срока модель не трогаем. Иначе каждый следующий разбор снова тратил бы время на
+ * заведомый отказ, прежде чем перейти к запасной.
+ */
+export function rememberCooldown(model: string, seconds: number | undefined): Promise<void> {
+  return locked(async () => {
+    const current = await readCooldowns();
+    current[model] = Date.now() + Math.min(Math.max(seconds ?? 30, 1), 120) * 1000;
+    try {
+      await chrome.storage.session.set({ [COOLDOWN_KEY]: current });
+    } catch {
+      /* не запомнилось — один лишний отказ, не больше */
+    }
+  });
+}
+
+/**
+ * Google сказал, что суточный лимит выбран: подтягиваем наш счёт к правде. Тогда и
+ * строка расхода в настройках не будет показывать «12/20», когда на деле 20 из 20.
+ */
+export function syncExhausted(model: string): Promise<void> {
+  const limits = limitsFor(model);
+  if (!limits) return Promise.resolve();
+  return locked(async () => {
+    const usage = await read();
+    const entry = (usage.models[model] ??= { day: 0, recent: [] });
+    entry.day = Math.max(entry.day, limits.rpd);
+    try {
+      await chrome.storage.local.set({ [USAGE_KEY]: usage });
+    } catch {
+      /* счёт останется прежним — модель всё равно отложена до сброса */
+    }
+  });
+}
+
 /** Засчитать запрос, который дошёл до модели. */
 export function recordRequest(model: string): Promise<void> {
   return locked(async () => {
@@ -38,7 +88,7 @@ export function recordRequest(model: string): Promise<void> {
 }
 
 /** Сколько ждать освобождения минутного лимита, если он уже выбран. */
-const SHORT_WAIT = 5_000;
+const SHORT_WAIT = 2_000;
 
 export type Gate = { go: true } | { go: false; reason: 'суточный' | 'минутный' };
 
@@ -46,19 +96,24 @@ export type Gate = { go: true } | { go: false; reason: 'суточный' | 'м�
  * Можно ли сейчас обращаться к модели, не нарываясь на 429.
  *
  * Если суточный лимит по нашему счёту выбран — пропускаем модель. Если выбран минутный,
- * но окно освободится в пределах пары секунд, тихо ждём: это дешевле, чем отвечать
+ * но окно освободится в пределах двух секунд, тихо ждём: это дешевле, чем отвечать
  * запасной моделью. Последнюю модель цепочки всё равно пробуем — счёт приблизительный.
  */
 export async function checkQuota(model: string, signal?: AbortSignal): Promise<Gate> {
-  const limits = limitsFor(model);
-  if (!limits) return { go: true };
-  const usage = (await read()).models[model];
-  if (!usage) return { go: true };
-  if (usage.day >= limits.rpd) return { go: false, reason: 'суточный' };
-  if (usage.recent.length < limits.rpm) return { go: true };
+  // Сначала то, что сказал сам Google: его отказ точнее нашего счёта.
+  const cooldown = (await readCooldowns())[model];
+  let wait = cooldown ? cooldown - Date.now() : 0;
 
-  const oldest = Math.min(...usage.recent.slice(-limits.rpm));
-  const wait = oldest + 60_000 - Date.now() + 250;
+  const limits = limitsFor(model);
+  const usage = limits ? (await read()).models[model] : undefined;
+  if (limits && usage) {
+    if (usage.day >= limits.rpd) return { go: false, reason: 'суточный' };
+    if (usage.recent.length >= limits.rpm) {
+      const oldest = Math.min(...usage.recent.slice(-limits.rpm));
+      wait = Math.max(wait, oldest + 60_000 - Date.now() + 250);
+    }
+  }
+  if (wait <= 0) return { go: true };
   if (wait > SHORT_WAIT) return { go: false, reason: 'минутный' };
   await new Promise<void>((resolve) => {
     const timer = setTimeout(resolve, Math.max(0, wait));

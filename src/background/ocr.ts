@@ -1,5 +1,5 @@
 import { ApiError, assertOk, isRetryable } from './providers/errors';
-import { markExhausted, modelOrder } from './providers/fallback';
+import { learnFromRefusal, markExhausted, modelOrder } from './providers/fallback';
 import { checkQuota, recordRequest } from './providers/quota';
 import { joinUrl, parseJson } from './providers/stream';
 import type { Settings } from '../types';
@@ -112,7 +112,7 @@ export async function ocrFrame(
       return { lines: await recognize(settings, model, base64, mime), model };
     } catch (error) {
       lastError = error;
-      if (error instanceof ApiError && error.status === 429 && error.quota === 'суточный') void markExhausted(model);
+      learnFromRefusal(model, error);
       if (!isRetryable(error)) throw error;
     }
   }

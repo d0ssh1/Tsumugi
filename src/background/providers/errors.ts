@@ -8,13 +8,16 @@ export class ApiError extends Error {
   readonly status: number | undefined;
   /** Какой лимит кончился, если API это сказал: «суточный», «в минуту». */
   readonly quota: string | undefined;
+  /** Через сколько секунд Google разрешил повторить (retryDelay из ответа 429). */
+  readonly retryAfter: number | undefined;
 
-  constructor(message: string, hint?: string, status?: number, quota?: string) {
+  constructor(message: string, hint?: string, status?: number, quota?: string, retryAfter?: number) {
     super(message);
     this.name = 'ApiError';
     this.hint = hint;
     this.status = status;
     this.quota = quota;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -104,6 +107,7 @@ export async function assertOk(response: Response, provider: ProviderId): Promis
         `Квота считается отдельно для каждой модели — укажите запасную модель в настройках или подождите сброса.${wait}`,
         429,
         kind,
+        retry ? Number(retry) : undefined,
       );
     }
     case 500:
