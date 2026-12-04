@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "JP Mnemonic — грамматический ассистент",
+  "name": "Tsumugi — японская грамматика и майнинг",
   "version": "0.1.0",
   "description": "Мгновенный разбор японской грамматики по выделению текста: субтитры, статьи, любые страницы. Стриминг ответа LLM.",
   "minimum_chrome_version": "120",
@@ -28,7 +28,7 @@
   ],
 
   "action": {
-    "default_title": "JP Mnemonic — настройки",
+    "default_title": "Tsumugi — настройки",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

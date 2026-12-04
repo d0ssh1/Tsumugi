@@ -285,4 +285,4 @@ window.addEventListener('pagehide', () => tooltip.close());
 
 // Маркер для диагностики: если в консоли страницы этой строки нет — content script не внедрён
 // (обычно вкладку открыли до установки расширения и её нужно перезагрузить).
-console.debug(`[JP Mnemonic] content script активен, хоткей ${DEFAULT_SETTINGS.hotkey}`);
+console.debug(`[Tsumugi] content script активен, хоткей ${DEFAULT_SETTINGS.hotkey}`);

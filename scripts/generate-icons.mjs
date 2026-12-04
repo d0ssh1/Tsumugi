@@ -1,6 +1,7 @@
 /**
- * Генератор иконок расширения: рисует 日 на скруглённом градиентном квадрате
- * и пишет PNG без внешних зависимостей (zlib из стандартной библиотеки Node).
+ * Генератор иконок Wakaru: японские скобки 「」 по углам тёмного скруглённого
+ * квадрата и точка между ними — выделенный фрагмент, который сейчас разберут.
+ * Пишет PNG без внешних зависимостей (zlib из стандартной библиотеки Node).
  *
  *   node scripts/generate-icons.mjs
  */
@@ -59,8 +60,6 @@ function encodePng(size, rgba) {
   ]);
 }
 
-const lerp = (a, b, t) => a + (b - a) * t;
-
 /** Скруглённый квадрат: точка внутри? */
 function insideRoundedSquare(x, y, radius) {
   const min = radius;
@@ -70,29 +69,49 @@ function insideRoundedSquare(x, y, radius) {
   return (x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2;
 }
 
-/** Контур прямоугольника (кандзи 日: рамка + средняя черта). */
-function insideGlyph(x, y) {
-  const x0 = 0.315;
-  const x1 = 0.685;
-  const y0 = 0.2;
-  const y1 = 0.8;
-  const w = 0.072;
-
-  if (x < x0 || x > x1 || y < y0 || y > y1) return false;
-
-  const onFrame = x <= x0 + w || x >= x1 - w || y <= y0 + w || y >= y1 - w;
-  const onMiddle = Math.abs(y - (y0 + y1) / 2) <= w / 2;
-  return onFrame || onMiddle;
+/** Расстояние от точки до отрезка — по нему рисуются штрихи со скруглёнными концами. */
+function distanceToSegment(x, y, [x1, y1, x2, y2]) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
 }
+
+/** Скобки 「 и 」 в координатах 0..128: по два штриха на уголок. */
+const BRACKETS = [
+  [38, 34, 58, 34],
+  [38, 34, 38, 60],
+  [90, 94, 70, 94],
+  [90, 94, 90, 68],
+].map((segment) => segment.map((value) => value / 128));
+
+/**
+ * На мелких размерах штрих толще, а точка крупнее или убрана совсем: иначе на
+ * панели браузера скобки растворяются в фоне, а точка превращается в пятно.
+ */
+const STYLE = {
+  16: { stroke: 16, dot: 0 },
+  32: { stroke: 13, dot: 10 },
+  48: { stroke: 12, dot: 9 },
+  128: { stroke: 11, dot: 8 },
+};
+
+const BACKGROUND = [20, 23, 31]; // #14171F — фон тултипа
+const ACCENT = [252, 215, 80]; // #FCD750 — акцент тултипа
+const DOT = [244, 241, 230]; // #F4F1E6
 
 function renderIcon(size) {
   const rgba = Buffer.alloc(size * size * 4);
-  const radius = 0.22;
+  const radius = 30 / 128;
+  const { stroke, dot } = STYLE[size];
+  const half = stroke / 2 / 128;
+  const dotRadius = dot / 128;
 
   for (let py = 0; py < size; py += 1) {
     for (let px = 0; px < size; px += 1) {
       let bgHits = 0;
-      let glyphHits = 0;
+      let accentHits = 0;
+      let dotHits = 0;
 
       for (let sy = 0; sy < SAMPLES; sy += 1) {
         for (let sx = 0; sx < SAMPLES; sx += 1) {
@@ -100,25 +119,20 @@ function renderIcon(size) {
           const y = (py + (sy + 0.5) / SAMPLES) / size;
           if (!insideRoundedSquare(x, y, radius)) continue;
           bgHits += 1;
-          if (insideGlyph(x, y)) glyphHits += 1;
+          if (BRACKETS.some((segment) => distanceToSegment(x, y, segment) <= half)) accentHits += 1;
+          else if (dotRadius > 0 && Math.hypot(x - 0.5, y - 0.5) <= dotRadius) dotHits += 1;
         }
       }
 
-      const total = SAMPLES * SAMPLES;
-      const alpha = bgHits / total;
-      const glyph = glyphHits / total;
-      const t = (px / size + py / size) / 2;
-
-      // Градиент фона: тёмно-синий -> акцентный синий.
-      const bg = [lerp(38, 91, t), lerp(58, 141, t), lerp(140, 239, t)];
-      const fg = [255, 250, 235];
-      const mix = alpha > 0 ? glyph / alpha : 0;
-
       const offset = (py * size + px) * 4;
-      rgba[offset] = Math.round(lerp(bg[0], fg[0], mix));
-      rgba[offset + 1] = Math.round(lerp(bg[1], fg[1], mix));
-      rgba[offset + 2] = Math.round(lerp(bg[2], fg[2], mix));
-      rgba[offset + 3] = Math.round(alpha * 255);
+      if (bgHits === 0) continue;
+      const a = accentHits / bgHits;
+      const d = dotHits / bgHits;
+      for (let channel = 0; channel < 3; channel += 1) {
+        const base = BACKGROUND[channel] * (1 - a - d) + ACCENT[channel] * a + DOT[channel] * d;
+        rgba[offset + channel] = Math.round(base);
+      }
+      rgba[offset + 3] = Math.round((bgHits / (SAMPLES * SAMPLES)) * 255);
     }
   }
 
