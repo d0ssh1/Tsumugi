@@ -6,13 +6,26 @@ export class ApiError extends Error {
   readonly hint: string | undefined;
   /** HTTP-код, если ошибка пришла от API: по нему решаем, пробовать ли запасную модель. */
   readonly status: number | undefined;
+  /** Какой лимит кончился, если API это сказал: «суточный», «в минуту». */
+  readonly quota: string | undefined;
 
-  constructor(message: string, hint?: string, status?: number) {
+  constructor(message: string, hint?: string, status?: number, quota?: string) {
     super(message);
     this.name = 'ApiError';
     this.hint = hint;
     this.status = status;
+    this.quota = quota;
   }
+}
+
+/**
+ * Gemini в ответе 429 называет исчерпанную квоту (…PerDay… или …PerMinute…) и когда
+ * повторить. Суточный лимит не пройдёт за минуту, и это стоит сказать прямо.
+ */
+function quotaOf(body: string): { kind?: string; retry?: string } {
+  const kind = /PerDay/i.test(body) ? 'суточный' : /PerMinute/i.test(body) ? 'в минуту' : undefined;
+  const retry = /"retryDelay"\s*:\s*"(\d+)(?:\.\d+)?s"/.exec(body)?.[1];
+  return { kind, retry };
 }
 
 /** Стоит ли повторить запрос другой моделью: лимиты и временные сбои сервиса. */
@@ -82,12 +95,17 @@ export async function assertOk(response: Response, provider: ProviderId): Promis
       );
     case 413:
       throw new ApiError(`${label}: слишком большой запрос (413).`, 'Выделите фрагмент покороче или уменьшите контекст до «предложения».');
-    case 429:
+    case 429: {
+      const { kind, retry } = quotaOf(raw);
+      const which = kind ? ` ${kind}` : '';
+      const wait = kind === 'суточный' ? ' Суточный лимит Google сбрасывает в полночь по тихоокеанскому времени.' : retry ? ` Повторить можно через ${retry} с.` : '';
       throw new ApiError(
-        `${label}: исчерпан лимит запросов (429).`,
-        'Квота считается отдельно для каждой модели — укажите запасную модель в настройках или подождите сброса.',
+        `${label}: исчерпан${which} лимит запросов (429).`,
+        `Квота считается отдельно для каждой модели — укажите запасную модель в настройках или подождите сброса.${wait}`,
         429,
+        kind,
       );
+    }
     case 500:
     case 502:
     case 503:

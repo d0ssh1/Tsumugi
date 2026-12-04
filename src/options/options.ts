@@ -387,6 +387,9 @@ async function runTest(): Promise<void> {
   const started = performance.now();
   let firstTokenAt = 0;
   let answer = '';
+  // Кто на самом деле ответил: если основная модель упёрлась в лимит, отвечает запасная,
+  // и зелёная надпись без её имени выдавала бы проверку запасной за проверку основной.
+  let answeredBy = '';
 
   await new Promise<void>((resolve) => {
     const port = chrome.runtime.connect({ name: PORT_NAME });
@@ -399,12 +402,15 @@ async function runTest(): Promise<void> {
       const message = raw as ServerMessage;
       switch (message.type) {
         case 'meta':
+          answeredBy = message.fallback
+            ? `ответила запасная ${message.model}${message.reason ? ` (${message.reason})` : ''}`
+            : `ответила ${message.model}`;
           ui.testStatus.textContent = `${PROVIDERS[message.provider].label} · ${message.model}`;
           break;
         case 'delta':
           if (!firstTokenAt) {
             firstTokenAt = performance.now() - started;
-            ui.testStatus.textContent = `Поток пошёл, первый токен через ${Math.round(firstTokenAt)} мс`;
+            ui.testStatus.textContent = `Поток пошёл, первый токен через ${Math.round(firstTokenAt)} мс · ${answeredBy}`;
             ui.testStatus.className = 'text-[13px] text-emerald-400';
           }
           answer += message.text;
@@ -413,8 +419,10 @@ async function runTest(): Promise<void> {
         case 'done':
           ui.testStatus.textContent = `Готово · TTFT ${Math.round(firstTokenAt)} мс · всего ${Math.round(
             performance.now() - started,
-          )} мс`;
-          ui.testStatus.className = 'text-[13px] text-emerald-400';
+          )} мс · ${answeredBy}`;
+          ui.testStatus.className = answeredBy.startsWith('ответила запасная')
+            ? 'text-[13px] text-amber-300'
+            : 'text-[13px] text-emerald-400';
           finish();
           break;
         case 'error':

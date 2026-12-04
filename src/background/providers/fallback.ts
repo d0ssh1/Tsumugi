@@ -12,7 +12,10 @@ export interface FallbackParams extends StreamParams {
 /** Короткая причина для подписи: лимит и перегрузка лечатся по-разному. */
 function fallbackReason(error: unknown): string {
   const status = error instanceof ApiError ? error.status : undefined;
-  if (status === 429) return 'лимит основной';
+  if (status === 429) {
+    const quota = error instanceof ApiError ? error.quota : undefined;
+    return quota ? `${quota} лимит основной` : 'лимит основной';
+  }
   if (status === 503) return 'основная перегружена';
   return 'сбой основной';
 }
