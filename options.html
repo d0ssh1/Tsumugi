@@ -39,14 +39,13 @@
 
             <div>
               <label class="label" for="model">Модель</label>
-              <input id="model" class="input" list="model-suggestions" autocomplete="off" spellcheck="false" />
-              <datalist id="model-suggestions"></datalist>
+              <input id="model" class="input" autocomplete="off" spellcheck="false" />
             </div>
           </div>
 
           <div class="mt-4">
             <label class="label" for="fallback-model">Запасная модель при лимите</label>
-            <input id="fallback-model" class="input" list="model-suggestions" autocomplete="off" spellcheck="false" placeholder="оставьте пустым, чтобы не переключаться" />
+            <input id="fallback-model" class="input" autocomplete="off" spellcheck="false" placeholder="оставьте пустым, чтобы не переключаться" />
             <p class="hint">
               Если основная модель ответила 429, запрос автоматически уходит сюда. Квота считается для каждой модели
               отдельно, поэтому запасная обычно ещё доступна. В тултипе это видно подписью «запасная модель».

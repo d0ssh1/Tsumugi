@@ -40,6 +40,33 @@
   .textarea {
     @apply input min-h-[190px] resize-y font-mono text-[13px] leading-relaxed;
   }
+  /* Список моделей: тот же тёмный блок, что и поле, без системного вида datalist. */
+  .model-picker {
+    @apply relative;
+  }
+  .model-picker-toggle {
+    @apply absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[6px]
+           text-ink-400 transition hover:bg-ink-800 hover:text-ink-100;
+  }
+  .model-picker-list {
+    @apply absolute left-0 right-0 top-[calc(100%+6px)] z-20 max-h-[320px] overflow-y-auto rounded-[10px] border
+           border-ink-700 bg-ink-850 p-1 shadow-xl shadow-black/40;
+  }
+  .model-picker-item {
+    @apply flex cursor-pointer flex-col gap-0.5 rounded-[6px] px-2.5 py-2 transition hover:bg-ink-800;
+  }
+  .model-picker-item.is-active {
+    @apply bg-ink-800;
+  }
+  .model-picker-item[aria-selected='true'] .model-picker-name {
+    @apply text-jp;
+  }
+  .model-picker-name {
+    @apply font-mono text-[13px] text-ink-100;
+  }
+  .model-picker-note {
+    @apply text-[12px] text-ink-400;
+  }
   .hint {
     @apply mt-1.5 text-[12px] leading-relaxed text-ink-400;
   }

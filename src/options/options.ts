@@ -12,6 +12,7 @@ import {
   saveSettings,
 } from '../shared/settings';
 import type { AnkiResponse, JlptLevel, ProviderId, ServerMessage, Settings } from '../types';
+import { ModelPicker } from './model-picker';
 import './options.css';
 
 function el<T extends HTMLElement>(id: string): T {
@@ -24,7 +25,6 @@ const ui = {
   provider: el<HTMLSelectElement>('provider'),
   model: el<HTMLInputElement>('model'),
   fallbackModel: el<HTMLInputElement>('fallback-model'),
-  modelSuggestions: el<HTMLDataListElement>('model-suggestions'),
   apiKeyField: el<HTMLDivElement>('api-key-field'),
   apiKey: el<HTMLInputElement>('api-key'),
   toggleKey: el<HTMLButtonElement>('toggle-key'),
@@ -87,13 +87,29 @@ function renderProviderSection(): void {
   ui.apiKeyField.classList.toggle('hidden', !meta.needsApiKey);
   ui.geminiOptions.classList.toggle('hidden', activeProvider !== 'gemini');
 
-  ui.modelSuggestions.replaceChildren(
-    ...meta.suggestedModels.map((model) => {
-      const option = document.createElement('option');
-      option.value = model;
-      return option;
-    }),
-  );
+  const options = meta.suggestedModels.map((model) => ({ value: model, note: modelNote(model, meta.defaultModel) }));
+  modelPicker.setOptions(options);
+  fallbackPicker.setOptions(options);
+}
+
+const modelPicker = new ModelPicker(ui.model);
+const fallbackPicker = new ModelPicker(ui.fallbackModel);
+
+/**
+ * Короткая пометка к модели в списке. Только то, что проверено: Lite быстрее, но на
+ * сленге и редких словах ошибается заметно чаще (フレネミー она приняла за имя);
+ * алиас *-latest не ломается, когда Google выводит конкретную версию.
+ */
+function modelNote(model: string, defaultModel: string): string {
+  const notes: string[] = [];
+  if (model === defaultModel) notes.push('по умолчанию');
+  if (/^gemini-/.test(model)) {
+    if (/lite/.test(model)) notes.push('быстрее, но слабее на сленге и редких словах');
+    else if (/pro/.test(model)) notes.push('медленнее, квота меньше');
+    if (/-latest$/.test(model)) notes.push('алиас: переживёт смену версии');
+    else notes.push('конкретная версия');
+  }
+  return notes.join(' · ');
 }
 
 function render(): void {
