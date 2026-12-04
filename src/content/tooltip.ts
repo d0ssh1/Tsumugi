@@ -761,13 +761,25 @@ export class ExplainTooltip {
 
   /* --------------------------- позиционирование ------------------------ */
 
+  private stripOf(range: Range | null | undefined): DOMRect | null {
+    const node = range?.commonAncestorContainer;
+    const element = node?.nodeType === Node.ELEMENT_NODE ? (node as Element) : node?.parentElement;
+    const strip = element?.closest('.tsumugi-ocr');
+    const rect = strip?.getBoundingClientRect();
+    return rect && rect.height > 0 ? rect : null;
+  }
+
   private virtualAnchor(): VirtualElement {
     return {
       getBoundingClientRect: () => {
         const live = this.params?.range?.getBoundingClientRect();
         if (live && (live.width > 0 || live.height > 0)) {
-          this.anchorRect = live;
-          return live;
+          // Слово из полосы распознанных субтитров: окно встаёт над или под всей
+          // полосой, а не над словом — иначе закрывало бы соседние строки.
+          const strip = this.stripOf(this.params?.range);
+          const anchor = strip ? new DOMRect(live.left, strip.top, live.width, strip.height) : live;
+          this.anchorRect = anchor;
+          return anchor;
         }
         if (this.anchorRect) return this.anchorRect;
 
