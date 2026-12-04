@@ -714,8 +714,49 @@ export class ExplainTooltip {
     const panel = this.panel;
     if (!panel) return;
     const rect = panel.getBoundingClientRect();
-    panel.style.left = `${Math.round(clamp(rect.left, 8, window.innerWidth - rect.width - 8))}px`;
-    panel.style.top = `${Math.round(clamp(rect.top, 8, window.innerHeight - rect.height - 8))}px`;
+    this.glideTo(
+      Math.round(clamp(rect.left, 8, window.innerWidth - rect.width - 8)),
+      Math.round(clamp(rect.top, 8, window.innerHeight - rect.height - 8)),
+    );
+  }
+
+  private glide: Animation | null = null;
+
+  /**
+   * Переезд окна на новое место — плавно, а не скачком.
+   *
+   * Координаты ставятся сразу (по ним считается всё остальное), а глазу показывается
+   * перелёт: окно сдвигается трансформом из того места, где его сейчас видно, и за
+   * ~0,2 с доезжает до нового. Если позицию пересчитали посреди перелёта, новый стартует
+   * из текущей видимой точки — без рывка назад. Пока идёт морфинг или появление окна,
+   * у них своя анимация трансформа: тогда просто ставим координаты.
+   */
+  private glideTo(left: number, top: number): void {
+    const panel = this.panel;
+    if (!panel) return;
+    const hadPosition = panel.style.left !== '' && panel.style.top !== '';
+    const visible = panel.getBoundingClientRect();
+    const others = panel.getAnimations().filter((animation) => animation !== this.glide);
+    this.glide?.cancel();
+    this.glide = null;
+
+    const fromLeft = hadPosition ? visible.left : left;
+    const fromTop = hadPosition ? visible.top : top;
+    panel.style.left = `${left}px`;
+    panel.style.top = `${top}px`;
+
+    const dx = fromLeft - left;
+    const dy = fromTop - top;
+    if (!hadPosition || others.length > 0 || (Math.abs(dx) < 2 && Math.abs(dy) < 2)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    this.glide = panel.animate(
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+      { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' },
+    );
+    this.glide.onfinish = () => {
+      this.glide = null;
+    };
   }
 
   /* --------------------------- позиционирование ------------------------ */
@@ -841,7 +882,14 @@ export class ExplainTooltip {
     const panel = this.panel;
     if (!panel) return;
 
+    // Если окно ещё доезжает на новое место, хватаем его там, где его сейчас видно.
     const rect = panel.getBoundingClientRect();
+    if (this.glide) {
+      this.glide.cancel();
+      this.glide = null;
+      panel.style.left = `${Math.round(rect.left)}px`;
+      panel.style.top = `${Math.round(rect.top)}px`;
+    }
     const shiftX = event.clientX - rect.left;
     const shiftY = event.clientY - rect.top;
 
@@ -934,8 +982,10 @@ export class ExplainTooltip {
         // прочитать, ни перетащить. Если панель выше кадра, прижимаем её к верху —
         // шапка с кнопками и уголок перетаскивания обязаны остаться доступными.
         const rect = panel.getBoundingClientRect();
-        panel.style.left = `${Math.round(clamp(x, 8, window.innerWidth - rect.width - 8))}px`;
-        panel.style.top = `${Math.round(clamp(y, 8, window.innerHeight - rect.height - 8))}px`;
+        this.glideTo(
+          Math.round(clamp(x, 8, window.innerWidth - rect.width - 8)),
+          Math.round(clamp(y, 8, window.innerHeight - rect.height - 8)),
+        );
       });
     };
 
