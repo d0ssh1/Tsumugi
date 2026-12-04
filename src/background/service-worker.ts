@@ -32,6 +32,7 @@ import {
 import { cacheKey, readCache, writeCache } from './cache';
 import { generateCard } from './card';
 import { describeError } from './providers';
+import { ocrFrame } from './ocr';
 import { streamWithFallback } from './providers/fallback';
 
 /* ------------------------------------------------------------------ */
@@ -90,6 +91,11 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
     return false;
   }
 
+  if (type === 'ocr:frame') {
+    void handleOcr((message as { dataUrl: string }).dataUrl).then(sendResponse);
+    return true;
+  }
+
   if (typeof type === 'string' && type.startsWith('anki:')) {
     void handleAnki(message as AnkiRequest).then(sendResponse);
     return true; // ответ придёт асинхронно
@@ -97,6 +103,18 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
 
   return false;
 });
+
+async function handleOcr(
+  dataUrl: string,
+): Promise<{ ok: true; lines: string[]; model: string } | { ok: false; message: string; hint?: string }> {
+  const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);
+  try {
+    return { ok: true, ...(await ocrFrame(settings, dataUrl)) };
+  } catch (error) {
+    const { message, hint } = describeError(error, settings.provider);
+    return hint ? { ok: false, message, hint } : { ok: false, message };
+  }
+}
 
 async function handleAnki(request: AnkiRequest): Promise<AnkiResponse> {
   const settings = await loadSettings().catch(() => DEFAULT_SETTINGS);

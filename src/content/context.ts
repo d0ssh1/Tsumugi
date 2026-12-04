@@ -165,11 +165,43 @@ function windowAround(text: string, start: number, end: number, max: number): st
   return text.slice(from, to);
 }
 
+/**
+ * Строки, распознанные с кадра (см. frame-ocr.ts).
+ *
+ * Если в строках есть знаки конца предложения, они идут сплошным текстом: предложение
+ * часто переносится на следующую строку, и границы ищутся как в обычном абзаце. Если
+ * знаков нет совсем (каналы, где каждая строка — отдельная реплика), предложением
+ * служит сама строка, а соседями — строки выше и ниже.
+ */
+function ocrLines(range: Range): HTMLElement | null {
+  const node = range.commonAncestorContainer;
+  const element = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
+  return element?.closest<HTMLElement>('[data-tsumugi-ocr]') ?? null;
+}
+
+function captureOcrByLine(range: Range, root: HTMLElement, selection: string): CapturedContext {
+  const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-line]'));
+  const lineOf = (node: Node): number =>
+    lines.findIndex((line) => line === node || line.contains(node));
+  const first = Math.max(0, lineOf(range.startContainer));
+  const last = Math.max(first, lineOf(range.endContainer));
+  const text = (index: number): string => collapseWhitespace(lines[index]?.textContent ?? '');
+  const context = lines.slice(first, last + 1).map((line) => collapseWhitespace(line.textContent ?? '')).join('');
+  return {
+    selection,
+    context: context || selection,
+    before: first > 0 ? neighbor(text(first - 1), clipTail) : undefined,
+    after: last + 1 < lines.length ? neighbor(text(last + 1), clipHead) : undefined,
+  };
+}
+
 /** Собирает фрагмент + окружающий контекст для запроса к модели. */
 export function captureContext(range: Range, mode: ContextMode): CapturedContext {
   const raw = rangeText(range);
   const selection = collapseWhitespace(raw);
-  const element = findContextElement(range.commonAncestorContainer);
+  const ocr = ocrLines(range);
+  if (ocr && !/[。．！？!?]/.test(ocr.textContent ?? '')) return captureOcrByLine(range, ocr, selection);
+  const element = ocr ?? findContextElement(range.commonAncestorContainer);
   const full = contentsText(element);
 
   const start = offsetOfRangeStart(element, range);

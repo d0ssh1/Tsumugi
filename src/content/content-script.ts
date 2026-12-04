@@ -4,12 +4,15 @@ import type { Settings, TriggerMessage } from '../types';
 import { cueTiming, isCaptionNode } from './caption-history';
 import { trackTiming } from './caption-track';
 import { captureContext } from './context';
+import { FrameOcr } from './frame-ocr';
 import { ExplainTooltip } from './tooltip';
 
 /* Content script выполняется во всех фреймах; каждый фрейм обслуживает своё выделение. */
 
 let settings: Settings = DEFAULT_SETTINGS;
 const tooltip = new ExplainTooltip();
+// Пока открыт разбор строки из распознанного кадра, сами строки не прячем.
+const frameOcr = new FrameOcr(() => tooltip.isOpen);
 const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 let lastTriggerAt = 0;
 
@@ -266,6 +269,17 @@ window.addEventListener(
   'keydown',
   (event) => {
     if (event.repeat || tooltip.contains(event)) return;
+
+    const ocrHotkey = parseHotkey(settings.ocrHotkey);
+    if (ocrHotkey && matchesHotkey(event, ocrHotkey)) {
+      event.preventDefault();
+      event.stopPropagation();
+      void frameOcr.trigger().then((problem) => {
+        if (problem) tooltip.showHint(problem, settings, { ...pointer });
+      });
+      return;
+    }
+
     const hotkey = parseHotkey(settings.hotkey);
     if (!hotkey || !matchesHotkey(event, hotkey)) return;
 

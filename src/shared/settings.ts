@@ -259,6 +259,7 @@ export const DEFAULT_SETTINGS: Settings = {
   youtubeCopyCaptions: true,
   contextMode: 'sentence',
   hotkey: 'Alt+Q',
+  ocrHotkey: 'Alt+W',
   disableGeminiThinking: true,
   theme: 'dark',
   fontSize: 16,
@@ -315,6 +316,8 @@ export function normalizeSettings(raw: unknown): Settings {
     youtubeCopyCaptions: input.youtubeCopyCaptions ?? DEFAULT_SETTINGS.youtubeCopyCaptions,
     contextMode: input.contextMode === 'block' ? 'block' : 'sentence',
     hotkey: typeof input.hotkey === 'string' && input.hotkey.trim() ? input.hotkey.trim() : DEFAULT_SETTINGS.hotkey,
+    ocrHotkey:
+      typeof input.ocrHotkey === 'string' && input.ocrHotkey.trim() ? input.ocrHotkey.trim() : DEFAULT_SETTINGS.ocrHotkey,
     disableGeminiThinking: input.disableGeminiThinking ?? DEFAULT_SETTINGS.disableGeminiThinking,
     theme: input.theme === 'light' ? 'light' : 'dark',
     fontSize: Math.round(clamp(Number(input.fontSize), 11, 22, DEFAULT_SETTINGS.fontSize)),

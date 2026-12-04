@@ -77,6 +77,8 @@ export interface Settings {
   contextMode: ContextMode;
   /** Резервный внутристраничный хоткей (работает и при нелатинской раскладке). */
   hotkey: string;
+  /** Хоткей распознавания вшитых субтитров с кадра видео. */
+  ocrHotkey: string;
   /** Отключить "мышление" у Gemini 2.5 Flash ради минимального TTFT. */
   disableGeminiThinking: boolean;
   theme: ThemeMode;

@@ -43,6 +43,7 @@ const ui = {
   youtubeCopyCaptions: el<HTMLInputElement>('youtube-copy'),
   contextMode: el<HTMLSelectElement>('context-mode'),
   hotkey: el<HTMLInputElement>('hotkey'),
+  ocrHotkey: el<HTMLInputElement>('ocr-hotkey'),
   openShortcuts: el<HTMLButtonElement>('open-shortcuts'),
   theme: el<HTMLSelectElement>('theme'),
   fontSize: el<HTMLInputElement>('font-size'),
@@ -124,6 +125,7 @@ function render(): void {
   ui.youtubeCopyCaptions.checked = settings.youtubeCopyCaptions;
   ui.contextMode.value = settings.contextMode;
   ui.hotkey.value = settings.hotkey;
+  ui.ocrHotkey.value = settings.ocrHotkey;
   ui.geminiThinking.checked = settings.disableGeminiThinking;
   ui.theme.value = settings.theme;
   ui.fontSize.value = String(settings.fontSize);
@@ -163,6 +165,7 @@ function collect(): void {
   settings.youtubeCopyCaptions = ui.youtubeCopyCaptions.checked;
   settings.contextMode = ui.contextMode.value === 'block' ? 'block' : 'sentence';
   settings.hotkey = ui.hotkey.value.trim() || DEFAULT_SETTINGS.hotkey;
+  settings.ocrHotkey = ui.ocrHotkey.value.trim() || DEFAULT_SETTINGS.ocrHotkey;
   settings.disableGeminiThinking = ui.geminiThinking.checked;
   settings.theme = ui.theme.value === 'light' ? 'light' : 'dark';
   settings.fontSize = Number(ui.fontSize.value);
@@ -220,6 +223,7 @@ function bindEvents(): void {
     ui.systemPrompt,
     ui.maxTokens,
     ui.hotkey,
+    ui.ocrHotkey,
     ui.triggerOnSelection,
     ui.japaneseOnly,
     ui.hideTranslation,

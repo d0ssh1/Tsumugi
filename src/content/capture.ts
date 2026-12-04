@@ -8,7 +8,7 @@ export interface FrameCapture {
 export type CaptureResult = { ok: true; frame: FrameCapture } | { ok: false; reason: string };
 
 /** Самое крупное видео с готовым кадром — на странице их бывает несколько (реклама, превью). */
-function findVideo(): HTMLVideoElement | null {
+export function findVideo(): HTMLVideoElement | null {
   const videos = Array.from(document.querySelectorAll('video'));
   let best: HTMLVideoElement | null = null;
   let bestArea = 0;
