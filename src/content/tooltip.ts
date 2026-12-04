@@ -29,6 +29,7 @@ import { AnalysisView } from './analysis-view';
 import { AnkiPanel } from './anki-panel';
 import { HistoryPanel } from './history-panel';
 import { renderMarkdown } from './markdown';
+import type { CueTiming } from './caption-history';
 import { MiniView, decode } from './mini-view';
 import {
   TIMING,
@@ -109,6 +110,8 @@ export interface OpenParams {
   range: Range | null;
   /** Резерв, если диапазона нет (вызов по хоткею без выделения мышью). */
   point: { x: number; y: number };
+  /** Где в видео звучит фраза — для записи аудио. null, если фраза не из субтитров. */
+  timing?: CueTiming | null;
 }
 
 export class ExplainTooltip {
@@ -1221,6 +1224,7 @@ export class ExplainTooltip {
         // Пока разбор печатается, список неполный — панель дополнит его по готовности.
         this.streaming ? [] : this.units(),
         collapseWhitespace(this.params?.request.selection ?? ''),
+        this.params?.timing ?? null,
       );
       this.ankiPanel = panel;
 

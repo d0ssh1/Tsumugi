@@ -35,6 +35,11 @@ const RULES: FieldRule[] = [
     patterns: [/^(word\s*)?audio$/i, /^(term|expression)\s*audio$/i, /^озвучка$/i],
   },
   {
+    // Аудио фразы — только если его записали в панели; иначе поле не трогается.
+    key: 'sentenceAudio',
+    patterns: [/^sentence\s*audio$/i, /^аудио предложения$/i],
+  },
+  {
     key: 'sentenceTranslation',
     patterns: [
       /sentence.*(russian|перевод)/i,

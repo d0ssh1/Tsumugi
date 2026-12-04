@@ -1166,6 +1166,25 @@
   line-height: 1.45;
 }
 
+/* Запись аудио фразы: кнопка, плеер для прослушивания и галочка «прикрепить». */
+.jpm-anki-voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.jpm-anki-voice[hidden] {
+  display: none;
+}
+.jpm-anki-voice audio {
+  height: 32px;
+  max-width: 100%;
+}
+.jpm-anki-voice-error {
+  flex-basis: 100%;
+  color: var(--jpm-danger);
+}
+
 .jpm-anki-table {
   display: flex;
   flex-direction: column;

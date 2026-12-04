@@ -1,0 +1,122 @@
+import { captionSnapshot, suspendHistory, type CueTiming } from './caption-history';
+
+/**
+ * Запись аудио фразы прямо с видео — как в asbplayer.
+ *
+ * Видео перематывается к началу фразы, проигрывается, звук пишется с элемента
+ * <video> через captureStream(), а затем видео возвращается туда, где стояло, и в
+ * то же состояние: на паузе или в воспроизведении.
+ *
+ * Конец фразы узнаём по самим субтитрам: запись идёт, пока на экране та же реплика,
+ * и останавливается, как только её сменила следующая. Так не нужен файл субтитров с
+ * таймингами — хватает того, что расширение и так видит на странице.
+ */
+
+export interface RecordedAudio {
+  dataUrl: string;
+  seconds: number;
+}
+
+/** Небольшой запас до и после фразы: распознавание показывает реплику чуть позже звука. */
+const LEAD_SECONDS = 0.35;
+const TAIL_MS = 350;
+/** Дольше фраза не бывает — страховка от зависшей записи. */
+const MAX_MS = 20000;
+/** Если реплика при проигрывании так и не появилась, ждать её дальше незачем. */
+const APPEAR_TIMEOUT_MS = 8000;
+const POLL_MS = 100;
+
+const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+function seek(video: HTMLVideoElement, time: number): Promise<void> {
+  return new Promise((resolve) => {
+    const done = (): void => {
+      video.removeEventListener('seeked', done);
+      resolve();
+    };
+    video.addEventListener('seeked', done);
+    video.currentTime = Math.max(0, time);
+    window.setTimeout(done, 1500);
+  });
+}
+
+function toDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+/** Начало текущей реплики — по нему узнаём, что она на экране. */
+function headOf(text: string): string {
+  return text.replace(/\s+/g, '').slice(0, 8);
+}
+
+export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> {
+  const video = document.querySelector('video');
+  if (!video) throw new Error('На странице нет видео.');
+
+  let stream: MediaStream;
+  try {
+    stream = (video as HTMLVideoElement & { captureStream(): MediaStream }).captureStream();
+  } catch {
+    throw new Error('Видео защищено от записи — звук снять нельзя.');
+  }
+  const tracks = stream.getAudioTracks();
+  if (tracks.length === 0) throw new Error('У видео нет звуковой дорожки, доступной для записи.');
+
+  const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+  const recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime });
+  const chunks: Blob[] = [];
+  recorder.ondataavailable = (event) => {
+    if (event.data.size > 0) chunks.push(event.data);
+  };
+
+  const returnTo = video.currentTime;
+  const wasPaused = video.paused;
+  const head = headOf(timing.text);
+  suspendHistory(true);
+
+  try {
+    await seek(video, timing.start - LEAD_SECONDS);
+    recorder.start();
+    const startedAt = Date.now();
+    await video.play();
+
+    let appeared = false;
+    for (;;) {
+      await wait(POLL_MS);
+      const elapsed = Date.now() - startedAt;
+      if (elapsed > MAX_MS || video.ended) break;
+      if (timing.end !== null && video.currentTime >= timing.end) break;
+
+      const showing = headOf(captionSnapshot()).startsWith(head);
+      if (showing) appeared = true;
+      else if (appeared) {
+        await wait(TAIL_MS);
+        break;
+      }
+      if (!appeared && elapsed > APPEAR_TIMEOUT_MS) break;
+    }
+
+    const stopped = new Promise<void>((resolve) => {
+      recorder.onstop = () => resolve();
+    });
+    recorder.stop();
+    await stopped;
+    const seconds = (Date.now() - startedAt) / 1000;
+
+    const blob = new Blob(chunks, { type: 'audio/webm' });
+    if (blob.size < 2000) throw new Error('Запись получилась пустой — возможно, звук видео выключен.');
+    return { dataUrl: await toDataUrl(blob), seconds };
+  } finally {
+    if (recorder.state !== 'inactive') recorder.stop();
+    for (const track of tracks) track.stop();
+    // Видео возвращается в то же место и состояние, в каком его застала запись.
+    if (wasPaused) video.pause();
+    await seek(video, returnTo);
+    suspendHistory(false);
+  }
+}

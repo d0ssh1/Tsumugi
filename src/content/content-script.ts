@@ -1,6 +1,7 @@
 import { collapseWhitespace, containsJapanese } from '../shared/japanese';
 import { DEFAULT_SETTINGS, loadSettings, watchSettings } from '../shared/settings';
 import type { Settings, TriggerMessage } from '../types';
+import { cueTiming, isCaptionNode } from './caption-history';
 import { captureContext } from './context';
 import { ExplainTooltip } from './tooltip';
 
@@ -191,6 +192,8 @@ function explain(range: Range, source: TriggerSource): boolean {
     settings,
     range: range.cloneRange(),
     point: { ...pointer },
+    // Тайминг фиксируем сразу: пока открыта панель, видео может уйти дальше.
+    timing: settings.anki.sentenceAudio && isCaptionNode(range.commonAncestorContainer) ? cueTiming() : null,
   });
   return true;
 }

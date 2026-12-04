@@ -36,14 +36,29 @@ const MAX_ENTRIES = 40;
 
 interface Entry {
   text: string;
+  /** Время видео, когда реплика появилась на экране. */
+  start: number;
   /** Время видео, когда реплика попала в историю. */
   time: number;
+}
+
+/** Где в видео звучит фраза: начало и конец, если он уже известен. */
+export interface CueTiming {
+  start: number;
+  /** null — реплика ещё на экране, конец станет известен при записи. */
+  end: number | null;
+  /** Текст реплики на экране: по нему запись понимает, что фраза закончилась. */
+  text: string;
 }
 
 let entries: Entry[] = [];
 let committed = '';
 let candidate = '';
 let candidateSince = 0;
+/** Время видео, когда текущая реплика появилась. */
+let candidateStart = -1;
+/** На время записи аудио история не ведётся: перемотка назад стёрла бы её. */
+let suspended = false;
 let lastTime = -1;
 let videoKey = '';
 
@@ -77,7 +92,7 @@ function overlap(tail: string, next: string): number {
   return 0;
 }
 
-function commit(text: string, time: number): void {
+function commit(text: string, start: number, time: number): void {
   const tail = entries.map((entry) => entry.text).join('').slice(-200);
   if (tail.includes(text)) {
     committed = text;
@@ -86,12 +101,12 @@ function commit(text: string, time: number): void {
   const fresh = text.slice(overlap(tail, text)).trim();
   committed = text;
   if (!fresh) return;
-  entries.push({ text: fresh, time });
+  entries.push({ text: fresh, start, time });
   if (entries.length > MAX_ENTRIES) entries = entries.slice(-MAX_ENTRIES);
 }
 
 function tick(): void {
-  if (document.hidden) return;
+  if (document.hidden || suspended) return;
   const video = document.querySelector('video');
   if (!video) return;
 
@@ -120,11 +135,12 @@ function tick(): void {
     const held = now - candidateSince;
     const glitch = candidate.length > GLITCH_CUE;
     const tooShort = held < STABLE_MS || (candidate.length > LONG_CUE && held < LONG_STABLE_MS);
-    if (!glitch && !tooShort) commit(candidate, time);
+    if (!glitch && !tooShort) commit(candidate, candidateStart, time);
   }
 
   candidate = text;
   candidateSince = now;
+  candidateStart = time;
 }
 
 if (IS_YOUTUBE) window.setInterval(tick, POLL_MS);
@@ -149,4 +165,48 @@ export function captionTextBefore(current: string): string {
   // Начало текущей реплики уже лежит в конце истории: бегущие субтитры переносят
   // прошлую строку в новую. Срезаем ровно это перекрытие, чтобы не отдать его дважды.
   return text.slice(0, text.length - overlap(text, flat(current)));
+}
+
+/**
+ * Тайминг фразы для записи аудио.
+ *
+ * Бегущие автосубтитры переносят прошлую строку в новую реплику: первая строка на
+ * экране прозвучала раньше, чем появилась текущая реплика. Поэтому начало ищем по
+ * перекрытию с историей — оно указывает, с какой записанной реплики начинается то,
+ * что сейчас видно, — и берём время её появления.
+ */
+export function cueTiming(): CueTiming | null {
+  const text = snapshot();
+  if (!IS_YOUTUBE || !text || candidateStart < 0) return null;
+
+  const flat = (value: string): string => value.replace(/\s+/g, '');
+  const history = flat(entries.map((entry) => entry.text).join(''));
+  let shared = overlap(history, flat(text));
+
+  let start = candidateStart;
+  for (let index = entries.length - 1; index >= 0 && shared > 0; index -= 1) {
+    const entry = entries[index];
+    if (!entry) break;
+    start = entry.start;
+    shared -= flat(entry.text).length;
+  }
+
+  return { start, end: null, text };
+}
+
+/** Текст субтитров на экране прямо сейчас. */
+export function captionSnapshot(): string {
+  return snapshot();
+}
+
+/** Остановить и возобновить историю на время записи: перемотка не должна её стереть. */
+export function suspendHistory(on: boolean): void {
+  suspended = on;
+  if (on) return;
+  const video = document.querySelector('video');
+  if (video) lastTime = video.currentTime;
+  // Реплика на экране уже была записана до перемотки — повторно её не пишем.
+  candidate = snapshot();
+  committed = candidate;
+  candidateSince = Date.now();
 }

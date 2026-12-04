@@ -169,6 +169,7 @@ export const DEFAULT_ANKI: AnkiSettings = {
   tags: 'jp-mnemonic',
   keepFilledFields: true,
   wordAudio: true,
+  sentenceAudio: false,
 };
 
 export const PROVIDERS: Record<ProviderId, ProviderMeta> = {
@@ -336,6 +337,7 @@ function normalizeAnki(raw: unknown): AnkiSettings {
     tags: typeof input.tags === 'string' ? input.tags : DEFAULT_ANKI.tags,
     keepFilledFields: input.keepFilledFields ?? DEFAULT_ANKI.keepFilledFields,
     wordAudio: input.wordAudio ?? DEFAULT_ANKI.wordAudio,
+    sentenceAudio: input.sentenceAudio ?? DEFAULT_ANKI.sentenceAudio,
   };
 }
 

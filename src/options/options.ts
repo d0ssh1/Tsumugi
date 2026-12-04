@@ -57,6 +57,7 @@ const ui = {
   ankiModel: el<HTMLSelectElement>('anki-model'),
   ankiKeep: el<HTMLInputElement>('anki-keep'),
   ankiAudio: el<HTMLInputElement>('anki-audio'),
+  ankiSentenceAudio: el<HTMLInputElement>('anki-sentence-audio'),
   ankiCheck: el<HTMLButtonElement>('anki-check'),
   ankiStatus: el<HTMLParagraphElement>('anki-status'),
   ankiFields: el<HTMLDivElement>('anki-fields'),
@@ -119,6 +120,7 @@ function render(): void {
   ui.ankiTags.value = settings.anki.tags;
   ui.ankiKeep.checked = settings.anki.keepFilledFields;
   ui.ankiAudio.checked = settings.anki.wordAudio;
+  ui.ankiSentenceAudio.checked = settings.anki.sentenceAudio;
   renderLevelHint();
   renderProviderSection();
 }
@@ -160,6 +162,7 @@ function collect(): void {
     tags: ui.ankiTags.value,
     keepFilledFields: ui.ankiKeep.checked,
     wordAudio: ui.ankiAudio.checked,
+    sentenceAudio: ui.ankiSentenceAudio.checked,
   };
 
   settings = normalizeSettings(settings);

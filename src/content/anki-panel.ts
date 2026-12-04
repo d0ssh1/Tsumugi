@@ -3,6 +3,8 @@ import { extensionAlive } from '../shared/messages';
 import { truncate } from '../shared/japanese';
 import { saveAnkiTarget } from '../shared/settings';
 import type { AnkiResponse, CardFields, CardToken, Settings } from '../types';
+import { recordSentence, type RecordedAudio } from './audio-capture';
+import type { CueTiming } from './caption-history';
 import { captureVideoFrame, type FrameCapture } from './capture';
 
 /** Откуда взялось значение поля — подпись справа от него. */
@@ -75,6 +77,12 @@ export class AnkiPanel {
   private frame: FrameCapture | null = null;
   private attachFrame = true;
   private busy = false;
+  private voiceEl: HTMLDivElement | null = null;
+  /** Записанная фраза: уходит в Sentence Audio, если стоит галочка. */
+  private voice: RecordedAudio | null = null;
+  private attachVoice = true;
+  private recording = false;
+  private voiceError = '';
 
   /**
    * @param units  единицы из уже показанного разбора: чипы должны совпадать с карточками
@@ -86,6 +94,7 @@ export class AnkiPanel {
     host: AnkiPanelHost,
     private units: CardToken[] = [],
     private readonly target = '',
+    private readonly timing: CueTiming | null = null,
   ) {
     this.settings = settings;
     this.host = host;
@@ -93,6 +102,7 @@ export class AnkiPanel {
     this.root.className = 'jpm-anki';
     this.render();
     this.grabFrame();
+    this.renderVoice();
     void this.loadMeta();
   }
 
@@ -191,6 +201,7 @@ export class AnkiPanel {
       <div class="jpm-anki-tokens" data-role="tokens" hidden></div>
       <div class="jpm-anki-target" data-role="target" hidden></div>
       <div class="jpm-anki-shot" data-role="shot" hidden></div>
+      <div class="jpm-anki-voice" data-role="voice" hidden></div>
       <div class="jpm-anki-table" data-role="table"></div>
       <div class="jpm-anki-status" data-role="status">Готовим поля…</div>
       <div class="jpm-anki-actions">
@@ -207,6 +218,7 @@ export class AnkiPanel {
     this.tableEl = this.root.querySelector('[data-role="table"]');
     this.statusEl = this.root.querySelector('[data-role="status"]');
     this.shotEl = this.root.querySelector('[data-role="shot"]');
+    this.voiceEl = this.root.querySelector('[data-role="voice"]');
 
     // Выбор запоминается: раньше он жил только до закрытия панели, и при пустой
     // настройке каждый раз подставлялась первая колода по алфавиту.
@@ -236,6 +248,16 @@ export class AnkiPanel {
     if (token) {
       // Ctrl, а не Shift: Shift+клик перехватывает Yomitan для своего поиска.
       this.pickToken(Number(token.dataset['index']), event.ctrlKey || event.metaKey);
+      return;
+    }
+
+    if (target.closest('[data-voice-record]')) {
+      void this.recordVoice();
+      return;
+    }
+    if (target.closest('[data-voice-toggle]')) {
+      this.attachVoice = !this.attachVoice;
+      this.renderVoice();
       return;
     }
 
@@ -366,6 +388,64 @@ export class AnkiPanel {
 
   /* -------------------------------- кадр --------------------------------- */
 
+  /* ----------------------------- аудио фразы ----------------------------- */
+
+  /**
+   * Блок записи фразы. Виден, только если запись включена в настройках: сама
+   * она никогда не запускается — только по кнопке.
+   */
+  private renderVoice(): void {
+    const el = this.voiceEl;
+    if (!el) return;
+    el.hidden = !this.settings.anki.sentenceAudio;
+    if (el.hidden) return;
+
+    if (!this.timing) {
+      el.innerHTML =
+        '<span class="jpm-anki-shot-note">Аудио фразы записывается только из субтитров YouTube: выделите текст прямо в субтитрах видео.</span>';
+      return;
+    }
+
+    if (this.recording) {
+      el.innerHTML = '<span class="jpm-anki-shot-note">Записываю фразу… видео вернётся на место само.</span>';
+      return;
+    }
+
+    const error = this.voiceError
+      ? `<span class="jpm-anki-shot-note jpm-anki-voice-error">${escapeHtml(this.voiceError)}</span>`
+      : '';
+
+    if (!this.voice) {
+      el.innerHTML = `<button class="jpm-chip" data-voice-record>Записать фразу</button>
+        <span class="jpm-anki-shot-note">Перемотаю к началу реплики, запишу её звук и верну видео.</span>${error}`;
+      return;
+    }
+
+    el.innerHTML = `
+      <audio controls src="${this.voice.dataUrl}"></audio>
+      <label class="jpm-anki-shot-toggle" data-voice-toggle>
+        <input type="checkbox" ${this.attachVoice ? 'checked' : ''} />
+        <span>Прикрепить · ${this.voice.seconds.toFixed(1)} с</span>
+      </label>
+      <button class="jpm-chip" data-voice-record>Перезаписать</button>${error}`;
+  }
+
+  private async recordVoice(): Promise<void> {
+    if (!this.timing || this.recording) return;
+    this.recording = true;
+    this.voiceError = '';
+    this.renderVoice();
+    try {
+      this.voice = await recordSentence(this.timing);
+      this.attachVoice = true;
+    } catch (error) {
+      this.voiceError = error instanceof Error ? error.message : 'Не удалось записать фразу.';
+    } finally {
+      this.recording = false;
+      this.renderVoice();
+    }
+  }
+
   private grabFrame(): void {
     const result = captureVideoFrame();
     this.frame = result.ok ? result.frame : null;
@@ -472,7 +552,7 @@ export class AnkiPanel {
       const key = mapping.get(fieldName);
       if (!key) continue;
       // Кадром управляет блок с превью и галочкой выше — строка в таблице только повторяла бы его.
-      if (key === 'picture') continue;
+      if (key === 'picture' || key === 'sentenceAudio') continue;
 
       const value = this.card && key !== 'wordAudio' ? this.card[key] : '';
       this.values.set(fieldName, value);
@@ -524,6 +604,11 @@ export class AnkiPanel {
   /* ------------------------------ отправка ------------------------------- */
 
   private async submit(action: 'anki:add' | 'anki:update'): Promise<void> {
+    // Пока идёт запись, видео перемотано назад, а звука ещё нет — ждём её конца.
+    if (this.recording) {
+      this.setStatus('Дождитесь конца записи фразы.', 'idle');
+      return;
+    }
     if (!this.settings.anki.deck || !this.settings.anki.model) {
       this.setStatus('Не выбрана колода или тип заметки.', 'error');
       return;
@@ -550,6 +635,21 @@ export class AnkiPanel {
         });
         if (media.ok) fields[pictureField] = `<img src="${media.data.filename}">`;
         else this.setStatus(`Кадр не сохранился: ${media.message}`, 'error');
+      }
+    }
+
+    if (this.voice && this.attachVoice) {
+      const voiceField = mapping.find(([, key]) => key === 'sentenceAudio')?.[0];
+      if (!voiceField) {
+        this.setStatus('В этом типе заметки нет поля Sentence Audio — запись фразы не прикреплена.', 'error');
+      } else {
+        const media = await ankiCall<{ filename: string }>({
+          type: 'anki:media',
+          filename: `jpm_sentence_${Date.now()}.webm`,
+          dataUrl: this.voice.dataUrl,
+        });
+        if (media.ok) fields[voiceField] = `[sound:${media.data.filename}]`;
+        else this.setStatus(`Аудио фразы не сохранилось: ${media.message}`, 'error');
       }
     }
 

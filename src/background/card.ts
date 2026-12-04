@@ -166,6 +166,7 @@ export async function generateCard(
     conjugation: escapeHtml(text(card.conjugation)),
     picture: '',
     wordAudio: '',
+    sentenceAudio: '',
     wordAudioData: audio?.dataUrl ?? '',
     tokens,
   };
