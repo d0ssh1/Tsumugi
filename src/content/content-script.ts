@@ -2,6 +2,7 @@ import { collapseWhitespace, containsJapanese } from '../shared/japanese';
 import { DEFAULT_SETTINGS, loadSettings, watchSettings } from '../shared/settings';
 import type { Settings, TriggerMessage } from '../types';
 import { cueTiming, isCaptionNode } from './caption-history';
+import { trackTiming } from './caption-track';
 import { captureContext } from './context';
 import { ExplainTooltip } from './tooltip';
 
@@ -194,7 +195,10 @@ function explain(range: Range, source: TriggerSource): boolean {
     point: { ...pointer },
     // Тайминг фиксируем сразу: пока открыта панель, видео может уйти дальше.
     // Берём его всегда: тумблер записи живёт в панели и его могут включить уже там.
-    timing: isCaptionNode(range.commonAncestorContainer) ? cueTiming() : null,
+    // Точные границы фразы — из дорожки плеера, если она есть; иначе — из истории экрана.
+    timing: isCaptionNode(range.commonAncestorContainer)
+      ? (trackTiming(captured.context, captured.context) ?? cueTiming())
+      : null,
   });
   return true;
 }

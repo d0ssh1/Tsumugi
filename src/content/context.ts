@@ -1,5 +1,6 @@
 import { collapseWhitespace, containsJapanese, isBoundary, sentenceBounds } from '../shared/japanese';
 import { captionTextBefore, isCaptionNode } from './caption-history';
+import { trackNeighbors } from './caption-track';
 import type { ContextMode } from '../types';
 
 const MAX_BLOCK = 1200;
@@ -190,15 +191,22 @@ export function captureContext(range: Range, mode: ContextMode): CapturedContext
 
   // Соседние предложения из того же блока. Предыдущее ищем по точке внутри него,
   // а не по самой границе: иначе снова попали бы в текущее предложение.
-  let before =
+  let before: string | undefined =
     from > 1 ? neighbor(full.slice(...sentenceBounds(full, from - 2, from - 1, NEIGHBOR_MAX * 3)), clipTail) : undefined;
-  const after =
+  let after: string | undefined =
     to < full.length ? neighbor(full.slice(...sentenceBounds(full, to, to + 1, NEIGHBOR_MAX * 3)), clipHead) : undefined;
 
-  // В субтитрах на экране только текущая реплика — предыдущую берём из истории,
-  // которую расширение копит, пока идёт видео.
-  if (!before && isCaptionNode(range.commonAncestorContainer)) {
-    before = neighbor(captionTextBefore(sentence), clipTail);
+  // В субтитрах на экране только текущая реплика. Лучший источник соседей — дорожка,
+  // полученная от плеера целиком: в ней есть и прошлое, и будущее, без сбоев экрана.
+  // Без неё предыдущую реплику берём из истории, которую расширение копит само.
+  if (isCaptionNode(range.commonAncestorContainer)) {
+    const track = trackNeighbors(sentence);
+    if (track) {
+      before = neighbor(track.before, clipTail);
+      after = neighbor(track.after, clipHead);
+    } else if (!before) {
+      before = neighbor(captionTextBefore(sentence), clipTail);
+    }
   }
 
   return { selection, context, before, after };

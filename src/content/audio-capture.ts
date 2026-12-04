@@ -90,7 +90,12 @@ export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> 
       await wait(POLL_MS);
       const elapsed = Date.now() - startedAt;
       if (elapsed > MAX_MS || video.ended) break;
-      if (timing.end !== null && video.currentTime >= timing.end) break;
+      // Конец известен точно (дорожка плеера) — экран не нужен: бегущие автосубтитры
+      // меняют строку раньше, чем фраза договорена. Хвост тот же, что и у экранного пути.
+      if (timing.end !== null) {
+        if (video.currentTime >= timing.end + TAIL_MS / 1000) break;
+        continue;
+      }
 
       const showing = headOf(captionSnapshot()).startsWith(head);
       if (showing) appeared = true;

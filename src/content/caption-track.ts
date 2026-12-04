@@ -1,0 +1,208 @@
+import type { CueTiming } from './caption-history';
+
+/**
+ * Дорожка субтитров YouTube целиком — из ответа самого плеера.
+ *
+ * Скрипт timedtext-hook.js в мире страницы передаёт сюда копию ответа /api/timedtext.
+ * С ней у расширения есть все реплики с точными временами, а не только то, что сейчас
+ * на экране. Это даёт три вещи:
+ * - чистый текст соседних фраз, а не снимки экрана со сбоями автосубтитров;
+ * - и предыдущую, и следующую фразу — дорожка известна наперёд;
+ * - точное начало и конец фразы для записи аудио.
+ *
+ * Если дорожки нет (субтитры выключены, другой сайт, YouTube изменил формат), всё
+ * откатывается на прежний путь — историю, накопленную с экрана.
+ */
+
+export interface TrackCue {
+  start: number;
+  end: number;
+  text: string;
+}
+
+interface Track {
+  videoId: string;
+  lang: string;
+  kind: string;
+  cues: TrackCue[];
+}
+
+/** Пометки автосубтитров вроде [音楽] и [拍手]: в разбор и на карточку им незачем. */
+const NOISE = /[[［【(（](?:音楽|拍手|笑い|笑|歓声|ため息|咳|Music|Applause|Laughter)[\]］】)）]/gi;
+
+let track: Track | null = null;
+
+const flat = (value: string): string => value.replace(/\s+/g, '');
+
+function videoIdOf(url: string): string {
+  try {
+    return new URL(url, location.href).searchParams.get('v') ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function currentVideoId(): string {
+  return videoIdOf(location.href);
+}
+
+function clean(text: string): string {
+  return text.replace(NOISE, '').replace(/\s+/g, ' ').trim();
+}
+
+interface Json3 {
+  events?: Array<{
+    tStartMs?: number;
+    dDurationMs?: number;
+    aAppend?: number;
+    segs?: Array<{ utf8?: string }>;
+  }>;
+}
+
+/** json3 — формат, который грузит веб-плеер: событие на реплику или строку. */
+function fromJson3(data: Json3): TrackCue[] {
+  const cues: TrackCue[] = [];
+  for (const event of data.events ?? []) {
+    if (!event.segs || event.aAppend) continue;
+    const text = clean(event.segs.map((seg) => seg.utf8 ?? '').join(''));
+    if (!text) continue;
+    const start = (event.tStartMs ?? 0) / 1000;
+    cues.push({ start, end: start + (event.dDurationMs ?? 0) / 1000, text });
+  }
+  return cues;
+}
+
+/** srv3 и прочие XML-форматы — на случай, если плеер когда-нибудь переключится. */
+function fromXml(body: string): TrackCue[] {
+  const doc = new DOMParser().parseFromString(body, 'text/xml');
+  const cues: TrackCue[] = [];
+  for (const node of Array.from(doc.querySelectorAll('p, text'))) {
+    const t = Number(node.getAttribute('t') ?? Number(node.getAttribute('start')) * 1000);
+    const d = Number(node.getAttribute('d') ?? Number(node.getAttribute('dur')) * 1000);
+    const text = clean(node.textContent ?? '');
+    if (!text || !Number.isFinite(t)) continue;
+    cues.push({ start: t / 1000, end: (t + (Number.isFinite(d) ? d : 0)) / 1000, text });
+  }
+  return cues;
+}
+
+function accept(url: string, body: string): void {
+  const videoId = videoIdOf(url) || currentVideoId();
+  let cues: TrackCue[] = [];
+  try {
+    cues = body.trimStart().startsWith('{') ? fromJson3(JSON.parse(body) as Json3) : fromXml(body);
+  } catch {
+    return;
+  }
+  if (cues.length === 0) return;
+  cues.sort((a, b) => a.start - b.start);
+
+  const params = new URL(url, location.href).searchParams;
+  track = { videoId, lang: params.get('lang') ?? '', kind: params.get('kind') ?? '', cues };
+  // Строка для проверки: если её нет в консоли страницы, перехват не сработал.
+  console.debug(
+    `[Tsumugi] субтитры YouTube получены целиком, реплик: ${cues.length} (${track.lang || '?'}${track.kind ? `, ${track.kind}` : ''})`,
+  );
+}
+
+window.addEventListener('message', (event: MessageEvent) => {
+  if (event.source !== window) return;
+  const data = event.data as { source?: unknown; url?: unknown; body?: unknown } | null;
+  if (!data || data.source !== 'tsumugi-timedtext') return;
+  if (typeof data.url !== 'string' || typeof data.body !== 'string') return;
+  accept(data.url, data.body);
+});
+
+/** Номер реплики, в которую попадает позиция склеенного текста. */
+function cueAt(offsets: number[], position: number): number {
+  let index = 0;
+  while (index + 1 < offsets.length && (offsets[index + 1] ?? Infinity) <= position) index += 1;
+  return index;
+}
+
+interface Located {
+  cues: TrackCue[];
+  /** Индексы первой и последней реплики, по которым идёт найденный текст. */
+  first: number;
+  last: number;
+  /** Склеенный текст окрестности и положение найденного куска в нём. */
+  text: string;
+  at: number;
+  length: number;
+}
+
+/**
+ * Ищет кусок в дорожке рядом с текущим временем видео.
+ * Сравнивается без пробелов: в дорожке и на экране они расставлены по-разному.
+ */
+function locate(fragment: string): Located | null {
+  if (!track || track.videoId !== currentVideoId()) return null;
+  const video = document.querySelector('video');
+  if (!video) return null;
+  const time = video.currentTime;
+  const needle = flat(fragment);
+  if (!needle) return null;
+
+  const cues = track.cues;
+  // Окрестность: реплики за последние полминуты и чуть вперёд.
+  const from = cues.findIndex((cue) => cue.end >= time - 30);
+  if (from < 0) return null;
+  let to = from;
+  while (to < cues.length && (cues[to]?.start ?? Infinity) <= time + 10) to += 1;
+
+  const offsets: number[] = [];
+  let text = '';
+  for (let index = from; index < to; index += 1) {
+    offsets.push(text.length);
+    text += flat(cues[index]?.text ?? '');
+  }
+
+  // Совпадений бывает несколько — берём то, что ближе всего ко времени видео.
+  let best = -1;
+  let bestDistance = Infinity;
+  for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + 1)) {
+    const cueIndex = from + cueAt(offsets, at);
+    const distance = Math.abs((cues[cueIndex]?.start ?? 0) - time);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = at;
+    }
+  }
+  if (best < 0 || bestDistance > 20) return null;
+
+  const first = from + cueAt(offsets, best);
+  const last = from + cueAt(offsets, best + needle.length - 1);
+  return { cues, first, last, text, at: best, length: needle.length };
+}
+
+/** Соседний текст из дорожки: всё, что до фразы, и всё, что после. Обрезает вызывающий. */
+export function trackNeighbors(sentence: string): { before: string; after: string } | null {
+  const found = locate(sentence);
+  if (!found) return null;
+  return {
+    before: found.text.slice(0, found.at),
+    after: found.text.slice(found.at + found.length),
+  };
+}
+
+/**
+ * Точное начало и конец фразы по дорожке.
+ *
+ * У бегущих автосубтитров строка висит на экране и после того, как её произнесли,
+ * поэтому концом считается начало следующей реплики, если оно наступает раньше.
+ */
+export function trackTiming(sentence: string, screenText: string): CueTiming | null {
+  const found = locate(sentence);
+  if (!found) return null;
+  const firstCue = found.cues[found.first];
+  const lastCue = found.cues[found.last];
+  if (!firstCue || !lastCue) return null;
+  const next = found.cues[found.last + 1];
+  const end = next ? Math.min(lastCue.end, next.start) : lastCue.end;
+  return { start: firstCue.start, end: Math.max(end, firstCue.start + 0.4), text: screenText };
+}
+
+/** Есть ли дорожка для текущего видео — для диагностики и запасного пути. */
+export function hasTrack(): boolean {
+  return track !== null && track.videoId === currentVideoId();
+}
