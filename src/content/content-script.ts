@@ -137,10 +137,39 @@ function deepElementFromPoint(x: number, y: number): Element | null {
   return element;
 }
 
+/**
+ * Интерфейс, текст которого разбирать не нужно: кнопки, меню, вкладки, панель плеера.
+ * Без этого фильтра хоткей над видео забирал подписи YouTube вроде «329 オフライン».
+ */
+const UI_TEXT =
+  'button, [role="button"], [role="menuitem"], [role="tab"], [role="slider"], [role="tooltip"], [aria-hidden="true"], ' +
+  'ytd-menu-renderer, ytd-segmented-like-dislike-button-renderer, #top-level-buttons-computed, ytd-badge-supported-renderer';
+const PLAYER = '.html5-video-player, .ytp-chrome-bottom, .ytp-chrome-top';
+
+function isInterfaceText(element: Element): boolean {
+  // Полоса распознанного текста в полноэкранном режиме живёт внутри плеера — это текст, не интерфейс.
+  if (element.closest('[data-tsumugi-ocr]')) return false;
+  if (element.closest(UI_TEXT)) return true;
+  // Внутри плеера текстом считаем только субтитры — остальное там подписи кнопок и счётчики.
+  return Boolean(element.closest(PLAYER)) && !isCaptionNode(element);
+}
+
+/** Курсор над картинкой видео — тогда хоткей без выделения распознаёт кадр. */
+function pointerOverVideo(): boolean {
+  for (const video of Array.from(document.querySelectorAll('video'))) {
+    const rect = video.getBoundingClientRect();
+    if (rect.width < 120 || rect.height < 80) continue;
+    if (pointer.x >= rect.left && pointer.x <= rect.right && pointer.y >= rect.top && pointer.y <= rect.bottom) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Хоткей без выделения: берём текстовый блок под курсором (типичный случай — строка субтитров). */
 function rangeUnderPointer(): Range | null {
   const element = deepElementFromPoint(pointer.x, pointer.y);
-  if (!element) return null;
+  if (!element || isInterfaceText(element)) return null;
 
   let candidate: Element | null = element;
   for (let depth = 0; candidate && depth < 4; depth += 1) {
@@ -210,13 +239,23 @@ function explain(range: Range, source: TriggerSource): boolean {
 function triggerFromUserAction(): void {
   if (throttled()) return;
 
-  const range = currentSelectionRange() ?? rangeUnderPointer();
+  const selected = currentSelectionRange();
+  const range = selected ?? rangeUnderPointer();
   if (range && explain(range, 'explicit')) return;
+
+  // Над видео без выделения и без субтитров-текста под курсором — значит, субтитры вшиты
+  // в картинку: тот же хоткей распознаёт кадр, второй запоминать не нужно.
+  if (!selected && pointerOverVideo()) {
+    void frameOcr.trigger().then((problem) => {
+      if (problem) tooltip.showHint(problem, settings, { ...pointer });
+    });
+    return;
+  }
 
   tooltip.showHint(
     currentSelectionRange()
       ? 'Не удалось прочитать выделение на этой странице.'
-      : 'Нечего разбирать: выделите фрагмент или наведите курсор на строку с японским текстом.',
+      : 'Нечего разбирать: выделите фрагмент, наведите курсор на строку с японским текстом или на видео со вшитыми субтитрами.',
     settings,
     { ...pointer },
   );
