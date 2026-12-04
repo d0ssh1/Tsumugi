@@ -5,6 +5,22 @@ const MAX_CONTEXT = 1200;
 const MAX_SELECTION = 400;
 
 /**
+ * Соседние предложения — только чтобы понять смысл: кто говорит, о чём речь, к чему
+ * относится местоимение. Разбирать их модель не должна, иначе разбор и ответ
+ * выросли бы втрое. Каждый сосед уже обрезан до нескольких десятков знаков.
+ */
+function surroundings(request: ExplainRequest): string[] {
+  const before = collapseWhitespace(request.before ?? '');
+  const after = collapseWhitespace(request.after ?? '');
+  if (!before && !after) return [];
+  const lines = ['Соседний текст — только для понимания смысла, не разбирай и не переводи его:'];
+  if (before) lines.push(`до: 「${before}」`);
+  if (after) lines.push(`после: 「${after}」`);
+  lines.push('');
+  return lines;
+}
+
+/**
  * Пользовательская часть запроса. Системный промпт задаётся в настройках,
  * здесь только данные: фрагмент, контекст и источник.
  */
@@ -14,6 +30,7 @@ export function buildUserPrompt(request: ExplainRequest): string {
   const lines: string[] = [];
 
   lines.push('Контекст (предложение целиком):', `「${context || selection}」`, '');
+  lines.push(...surroundings(request));
   lines.push('Разбираемый фрагмент:', `「${selection}」`);
 
   // Готовый перечень знаков: считать кандзи в уме модели получается плохо.
@@ -62,6 +79,7 @@ export function buildCardPrompt(request: ExplainRequest): string {
     'Предложение целиком:',
     `「${context || selection}」`,
     '',
+    ...surroundings(request),
     'Целевой фрагмент (для него делается карточка):',
     `「${selection}」`,
   ].join('\n');

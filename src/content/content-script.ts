@@ -183,6 +183,8 @@ function explain(range: Range, source: TriggerSource): boolean {
     request: {
       selection: captured.selection,
       context: captured.context,
+      before: captured.before,
+      after: captured.after,
       pageTitle: document.title,
       url: location.href,
     },

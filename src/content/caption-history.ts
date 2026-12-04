@@ -1,0 +1,152 @@
+import { collapseWhitespace } from '../shared/japanese';
+
+/**
+ * История субтитров YouTube.
+ *
+ * На экране YouTube держит только текущую реплику, прошлые из страницы удаляются.
+ * Чтобы модель понимала, о чём шла речь, расширение само копит показанный текст,
+ * пока идёт видео, и отдаёт хвост предыдущей реплики как контекст.
+ *
+ * Автосубтитры при этом бывают сбойными, поэтому в историю попадает не всё подряд:
+ * - реплика записывается, когда её сменила другая; дописывание по слову, как у
+ *   автосубтитров, не считается сменой и не сбрасывает отсчёт времени;
+ * - реплика должна продержаться на экране: вспышки на долю секунды не записываются;
+ * - слишком длинный блок считается сбоем распознавания и отбрасывается целиком,
+ *   а просто длинный записывается, только если стоял на экране заметно дольше;
+ * - бегущие субтитры повторяют прошлую строку первой строкой новой реплики —
+ *   совпадающее начало срезается, чтобы текст не задваивался;
+ * - перемотка и смена видео обнуляют историю, иначе в контекст попал бы чужой эпизод.
+ */
+
+const IS_YOUTUBE = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
+const CONTAINER = '.ytp-caption-window-container';
+
+const POLL_MS = 300;
+/** Столько реплика должна пробыть на экране, чтобы попасть в историю. */
+const STABLE_MS = 400;
+/** Обычная реплика — две строки, это 60–80 знаков. Длиннее — подозрительно. */
+const LONG_CUE = 90;
+/** Длинная реплика записывается, только если стояла на экране хотя бы столько. */
+const LONG_STABLE_MS = 1500;
+/** Длиннее этого — сбой: целый «пласт» текста на секунду. Не записываем вовсе. */
+const GLITCH_CUE = 160;
+/** Контекстом служат только реплики последних секунд видео. */
+const WINDOW_SECONDS = 20;
+const MAX_ENTRIES = 40;
+
+interface Entry {
+  text: string;
+  /** Время видео, когда реплика попала в историю. */
+  time: number;
+}
+
+let entries: Entry[] = [];
+let committed = '';
+let candidate = '';
+let candidateSince = 0;
+let lastTime = -1;
+let videoKey = '';
+
+function reset(): void {
+  entries = [];
+  committed = '';
+  candidate = '';
+}
+
+function currentVideoKey(): string {
+  try {
+    return new URL(location.href).searchParams.get('v') ?? location.pathname;
+  } catch {
+    return location.pathname;
+  }
+}
+
+function snapshot(): string {
+  const container = document.querySelector(CONTAINER);
+  if (!container) return '';
+  const lines = container.querySelectorAll('.caption-visual-line');
+  const parts = lines.length > 0 ? Array.from(lines, (line) => line.textContent ?? '') : [container.textContent ?? ''];
+  return collapseWhitespace(parts.join(' '));
+}
+
+/** Сколько знаков начала новой реплики уже есть в конце истории. */
+function overlap(tail: string, next: string): number {
+  for (let size = Math.min(tail.length, next.length); size > 0; size -= 1) {
+    if (tail.endsWith(next.slice(0, size))) return size;
+  }
+  return 0;
+}
+
+function commit(text: string, time: number): void {
+  const tail = entries.map((entry) => entry.text).join('').slice(-200);
+  if (tail.includes(text)) {
+    committed = text;
+    return;
+  }
+  const fresh = text.slice(overlap(tail, text)).trim();
+  committed = text;
+  if (!fresh) return;
+  entries.push({ text: fresh, time });
+  if (entries.length > MAX_ENTRIES) entries = entries.slice(-MAX_ENTRIES);
+}
+
+function tick(): void {
+  if (document.hidden) return;
+  const video = document.querySelector('video');
+  if (!video) return;
+
+  const key = currentVideoKey();
+  if (key !== videoKey) {
+    videoKey = key;
+    reset();
+  }
+
+  // Перемотка: всё накопленное относится к другому месту видео.
+  const time = video.currentTime;
+  if (lastTime >= 0 && (time < lastTime - 1.5 || time > lastTime + 15)) reset();
+  lastTime = time;
+
+  const text = snapshot();
+  const now = Date.now();
+
+  // Дописывание по слову — та же реплика: время показа считаем от её начала.
+  if (text && candidate && text.startsWith(candidate)) {
+    candidate = text;
+    return;
+  }
+
+  // Реплику сменила другая или она исчезла — значит, она закончилась.
+  if (candidate && candidate !== committed) {
+    const held = now - candidateSince;
+    const glitch = candidate.length > GLITCH_CUE;
+    const tooShort = held < STABLE_MS || (candidate.length > LONG_CUE && held < LONG_STABLE_MS);
+    if (!glitch && !tooShort) commit(candidate, time);
+  }
+
+  candidate = text;
+  candidateSince = now;
+}
+
+if (IS_YOUTUBE) window.setInterval(tick, POLL_MS);
+
+/** Выделение сделано в субтитрах YouTube. */
+export function isCaptionNode(node: Node): boolean {
+  if (!IS_YOUTUBE) return false;
+  const element = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
+  return Boolean(element?.closest(CONTAINER));
+}
+
+/**
+ * Текст, показанный до текущей реплики, — за последние секунды видео.
+ * Возвращается целиком; обрезает его до нужной длины вызывающий.
+ */
+export function captionTextBefore(current: string): string {
+  const recent = entries.filter((entry) => entry.time >= lastTime - WINDOW_SECONDS && entry.time <= lastTime + 1);
+  // Пробелы между строками субтитров случайны — сравниваем и отдаём без них.
+  const flat = (value: string): string => value.replace(/\s+/g, '');
+  const text = flat(recent.map((entry) => entry.text).join(''));
+
+  // Начало текущей реплики уже лежит в конце истории: бегущие субтитры переносят
+  // прошлую строку в новую. Срезаем ровно это перекрытие, чтобы не отдать его дважды.
+  return text.slice(0, text.length - overlap(text, flat(current)));
+}

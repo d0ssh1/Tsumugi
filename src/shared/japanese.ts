@@ -61,6 +61,12 @@ export function isBoundary(text: string, index: number): boolean {
  * вернулся бы весь абзац целиком, а это ровно то, чего мы избегаем.
  */
 export function sentenceAround(text: string, start: number, end: number, max: number): string {
+  const [from, to] = sentenceBounds(text, start, end, max);
+  return text.slice(from, to);
+}
+
+/** То же, что sentenceAround, но границами: по ним находятся соседние предложения. */
+export function sentenceBounds(text: string, start: number, end: number, max: number): [number, number] {
   let from = start;
   while (from > 0 && !isBoundary(text, from - 1)) from -= 1;
 
@@ -74,5 +80,5 @@ export function sentenceAround(text: string, start: number, end: number, max: nu
     to = Math.min(to, end + Math.max(pad, 40));
   }
 
-  return text.slice(from, to);
+  return [from, to];
 }

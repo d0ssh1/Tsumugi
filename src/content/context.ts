@@ -1,12 +1,46 @@
-import { collapseWhitespace, isBoundary, sentenceAround } from '../shared/japanese';
+import { collapseWhitespace, containsJapanese, isBoundary, sentenceBounds } from '../shared/japanese';
+import { captionTextBefore, isCaptionNode } from './caption-history';
 import type { ContextMode } from '../types';
 
 const MAX_BLOCK = 1200;
 const MAX_SENTENCE = 600;
 
+/**
+ * Сколько знаков соседнего предложения уходит модели. Сосед нужен, чтобы понять,
+ * о чём речь, — разбирать его модель не будет, поэтому хватает хвоста предыдущей
+ * фразы и начала следующей. Больше — и запрос разбухает, а на сбойных субтитрах
+ * в соседи попадала бы целая простыня текста.
+ */
+const NEIGHBOR_MAX = 80;
+
 export interface CapturedContext {
   selection: string;
   context: string;
+  /** Конец предыдущего предложения — только для понимания смысла. */
+  before?: string;
+  /** Начало следующего предложения — только для понимания смысла. */
+  after?: string;
+}
+
+/** Хвост текста не длиннее max: начало обрезаем, по возможности на границе фразы. */
+export function clipTail(text: string, max: number): string {
+  const clean = collapseWhitespace(text);
+  if (clean.length <= max) return clean;
+  let cut = clean.slice(-max);
+  const pause = cut.search(/[、。，,！？!?]/);
+  if (pause >= 0 && pause < max / 2) cut = cut.slice(pause + 1);
+  return `…${cut.trim()}`;
+}
+
+/** Начало текста не длиннее max. */
+function clipHead(text: string, max: number): string {
+  const clean = collapseWhitespace(text);
+  return clean.length <= max ? clean : `${clean.slice(0, max).trim()}…`;
+}
+
+function neighbor(text: string, clip: (value: string, max: number) => string): string | undefined {
+  const value = clip(text, NEIGHBOR_MAX);
+  return containsJapanese(value) ? value : undefined;
 }
 
 function isBlockLike(element: Element): boolean {
@@ -149,7 +183,23 @@ export function captureContext(range: Range, mode: ContextMode): CapturedContext
     return { selection, context: collapseWhitespace(windowAround(full, start, end, MAX_BLOCK)) || selection };
   }
 
-  const sentence = collapseWhitespace(sentenceAround(full, start, end, MAX_SENTENCE));
+  const [from, to] = sentenceBounds(full, start, end, MAX_SENTENCE);
+  const sentence = collapseWhitespace(full.slice(from, to));
   // Если разбор офсетов дал бессмыслицу — лучше отдать сам фрагмент, чем обрывок.
-  return { selection, context: sentence.includes(selection) || sentence.length > selection.length ? sentence : selection };
+  const context = sentence.includes(selection) || sentence.length > selection.length ? sentence : selection;
+
+  // Соседние предложения из того же блока. Предыдущее ищем по точке внутри него,
+  // а не по самой границе: иначе снова попали бы в текущее предложение.
+  let before =
+    from > 1 ? neighbor(full.slice(...sentenceBounds(full, from - 2, from - 1, NEIGHBOR_MAX * 3)), clipTail) : undefined;
+  const after =
+    to < full.length ? neighbor(full.slice(...sentenceBounds(full, to, to + 1, NEIGHBOR_MAX * 3)), clipHead) : undefined;
+
+  // В субтитрах на экране только текущая реплика — предыдущую берём из истории,
+  // которую расширение копит, пока идёт видео.
+  if (!before && isCaptionNode(range.commonAncestorContainer)) {
+    before = neighbor(captionTextBefore(sentence), clipTail);
+  }
+
+  return { selection, context, before, after };
 }
