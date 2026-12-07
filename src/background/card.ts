@@ -1,6 +1,6 @@
 import { buildFurigana } from '../shared/furigana';
 import { collapseWhitespace, sentenceAround } from '../shared/japanese';
-import { CARD_SYSTEM_PROMPT, buildCardPrompt, extractJson } from '../shared/prompt';
+import { CARD_SYSTEM_PROMPT, buildCardPrompt, extractJson, isCompleteJson } from '../shared/prompt';
 import type { CardFields, CardToken, ExplainRequest, GeneratedCard, Settings } from '../types';
 import { fetchWordAudio } from './audio';
 import { cardCacheKey, readCache, writeCache } from './cache';
@@ -96,22 +96,21 @@ export async function generateCard(
   // заново при каждом обращении. Так в сессионном хранилище лежит короткий JSON, а не
   // base64 звука, и попадание в кэш не тащит за собой устаревшие вычисленные поля.
   const key = cardCacheKey(cardRequest, settings);
-  const hit = request.noCache ? null : await readCache(key);
+  const cachedEntry = request.noCache ? null : await readCache(key);
+  // Оборванный ответ, попавший в кэш раньше, считаем промахом: иначе обрывок
+  // перевода возвращался бы снова и снова.
+  const hit = cachedEntry && isCompleteJson(cachedEntry.text) ? cachedEntry : null;
   let raw = hit?.text ?? '';
 
   // На 429 карточка уходит на запасную модель так же, как разбор: в компактном
   // режиме это единственный запрос, и падать на исчерпанной квоте ему нельзя.
   let usedModel = hit?.model ?? config.model;
-  if (!hit) {
+  const ask = async (maxTokens: number): Promise<void> => {
+    raw = '';
     usedModel = await streamWithFallback({
       provider: settings.provider,
-      // JSON с русскими значениями заметно длиннее разбора: на 800 токенах ответ обрывался
-      // на середине и не парсился. Температуру снижаем — нужна предсказуемость, не фантазия.
-      settings: {
-        ...settings,
-        temperature: Math.min(settings.temperature, 0.2),
-        maxTokens: Math.max(settings.maxTokens, 1400),
-      },
+      // Температуру снижаем — нужна предсказуемость, не фантазия.
+      settings: { ...settings, temperature: Math.min(settings.temperature, 0.2), maxTokens },
       config,
       systemPrompt: CARD_SYSTEM_PROMPT,
       messages: [{ role: 'user', content: buildCardPrompt(cardRequest) }],
@@ -120,6 +119,15 @@ export async function generateCard(
         raw += chunk;
       },
     });
+  };
+  if (!hit) {
+    // JSON с русскими значениями заметно длиннее разбора: на 800 токенах ответ обрывался
+    // на середине и не парсился.
+    await ask(Math.max(settings.maxTokens, 1400));
+    // Ответ оборвался (кончились токены — у Gemini их съедает и «мышление» — или модель
+    // остановилась сама): один раз переспрашиваем с запасом. Иначе обрывок перевода
+    // тихо ложился в карточку.
+    if (!isCompleteJson(raw) && !signal.aborted) await ask(8192);
   }
 
   const parsed = extractJson(raw);
@@ -130,8 +138,8 @@ export async function generateCard(
     );
   }
 
-  // Пишем только разобравшийся ответ: кэшировать обрывок значило бы закрепить поломку.
-  if (!hit) void writeCache({ key, text: raw, model: usedModel, provider: settings.provider });
+  // Пишем только целый ответ: кэшировать обрывок значило бы закрепить поломку.
+  if (!hit && isCompleteJson(raw)) void writeCache({ key, text: raw, model: usedModel, provider: settings.provider });
 
   const card = parsed as unknown as Partial<GeneratedCard>;
   // Слова ищем в том же предложении, что уходит в заметку: чипы для майнинга должны

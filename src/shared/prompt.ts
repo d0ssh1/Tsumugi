@@ -128,6 +128,24 @@ function repairJson(candidate: string): string {
   return result.replace(/,(\s*[}\]])/g, '$1');
 }
 
+/**
+ * Ответ дошёл целиком: JSON разбирается как есть, без починки. Починка закрывает
+ * оборванную строку — и тогда в поле молча оставался обрывок вроде «Даже если я, не».
+ */
+export function isCompleteJson(raw: string): boolean {
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)(?:```|$)/i);
+  const candidate = (fenced?.[1] ?? raw).trim();
+  const start = candidate.indexOf('{');
+  const end = candidate.lastIndexOf('}');
+  if (start < 0 || end <= start) return false;
+  try {
+    JSON.parse(candidate.slice(start, end + 1));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Достаёт JSON даже если модель обернула его в ```json, добавила текст вокруг или оборвалась. */
 export function extractJson(raw: string): Record<string, unknown> | null {
   const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)(?:```|$)/i);
