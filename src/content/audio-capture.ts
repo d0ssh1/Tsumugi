@@ -1,3 +1,4 @@
+import { trimToSpeech } from './audio-trim';
 import { captionSnapshot, suspendHistory, type CueTiming } from './caption-history';
 
 /**
@@ -84,10 +85,15 @@ export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> 
       video.pause();
       await timing.locate();
     }
-    await seek(video, timing.start - LEAD_SECONDS);
+    const margin = timing.estimated ?? 0;
+    const lead = Math.max(LEAD_SECONDS, margin);
+    await seek(video, timing.start - lead);
+    const fromTime = video.currentTime;
     recorder.start();
     const startedAt = Date.now();
     await video.play();
+    // Сколько записалось тишины, пока видео трогалось с места.
+    const silence = (Date.now() - startedAt) / 1000;
 
     let appeared = false;
     for (;;) {
@@ -97,7 +103,7 @@ export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> 
       // Конец известен точно (дорожка плеера) — экран не нужен: бегущие автосубтитры
       // меняют строку раньше, чем фраза договорена. Хвост тот же, что и у экранного пути.
       if (timing.end !== null) {
-        if (video.currentTime >= timing.end + TAIL_MS / 1000) break;
+        if (video.currentTime >= timing.end + Math.max(TAIL_MS / 1000, margin)) break;
         continue;
       }
 
@@ -119,6 +125,13 @@ export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> 
 
     const blob = new Blob(chunks, { type: 'audio/webm' });
     if (blob.size < 2000) throw new Error('Запись получилась пустой — возможно, звук видео выключен.');
+    if (margin > 0 && timing.end !== null) {
+      // Секунды записи, где по оценке начинается и кончается предложение.
+      const headAt = silence + (timing.start - fromTime);
+      const tailAt = silence + (timing.end - fromTime);
+      const trimmed = await trimToSpeech(blob, headAt, tailAt, margin);
+      if (trimmed) return trimmed;
+    }
     return { dataUrl: await toDataUrl(blob), seconds };
   } finally {
     if (recorder.state !== 'inactive') recorder.stop();

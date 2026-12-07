@@ -127,6 +127,36 @@ function fingerprint(video: HTMLVideoElement, region: Region): Mask | null {
   }
 }
 
+/** Сколько примерно звучит знак: кандзи — около двух слогов, маленькие кана — ничего. */
+function weight(char: string): number {
+  if (/\p{Script=Han}/u.test(char)) return 2;
+  if (/[ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ]/.test(char)) return 0;
+  if (/[\p{Script=Hiragana}\p{Script=Katakana}ー]/u.test(char)) return 1;
+  if (/[A-Za-z0-9]/.test(char)) return 0.6;
+  if (/[、，,]/.test(char)) return 1; // короткая пауза
+  if (/[。！？!?…]/.test(char)) return 1.5;
+  return 0;
+}
+
+/**
+ * Где предложение лежит внутри блока — долями «времени звучания». null, если оно и
+ * есть весь блок (или найти его не удалось): тогда пишем блок целиком.
+ */
+function portionOf(block: string, sentence: string): { from: number; to: number } | null {
+  const chars = [...block.replace(/\s+/g, '')];
+  const target = sentence.replace(/\s+/g, '');
+  const joined = chars.join('');
+  const at = target ? joined.indexOf(target) : -1;
+  if (at < 0) return null;
+  const total = chars.reduce((sum, char) => sum + weight(char), 0);
+  if (total <= 0) return null;
+  const prefix = [...joined.slice(0, at)].reduce((sum, char) => sum + weight(char), 0);
+  const own = [...target].reduce((sum, char) => sum + weight(char), 0);
+  const from = prefix / total;
+  const to = (prefix + own) / total;
+  return to - from > 0.9 ? null : { from, to };
+}
+
 /** Дождаться, пока после перемотки на видео окажется новый кадр. */
 function nextFrame(video: HTMLVideoElement): Promise<void> {
   return new Promise((resolve) => {
@@ -424,18 +454,26 @@ export class FrameOcr {
   /**
    * Границы фразы для записи звука — по самому кадру, раз дорожки субтитров нет.
    *
-   * Начало ищем перемоткой назад, только когда звук действительно пишут: сначала
-   * шагами 0,5 → 1 → 2 → 4… с, пока блок на кадре тот же, затем делением пополам до
-   * 0,1 с — около десятка перемоток вместо полусотни, и без потолка на длину блока. Конец узнаётся при записи: она
-   * идёт, пока отпечаток кадра совпадает с блоком. Всё снимается сразу: пока открыт
-   * разбор, полоса может смениться, а писать надо ту фразу, из которой взято слово.
+   * Края блока ищем перемоткой, только когда звук действительно пишут: шагами
+   * 0,5 → 1 → 2 → 4… с, пока на кадре тот же блок, затем делением пополам до 0,1 с —
+   * около десятка перемоток в каждую сторону, без потолка на длину блока.
+   *
+   * На экране часто несколько предложений сразу, а в карточку идёт одно. Где оно звучит
+   * внутри блока, оцениваем по доле текста (кандзи — примерно два слога), пишем с
+   * запасом и обрезаем по ближайшим паузам в речи (audio-trim.ts).
+   *
+   * Всё снимается сразу: пока открыт разбор, полоса может смениться, а писать надо ту
+   * фразу, из которой взято слово.
+   *
+   * @param sentence предложение карточки — тот же контекст, что ушёл модели.
    */
-  timing(): CueTiming | null {
+  timing(sentence = ''): CueTiming | null {
     const video = this.video;
     const mask = this.mask;
     if (!video || !mask || this.lines.length === 0) return null;
     const region = this.region;
     const seenAt = this.seenAt;
+    const portion = portionOf(this.lines.join(''), sentence);
 
     const sameBlock = (): boolean => {
       const now = fingerprint(video, region);
@@ -447,6 +485,26 @@ export class FrameOcr {
       return sameBlock();
     };
 
+    /** Край блока в сторону direction (−1 — начало, +1 — конец). */
+    const edge = async (direction: -1 | 1, limit: number): Promise<number> => {
+      let inside = seenAt;
+      let outside: number | null = null;
+      for (let step = 0.5; ; step *= 2) {
+        const time = direction < 0 ? Math.max(limit, seenAt - step) : Math.min(limit, seenAt + step);
+        if (await sameAt(time)) inside = time;
+        else outside = time;
+        if (outside !== null || time === limit) break;
+      }
+      if (outside === null) return inside;
+      let gap: number = outside;
+      while (Math.abs(inside - gap) > 0.1) {
+        const middle: number = (inside + gap) / 2;
+        if (await sameAt(middle)) inside = middle;
+        else gap = middle;
+      }
+      return inside;
+    };
+
     const timing: CueTiming = {
       start: seenAt,
       end: null,
@@ -455,25 +513,16 @@ export class FrameOcr {
       // Вшитый блок может висеть дольше обычной реплики — пишем его целиком.
       maxSeconds: 60,
       locate: async () => {
-        let inside = seenAt;
-        let outside: number | null = null;
-        // Шаг удваивается без потолка: даже блок, висящий минуту, найдётся за 8 шагов,
-        // а дальше начала видео искать некуда.
-        for (let step = 0.5; ; step *= 2) {
-          const time = Math.max(0, seenAt - step);
-          if (await sameAt(time)) inside = time;
-          else outside = time;
-          if (outside !== null || time === 0) break;
-        }
-        if (outside !== null) {
-          let gap: number = outside;
-          while (inside - gap > 0.1) {
-            const middle: number = (inside + gap) / 2;
-            if (await sameAt(middle)) inside = middle;
-            else gap = middle;
-          }
-        }
-        timing.start = inside;
+        const start = await edge(-1, 0);
+        timing.start = start;
+        if (!portion) return; // нужно всё, что на экране, — конец найдёт сама запись
+        const duration = Number.isFinite(video.duration) ? video.duration : seenAt + 120;
+        const end = await edge(1, duration);
+        const length = end - start;
+        timing.start = start + length * portion.from;
+        timing.end = start + length * portion.to;
+        // Ошибка оценки растёт с длиной блока: на 15 с — около секунды.
+        timing.estimated = Math.min(2.5, Math.max(1, length * 0.1));
       },
     };
     return timing;

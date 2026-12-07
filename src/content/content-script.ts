@@ -237,7 +237,7 @@ function explain(range: Range, source: TriggerSource): boolean {
     timing: isCaptionNode(range.commonAncestorContainer)
       ? (trackTiming(captured.context, captured.context) ?? cueTiming())
       : inOcrStrip(range)
-        ? frameOcr.timing()
+        ? frameOcr.timing(captured.context)
         : null,
   });
   return true;

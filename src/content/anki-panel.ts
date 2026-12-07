@@ -714,7 +714,7 @@ export class AnkiPanel {
       } else {
         const media = await ankiCall<{ filename: string }>({
           type: 'anki:media',
-          filename: `jpm_sentence_${Date.now()}.webm`,
+          filename: `jpm_sentence_${Date.now()}.${this.voice.dataUrl.startsWith('data:audio/wav') ? 'wav' : 'webm'}`,
           dataUrl: this.voice.dataUrl,
         });
         if (media.ok) fields[voiceField] = `[sound:${media.data.filename}]`;
