@@ -251,6 +251,7 @@ export class ExplainTooltip {
 
     this.cardPort?.disconnect();
     this.cardPort = null;
+    this.ankiPanel?.dispose();
     this.ankiPanel = null;
     this.historyPanel = null;
     this.historyBtn = null;
@@ -1385,6 +1386,7 @@ export class ExplainTooltip {
   private dropAnki(): void {
     this.cardPort?.disconnect();
     this.cardPort = null;
+    this.ankiPanel?.dispose();
     this.ankiPanel?.element.remove();
     this.ankiPanel = null;
   }

@@ -1,4 +1,4 @@
-import { seek } from './audio-capture';
+import { RecordingCancelled, seek } from './audio-capture';
 import { findVideo } from './capture';
 import type { CueTiming } from './caption-history';
 
@@ -479,7 +479,9 @@ export class FrameOcr {
       const now = fingerprint(video, region);
       return now !== null && similarity(now, mask) >= SAME;
     };
+    let cancel: AbortSignal | undefined;
     const sameAt = async (time: number): Promise<boolean> => {
+      if (cancel?.aborted) throw new RecordingCancelled();
       await seek(video, time);
       await nextFrame(video);
       return sameBlock();
@@ -512,7 +514,8 @@ export class FrameOcr {
       showing: sameBlock,
       // Вшитый блок может висеть дольше обычной реплики — пишем его целиком.
       maxSeconds: 60,
-      locate: async () => {
+      locate: async (signal) => {
+        cancel = signal;
         const start = await edge(-1, 0);
         timing.start = start;
         if (!portion) return; // нужно всё, что на экране, — конец найдёт сама запись

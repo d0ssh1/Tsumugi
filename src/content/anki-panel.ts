@@ -3,7 +3,7 @@ import { extensionAlive } from '../shared/messages';
 import { truncate } from '../shared/japanese';
 import { saveAnkiTarget, saveSentenceAudio } from '../shared/settings';
 import type { AnkiResponse, CardFields, CardToken, ExistingNote, Settings } from '../types';
-import { recordSentence, type RecordedAudio } from './audio-capture';
+import { RecordingCancelled, recordSentence, type RecordedAudio } from './audio-capture';
 import type { CueTiming } from './caption-history';
 import { captureVideoFrame, type FrameCapture } from './capture';
 
@@ -493,16 +493,32 @@ export class AnkiPanel {
     else this.renderVoice();
   }
 
+  /** Отмена записи: панель закрыли или убрали. */
+  private recordingAbort: AbortController | null = null;
+
+  /**
+   * Панель уходит — запись, если идёт, прерывается, и видео сразу возвращается на
+   * место. Иначе она доигрывала уже после закрытия окна.
+   */
+  dispose(): void {
+    this.recordingAbort?.abort();
+    this.recordingAbort = null;
+  }
+
   private async recordVoice(): Promise<void> {
     if (!this.timing || this.recording) return;
     this.recording = true;
     this.voiceError = '';
     this.renderVoice();
+    const abort = new AbortController();
+    this.recordingAbort = abort;
     try {
-      this.voice = await recordSentence(this.timing);
+      this.voice = await recordSentence(this.timing, abort.signal);
     } catch (error) {
+      if (error instanceof RecordingCancelled) return;
       this.voiceError = error instanceof Error ? error.message : 'Не удалось записать фразу.';
     } finally {
+      if (this.recordingAbort === abort) this.recordingAbort = null;
       this.recording = false;
       this.renderVoice();
     }

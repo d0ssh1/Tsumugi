@@ -55,7 +55,21 @@ function headOf(text: string): string {
   return text.replace(/\s+/g, '').slice(0, 8);
 }
 
-export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> {
+/** Запись отменили — окно закрыли раньше, чем она кончилась. */
+export class RecordingCancelled extends Error {
+  constructor() {
+    super('Запись отменена.');
+    this.name = 'RecordingCancelled';
+  }
+}
+
+/**
+ * @param signal отмена: панель закрыли — видео тут же возвращается туда, где стояло,
+ *   и в то же состояние. Без неё запись доигрывала уже после закрытия окна, и видео
+ *   само перематывалось и вставало на паузу.
+ */
+export async function recordSentence(timing: CueTiming, signal?: AbortSignal): Promise<RecordedAudio> {
+  if (signal?.aborted) throw new RecordingCancelled();
   const video = document.querySelector('video');
   if (!video) throw new Error('На странице нет видео.');
 
@@ -83,8 +97,9 @@ export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> 
   try {
     if (timing.locate) {
       video.pause();
-      await timing.locate();
+      await timing.locate(signal);
     }
+    if (signal?.aborted) throw new RecordingCancelled();
     const margin = timing.estimated ?? 0;
     const lead = Math.max(LEAD_SECONDS, margin);
     await seek(video, timing.start - lead);
@@ -98,6 +113,7 @@ export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> 
     let appeared = false;
     for (;;) {
       await wait(POLL_MS);
+      if (signal?.aborted) throw new RecordingCancelled();
       const elapsed = Date.now() - startedAt;
       if (elapsed > (timing.maxSeconds ? timing.maxSeconds * 1000 : MAX_MS) || video.ended) break;
       // Конец известен точно (дорожка плеера) — экран не нужен: бегущие автосубтитры
@@ -136,9 +152,11 @@ export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> 
   } finally {
     if (recorder.state !== 'inactive') recorder.stop();
     for (const track of tracks) track.stop();
-    // Видео возвращается в то же место и состояние, в каком его застала запись.
+    // Видео возвращается в то же место и состояние, в каком его застала запись:
+    // стояло — на паузу, играло — снова играет (поиск начала ставит его на паузу).
     if (wasPaused) video.pause();
     await seek(video, returnTo);
+    if (!wasPaused && video.paused) await video.play().catch(() => undefined);
     suspendHistory(false);
   }
 }
