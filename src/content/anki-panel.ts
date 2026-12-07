@@ -455,7 +455,7 @@ export class AnkiPanel {
   private renderVoice(): void {
     const el = this.voiceEl;
     if (!el) return;
-    // Тайминги есть только у выделения в субтитрах YouTube — без них писать нечего.
+    // Тайминги есть у субтитров YouTube и у вшитых, распознанных с кадра, — без них писать нечего.
     el.hidden = !this.timing;
     if (el.hidden) return;
 

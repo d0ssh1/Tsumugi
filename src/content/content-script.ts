@@ -233,11 +233,20 @@ function explain(range: Range, source: TriggerSource): boolean {
     // Тайминг фиксируем сразу: пока открыта панель, видео может уйти дальше.
     // Берём его всегда: тумблер записи живёт в панели и его могут включить уже там.
     // Точные границы фразы — из дорожки плеера, если она есть; иначе — из истории экрана.
+    // Вшитые субтитры, распознанные с кадра: границы фразы найдутся по самому кадру.
     timing: isCaptionNode(range.commonAncestorContainer)
       ? (trackTiming(captured.context, captured.context) ?? cueTiming())
-      : null,
+      : inOcrStrip(range)
+        ? frameOcr.timing()
+        : null,
   });
   return true;
+}
+
+function inOcrStrip(range: Range): boolean {
+  const node = range.commonAncestorContainer;
+  const element = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
+  return Boolean(element?.closest('[data-tsumugi-ocr]'));
 }
 
 /** Явный вызов: хоткей или контекстное меню. Молчать здесь нельзя — показываем подсказку. */

@@ -28,7 +28,7 @@ const POLL_MS = 100;
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-function seek(video: HTMLVideoElement, time: number): Promise<void> {
+export function seek(video: HTMLVideoElement, time: number): Promise<void> {
   return new Promise((resolve) => {
     const done = (): void => {
       video.removeEventListener('seeked', done);
@@ -80,6 +80,10 @@ export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> 
   suspendHistory(true);
 
   try {
+    if (timing.locate) {
+      video.pause();
+      await timing.locate();
+    }
     await seek(video, timing.start - LEAD_SECONDS);
     recorder.start();
     const startedAt = Date.now();
@@ -97,7 +101,7 @@ export async function recordSentence(timing: CueTiming): Promise<RecordedAudio> 
         continue;
       }
 
-      const showing = headOf(captionSnapshot()).startsWith(head);
+      const showing = timing.showing ? timing.showing() : headOf(captionSnapshot()).startsWith(head);
       if (showing) appeared = true;
       else if (appeared) {
         await wait(TAIL_MS);

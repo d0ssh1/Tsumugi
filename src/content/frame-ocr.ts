@@ -1,4 +1,6 @@
+import { seek } from './audio-capture';
 import { findVideo } from './capture';
+import type { CueTiming } from './caption-history';
 
 /**
  * Вшитые субтитры: распознаём текст прямо с кадра видео и показываем его строками,
@@ -123,6 +125,20 @@ function fingerprint(video: HTMLVideoElement, region: Region): Mask | null {
   } catch {
     return null; // DRM: кадр не читается
   }
+}
+
+/** Дождаться, пока после перемотки на видео окажется новый кадр. */
+function nextFrame(video: HTMLVideoElement): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(resolve, 200);
+    const withCallback = video as HTMLVideoElement & {
+      requestVideoFrameCallback?: (callback: () => void) => number;
+    };
+    withCallback.requestVideoFrameCallback?.(() => {
+      window.clearTimeout(timer);
+      resolve();
+    });
+  });
 }
 
 /** Похожесть двух отпечатков: доля общих точек среди всех отмеченных. */
@@ -328,6 +344,8 @@ export class FrameOcr {
   private shownAt = 0;
   private watch = 0;
   private busy = false;
+  /** Момент видео, когда блок точно был на экране: по нему снят отпечаток. */
+  private seenAt = 0;
 
   constructor(private readonly options: FrameOcrOptions) {
     document.addEventListener('fullscreenchange', () => this.place());
@@ -364,6 +382,7 @@ export class FrameOcr {
     const key = videoKey();
     const cached = mode === 'normal' ? findCached(key, mask) : null;
     this.mask = mask;
+    this.seenAt = video.currentTime;
     await this.mount();
     this.setHidden(false);
 
@@ -400,6 +419,60 @@ export class FrameOcr {
     } finally {
       this.busy = false;
     }
+  }
+
+  /**
+   * Границы фразы для записи звука — по самому кадру, раз дорожки субтитров нет.
+   *
+   * Начало ищем перемоткой назад, только когда звук действительно пишут: сначала
+   * шагами 0,5 → 1 → 2 → 4… с, пока блок на кадре тот же, затем делением пополам до
+   * 0,1 с — около десятка перемоток вместо полусотни. Конец узнаётся при записи: она
+   * идёт, пока отпечаток кадра совпадает с блоком. Всё снимается сразу: пока открыт
+   * разбор, полоса может смениться, а писать надо ту фразу, из которой взято слово.
+   */
+  timing(): CueTiming | null {
+    const video = this.video;
+    const mask = this.mask;
+    if (!video || !mask || this.lines.length === 0) return null;
+    const region = this.region;
+    const seenAt = this.seenAt;
+
+    const sameBlock = (): boolean => {
+      const now = fingerprint(video, region);
+      return now !== null && similarity(now, mask) >= SAME;
+    };
+    const sameAt = async (time: number): Promise<boolean> => {
+      await seek(video, time);
+      await nextFrame(video);
+      return sameBlock();
+    };
+
+    const timing: CueTiming = {
+      start: seenAt,
+      end: null,
+      text: this.lines.join(''),
+      showing: sameBlock,
+      locate: async () => {
+        let inside = seenAt;
+        let outside: number | null = null;
+        for (let step = 0.5; step <= 16; step *= 2) {
+          const time = Math.max(0, seenAt - step);
+          if (await sameAt(time)) inside = time;
+          else outside = time;
+          if (outside !== null || time === 0) break;
+        }
+        if (outside !== null) {
+          let gap: number = outside;
+          while (inside - gap > 0.1) {
+            const middle: number = (inside + gap) / 2;
+            if (await sameAt(middle)) inside = middle;
+            else gap = middle;
+          }
+        }
+        timing.start = inside;
+      },
+    };
+    return timing;
   }
 
   close(): void {
