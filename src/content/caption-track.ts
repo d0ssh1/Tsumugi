@@ -18,6 +18,11 @@ export interface TrackCue {
   start: number;
   end: number;
   text: string;
+  /**
+   * Слова со временем начала — есть у автосубтитров YouTube: они приходят пословно.
+   * По ним строка подсвечивается под звук, как караоке.
+   */
+  words?: Array<{ text: string; start: number }>;
 }
 
 interface Track {
@@ -55,7 +60,7 @@ interface Json3 {
     tStartMs?: number;
     dDurationMs?: number;
     aAppend?: number;
-    segs?: Array<{ utf8?: string }>;
+    segs?: Array<{ utf8?: string; tOffsetMs?: number }>;
   }>;
 }
 
@@ -67,7 +72,22 @@ function fromJson3(data: Json3): TrackCue[] {
     const text = clean(event.segs.map((seg) => seg.utf8 ?? '').join(''));
     if (!text) continue;
     const start = (event.tStartMs ?? 0) / 1000;
-    cues.push({ start, end: start + (event.dDurationMs ?? 0) / 1000, text });
+    const cue: TrackCue = { start, end: start + (event.dDurationMs ?? 0) / 1000, text };
+    // Пословные времена: только если их дали хотя бы двум словам, иначе это обычная реплика.
+    if (event.segs.filter((seg) => typeof seg.tOffsetMs === 'number').length >= 1 && event.segs.length >= 2) {
+      const words = event.segs
+        .map((seg) => ({ text: (seg.utf8 ?? '').replace(NOISE, '').replace(/\s+/g, ' '), start: start + (seg.tOffsetMs ?? 0) / 1000 }))
+        .filter((word) => word.text.trim());
+      // Слова должны складываться ровно в текст строки — иначе выделение разошлось бы с текстом.
+      const joined = words.map((word) => word.text).join('').replace(/\s+/g, ' ').trim();
+      if (joined === text && words.length >= 2) {
+        if (words[0]) words[0].text = words[0].text.trimStart();
+        const last = words[words.length - 1];
+        if (last) last.text = last.text.trimEnd();
+        cue.words = words;
+      }
+    }
+    cues.push(cue);
   }
   return cues;
 }

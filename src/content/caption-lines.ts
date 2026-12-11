@@ -11,8 +11,18 @@ import { currentCues, type TrackCue } from './caption-track';
  * Родные субтитры на это время только становятся невидимыми: их DOM остаётся, и
  * история экрана (caption-history.ts) продолжает работать как запасной путь.
  *
+ * Что умеет панель:
+ * - строки переезжают плавно: новая въезжает снизу, старые поднимаются, самая
+ *   старая растворяется (FLIP — каждая строка едет из прежнего места в новое);
+ * - перетаскивание за ручку ⠿, двойной щелчок по ней возвращает на место;
+ * - размер — кнопками A−/A+ или Ctrl + колесо над панелью;
+ * - прозрачность фона — в маленьком меню за кнопкой ◐;
+ * - караоке: у автосубтитров есть время каждого слова, и слова подсвечиваются
+ *   ровно под звук. У обычных субтитров времени слов нет — там строка просто белая.
+ *
  * Пока пользователь выделяет текст, держит мышь нажатой или читает разбор, строки
  * не сдвигаются: иначе выделение уехало бы из-под курсора вместе со строкой.
+ * Подсветка караоке при этом идёт дальше — она меняет только классы, не текст.
  */
 
 const ROOT_ATTR = 'data-tsumugi-captions';
@@ -21,62 +31,107 @@ const HIDE_NATIVE_ID = 'tsumugi-caption-lines-hide';
 const TICK_MS = 150;
 const POINTER_EVENTS = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'click', 'dblclick', 'dragstart'] as const;
 
-const OPACITY_KEY = 'captionOpacity';
-const DEFAULT_OPACITY = 0.82;
+const PREFS_KEY = 'captionPanel';
+interface Prefs {
+  opacity: number;
+  scale: number;
+  karaoke: boolean;
+  /** Центр панели по горизонтали и её нижний край — доли размера плеера; null — авто. */
+  place: { x: number; y: number } | null;
+}
+const DEFAULTS: Prefs = { opacity: 0.82, scale: 1, karaoke: true, place: null };
+const MIN_SCALE = 0.6;
+const MAX_SCALE = 2.2;
+
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+const MOVE_MS = 320;
 
 const STYLE = `
 [${ROOT_ATTR}] {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  z-index: 40; max-width: 84%; width: max-content;
+  position: absolute; transform: translateX(-50%);
+  z-index: 40; max-width: 86%; width: max-content;
   display: flex; flex-direction: column; align-items: center;
-  pointer-events: none; transition: bottom 220ms cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+  transition: bottom 240ms ${EASE}, left 240ms ${EASE};
   font-family: "YouTube Noto", Roboto, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
-  --tsumugi-cap-alpha: ${DEFAULT_OPACITY};
+  --cap-alpha: ${DEFAULTS.opacity};
 }
+[${ROOT_ATTR}].is-dragging { transition: none; }
 [${ROOT_ATTR}] .tsumugi-cap-box {
-  pointer-events: auto;
-  display: flex; flex-direction: column; align-items: center; gap: 0.12em;
-  padding: 0.4em 0.9em 0.45em;
-  border-radius: 0.55em;
-  background: rgba(12, 14, 20, var(--tsumugi-cap-alpha));
-  -webkit-backdrop-filter: blur(calc(var(--tsumugi-cap-alpha) * 10px)) saturate(1.2);
-  backdrop-filter: blur(calc(var(--tsumugi-cap-alpha) * 10px)) saturate(1.2);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, calc(var(--tsumugi-cap-alpha) * 0.45)),
-    inset 0 0 0 1px rgba(255, 255, 255, calc(var(--tsumugi-cap-alpha) * 0.07));
-  transition: background-color 160ms ease;
+  pointer-events: auto; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.14em;
+  padding: 0.42em 0.95em 0.48em;
+  border-radius: 0.6em;
+  background: rgba(12, 14, 20, var(--cap-alpha));
+  -webkit-backdrop-filter: blur(calc(var(--cap-alpha) * 12px)) saturate(1.2);
+  backdrop-filter: blur(calc(var(--cap-alpha) * 12px)) saturate(1.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, calc(var(--cap-alpha) * 0.45)),
+    inset 0 0 0 1px rgba(255, 255, 255, calc(var(--cap-alpha) * 0.08));
 }
 [${ROOT_ATTR}] .tsumugi-cap-box:empty { display: none; }
 [${ROOT_ATTR}] .tsumugi-cap {
   user-select: text; -webkit-user-select: text; cursor: text; -webkit-user-drag: none;
-  color: #fff; line-height: 1.4; text-align: center; white-space: pre-wrap;
-  letter-spacing: 0.01em;
-  /* Обводка-тень: текст читается и на светлом кадре при прозрачном фоне. */
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.8);
-  transition: color 240ms ease, font-size 240ms ease;
+  color: rgba(214, 219, 230, 0.74); line-height: 1.42; text-align: center; white-space: pre-wrap;
+  letter-spacing: 0.01em; will-change: transform;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.75);
+  transition: color 320ms ease;
 }
-/* Прошлые реплики приглушены цветом, а не прозрачностью: фон под ними тот же. */
-[${ROOT_ATTR}] .tsumugi-cap:not([data-age="0"]) { color: rgba(214, 219, 230, 0.78); font-size: 0.88em; }
-[${ROOT_ATTR}] .tsumugi-cap[data-age="0"] { font-weight: 500; }
+[${ROOT_ATTR}] .tsumugi-cap[data-age="0"] { color: #fff; font-weight: 500; }
 [${ROOT_ATTR}] .tsumugi-cap:hover { color: #fff; }
-[${ROOT_ATTR}] .tsumugi-cap::selection { background: rgba(255, 212, 71, 0.6); color: #000; text-shadow: none; }
-[${ROOT_ATTR}] .tsumugi-cap.is-new { animation: tsumugi-cap-in 240ms cubic-bezier(.2,.8,.2,1); }
-@keyframes tsumugi-cap-in { from { opacity: 0; transform: translateY(0.35em); } }
+[${ROOT_ATTR}] .tsumugi-cap::selection,
+[${ROOT_ATTR}] .tsumugi-cap *::selection { background: rgba(255, 212, 71, 0.6); color: #000; text-shadow: none; }
 
-/* Ползунок прозрачности — появляется при наведении, над панелью. */
+/* Караоке: ещё не прозвучавшие слова текущей строки приглушены, звучащее — акцентом. */
+[${ROOT_ATTR}] .tsumugi-cap[data-age="0"].is-karaoke .tsumugi-w { color: rgba(255, 255, 255, 0.5); transition: color 140ms linear; }
+[${ROOT_ATTR}] .tsumugi-cap[data-age="0"].is-karaoke .tsumugi-w.is-sung { color: #fff; }
+[${ROOT_ATTR}] .tsumugi-cap[data-age="0"].is-karaoke .tsumugi-w.is-now {
+  color: #ffd447; text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 0 12px rgba(255, 212, 71, 0.45);
+}
+
+/* Панель инструментов — появляется при наведении, тонкой «таблеткой» над строками. */
 [${ROOT_ATTR}] .tsumugi-cap-tools {
-  pointer-events: auto; align-self: flex-end;
-  display: flex; align-items: center; gap: 8px;
-  margin-bottom: 6px; padding: 4px 10px;
-  border-radius: 999px; background: rgba(12, 14, 20, 0.85);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  color: rgba(214, 219, 230, 0.85); font: 500 12px/1 system-ui, sans-serif;
-  opacity: 0; transform: translateY(4px); transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: auto; align-self: center; position: relative;
+  display: flex; align-items: center; gap: 2px;
+  margin-bottom: 6px; padding: 3px;
+  border-radius: 999px; background: rgba(12, 14, 20, 0.78);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  font: 500 12px/1 system-ui, sans-serif;
+  opacity: 0; transform: translateY(4px) scale(0.98);
+  transition: opacity 180ms ease, transform 180ms ${EASE};
 }
 [${ROOT_ATTR}]:hover .tsumugi-cap-tools,
-[${ROOT_ATTR}] .tsumugi-cap-tools:focus-within { opacity: 1; transform: none; }
-[${ROOT_ATTR}] .tsumugi-cap-tools input { width: 90px; accent-color: #ffd447; cursor: pointer; }
+[${ROOT_ATTR}].is-dragging .tsumugi-cap-tools,
+[${ROOT_ATTR}] .tsumugi-cap-tools.is-open { opacity: 1; transform: none; }
+[${ROOT_ATTR}] .tsumugi-cap-btn {
+  all: unset; box-sizing: border-box; min-width: 26px; height: 24px; padding: 0 7px;
+  display: inline-grid; place-items: center; border-radius: 999px;
+  color: rgba(226, 230, 240, 0.85); cursor: pointer; font: inherit; letter-spacing: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+[${ROOT_ATTR}] .tsumugi-cap-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+[${ROOT_ATTR}] .tsumugi-cap-btn.is-on { color: #ffd447; }
+[${ROOT_ATTR}] .tsumugi-cap-btn[data-act="move"] { cursor: grab; font-size: 14px; }
+[${ROOT_ATTR}].is-dragging .tsumugi-cap-btn[data-act="move"] { cursor: grabbing; }
+[${ROOT_ATTR}] .tsumugi-cap-sep { width: 1px; height: 14px; margin: 0 3px; background: rgba(255, 255, 255, 0.12); }
+[${ROOT_ATTR}] .tsumugi-cap-size { min-width: 34px; text-align: center; color: rgba(214, 219, 230, 0.7); font-variant-numeric: tabular-nums; }
+
+/* Меню прозрачности — маленькое всплывающее окошко под кнопкой ◐. */
+[${ROOT_ATTR}] .tsumugi-cap-pop {
+  position: absolute; bottom: calc(100% + 6px); right: 0;
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  border-radius: 10px; background: rgba(12, 14, 20, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: rgba(214, 219, 230, 0.85); white-space: nowrap;
+  opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ${EASE};
+}
+[${ROOT_ATTR}] .tsumugi-cap-tools.is-open .tsumugi-cap-pop { opacity: 1; transform: none; pointer-events: auto; }
+[${ROOT_ATTR}] .tsumugi-cap-pop input { width: 110px; accent-color: #ffd447; cursor: pointer; }
+[${ROOT_ATTR}] .tsumugi-cap-pop output { min-width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+
 @media (prefers-reduced-motion: reduce) {
-  [${ROOT_ATTR}], [${ROOT_ATTR}] * { transition: none !important; animation: none !important; }
+  [${ROOT_ATTR}], [${ROOT_ATTR}] * { transition: none !important; }
 }
 `;
 
@@ -101,56 +156,28 @@ function lastStarted(cues: TrackCue[], time: number): number {
   return found;
 }
 
+const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export class CaptionLines {
   private count = 0;
   private timer = 0;
+  private frame = 0;
   private root: HTMLDivElement | null = null;
+  private box: HTMLDivElement | null = null;
+  private tools: HTMLDivElement | null = null;
   private shown = '';
   private pressed = false;
-  private box: HTMLDivElement | null = null;
-  private opacity = DEFAULT_OPACITY;
-
-  private applyOpacity(): void {
-    this.root?.style.setProperty('--tsumugi-cap-alpha', String(this.opacity));
-  }
-
-  /** Ползунок прозрачности фона: значение запоминается для всех видео. */
-  private mountTools(root: HTMLDivElement): void {
-    const tools = document.createElement('label');
-    tools.className = 'tsumugi-cap-tools';
-    tools.title = 'Прозрачность фона субтитров';
-    const caption = document.createElement('span');
-    caption.textContent = 'Фон';
-    const range = document.createElement('input');
-    range.type = 'range';
-    range.min = '0';
-    range.max = '100';
-    range.step = '5';
-    range.value = String(Math.round(this.opacity * 100));
-    range.addEventListener('input', () => {
-      this.opacity = Number(range.value) / 100;
-      this.applyOpacity();
-    });
-    range.addEventListener('change', () => {
-      void chrome.storage.local.set({ [OPACITY_KEY]: this.opacity }).catch(() => undefined);
-    });
-    tools.append(caption, range);
-    root.append(tools);
-    this.applyOpacity();
-  }
+  private video: HTMLVideoElement | null = null;
+  private prefs: Prefs = { ...DEFAULTS };
 
   /** @param keep открыт разбор — строки не трогаем, пока его читают. */
   constructor(private readonly keep: () => boolean) {
     void chrome.storage.local
-      .get(OPACITY_KEY)
+      .get(PREFS_KEY)
       .then((stored) => {
-        const value = Number(stored[OPACITY_KEY]);
-        if (Number.isFinite(value) && value >= 0 && value <= 1) {
-          this.opacity = value;
-          this.applyOpacity();
-          const range = this.root?.querySelector<HTMLInputElement>('.tsumugi-cap-tools input');
-          if (range) range.value = String(Math.round(value * 100));
-        }
+        const saved = stored[PREFS_KEY] as Partial<Prefs> | undefined;
+        if (saved) this.prefs = { ...DEFAULTS, ...saved };
+        this.applyPrefs();
       })
       .catch(() => undefined);
   }
@@ -162,6 +189,7 @@ export class CaptionLines {
     if (count > 0 && !this.timer) {
       this.timer = window.setInterval(() => this.tick(), TICK_MS);
       for (const type of POINTER_EVENTS) window.addEventListener(type, this.onPointer, true);
+      this.frame = requestAnimationFrame(() => this.sing());
     }
     if (count <= 0) this.stop();
     this.shown = '';
@@ -171,34 +199,139 @@ export class CaptionLines {
   private stop(): void {
     window.clearInterval(this.timer);
     this.timer = 0;
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
     for (const type of POINTER_EVENTS) window.removeEventListener(type, this.onPointer, true);
     this.root?.remove();
     this.root = null;
     this.box = null;
+    this.tools = null;
     this.showNative(true);
   }
 
+  private save(): void {
+    void chrome.storage.local.set({ [PREFS_KEY]: this.prefs }).catch(() => undefined);
+  }
+
+  private applyPrefs(): void {
+    if (!this.root) return;
+    this.root.style.setProperty('--cap-alpha', String(this.prefs.opacity));
+    const range = this.root.querySelector<HTMLInputElement>('.tsumugi-cap-pop input');
+    if (range) range.value = String(Math.round(this.prefs.opacity * 100));
+    const output = this.root.querySelector('.tsumugi-cap-pop output');
+    if (output) output.textContent = `${Math.round(this.prefs.opacity * 100)}%`;
+    const size = this.root.querySelector('.tsumugi-cap-size');
+    if (size) size.textContent = `${Math.round(this.prefs.scale * 100)}%`;
+    this.root.querySelector('[data-act="karaoke"]')?.classList.toggle('is-on', this.prefs.karaoke);
+    const host = player();
+    if (host) this.place(host);
+  }
+
+  /* ----------------------------- нажатия ------------------------------ */
+
   /**
-   * Нажатия по строкам не должны доходить до плеера: он ставил бы видео на паузу и
-   * тащил окно вместо выделения. Перехват на window в фазе захвата — раньше плеера.
+   * Нажатия по панели не должны доходить до плеера: он ставил бы видео на паузу и
+   * тащил окно вместо выделения. Перехват на window в фазе захвата — раньше плеера;
+   * поэтому и кнопки панели обрабатываются прямо здесь: до их собственных
+   * обработчиков событие уже не дошло бы.
    */
   private onPointer = (event: Event): void => {
     const target = event.target as Element | null;
     const node = target instanceof Element ? target : (target as Node | null)?.parentElement;
     if (!node?.closest?.(`[${ROOT_ATTR}]`)) {
       if (event.type === 'mouseup' || event.type === 'pointerup') this.pressed = false;
+      // Щелчок мимо закрывает меню прозрачности.
+      if (event.type === 'mousedown') this.tools?.classList.remove('is-open');
       return;
     }
-    if (event.type === 'mousedown' || event.type === 'pointerdown') this.pressed = true;
-    if (event.type === 'mouseup' || event.type === 'pointerup') this.pressed = false;
     event.stopPropagation();
     if (event.type === 'dragstart') event.preventDefault();
+
+    const act = node.closest<HTMLElement>('[data-act]')?.dataset['act'];
+    if (event.type === 'pointerdown' && act === 'move') {
+      this.startDrag(event as PointerEvent);
+      return;
+    }
+    if (event.type === 'dblclick' && act === 'move') {
+      this.prefs.place = null;
+      this.save();
+      this.applyPrefs();
+      return;
+    }
+    if (event.type === 'click' && act) {
+      this.act(act);
+      return;
+    }
+    // Ползунок и подписи в меню — обычные элементы формы, им нужно только не пустить событие к плееру.
+    if (node.closest('.tsumugi-cap-tools')) return;
+    if (event.type === 'mousedown' || event.type === 'pointerdown') this.pressed = true;
+    if (event.type === 'mouseup' || event.type === 'pointerup') this.pressed = false;
   };
+
+  private act(act: string): void {
+    if (act === 'smaller' || act === 'bigger') this.resize(act === 'bigger' ? 0.1 : -0.1);
+    else if (act === 'alpha') this.tools?.classList.toggle('is-open');
+    else if (act === 'karaoke') {
+      this.prefs.karaoke = !this.prefs.karaoke;
+      this.save();
+      this.applyPrefs();
+      // Строки переиспользуются по времени начала — здесь их разметка меняется, собираем заново.
+      this.box?.replaceChildren();
+      this.shown = '';
+      this.tick();
+    }
+  }
+
+  private resize(delta: number): void {
+    const next = Math.round(Math.min(MAX_SCALE, Math.max(MIN_SCALE, this.prefs.scale + delta)) * 10) / 10;
+    if (next === this.prefs.scale) return;
+    this.prefs.scale = next;
+    this.save();
+    this.applyPrefs();
+  }
+
+  /** Ctrl + колесо над панелью — размер; страница при этом не масштабируется. */
+  private onWheel = (event: WheelEvent): void => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.resize(event.deltaY < 0 ? 0.1 : -0.1);
+  };
+
+  private startDrag(event: PointerEvent): void {
+    const root = this.root;
+    const host = player();
+    if (!root || !host) return;
+    event.preventDefault();
+    const frame = host.getBoundingClientRect();
+    const rect = root.getBoundingClientRect();
+    const grabX = event.clientX - (rect.left + rect.width / 2);
+    const grabY = rect.bottom - event.clientY;
+    root.classList.add('is-dragging');
+
+    const move = (moveEvent: PointerEvent): void => {
+      const half = rect.width / 2;
+      const x = Math.min(frame.width - half, Math.max(half, moveEvent.clientX - grabX - frame.left));
+      const bottom = Math.min(frame.height - rect.height, Math.max(0, frame.bottom - (moveEvent.clientY + grabY)));
+      this.prefs.place = { x: x / frame.width, y: bottom / frame.height };
+      this.place(host);
+    };
+    const up = (): void => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      root.classList.remove('is-dragging');
+      this.save();
+    };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+  }
+
+  /* ----------------------------- отрисовка ----------------------------- */
 
   /** Выделение внутри строк, нажатая мышь или открытый разбор — строки замирают. */
   private frozen(): boolean {
     if (!this.root) return false;
-    if (this.pressed || this.keep()) return true;
+    if (this.pressed || this.keep() || this.root.classList.contains('is-dragging')) return true;
     const selection = document.getSelection();
     return Boolean(selection && !selection.isCollapsed && this.root.contains(selection.anchorNode));
   }
@@ -217,15 +350,48 @@ export class CaptionLines {
     (document.head ?? document.documentElement).append(style);
   }
 
+  private mount(host: HTMLElement): void {
+    this.root?.remove();
+    const root = document.createElement('div');
+    root.setAttribute(ROOT_ATTR, '');
+    root.innerHTML = `
+      <div class="tsumugi-cap-tools">
+        <button class="tsumugi-cap-btn" data-act="move" title="Перетащить · двойной щелчок — вернуть на место">⠿</button>
+        <span class="tsumugi-cap-sep"></span>
+        <button class="tsumugi-cap-btn" data-act="smaller" title="Мельче (Ctrl + колесо)">A−</button>
+        <span class="tsumugi-cap-size"></span>
+        <button class="tsumugi-cap-btn" data-act="bigger" title="Крупнее (Ctrl + колесо)">A+</button>
+        <span class="tsumugi-cap-sep"></span>
+        <button class="tsumugi-cap-btn" data-act="karaoke" title="Подсветка слов под звук (у автосубтитров)">♪</button>
+        <button class="tsumugi-cap-btn" data-act="alpha" title="Прозрачность фона">◐</button>
+        <label class="tsumugi-cap-pop">Фон <input type="range" min="0" max="100" step="5" /><output></output></label>
+      </div>
+      <div class="tsumugi-cap-box"></div>`;
+    this.tools = root.querySelector('.tsumugi-cap-tools');
+    this.box = root.querySelector('.tsumugi-cap-box');
+    root.querySelector<HTMLInputElement>('.tsumugi-cap-pop input')?.addEventListener('input', (event) => {
+      this.prefs.opacity = Number((event.target as HTMLInputElement).value) / 100;
+      this.applyPrefs();
+    });
+    root.querySelector('.tsumugi-cap-pop input')?.addEventListener('change', () => this.save());
+    root.addEventListener('wheel', this.onWheel, { passive: false });
+    host.append(root);
+    this.root = root;
+    this.shown = '';
+    this.applyPrefs();
+  }
+
   private tick(): void {
     if (this.count <= 0) return;
     const host = player();
-    const video = host?.querySelector('video');
+    const video = host?.querySelector('video') ?? null;
     const cues = currentCues();
+    this.video = video;
     // Нет дорожки (субтитры выключены, реклама, другой сайт) — показываем родные.
     if (!host || !video || !cues || cues.length === 0 || host.classList.contains('ad-showing')) {
       this.root?.remove();
       this.root = null;
+      this.box = null;
       this.shown = '';
       this.showNative(true);
       return;
@@ -237,46 +403,159 @@ export class CaptionLines {
       style.textContent = STYLE;
       (document.head ?? document.documentElement).append(style);
     }
-    if (!this.root || !host.contains(this.root)) {
-      this.root?.remove();
-      this.root = document.createElement('div');
-      this.root.setAttribute(ROOT_ATTR, '');
-      this.mountTools(this.root);
-      this.box = document.createElement('div');
-      this.box.className = 'tsumugi-cap-box';
-      this.root.append(this.box);
-      host.append(this.root);
-      this.shown = '';
-    }
+    if (!this.root || !host.contains(this.root)) this.mount(host);
     this.showNative(false);
     this.place(host);
+    // Подсветка идёт и по таймеру: кадры анимации в фоновой вкладке не приходят.
+    this.sing(false);
     if (this.frozen()) return;
 
     const index = lastStarted(cues, video.currentTime);
     const visible = index < 0 ? [] : cues.slice(Math.max(0, index - this.count + 1), index + 1);
-    const key = visible.map((cue) => `${cue.start}`).join('|');
+    const key = `${this.prefs.karaoke}|${visible.map((cue) => cue.start).join('|')}`;
     if (key === this.shown) return;
-    const previous = new Set(this.shown.split('|'));
     this.shown = key;
-
-    this.box?.replaceChildren(
-      ...visible.map((cue, position) => {
-        const line = document.createElement('div');
-        line.className = 'tsumugi-cap';
-        line.dataset['age'] = String(visible.length - 1 - position);
-        if (!previous.has(`${cue.start}`)) line.classList.add('is-new');
-        line.textContent = cue.text;
-        return line;
-      }),
-    );
+    this.render(visible);
   }
 
-  /** Над панелью управления, когда она видна; размер шрифта — от высоты плеера. */
+  private line(cue: TrackCue): HTMLElement {
+    const line = document.createElement('div');
+    line.className = 'tsumugi-cap';
+    line.dataset['start'] = String(cue.start);
+    if (this.prefs.karaoke && cue.words) {
+      line.classList.add('is-karaoke');
+      for (const word of cue.words) {
+        const span = document.createElement('span');
+        span.className = 'tsumugi-w';
+        span.dataset['t'] = String(word.start);
+        span.textContent = word.text;
+        line.append(span);
+      }
+    } else {
+      line.textContent = cue.text;
+    }
+    return line;
+  }
+
+  /**
+   * Смена строк с анимацией (FLIP). Строки, оставшиеся на экране, переиспользуются —
+   * их запоминаем до правки, а после сдвигаем трансформом из прежнего места в новое.
+   * Новая въезжает снизу, ушедшая растворяется, уходя вверх; высота панели тоже
+   * меняется плавно, а не скачком.
+   */
+  private render(visible: TrackCue[]): void {
+    const box = this.box;
+    if (!box) return;
+    const animate = !reducedMotion() && box.childElementCount > 0;
+
+    const existing = new Map<string, HTMLElement>();
+    for (const element of Array.from(box.children) as HTMLElement[]) {
+      if (element.dataset['leaving']) continue;
+      existing.set(element.dataset['start'] ?? '', element);
+    }
+    const before = new Map<HTMLElement, DOMRect>();
+    for (const element of existing.values()) before.set(element, element.getBoundingClientRect());
+    const boxBefore = box.getBoundingClientRect();
+
+    const keep = new Set(visible.map((cue) => String(cue.start)));
+    const leaving = [...existing.entries()].filter(([start]) => !keep.has(start)).map(([, element]) => element);
+
+    const lines = visible.map((cue, position) => {
+      const line = existing.get(String(cue.start)) ?? this.line(cue);
+      line.dataset['age'] = String(visible.length - 1 - position);
+      return line;
+    });
+    for (const element of Array.from(box.children)) if (!lines.includes(element as HTMLElement)) element.remove();
+    box.append(...lines);
+    this.sing(false);
+
+    if (!animate) return;
+    const boxAfter = box.getBoundingClientRect();
+    const options = { duration: MOVE_MS, easing: EASE };
+
+    // Панель меняет высоту плавно; содержимое в ней прижато к низу, как у субтитров.
+    if (Math.abs(boxAfter.height - boxBefore.height) > 1) {
+      box.animate([{ height: `${boxBefore.height}px` }, { height: `${boxAfter.height}px` }], options);
+    }
+    for (const line of lines) {
+      const was = before.get(line);
+      const now = line.getBoundingClientRect();
+      if (was) {
+        const dy = was.top - now.top;
+        if (Math.abs(dy) > 0.5) line.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], options);
+      } else {
+        line.animate(
+          [
+            { opacity: 0, transform: 'translateY(0.6em)', filter: 'blur(3px)' },
+            { opacity: 1, transform: 'none', filter: 'blur(0)' },
+          ],
+          { ...options, duration: MOVE_MS + 60 },
+        );
+      }
+    }
+    // Ушедшие строки: копия на прежнем месте поверх панели уходит вверх и тает.
+    for (const element of leaving) {
+      const was = before.get(element);
+      if (!was) continue;
+      const ghost = element.cloneNode(true) as HTMLElement;
+      ghost.dataset['leaving'] = '1';
+      Object.assign(ghost.style, {
+        position: 'absolute',
+        left: '0',
+        right: '0',
+        // От низа: панель растёт вверх, и низ — единственное, что стоит на месте.
+        bottom: `${boxAfter.bottom - was.bottom}px`,
+        pointerEvents: 'none',
+      });
+      box.append(ghost);
+      ghost
+        .animate(
+          [
+            { opacity: 1, transform: 'none' },
+            { opacity: 0, transform: 'translateY(-0.7em)', filter: 'blur(2px)' },
+          ],
+          { duration: MOVE_MS - 40, easing: 'ease-in' },
+        )
+        .finished.then(
+          () => ghost.remove(),
+          () => ghost.remove(),
+        );
+    }
+  }
+
+  /** Караоке: каждый кадр отмечаем прозвучавшие слова текущей строки. */
+  private sing = (loop: unknown = true): void => {
+    if (loop !== false && this.count > 0) this.frame = requestAnimationFrame(() => this.sing());
+    const video = this.video;
+    const line = this.box?.querySelector<HTMLElement>('.tsumugi-cap.is-karaoke[data-age="0"]');
+    if (!video || !line) return;
+    const time = video.currentTime;
+    const words = line.querySelectorAll<HTMLElement>('.tsumugi-w');
+    let now: HTMLElement | null = null;
+    for (const word of words) {
+      const sung = Number(word.dataset['t']) <= time + 0.03;
+      word.classList.toggle('is-sung', sung);
+      if (sung) now = word;
+      word.classList.remove('is-now');
+    }
+    now?.classList.add('is-now');
+  };
+
+  /** Своё место, если его задали перетаскиванием; иначе — над панелью управления. */
   private place(host: HTMLElement): void {
     if (!this.root) return;
     const height = host.clientHeight;
+    const width = host.clientWidth;
+    const base = Math.min(34, Math.max(14, height * 0.042));
+    this.root.style.fontSize = `${Math.round(base * this.prefs.scale)}px`;
+    const place = this.prefs.place;
+    if (place) {
+      this.root.style.left = `${Math.round(place.x * width)}px`;
+      this.root.style.bottom = `${Math.round(place.y * height)}px`;
+      return;
+    }
     const controls = !host.classList.contains('ytp-autohide');
+    this.root.style.left = '50%';
     this.root.style.bottom = `${Math.round(controls ? Math.max(56, height * 0.1) : height * 0.04)}px`;
-    this.root.style.fontSize = `${Math.round(Math.min(34, Math.max(14, height * 0.042)))}px`;
   }
 }
