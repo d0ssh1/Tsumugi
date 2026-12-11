@@ -21,30 +21,62 @@ const HIDE_NATIVE_ID = 'tsumugi-caption-lines-hide';
 const TICK_MS = 150;
 const POINTER_EVENTS = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'click', 'dblclick', 'dragstart'] as const;
 
+const OPACITY_KEY = 'captionOpacity';
+const DEFAULT_OPACITY = 0.82;
+
 const STYLE = `
 [${ROOT_ATTR}] {
   position: absolute; left: 50%; transform: translateX(-50%);
-  z-index: 40; max-width: 82%; width: max-content;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  pointer-events: none; transition: bottom 200ms cubic-bezier(.2,.8,.2,1);
+  z-index: 40; max-width: 84%; width: max-content;
+  display: flex; flex-direction: column; align-items: center;
+  pointer-events: none; transition: bottom 220ms cubic-bezier(.2,.8,.2,1);
   font-family: "YouTube Noto", Roboto, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  --tsumugi-cap-alpha: ${DEFAULT_OPACITY};
 }
+[${ROOT_ATTR}] .tsumugi-cap-box {
+  pointer-events: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 0.12em;
+  padding: 0.4em 0.9em 0.45em;
+  border-radius: 0.55em;
+  background: rgba(12, 14, 20, var(--tsumugi-cap-alpha));
+  -webkit-backdrop-filter: blur(calc(var(--tsumugi-cap-alpha) * 10px)) saturate(1.2);
+  backdrop-filter: blur(calc(var(--tsumugi-cap-alpha) * 10px)) saturate(1.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, calc(var(--tsumugi-cap-alpha) * 0.45)),
+    inset 0 0 0 1px rgba(255, 255, 255, calc(var(--tsumugi-cap-alpha) * 0.07));
+  transition: background-color 160ms ease;
+}
+[${ROOT_ATTR}] .tsumugi-cap-box:empty { display: none; }
 [${ROOT_ATTR}] .tsumugi-cap {
-  pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text;
-  -webkit-user-drag: none;
-  background: rgba(8, 8, 8, 0.75); color: #fff; padding: 0.08em 0.35em; border-radius: 3px;
-  line-height: 1.35; text-align: center; white-space: pre-wrap;
-  transition: opacity 220ms ease, color 220ms ease;
+  user-select: text; -webkit-user-select: text; cursor: text; -webkit-user-drag: none;
+  color: #fff; line-height: 1.4; text-align: center; white-space: pre-wrap;
+  letter-spacing: 0.01em;
+  /* Обводка-тень: текст читается и на светлом кадре при прозрачном фоне. */
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.8);
+  transition: color 240ms ease, font-size 240ms ease;
 }
-[${ROOT_ATTR}] .tsumugi-cap[data-age]:not([data-age="0"]) { opacity: 0.62; }
-[${ROOT_ATTR}] .tsumugi-cap[data-age="0"] { opacity: 1; }
-[${ROOT_ATTR}] .tsumugi-cap:hover { opacity: 1; }
-[${ROOT_ATTR}] .tsumugi-cap::selection { background: rgba(255, 212, 71, 0.55); color: #000; }
-[${ROOT_ATTR}] .tsumugi-cap.is-new { animation: tsumugi-cap-in 220ms cubic-bezier(.2,.8,.2,1); }
-@keyframes tsumugi-cap-in { from { opacity: 0; transform: translateY(6px); } }
+/* Прошлые реплики приглушены цветом, а не прозрачностью: фон под ними тот же. */
+[${ROOT_ATTR}] .tsumugi-cap:not([data-age="0"]) { color: rgba(214, 219, 230, 0.78); font-size: 0.88em; }
+[${ROOT_ATTR}] .tsumugi-cap[data-age="0"] { font-weight: 500; }
+[${ROOT_ATTR}] .tsumugi-cap:hover { color: #fff; }
+[${ROOT_ATTR}] .tsumugi-cap::selection { background: rgba(255, 212, 71, 0.6); color: #000; text-shadow: none; }
+[${ROOT_ATTR}] .tsumugi-cap.is-new { animation: tsumugi-cap-in 240ms cubic-bezier(.2,.8,.2,1); }
+@keyframes tsumugi-cap-in { from { opacity: 0; transform: translateY(0.35em); } }
+
+/* Ползунок прозрачности — появляется при наведении, над панелью. */
+[${ROOT_ATTR}] .tsumugi-cap-tools {
+  pointer-events: auto; align-self: flex-end;
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 6px; padding: 4px 10px;
+  border-radius: 999px; background: rgba(12, 14, 20, 0.85);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: rgba(214, 219, 230, 0.85); font: 500 12px/1 system-ui, sans-serif;
+  opacity: 0; transform: translateY(4px); transition: opacity 160ms ease, transform 160ms ease;
+}
+[${ROOT_ATTR}]:hover .tsumugi-cap-tools,
+[${ROOT_ATTR}] .tsumugi-cap-tools:focus-within { opacity: 1; transform: none; }
+[${ROOT_ATTR}] .tsumugi-cap-tools input { width: 90px; accent-color: #ffd447; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
-  [${ROOT_ATTR}], [${ROOT_ATTR}] .tsumugi-cap { transition: none; }
-  [${ROOT_ATTR}] .tsumugi-cap.is-new { animation: none; }
+  [${ROOT_ATTR}], [${ROOT_ATTR}] * { transition: none !important; animation: none !important; }
 }
 `;
 
@@ -75,9 +107,53 @@ export class CaptionLines {
   private root: HTMLDivElement | null = null;
   private shown = '';
   private pressed = false;
+  private box: HTMLDivElement | null = null;
+  private opacity = DEFAULT_OPACITY;
+
+  private applyOpacity(): void {
+    this.root?.style.setProperty('--tsumugi-cap-alpha', String(this.opacity));
+  }
+
+  /** Ползунок прозрачности фона: значение запоминается для всех видео. */
+  private mountTools(root: HTMLDivElement): void {
+    const tools = document.createElement('label');
+    tools.className = 'tsumugi-cap-tools';
+    tools.title = 'Прозрачность фона субтитров';
+    const caption = document.createElement('span');
+    caption.textContent = 'Фон';
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.min = '0';
+    range.max = '100';
+    range.step = '5';
+    range.value = String(Math.round(this.opacity * 100));
+    range.addEventListener('input', () => {
+      this.opacity = Number(range.value) / 100;
+      this.applyOpacity();
+    });
+    range.addEventListener('change', () => {
+      void chrome.storage.local.set({ [OPACITY_KEY]: this.opacity }).catch(() => undefined);
+    });
+    tools.append(caption, range);
+    root.append(tools);
+    this.applyOpacity();
+  }
 
   /** @param keep открыт разбор — строки не трогаем, пока его читают. */
-  constructor(private readonly keep: () => boolean) {}
+  constructor(private readonly keep: () => boolean) {
+    void chrome.storage.local
+      .get(OPACITY_KEY)
+      .then((stored) => {
+        const value = Number(stored[OPACITY_KEY]);
+        if (Number.isFinite(value) && value >= 0 && value <= 1) {
+          this.opacity = value;
+          this.applyOpacity();
+          const range = this.root?.querySelector<HTMLInputElement>('.tsumugi-cap-tools input');
+          if (range) range.value = String(Math.round(value * 100));
+        }
+      })
+      .catch(() => undefined);
+  }
 
   /** Сколько строк держать; 0 — выключить и вернуть родные субтитры. */
   setCount(count: number): void {
@@ -98,6 +174,7 @@ export class CaptionLines {
     for (const type of POINTER_EVENTS) window.removeEventListener(type, this.onPointer, true);
     this.root?.remove();
     this.root = null;
+    this.box = null;
     this.showNative(true);
   }
 
@@ -164,6 +241,10 @@ export class CaptionLines {
       this.root?.remove();
       this.root = document.createElement('div');
       this.root.setAttribute(ROOT_ATTR, '');
+      this.mountTools(this.root);
+      this.box = document.createElement('div');
+      this.box.className = 'tsumugi-cap-box';
+      this.root.append(this.box);
       host.append(this.root);
       this.shown = '';
     }
@@ -178,7 +259,7 @@ export class CaptionLines {
     const previous = new Set(this.shown.split('|'));
     this.shown = key;
 
-    this.root.replaceChildren(
+    this.box?.replaceChildren(
       ...visible.map((cue, position) => {
         const line = document.createElement('div');
         line.className = 'tsumugi-cap';
