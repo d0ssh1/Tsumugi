@@ -77,6 +77,8 @@ const STYLE = `
   transition: color 320ms ease;
 }
 [${ROOT_ATTR}] .tsumugi-cap[data-age="0"] { color: #fff; font-weight: 500; }
+/* Следующая реплика — приглушённее прошлых: её ещё не произнесли. */
+[${ROOT_ATTR}] .tsumugi-cap[data-age="-1"] { color: rgba(214, 219, 230, 0.5); }
 [${ROOT_ATTR}] .tsumugi-cap:hover { color: #fff; }
 /* Выделение — мягкая полупрозрачная заливка акцентом, текст остаётся белым и читаемым. */
 [${ROOT_ATTR}] .tsumugi-cap::selection,
@@ -161,6 +163,8 @@ const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion:
 
 export class CaptionLines {
   private count = 0;
+  /** Сколько следующих реплик показывать под текущей. */
+  private ahead = 0;
   private timer = 0;
   private frame = 0;
   private root: HTMLDivElement | null = null;
@@ -184,8 +188,16 @@ export class CaptionLines {
   }
 
   /** Сколько строк держать; 0 — выключить и вернуть родные субтитры. */
-  setCount(count: number): void {
-    if (count === this.count) return;
+  setCount(count: number, ahead = false): void {
+    // Следующая реплика под текущей — только когда строк хватает и на прошлые.
+    const next = count >= 3 && ahead ? 1 : 0;
+    if (count === this.count && next === this.ahead) return;
+    this.ahead = next;
+    if (count === this.count) {
+      this.shown = '';
+      this.tick();
+      return;
+    }
     this.count = count;
     if (count > 0 && !this.timer) {
       this.timer = window.setInterval(() => this.tick(), TICK_MS);
@@ -412,11 +424,14 @@ export class CaptionLines {
     if (this.frozen()) return;
 
     const index = lastStarted(cues, video.currentTime);
-    const visible = index < 0 ? [] : cues.slice(Math.max(0, index - this.count + 1), index + 1);
+    const back = this.count - 1 - this.ahead;
+    const visible =
+      index < 0 && !this.ahead ? [] : cues.slice(Math.max(0, index - back), index + 1 + this.ahead);
+    const current = index < 0 ? undefined : cues[index];
     const key = `${this.prefs.karaoke}|${visible.map((cue) => cue.start).join('|')}`;
     if (key === this.shown) return;
     this.shown = key;
-    this.render(visible);
+    this.render(visible, current);
   }
 
   private line(cue: TrackCue): HTMLElement {
@@ -444,7 +459,7 @@ export class CaptionLines {
    * Новая въезжает снизу, ушедшая растворяется, уходя вверх; высота панели тоже
    * меняется плавно, а не скачком.
    */
-  private render(visible: TrackCue[]): void {
+  private render(visible: TrackCue[], current: TrackCue | undefined): void {
     const box = this.box;
     if (!box) return;
     const animate = !reducedMotion() && box.childElementCount > 0;
@@ -461,9 +476,11 @@ export class CaptionLines {
     const keep = new Set(visible.map((cue) => String(cue.start)));
     const leaving = [...existing.entries()].filter(([start]) => !keep.has(start)).map(([, element]) => element);
 
+    // Возраст строки: 0 — текущая, больше — прошлые, -1 — следующая (ещё не прозвучала).
+    const at = current ? visible.indexOf(current) : -1;
     const lines = visible.map((cue, position) => {
       const line = existing.get(String(cue.start)) ?? this.line(cue);
-      line.dataset['age'] = String(visible.length - 1 - position);
+      line.dataset['age'] = String(at < 0 ? -1 : at - position);
       return line;
     });
     for (const element of Array.from(box.children)) if (!lines.includes(element as HTMLElement)) element.remove();

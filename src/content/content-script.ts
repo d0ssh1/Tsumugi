@@ -93,7 +93,7 @@ function applyCaptionCopy(): void {
 }
 
 function applyCaptionLines(): void {
-  if (IS_YOUTUBE) captionLines.setCount(settings.captionLines);
+  if (IS_YOUTUBE) captionLines.setCount(settings.captionLines, settings.captionAhead);
 }
 
 /* ------------------------------- хоткей ------------------------------- */

@@ -47,6 +47,7 @@ const ui = {
   hotkey: el<HTMLInputElement>('hotkey'),
   ocrHotkey: el<HTMLInputElement>('ocr-hotkey'),
   captionLines: el<HTMLSelectElement>('caption-lines'),
+  captionAhead: el<HTMLSelectElement>('caption-ahead'),
   openShortcuts: el<HTMLButtonElement>('open-shortcuts'),
   theme: el<HTMLSelectElement>('theme'),
   fontSize: el<HTMLInputElement>('font-size'),
@@ -130,6 +131,8 @@ function render(): void {
   ui.hotkey.value = settings.hotkey;
   ui.ocrHotkey.value = settings.ocrHotkey;
   ui.captionLines.value = String(settings.captionLines);
+  ui.captionAhead.value = settings.captionAhead ? 'ahead' : 'last';
+  ui.captionAhead.disabled = settings.captionLines < 3;
   ui.geminiThinking.checked = settings.disableGeminiThinking;
   ui.theme.value = settings.theme;
   ui.fontSize.value = String(settings.fontSize);
@@ -171,6 +174,8 @@ function collect(): void {
   settings.hotkey = ui.hotkey.value.trim() || DEFAULT_SETTINGS.hotkey;
   settings.ocrHotkey = ui.ocrHotkey.value.trim() || DEFAULT_SETTINGS.ocrHotkey;
   settings.captionLines = Number(ui.captionLines.value);
+  settings.captionAhead = ui.captionAhead.value === 'ahead';
+  ui.captionAhead.disabled = settings.captionLines < 3;
   settings.disableGeminiThinking = ui.geminiThinking.checked;
   settings.theme = ui.theme.value === 'light' ? 'light' : 'dark';
   settings.fontSize = Number(ui.fontSize.value);
@@ -230,6 +235,7 @@ function bindEvents(): void {
     ui.hotkey,
     ui.ocrHotkey,
     ui.captionLines,
+    ui.captionAhead,
     ui.triggerOnSelection,
     ui.japaneseOnly,
     ui.hideTranslation,

@@ -81,6 +81,8 @@ export interface Settings {
   ocrHotkey: string;
   /** Сколько строк субтитров YouTube держать на экране; 0 — как в самом плеере. */
   captionLines: number;
+  /** При трёх строках и больше текущая реплика стоит над следующей, а не в самом низу. */
+  captionAhead: boolean;
   /** Отключить "мышление" у Gemini 2.5 Flash ради минимального TTFT. */
   disableGeminiThinking: boolean;
   theme: ThemeMode;
