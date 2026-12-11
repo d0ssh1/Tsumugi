@@ -78,8 +78,9 @@ const STYLE = `
 }
 [${ROOT_ATTR}] .tsumugi-cap[data-age="0"] { color: #fff; font-weight: 500; }
 [${ROOT_ATTR}] .tsumugi-cap:hover { color: #fff; }
+/* Выделение — мягкая полупрозрачная заливка акцентом, текст остаётся белым и читаемым. */
 [${ROOT_ATTR}] .tsumugi-cap::selection,
-[${ROOT_ATTR}] .tsumugi-cap *::selection { background: rgba(255, 212, 71, 0.6); color: #000; text-shadow: none; }
+[${ROOT_ATTR}] .tsumugi-cap *::selection { background: rgba(255, 212, 71, 0.26); color: #fff; }
 
 /* Караоке: ещё не прозвучавшие слова текущей строки приглушены, звучащее — акцентом. */
 [${ROOT_ATTR}] .tsumugi-cap[data-age="0"].is-karaoke .tsumugi-w { color: rgba(255, 255, 255, 0.5); transition: color 140ms linear; }
@@ -477,26 +478,42 @@ export class CaptionLines {
     if (Math.abs(boxAfter.height - boxBefore.height) > 1) {
       box.animate([{ height: `${boxBefore.height}px` }, { height: `${boxAfter.height}px` }], options);
     }
+
+    // На сколько уехали вверх оставшиеся строки. Всё движется одной лентой с этим шагом:
+    // ушедшая строка поднимается ровно так же, как те, что под ней, — расстояние между
+    // ними не меняется, и строки не наползают друг на друга.
+    let shift = 0;
     for (const line of lines) {
       const was = before.get(line);
-      const now = line.getBoundingClientRect();
+      if (was) shift = Math.max(shift, was.top - line.getBoundingClientRect().top);
+    }
+    const row = (element: HTMLElement): number =>
+      (before.get(element)?.height ?? element.getBoundingClientRect().height) + parseFloat(getComputedStyle(box).rowGap || '0');
+
+    for (const line of lines) {
+      const was = before.get(line);
       if (was) {
-        const dy = was.top - now.top;
+        const dy = was.top - line.getBoundingClientRect().top;
         if (Math.abs(dy) > 0.5) line.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], options);
       } else {
+        // Новая поднимается снизу тем же шагом, проявляясь; низ панели её обрезает.
+        const from = shift > 0.5 ? shift : row(line) * 0.5;
         line.animate(
           [
-            { opacity: 0, transform: 'translateY(0.6em)', filter: 'blur(3px)' },
+            { opacity: 0, transform: `translateY(${from}px)`, filter: 'blur(2px)' },
+            { opacity: 0.35, transform: `translateY(${from * 0.6}px)`, filter: 'blur(1px)', offset: 0.4 },
             { opacity: 1, transform: 'none', filter: 'blur(0)' },
           ],
-          { ...options, duration: MOVE_MS + 60 },
+          options,
         );
       }
     }
-    // Ушедшие строки: копия на прежнем месте поверх панели уходит вверх и тает.
+    // Ушедшие строки: копия на прежнем месте уходит вверх вместе с лентой, гаснет
+    // и прячется за верхний край панели. Зазор до следующей строки всё время тот же.
     for (const element of leaving) {
       const was = before.get(element);
       if (!was) continue;
+      const rise = shift > 0.5 ? shift : row(element) * 0.5;
       const ghost = element.cloneNode(true) as HTMLElement;
       ghost.dataset['leaving'] = '1';
       Object.assign(ghost.style, {
@@ -511,10 +528,11 @@ export class CaptionLines {
       ghost
         .animate(
           [
-            { opacity: 1, transform: 'none' },
-            { opacity: 0, transform: 'translateY(-0.7em)', filter: 'blur(2px)' },
+            { opacity: 1, transform: 'none', filter: 'blur(0)' },
+            { opacity: 0.3, transform: `translateY(${-rise * 0.5}px)`, filter: 'blur(1px)', offset: 0.5 },
+            { opacity: 0, transform: `translateY(${-rise}px)`, filter: 'blur(2px)' },
           ],
-          { duration: MOVE_MS - 40, easing: 'ease-in' },
+          options,
         )
         .finished.then(
           () => ghost.remove(),

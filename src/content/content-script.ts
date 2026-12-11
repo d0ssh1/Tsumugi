@@ -310,7 +310,9 @@ document.addEventListener(
   { passive: true },
 );
 
-document.addEventListener(
+// На window и в фазе захвата: панель строк субтитров глушит нажатия там же, чтобы они
+// не доходили до плеера, — слушатель, добавленный раньше, всё равно успевает сработать.
+window.addEventListener(
   'mouseup',
   (event) => {
     if (!settings.triggerOnSelection || event.button !== 0) return;
