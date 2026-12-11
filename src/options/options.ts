@@ -45,6 +45,7 @@ const ui = {
   contextMode: el<HTMLSelectElement>('context-mode'),
   hotkey: el<HTMLInputElement>('hotkey'),
   ocrHotkey: el<HTMLInputElement>('ocr-hotkey'),
+  captionLines: el<HTMLSelectElement>('caption-lines'),
   openShortcuts: el<HTMLButtonElement>('open-shortcuts'),
   theme: el<HTMLSelectElement>('theme'),
   fontSize: el<HTMLInputElement>('font-size'),
@@ -127,6 +128,7 @@ function render(): void {
   ui.contextMode.value = settings.contextMode;
   ui.hotkey.value = settings.hotkey;
   ui.ocrHotkey.value = settings.ocrHotkey;
+  ui.captionLines.value = String(settings.captionLines);
   ui.geminiThinking.checked = settings.disableGeminiThinking;
   ui.theme.value = settings.theme;
   ui.fontSize.value = String(settings.fontSize);
@@ -167,6 +169,7 @@ function collect(): void {
   settings.contextMode = ui.contextMode.value === 'block' ? 'block' : 'sentence';
   settings.hotkey = ui.hotkey.value.trim() || DEFAULT_SETTINGS.hotkey;
   settings.ocrHotkey = ui.ocrHotkey.value.trim() || DEFAULT_SETTINGS.ocrHotkey;
+  settings.captionLines = Number(ui.captionLines.value);
   settings.disableGeminiThinking = ui.geminiThinking.checked;
   settings.theme = ui.theme.value === 'light' ? 'light' : 'dark';
   settings.fontSize = Number(ui.fontSize.value);
@@ -225,6 +228,7 @@ function bindEvents(): void {
     ui.maxTokens,
     ui.hotkey,
     ui.ocrHotkey,
+    ui.captionLines,
     ui.triggerOnSelection,
     ui.japaneseOnly,
     ui.hideTranslation,

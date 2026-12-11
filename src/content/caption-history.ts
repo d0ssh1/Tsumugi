@@ -164,7 +164,8 @@ if (IS_YOUTUBE) window.setInterval(tick, POLL_MS);
 export function isCaptionNode(node: Node): boolean {
   if (!IS_YOUTUBE) return false;
   const element = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
-  return Boolean(element?.closest(CONTAINER));
+  // Своя многострочная панель (caption-lines.ts) — те же субтитры, из дорожки плеера.
+  return Boolean(element?.closest(`${CONTAINER}, [data-tsumugi-captions]`));
 }
 
 /**

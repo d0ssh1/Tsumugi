@@ -79,6 +79,8 @@ export interface Settings {
   hotkey: string;
   /** Хоткей распознавания вшитых субтитров с кадра видео. */
   ocrHotkey: string;
+  /** Сколько строк субтитров YouTube держать на экране; 0 — как в самом плеере. */
+  captionLines: number;
   /** Отключить "мышление" у Gemini 2.5 Flash ради минимального TTFT. */
   disableGeminiThinking: boolean;
   theme: ThemeMode;

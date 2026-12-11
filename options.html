@@ -272,6 +272,22 @@
 
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
+              <label class="label" for="caption-lines">Строк субтитров YouTube на экране</label>
+              <select id="caption-lines" class="input">
+                <option value="0">Как в плеере</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
+              <p class="hint">
+                Текущая реплика и несколько предыдущих — чтобы успеть выделить строку, которая уже ушла.
+                Берётся из дорожки самого плеера, поэтому субтитры в YouTube должны быть включены. Пока вы
+                выделяете текст или открыт разбор, строки не сдвигаются. Меняется сразу, без перезагрузки.
+              </p>
+            </div>
+            <div>
               <label class="label" for="context-mode">Что отправлять как контекст</label>
               <select id="context-mode" class="input">
                 <option value="sentence">Предложение вокруг выделения</option>

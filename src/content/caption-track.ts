@@ -202,6 +202,11 @@ export function trackTiming(sentence: string, screenText: string): CueTiming | n
   return { start: firstCue.start, end: Math.max(end, firstCue.start + 0.4), text: screenText };
 }
 
+/** Реплики дорожки текущего видео — для многострочной панели субтитров. */
+export function currentCues(): TrackCue[] | null {
+  return track && track.videoId === currentVideoId() ? track.cues : null;
+}
+
 /** Есть ли дорожка для текущего видео — для диагностики и запасного пути. */
 export function hasTrack(): boolean {
   return track !== null && track.videoId === currentVideoId();

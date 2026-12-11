@@ -265,6 +265,7 @@ export const DEFAULT_SETTINGS: Settings = {
   contextMode: 'sentence',
   hotkey: 'Alt+Q',
   ocrHotkey: 'Alt+W',
+  captionLines: 0,
   disableGeminiThinking: true,
   theme: 'dark',
   fontSize: 16,
@@ -323,6 +324,7 @@ export function normalizeSettings(raw: unknown): Settings {
     youtubeCopyCaptions: input.youtubeCopyCaptions ?? DEFAULT_SETTINGS.youtubeCopyCaptions,
     contextMode: input.contextMode === 'block' ? 'block' : 'sentence',
     hotkey: typeof input.hotkey === 'string' && input.hotkey.trim() ? input.hotkey.trim() : DEFAULT_SETTINGS.hotkey,
+    captionLines: [0, 2, 3, 4, 5, 6].includes(Number(input.captionLines)) ? Number(input.captionLines) : 0,
     ocrHotkey:
       typeof input.ocrHotkey === 'string' && input.ocrHotkey.trim() ? input.ocrHotkey.trim() : DEFAULT_SETTINGS.ocrHotkey,
     disableGeminiThinking: input.disableGeminiThinking ?? DEFAULT_SETTINGS.disableGeminiThinking,

@@ -2,6 +2,7 @@ import { collapseWhitespace, containsJapanese } from '../shared/japanese';
 import { DEFAULT_SETTINGS, loadSettings, watchSettings } from '../shared/settings';
 import type { Settings, TriggerMessage } from '../types';
 import { cueTiming, isCaptionNode } from './caption-history';
+import { CaptionLines } from './caption-lines';
 import { trackTiming } from './caption-track';
 import { captureContext } from './context';
 import { FrameOcr } from './frame-ocr';
@@ -18,6 +19,9 @@ const frameOcr = new FrameOcr({
     if (!throttled()) explain(range, 'explicit');
   },
 });
+// Несколько строк субтитров YouTube сразу — пока открыт разбор, они не сдвигаются.
+const captionLines = new CaptionLines(() => tooltip.isOpen);
+
 const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 let lastTriggerAt = 0;
 
@@ -25,12 +29,14 @@ void loadSettings()
   .then((loaded) => {
     settings = loaded;
     applyCaptionCopy();
+    applyCaptionLines();
   })
   .catch(() => undefined);
 
 watchSettings((updated) => {
   settings = updated;
   applyCaptionCopy();
+  applyCaptionLines();
 });
 
 /* ------------------------- субтитры YouTube ---------------------------- */
@@ -84,6 +90,10 @@ function applyCaptionCopy(): void {
     document.getElementById(CAPTION_STYLE_ID)?.remove();
     for (const type of CAPTION_EVENTS) window.removeEventListener(type, onCaptionPointer, true);
   }
+}
+
+function applyCaptionLines(): void {
+  if (IS_YOUTUBE) captionLines.setCount(settings.captionLines);
 }
 
 /* ------------------------------- хоткей ------------------------------- */
