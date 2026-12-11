@@ -1,6 +1,7 @@
 import type { Analysis, AnalysisWord } from './analysis';
 import { splitSentence } from './analysis';
 import { fitText } from './fit-text';
+import { attachFrequency } from './frequency-badge';
 import { renderMarkdown } from './markdown';
 
 /** Предложение в шапке: крупное на короткой реплике, мельче на длинной фразе. */
@@ -288,6 +289,8 @@ export class AnalysisView {
 
     head.append(main, side);
     card.append(head);
+    // Частота из настоящего частотного словаря (если он импортирован) — дорисуется сама.
+    attachFrequency(side, word.surface, word.reading);
 
     if (word.detail) {
       const chevron = document.createElement('span');

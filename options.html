@@ -157,6 +157,27 @@
           </div>
         </section>
 
+        <section class="card">
+          <h2 class="card-title">Частотный словарь</h2>
+          <p class="card-subtitle">
+            Частота слов из настоящего корпуса, а не догадка модели: у каждого слова в разборе появится бейдж с его
+            местом по частоте. Зелёный — учить в первую очередь, серый — можно отложить. Подходит любой частотный словарь
+            в формате Yomitan — тот же zip, что вы ставили в Yomitan (например, JPDB v2.2, BCCWJ, Innocent Corpus).
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="btn-primary cursor-pointer" for="freq-file">Импортировать zip…</label>
+            <input id="freq-file" type="file" accept=".zip,application/zip" class="hidden" />
+            <span id="freq-status" class="text-[13px] text-ink-400"></span>
+          </div>
+          <ul id="freq-list" class="mt-4 grid gap-2"></ul>
+          <p class="hint">
+            Словарная форма ищется правилами, как в Yomitan: от やらなくても отбрасываются окончания до やる, от 人が —
+            частица. Если словарей несколько, берётся первый, где слово нашлось. Повторный импорт того же словаря
+            заменяет прежний. Данные хранятся только в браузере.
+          </p>
+        </section>
+
         <!-- Anki -->
         <section class="card">
           <div class="flex items-start justify-between gap-4">

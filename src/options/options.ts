@@ -13,6 +13,7 @@ import {
 } from '../shared/settings';
 import type { AnkiResponse, JlptLevel, ProviderId, ServerMessage, Settings } from '../types';
 import { ModelPicker } from './model-picker';
+import { deleteDict, importDict, listDicts } from '../shared/freq-dict';
 import { freshUsage, limitsFor, resetIn, USAGE_KEY, type Usage } from '../shared/quota';
 import './options.css';
 
@@ -521,3 +522,54 @@ void showUsage();
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && USAGE_KEY in changes) void showUsage();
 });
+
+/* -------------------------- частотные словари -------------------------- */
+
+async function renderDicts(): Promise<void> {
+  const list = document.getElementById('freq-list');
+  if (!list) return;
+  const dicts = await listDicts().catch(() => []);
+  list.replaceChildren(
+    ...dicts.map((dict) => {
+      const item = document.createElement('li');
+      item.className = 'flex items-center justify-between gap-3 rounded-lg border border-ink-700 px-3 py-2';
+      const text = document.createElement('span');
+      text.className = 'text-[13px]';
+      text.textContent = `${dict.title}${dict.revision ? ` · ${dict.revision}` : ''} — ${dict.entries.toLocaleString('ru')} слов`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn-ghost shrink-0';
+      remove.textContent = 'Удалить';
+      remove.addEventListener('click', () => {
+        remove.disabled = true;
+        void deleteDict(dict.id).then(renderDicts);
+      });
+      item.append(text, remove);
+      return item;
+    }),
+  );
+}
+
+{
+  const input = document.getElementById('freq-file') as HTMLInputElement | null;
+  const status = document.getElementById('freq-status');
+  input?.addEventListener('change', () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !status) return;
+    status.className = 'text-[13px] text-ink-400';
+    void importDict(file, (text) => {
+      status.textContent = text;
+    })
+      .then((dict) => {
+        status.className = 'text-[13px] text-emerald-400';
+        status.textContent = `Готово: «${dict.title}», ${dict.entries.toLocaleString('ru')} слов.`;
+        return renderDicts();
+      })
+      .catch((error: unknown) => {
+        status.className = 'text-[13px] text-rose-400';
+        status.textContent = error instanceof Error ? error.message : 'Не удалось импортировать словарь.';
+      });
+  });
+  void renderDicts();
+}

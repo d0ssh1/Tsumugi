@@ -33,6 +33,8 @@ import { cacheKey, readCache, writeCache } from './cache';
 import { generateCard } from './card';
 import { describeError } from './providers';
 import { ocrFrame } from './ocr';
+import { candidates } from '../shared/deinflect';
+import { lookup } from '../shared/freq-dict';
 import { streamWithFallback } from './providers/fallback';
 import { usageNote } from './providers/quota';
 
@@ -90,6 +92,16 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
   if (type === 'jpm-open-options') {
     void chrome.runtime.openOptionsPage();
     return false;
+  }
+
+  // Частота слов из импортированных словарей Yomitan — без модели.
+  if (type === 'freq:lookup') {
+    const words = (message as { words?: Array<{ surface: string; reading: string }> }).words ?? [];
+    void Promise.all(words.map((word) => lookup(candidates(word.surface, word.reading)).catch(() => null))).then(
+      (hits) => sendResponse({ ok: true, hits }),
+      () => sendResponse({ ok: false, hits: [] }),
+    );
+    return true;
   }
 
   if (type === 'ocr:frame') {

@@ -1775,3 +1775,41 @@
   filter: none;
   transition: filter 220ms ease;
 }
+
+/* ------------------------- частота из словаря ------------------------- */
+
+.jpm-freq {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--jpm-freq) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--jpm-freq) 14%, transparent);
+  color: var(--jpm-freq);
+  font-size: 0.78em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: help;
+  animation: jpm-freq-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.jpm-freq::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--jpm-freq);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--jpm-freq) 70%, transparent);
+}
+.jpm-freq[data-tier='1'] { --jpm-freq: #4ade80; }
+.jpm-freq[data-tier='2'] { --jpm-freq: #2dd4bf; }
+.jpm-freq[data-tier='3'] { --jpm-freq: #facc15; }
+.jpm-freq[data-tier='4'] { --jpm-freq: #fb923c; }
+.jpm-freq[data-tier='5'] { --jpm-freq: #94a3b8; }
+@keyframes jpm-freq-in {
+  from { opacity: 0; transform: scale(0.85); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jpm-freq { animation: none; }
+}
