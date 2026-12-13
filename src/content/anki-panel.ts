@@ -22,6 +22,7 @@ const SOURCE_LABEL: Partial<Record<keyof CardFields, string>> = {
   url: 'страница',
   clozePrefix: 'страница',
   clozeSuffix: 'страница',
+  pitch: 'словарь',
 };
 
 async function ankiCall<T>(request: unknown): Promise<AnkiResponse<T>> {
@@ -668,6 +669,14 @@ export class AnkiPanel {
           note.textContent = this.card ? 'записи для слова нет' : '…';
         }
         line.append(name, note, source);
+      } else if (key === 'pitch') {
+        // Рисунок, а не HTML-код: так поле и будет выглядеть в карточке. Разметку строит
+        // pitchHtml из чтения каной с экранированием — вставлять её как HTML безопасно.
+        const preview = document.createElement('div');
+        preview.className = `jpm-anki-value jpm-anki-pitch${value ? '' : ' jpm-anki-muted'}`;
+        if (value) preview.innerHTML = value;
+        else preview.textContent = this.card ? 'нет в словаре интонации' : '…';
+        line.append(name, preview, source);
       } else {
         const input = document.createElement('textarea');
         input.className = 'jpm-anki-value';

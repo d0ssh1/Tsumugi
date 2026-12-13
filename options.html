@@ -178,6 +178,27 @@
           </p>
         </section>
 
+        <section class="card">
+          <h2 class="card-title">Словарь интонации</h2>
+          <p class="card-subtitle">
+            Интонация (питч-акцент) словарной формы — рисунком, как в Kaishi: черта над высокими слогами, у места
+            падения тона она загибается вниз. Показывается рядом с чтением в разборе и уходит в поле карточки «Pitch
+            Accent» (или «Интонация»). Kanjium ставится вместе с расширением; можно добавить и словарь интонации
+            Yomitan (zip, например NHK 2016) или accents.txt из Kanjium.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="btn-primary cursor-pointer" for="pitch-file">Импортировать zip или txt…</label>
+            <input id="pitch-file" type="file" accept=".zip,.txt,application/zip,text/plain" class="hidden" />
+            <span id="pitch-status" class="text-[13px] text-ink-400"></span>
+          </div>
+          <ul id="pitch-list" class="mt-4 grid gap-2"></ul>
+          <p class="hint">
+            Интонация ищется у словарной формы: у 検索して — у 検索. Если у слова несколько чтений, а чтение из разбора
+            ни с одним не совпало, рисунка не будет — лучше ничего, чем чужая интонация.
+          </p>
+        </section>
+
         <!-- Anki -->
         <section class="card">
           <div class="flex items-start justify-between gap-4">

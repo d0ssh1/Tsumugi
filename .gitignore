@@ -11,3 +11,6 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Словари: скачиваются командой npm run dicts, в git не попадают
+public/dicts/

@@ -2,6 +2,7 @@ import type { Analysis, AnalysisWord } from './analysis';
 import { splitSentence } from './analysis';
 import { fitText } from './fit-text';
 import { attachFrequency } from './frequency-badge';
+import { attachPitch } from './pitch-badge';
 import { renderMarkdown } from './markdown';
 
 /** Предложение в шапке: крупное на короткой реплике, мельче на длинной фразе. */
@@ -266,12 +267,15 @@ export class AnalysisView {
     surface.className = 'jpm-word-surface';
     surface.textContent = word.surface;
     title.append(surface);
+    let readingEl: HTMLElement | null = null;
     if (word.reading) {
-      const reading = document.createElement('span');
-      reading.className = 'jpm-word-reading';
-      reading.textContent = `(${word.reading})`;
-      title.append(reading);
+      readingEl = document.createElement('span');
+      readingEl.className = 'jpm-word-reading';
+      readingEl.textContent = `(${word.reading})`;
+      title.append(readingEl);
     }
+    // Интонация словарной формы (если установлен словарь интонации) — дорисуется сама.
+    attachPitch(title, readingEl, word.surface, word.reading ?? '');
 
     const meaning = document.createElement('div');
     meaning.className = 'jpm-word-meaning';

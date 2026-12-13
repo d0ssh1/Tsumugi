@@ -567,6 +567,36 @@
   font-size: 0.96em;
   color: var(--jpm-muted);
 }
+/* Интонация: черта над высокими морами, у места падения загибается вниз (как в Kaishi). */
+.jpm-pitch {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-left: 6px;
+  font-family: theme('fontFamily.jp');
+  font-size: 0.96em;
+  color: var(--jpm-muted);
+  cursor: help;
+}
+.jpm-pitch-graph {
+  padding-top: 3px;
+  letter-spacing: 0.02em;
+}
+.jpm-pitch-h {
+  border-top: 1.5px solid color-mix(in srgb, var(--jpm-accent) 85%, transparent);
+}
+.jpm-pitch-drop {
+  border-right: 1.5px solid color-mix(in srgb, var(--jpm-accent) 85%, transparent);
+  padding-right: 1px;
+  margin-right: 1px;
+}
+.jpm-pitch-or {
+  opacity: 0.5;
+}
+.jpm-anki-pitch {
+  font-family: theme('fontFamily.jp');
+  padding-top: 5px;
+}
 .jpm-word-meaning {
   margin-top: 4px;
   font-size: 1.06em;

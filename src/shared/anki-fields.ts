@@ -7,8 +7,8 @@ import type { CardFields } from '../types';
  * поэтому в Kaishi Mining заполнится «Word Meaning (Russian)», а английское
  * «Word Meaning» останется нетронутым — его наполняет Yomitan из своих словарей.
  *
- * Поля с фуриганой предложения и всё, что требует словарей и медиа (питч, частотность,
- * аудио, картинка), сознательно не заполняются.
+ * Интонация (Pitch Accent) берётся из словаря интонации, если он установлен; частотность
+ * и Pitch Accent Notes не заполняются.
  */
 /** Только поля заметки: tokens, sentencePlain и wordAudioData — служебные данные. */
 type CardKey = Exclude<keyof CardFields, 'tokens' | 'sentencePlain' | 'wordAudioData'>;
@@ -61,6 +61,11 @@ const RULES: FieldRule[] = [
     // питч-акцент мы не считаем и портить его комментарием нельзя.
     key: 'notes',
     patterns: [/^notes\b.*russian/i, /^notes$/i, /^(комментарий|заметки)$/i],
+  },
+  {
+    // Только само поле интонации: «Pitch Accent Notes» — комментарии людей, его не трогаем.
+    key: 'pitch',
+    patterns: [/^(word\s*)?pitch(\s*accent)?$/i, /^(питч|интонация|ударение)$/i],
   },
   {
     key: 'reading',

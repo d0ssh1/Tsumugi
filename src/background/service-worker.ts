@@ -35,6 +35,8 @@ import { describeError } from './providers';
 import { ocrFrame } from './ocr';
 import { candidates } from '../shared/deinflect';
 import { lookup } from '../shared/freq-dict';
+import { lookupPitch } from '../shared/pitch';
+import { installBundledDicts } from './bundled-dicts';
 import { streamWithFallback } from './providers/fallback';
 import { usageNote } from './providers/quota';
 
@@ -78,6 +80,9 @@ chrome.runtime.onInstalled.addListener((details) => {
   });
 });
 
+// Словари из сборки (npm run dicts) ставятся сами; уже установленные пропускаются сразу.
+void installBundledDicts(keepAlive);
+
 chrome.action.onClicked.addListener(() => {
   void chrome.runtime.openOptionsPage();
 });
@@ -98,6 +103,16 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
   if (type === 'freq:lookup') {
     const words = (message as { words?: Array<{ surface: string; reading: string }> }).words ?? [];
     void Promise.all(words.map((word) => lookup(candidates(word.surface, word.reading)).catch(() => null))).then(
+      (hits) => sendResponse({ ok: true, hits }),
+      () => sendResponse({ ok: false, hits: [] }),
+    );
+    return true;
+  }
+
+  // Интонация словарной формы — из словаря интонации (Kanjium и т. п.).
+  if (type === 'pitch:lookup') {
+    const words = (message as { words?: Array<{ surface: string; reading: string }> }).words ?? [];
+    void Promise.all(words.map((word) => lookupPitch(candidates(word.surface, word.reading)).catch(() => null))).then(
       (hits) => sendResponse({ ok: true, hits }),
       () => sendResponse({ ok: false, hits: [] }),
     );
