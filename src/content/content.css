@@ -1837,9 +1837,25 @@
 .jpm-freq[data-tier='3'] { --jpm-freq: #facc15; }
 .jpm-freq[data-tier='4'] { --jpm-freq: #fb923c; }
 .jpm-freq[data-tier='5'] { --jpm-freq: #94a3b8; }
+/* Пока грузится — приглушённая «таблетка» с пульсирующей точкой; не нашлось — тусклое тире. */
+.jpm-freq.is-loading,
+.jpm-freq[data-tier='none'] {
+  --jpm-freq: #8b93a7;
+  background: transparent;
+  border-style: dashed;
+  font-weight: 500;
+}
+.jpm-freq.is-loading { color: color-mix(in srgb, var(--jpm-freq) 70%, transparent); cursor: progress; }
+.jpm-freq.is-loading::before { animation: jpm-freq-pulse 1s ease-in-out infinite; box-shadow: none; }
+.jpm-freq[data-tier='none'] { opacity: 0.75; }
+.jpm-freq[data-tier='none']::before { box-shadow: none; opacity: 0.6; }
+@keyframes jpm-freq-pulse {
+  50% { opacity: 0.25; }
+}
 @keyframes jpm-freq-in {
   from { opacity: 0; transform: scale(0.85); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jpm-freq { animation: none; }
+  .jpm-freq,
+  .jpm-freq.is-loading::before { animation: none; }
 }
