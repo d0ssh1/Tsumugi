@@ -579,10 +579,12 @@
   cursor: help;
 }
 .jpm-pitch-graph {
-  padding-top: 3px;
+  padding-top: 4px;
   letter-spacing: 0.02em;
 }
 .jpm-pitch-h {
+  /* Черта не должна ложиться прямо на верх знаков: между ними — воздух. */
+  padding-top: 3px;
   border-top: 1.5px solid color-mix(in srgb, var(--jpm-accent) 85%, transparent);
 }
 .jpm-pitch-drop {

@@ -213,18 +213,74 @@ export async function lookupPitch(candidates: Array<{ term: string; reading: str
   // Слово каной, а словарь знает его только в кандзи: きっと — это 屹度 и 急度, ありがとう —
   // 有難う. Ищем по чтению; берём, только если все такие слова звучат одинаково —
   // はし (箸, 橋, 端) так не угадать.
+  //
+  // И только если по чтению нашлась ровно одна из форм: かいている даёт и かいて, и かく,
+  // а かいて — это 買い手. Две разные формы значат, что мы не знаем, какое это слово.
+  const matches: Array<{ term: string; record: TermRecord; readings: Reading[] }> = [];
   for (const candidate of candidates) {
     if (!KANA.test(candidate.term)) continue;
     const records = ((await request(store.index('r').getAll(candidate.term))) as TermRecord[]).filter(
       (record) => titles.has(record.d),
     );
     const readings = records.flatMap((record) => record.list.filter((item) => item.r === candidate.term));
-    if (readings.length === 0) continue;
-    const key = (item: Reading): string => [...item.n].sort().join(',');
-    if (readings.some((item) => key(item) !== key(readings[0]!))) return null;
-    return hit(candidate.term, records[0]!, readings[0]!);
+    if (readings.length > 0) matches.push({ term: candidate.term, record: records[0]!, readings });
   }
-  return null;
+  if (matches.length !== 1) return null;
+  const { term, record, readings } = matches[0]!;
+  const key = (item: Reading): string => [...item.n].sort().join(',');
+  if (readings.some((item) => key(item) !== key(readings[0]!))) return null;
+  return hit(term, record, readings[0]!);
+}
+
+/**
+ * Интонация выражения из нескольких слов: 汗をかく — это 汗 (あせ) + を + 掻く (かく).
+ * Словари знают слова, а не фразы, поэтому рисунок собирается по словам. Частица
+ * между ними звучит высоко после слова 平板 и низко после любого другого.
+ *
+ * @param words знаменательные слова фразы по порядку, в словарной записи (掻く, а не かく).
+ * @returns рисунок или null, если хоть одно слово не нашлось или чтение не сложилось.
+ */
+export async function lookupPhrasePitch(
+  reading: string,
+  words: Array<{ term: string; reading: string }>,
+  find: (word: { term: string; reading: string }) => Promise<PitchHit | null>,
+): Promise<PitchPhrase | null> {
+  if (words.length === 0 || !KANA.test(reading)) return null;
+  const hits = await Promise.all(words.map(find));
+  if (hits.some((item) => !item)) return null;
+  const pieces: PitchPhrase = [];
+  let rest = reading;
+  for (const [index, hit] of hits.entries()) {
+    const at = rest.indexOf(hit!.reading);
+    // Слово должно стоять в чтении фразы, первое — с самого начала; между словами — частицы.
+    if (at < 0 || at > 3 || (index === 0 && at > 0)) return null;
+    if (at > 0) pieces.push({ text: rest.slice(0, at), accent: null });
+    pieces.push({ text: hit!.reading, accent: hit!.accents[0]! });
+    rest = rest.slice(at + hit!.reading.length);
+  }
+  // Хвост после последнего слова допустим только короткий: частица или связка.
+  if (rest.length > 3) return null;
+  if (rest) pieces.push({ text: rest, accent: null });
+  return pieces;
+}
+
+/** Фраза по кускам: слово с местом падения или частица (accent: null). */
+export type PitchPhrase = Array<{ text: string; accent: number | null }>;
+
+/** Рисунок фразы для Anki: слова — как обычно, частица — высоко после 平板, иначе низко. */
+export function phrasePitchHtml(phrase: PitchPhrase): string {
+  const line = 'border-top:2px solid currentColor;padding-top:3px;';
+  let previous: number | null = null;
+  return phrase
+    .map((piece) => {
+      if (piece.accent === null) {
+        const high = previous === 0;
+        return high ? `<span style="${line}">${escape(piece.text)}</span>` : escape(piece.text);
+      }
+      previous = piece.accent;
+      return pitchHtml(piece.text, [piece.accent]);
+    })
+    .join('');
 }
 
 const KANA = /^[ぁ-ゖァ-ヺー]+$/;
@@ -288,7 +344,7 @@ const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</
  * расширения туда не попадёт.
  */
 export function pitchHtml(reading: string, accents: number[]): string {
-  const line = 'border-top:2px solid currentColor;';
+  const line = 'border-top:2px solid currentColor;padding-top:3px;';
   return accents
     .slice(0, 3)
     .map((accent) =>

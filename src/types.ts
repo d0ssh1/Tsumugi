@@ -147,6 +147,8 @@ export interface GeneratedCard {
   notes: string;
   conjugation: string;
   tokens: CardToken[];
+  /** Знаменательные слова term в словарной записи — для интонации фраз (汗をかく → 汗, 掻く). */
+  words?: Array<{ term: string; reading: string }>;
 }
 
 export interface AnkiNoteDraft {

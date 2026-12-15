@@ -1,6 +1,6 @@
 import { buildFurigana } from '../shared/furigana';
 import { candidates } from '../shared/deinflect';
-import { lookupPitch, pitchHtml } from '../shared/pitch';
+import { lookupPhrasePitch, lookupPitch, phrasePitchHtml, pitchHtml } from '../shared/pitch';
 import { collapseWhitespace, sentenceAround } from '../shared/japanese';
 import { CARD_SYSTEM_PROMPT, buildCardPrompt, extractJson, isCompleteJson } from '../shared/prompt';
 import type { CardFields, CardToken, ExplainRequest, GeneratedCard, Settings } from '../types';
@@ -163,7 +163,7 @@ export async function generateCard(
   const [audio, pitch] = await Promise.all([
     settings.anki.wordAudio ? fetchWordAudio(term, reading) : Promise.resolve(null),
     // Интонация — только словарной формы и только при надёжном чтении каной.
-    KANA_ONLY.test(reading) ? lookupPitch(candidates(term, reading)).catch(() => null) : Promise.resolve(null),
+    KANA_ONLY.test(reading) ? findPitch(term, reading, card.words).catch(() => '') : Promise.resolve(''),
   ]);
 
   // Звук и фуригана считаются по сырому слову, в поля уходит экранированное.
@@ -181,10 +181,26 @@ export async function generateCard(
     picture: '',
     wordAudio: '',
     sentenceAudio: '',
-    pitch: pitch ? pitchHtml(pitch.reading, pitch.accents) : '',
+    pitch,
     wordAudioData: audio?.dataUrl ?? '',
     tokens,
   };
 
   return { fields, cached: hit !== null, model: usedModel };
+}
+
+/**
+ * Рисунок интонации для поля карточки. Сначала — всё слово целиком; не нашлось (фраза
+ * 汗をかく или слово каной с несколькими кандзи-написаниями) — собираем по словам,
+ * которые назвала модель.
+ */
+async function findPitch(term: string, reading: string, words: unknown): Promise<string> {
+  const whole = await lookupPitch(candidates(term, reading));
+  if (whole) return pitchHtml(whole.reading, whole.accents);
+  const list = (Array.isArray(words) ? words : [])
+    .map((word) => ({ term: text((word as { term?: unknown })?.term), reading: text((word as { reading?: unknown })?.reading) }))
+    .filter((word) => word.term && KANA_ONLY.test(word.reading))
+    .slice(0, 6);
+  const phrase = await lookupPhrasePitch(reading, list, (word) => lookupPitch(candidates(word.term, word.reading)));
+  return phrase ? phrasePitchHtml(phrase) : '';
 }
