@@ -89,6 +89,33 @@
   flex-direction: column;
 }
 
+/* Панель у правого края: во всю высоту, без скругления у краёв экрана. */
+.jpm-panel.jpm-docked {
+  border-radius: var(--jpm-r-lg) 0 0 var(--jpm-r-lg);
+  border-right: 0;
+  border-top: 0;
+  border-bottom: 0;
+}
+.jpm-docked .jpm-header {
+  cursor: default;
+}
+/* Тянется левый край: уголок справа внизу здесь не нужен. */
+.jpm-docked .jpm-resize {
+  left: 0;
+  right: auto;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  height: auto;
+  cursor: ew-resize;
+}
+.jpm-docked .jpm-resize::after {
+  display: none;
+}
+.jpm-docked .jpm-resize:hover {
+  background: color-mix(in srgb, var(--jpm-accent) 35%, transparent);
+}
+
 /* Однострочная подсказка «нечего разбирать» */
 .jpm-hint {
   min-width: 0;

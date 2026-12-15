@@ -83,9 +83,7 @@ chrome.runtime.onInstalled.addListener((details) => {
 // Словари из сборки (npm run dicts) ставятся сами; уже установленные пропускаются сразу.
 void installBundledDicts(keepAlive);
 
-chrome.action.onClicked.addListener(() => {
-  void chrome.runtime.openOptionsPage();
-});
+// Щелчок по значку открывает окошко быстрых настроек (popup.html), а не всю страницу.
 
 /* ------------------------------------------------------------------ */
 /* Разовые запросы: настройки и Anki                                   */

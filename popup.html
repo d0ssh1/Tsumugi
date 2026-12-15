@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tsumugi</title>
+  </head>
+  <body class="popup">
+    <header class="flex items-baseline justify-between gap-3 px-4 pb-2 pt-3.5">
+      <h1 class="text-[15px] font-semibold tracking-tight">Tsumugi <span class="font-normal text-ink-400">紡ぎ</span></h1>
+      <span id="version" class="text-[11px] text-ink-600"></span>
+    </header>
+
+    <main class="flex flex-col gap-3 px-4 pb-3">
+      <section>
+        <span class="label">Где открывать разбор</span>
+        <div class="segmented" role="radiogroup" aria-label="Где открывать разбор">
+          <button type="button" role="radio" data-layout="float">
+            <svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="30" height="20" rx="3" /><rect class="fill" x="13" y="7" width="12" height="9" rx="2" /></svg>
+            <span>Рядом с текстом</span>
+          </button>
+          <button type="button" role="radio" data-layout="dock">
+            <svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="30" height="20" rx="3" /><rect class="fill" x="20" y="1" width="11" height="20" rx="0" /></svg>
+            <span>Панель справа</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="flex flex-col">
+        <label class="switch-row" for="trigger">
+          <input id="trigger" class="checkbox" type="checkbox" />
+          <span class="text-[13px]">Разбирать сразу по выделению</span>
+        </label>
+        <label class="switch-row" for="hide-translation">
+          <input id="hide-translation" class="checkbox" type="checkbox" />
+          <span class="text-[13px]">Прятать перевод под спойлер</span>
+        </label>
+        <label class="switch-row" for="anki">
+          <input id="anki" class="checkbox" type="checkbox" />
+          <span class="text-[13px]">Кнопка Anki в разборе</span>
+        </label>
+        <label class="switch-row" for="light">
+          <input id="light" class="checkbox" type="checkbox" />
+          <span class="text-[13px]">Светлая тема</span>
+        </label>
+      </section>
+
+      <section>
+        <label class="label" for="caption-lines">Строк субтитров YouTube</label>
+        <select id="caption-lines" class="input py-1.5 text-[13px]">
+          <option value="0">Как в плеере</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
+      </section>
+    </main>
+
+    <footer class="border-t border-ink-700/70 px-4 py-2.5">
+      <button id="open-options" type="button" class="btn w-full">Все настройки</button>
+    </footer>
+    <script type="module" src="/src/popup/popup.ts"></script>
+  </body>
+</html>

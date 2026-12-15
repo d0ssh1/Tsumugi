@@ -1,0 +1,37 @@
+/* Окошко значка: узкое, без прокрутки, в тех же цветах, что страница настроек. */
+body.popup {
+  width: 300px;
+  margin: 0;
+}
+.popup .label {
+  @apply mb-1.5;
+}
+.segmented {
+  @apply grid grid-cols-2 gap-1.5;
+}
+.segmented button {
+  @apply flex flex-col items-center gap-1.5 rounded-[10px] border border-ink-700 bg-ink-850 px-2 py-2.5
+         text-[12px] text-ink-300 transition hover:border-ink-600 hover:text-ink-100
+         focus:outline-none focus:ring-2 focus:ring-jp/30;
+}
+.segmented button[aria-checked='true'] {
+  @apply border-jp text-ink-100;
+  background: color-mix(in srgb, #ffd479 10%, transparent);
+}
+.segmented svg {
+  width: 40px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.8;
+}
+.segmented svg .fill {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.55;
+}
+.segmented button[aria-checked='true'] svg .fill {
+  fill: #ffd479;
+  opacity: 1;
+}

@@ -269,6 +269,7 @@ export const DEFAULT_SETTINGS: Settings = {
   captionAhead: false,
   disableGeminiThinking: true,
   theme: 'dark',
+  layout: 'float',
   fontSize: 16,
   level: 'unknown',
   about: '',
@@ -331,6 +332,7 @@ export function normalizeSettings(raw: unknown): Settings {
       typeof input.ocrHotkey === 'string' && input.ocrHotkey.trim() ? input.ocrHotkey.trim() : DEFAULT_SETTINGS.ocrHotkey,
     disableGeminiThinking: input.disableGeminiThinking ?? DEFAULT_SETTINGS.disableGeminiThinking,
     theme: input.theme === 'light' ? 'light' : 'dark',
+    layout: input.layout === 'dock' ? 'dock' : 'float',
     fontSize: Math.round(clamp(Number(input.fontSize), 11, 22, DEFAULT_SETTINGS.fontSize)),
     level: LEVEL_IDS.includes(input.level as JlptLevel) ? (input.level as JlptLevel) : 'unknown',
     about: typeof input.about === 'string' ? input.about.slice(0, 1000) : '',
@@ -396,6 +398,19 @@ export async function loadPanelSize(): Promise<{ width: number; height: number }
 
 export function savePanelSize(size: { width: number; height: number }): void {
   write(PANEL_SIZE_KEY, size);
+}
+
+/* ---------------- ширина панели у правого края (отдельный ключ) ---------------- */
+
+const DOCK_WIDTH_KEY = 'dockWidth';
+
+export async function loadDockWidth(): Promise<number | null> {
+  const value = Number(await read(DOCK_WIDTH_KEY));
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+export function saveDockWidth(width: number): void {
+  write(DOCK_WIDTH_KEY, Math.round(width));
 }
 
 /* ------------------- режим разбора (отдельный ключ) ---------------------- */

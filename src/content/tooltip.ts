@@ -5,7 +5,9 @@ import { PORT_NAME, extensionAlive } from '../shared/messages';
 import {
   PROVIDERS,
   loadMode,
+  loadDockWidth,
   loadPanelSize,
+  saveDockWidth,
   loadScope,
   savePanelSize,
   saveMode,
@@ -76,6 +78,9 @@ const MIN_HEIGHT = 220;
  * место; запас против стилевых 620 оставлен на таблицу полей Anki.
  */
 const MAX_WIDTH = 900;
+/** Панель у правого края: ширина по умолчанию и потолок. */
+const DOCK_WIDTH = 440;
+const DOCK_MAX_WIDTH = 760;
 
 /** Предел ширины из стилей: по нему оцениваем, до чего окно дорастёт к концу разбора. */
 const CSS_MAX_WIDTH = 620;
@@ -198,10 +203,18 @@ export class ExplainTooltip {
     void loadMode().then((mode) => {
       this.mode = mode;
     });
+    void loadDockWidth().then((width) => {
+      this.userDockWidth = width;
+    });
   }
 
   get isOpen(): boolean {
     return this.host !== null;
+  }
+
+  /** Разбор открыт панелью у правого края (настройка «Вид окна»), а не окном у текста. */
+  private get docked(): boolean {
+    return this.params?.settings.layout === 'dock' && !this.panel?.classList.contains('jpm-hint');
   }
 
   /** Проверка «событие пришло изнутри тултипа» — работает и сквозь Shadow DOM. */
@@ -518,6 +531,10 @@ export class ExplainTooltip {
   private applyPanelSizing(): void {
     const panel = this.panel;
     if (!panel) return;
+    if (this.docked) {
+      this.dock();
+      return;
+    }
 
     if (this.mode === 'mini' || !this.userSize) {
       panel.style.width = '';
@@ -892,7 +909,7 @@ export class ExplainTooltip {
 
   private onHeaderPointerDown = (event: PointerEvent): void => {
     const target = event.target as HTMLElement | null;
-    if (event.button !== 0 || target?.closest('button')) return;
+    if (event.button !== 0 || target?.closest('button') || this.docked) return;
 
     const panel = this.panel;
     if (!panel) return;
@@ -934,7 +951,7 @@ export class ExplainTooltip {
   private onHeaderDoubleClick = (event: MouseEvent): void => {
     const target = event.target as HTMLElement | null;
     const panel = this.panel;
-    if (!panel || target?.closest('button')) return;
+    if (!panel || target?.closest('button') || this.docked) return;
     event.preventDefault();
     window.getSelection()?.removeAllRanges();
 
@@ -983,6 +1000,10 @@ export class ExplainTooltip {
   private onResizePointerDown = (event: PointerEvent): void => {
     const panel = this.panel;
     if (event.button !== 0 || !panel) return;
+    if (this.docked) {
+      this.resizeDock(event, panel);
+      return;
+    }
 
     const rect = panel.getBoundingClientRect();
     const startX = event.clientX;
@@ -1014,6 +1035,18 @@ export class ExplainTooltip {
   private position(): void {
     const panel = this.panel;
     if (!panel) return;
+    if (this.docked) {
+      const update = (): Promise<void> => {
+        this.dock();
+        return Promise.resolve();
+      };
+      this.updatePosition = update;
+      update();
+      const onResize = (): void => this.dock();
+      window.addEventListener('resize', onResize);
+      this.stopAutoUpdate = () => window.removeEventListener('resize', onResize);
+      return;
+    }
 
     const hasUserSize = this.userSize !== null;
 
@@ -1068,6 +1101,47 @@ export class ExplainTooltip {
   }
 
   /**
+   * Панель у правого края: во всю высоту окна, ширина — та, до которой её растянули.
+   * За выделением не ездит и от щелчка мимо не закрывается — как боковая панель.
+   */
+  private dock(): void {
+    const panel = this.panel;
+    if (!panel) return;
+    panel.classList.add('jpm-docked');
+    const width = Math.round(clamp(this.dockWidth, MIN_WIDTH, Math.max(MIN_WIDTH, Math.min(DOCK_MAX_WIDTH, window.innerWidth - 40))));
+    panel.style.width = `${width}px`;
+    panel.style.maxWidth = 'none';
+    panel.style.height = `${window.innerHeight}px`;
+    panel.style.maxHeight = 'none';
+    panel.style.left = `${window.innerWidth - width}px`;
+    panel.style.top = '0px';
+  }
+
+  private get dockWidth(): number {
+    return this.userDockWidth ?? DOCK_WIDTH;
+  }
+
+  private userDockWidth: number | null = null;
+
+  /** У панели справа тянется левый край: правый прижат к краю экрана. */
+  private resizeDock(event: PointerEvent, panel: HTMLElement): void {
+    const startX = event.clientX;
+    const startWidth = panel.getBoundingClientRect().width;
+    this.startPointerDrag(
+      event,
+      (moveEvent) => {
+        this.userDockWidth = startWidth + startX - moveEvent.clientX;
+        this.dock();
+      },
+      () => {
+        saveDockWidth(panel.offsetWidth);
+        this.analysis?.refit();
+        this.miniView?.refit();
+      },
+    );
+  }
+
+  /**
    * Пересчёт позиции после того, как содержимое выросло.
    *
    * autoUpdate следит за окном и за якорем, но прибавление карточек к уже открытому
@@ -1108,7 +1182,7 @@ export class ExplainTooltip {
   };
 
   private onOutsidePointerDown = (event: Event): void => {
-    if (!this.isOpen || this.contains(event)) return;
+    if (!this.isOpen || this.contains(event) || this.docked) return;
     this.close();
   };
 

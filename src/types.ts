@@ -59,6 +59,9 @@ export interface HistoryEntry {
   at: number;
 }
 
+/** float — окно у выделения, dock — панель во всю высоту справа. */
+export type PanelLayout = 'float' | 'dock';
+
 export interface Settings {
   provider: ProviderId;
   providers: Record<ProviderId, ProviderConfig>;
@@ -86,6 +89,8 @@ export interface Settings {
   /** Отключить "мышление" у Gemini 2.5 Flash ради минимального TTFT. */
   disableGeminiThinking: boolean;
   theme: ThemeMode;
+  /** Где открывается разбор: окном рядом с текстом или панелью у правого края. */
+  layout: PanelLayout;
   fontSize: number;
   /** Уровень пользователя — подмешивается в системный промпт. */
   level: JlptLevel;
