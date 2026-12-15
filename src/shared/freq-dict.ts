@@ -172,6 +172,17 @@ export async function importDict(
  * иначе самое частое. Словари перебираются в порядке импорта.
  */
 export async function lookup(candidates: Array<{ term: string; reading: string }>): Promise<FreqHit | null> {
+  const hit = await lookupExact(candidates);
+  // みたいな, 好きな: JPDB делит такое на основу и な, а «みたいな» целиком у него — редкая
+  // отдельная запись (13 788 против 451 у みたい). Частоту слова показывает основа.
+  const first = candidates[0]?.term ?? '';
+  if (!first.endsWith('な') || first.length < 2) return hit;
+  const base = await lookupExact(candidates.filter((candidate) => candidate.term !== first));
+  if (base && base.term === first.slice(0, -1) && (!hit || base.value < hit.value)) return base;
+  return hit;
+}
+
+async function lookupExact(candidates: Array<{ term: string; reading: string }>): Promise<FreqHit | null> {
   const db = await open();
   const dicts = await listDicts();
   if (dicts.length === 0) return null;
