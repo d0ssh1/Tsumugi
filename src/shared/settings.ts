@@ -166,7 +166,7 @@ export const DEFAULT_ANKI: AnkiSettings = {
   url: 'http://127.0.0.1:8765',
   deck: '',
   model: '',
-  tags: 'jp-mnemonic',
+  tags: 'Tsumugi',
   keepFilledFields: true,
   wordAudio: true,
   sentenceAudio: false,
@@ -348,7 +348,8 @@ function normalizeAnki(raw: unknown): AnkiSettings {
         : DEFAULT_ANKI.url,
     deck: typeof input.deck === 'string' ? input.deck : '',
     model: typeof input.model === 'string' ? input.model : '',
-    tags: typeof input.tags === 'string' ? input.tags : DEFAULT_ANKI.tags,
+    // Старая метка по умолчанию (по рабочему имени проекта) заменяется на имя расширения.
+    tags: typeof input.tags === 'string' && input.tags.trim() !== 'jp-mnemonic' ? input.tags : DEFAULT_ANKI.tags,
     keepFilledFields: input.keepFilledFields ?? DEFAULT_ANKI.keepFilledFields,
     wordAudio: input.wordAudio ?? DEFAULT_ANKI.wordAudio,
     sentenceAudio: input.sentenceAudio ?? DEFAULT_ANKI.sentenceAudio,
