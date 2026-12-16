@@ -47,9 +47,17 @@ async function update(change: (settings: Settings) => void): Promise<void> {
   render(settings);
 }
 
+// Окно узнаём заранее: открыть боковую панель Chrome разрешает только прямо в ответ на
+// щелчок, и любое ожидание перед вызовом этот жест бы «потеряло».
+let windowId: number | undefined;
+void chrome.windows.getCurrent().then((window) => {
+  windowId = window.id;
+});
+
 for (const button of ui.layout) {
   button.addEventListener('click', () => {
     const layout = button.dataset['layout'] as PanelLayout;
+    if (layout === 'dock' && windowId !== undefined) void chrome.sidePanel.open({ windowId }).catch(() => undefined);
     void update((settings) => {
       settings.layout = layout;
     });

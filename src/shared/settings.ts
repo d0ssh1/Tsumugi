@@ -400,19 +400,6 @@ export function savePanelSize(size: { width: number; height: number }): void {
   write(PANEL_SIZE_KEY, size);
 }
 
-/* ---------------- ширина панели у правого края (отдельный ключ) ---------------- */
-
-const DOCK_WIDTH_KEY = 'dockWidth';
-
-export async function loadDockWidth(): Promise<number | null> {
-  const value = Number(await read(DOCK_WIDTH_KEY));
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
-
-export function saveDockWidth(width: number): void {
-  write(DOCK_WIDTH_KEY, Math.round(width));
-}
-
 /* ------------------- режим разбора (отдельный ключ) ---------------------- */
 
 const SCOPE_KEY = 'analysisScope';

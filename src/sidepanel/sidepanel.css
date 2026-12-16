@@ -1,0 +1,314 @@
+/*
+ * Боковая панель. Разбор рисуется своими стилями внутри Shadow DOM (content.css);
+ * здесь — только страница вокруг него и стартовый экран. Цвета те же, что у окна
+ * разбора: тёмный графит и жёлтый акцент японского текста.
+ */
+
+:root {
+  --bg: #11141b;
+  --bg-soft: #171b24;
+  --card: #1a1e2a;
+  --border: #262c3a;
+  --text: #e8ebf2;
+  --soft: #c3cad9;
+  --muted: #8b93a7;
+  --faint: #5d6579;
+  --accent: #fcd750;
+  --on-accent: #14171f;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --bg-soft: #f5f6fa;
+  --card: #f7f8fc;
+  --border: #dde1eb;
+  --text: #171a21;
+  --soft: #3c4453;
+  --muted: #667085;
+  --faint: #98a1b3;
+  --accent: #a35a00;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.55 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] {
+  display: none !important;
+}
+
+.panel-slot {
+  height: 100vh;
+}
+
+/* --------------------------------- старт --------------------------------- */
+
+.start {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 18px 18px 14px;
+  animation: rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.start-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 22px/1 'Noto Sans JP', 'Yu Gothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+.brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.brand-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+}
+.icon-btn:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Образец: фраза, в которой будто только что выделили слово. */
+.demo {
+  padding: 26px 18px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  text-align: center;
+}
+.demo-line {
+  margin: 0;
+  font: 400 21px/1.6 'Noto Sans JP', 'Yu Gothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+  color: var(--soft);
+  letter-spacing: 0.02em;
+}
+.demo-pick {
+  position: relative;
+  color: var(--accent);
+  font-weight: 500;
+}
+/* Выделение «протягивается» по слову и держится — как мышью. */
+.demo-pick::before {
+  content: '';
+  position: absolute;
+  inset: 2px -2px 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  transform-origin: left center;
+  animation: pick 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  z-index: -1;
+}
+.demo-line {
+  position: relative;
+  isolation: isolate;
+}
+.demo-cap {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.section-title {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.way-list,
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.way {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.way:first-child {
+  border-top: 0;
+}
+.keys {
+  display: flex;
+  gap: 4px;
+}
+.key {
+  min-width: 26px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--soft);
+  font: 500 12px/1.4 'JetBrains Mono', Consolas, monospace;
+  text-align: center;
+}
+.key-wide {
+  font-family: inherit;
+}
+.way-text {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.recent-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  margin: 0 -10px;
+  width: calc(100% + 20px);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms;
+}
+.recent-item:hover,
+.recent-item:focus-visible {
+  background: var(--bg-soft);
+  outline: none;
+}
+.recent-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.recent-jp {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 15px/1.5 'Noto Sans JP', 'Yu Gothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+  color: var(--accent);
+}
+.recent-when {
+  flex: none;
+  font-size: 11px;
+  color: var(--faint);
+}
+.recent-ru {
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+.link-btn {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.link-btn:hover {
+  color: var(--text);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pick {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  22%,
+  78% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start,
+  .demo-pick::before {
+    animation: none;
+  }
+}

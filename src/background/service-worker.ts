@@ -36,6 +36,7 @@ import { ocrFrame } from './ocr';
 import { candidates } from '../shared/deinflect';
 import { listDicts, lookup } from '../shared/freq-dict';
 import { lookupPitch } from '../shared/pitch';
+import { sendToSidePanel, watchSidePanels } from './side-panel';
 import { installBundledDicts } from './bundled-dicts';
 import { streamWithFallback } from './providers/fallback';
 import { usageNote } from './providers/quota';
@@ -85,6 +86,9 @@ void installBundledDicts(keepAlive);
 
 // Щелчок по значку открывает окошко быстрых настроек (popup.html), а не всю страницу.
 
+// Боковая панель с разбором: какие окна её держат открытой и что ей передать.
+watchSidePanels();
+
 /* ------------------------------------------------------------------ */
 /* Разовые запросы: настройки и Anki                                   */
 /* ------------------------------------------------------------------ */
@@ -108,6 +112,13 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
       ([dicts, hits]) => sendResponse({ ok: true, hits, dicts: dicts.length }),
       () => sendResponse({ ok: false, hits: [] }),
     );
+    return true;
+  }
+
+  // Выделение для боковой панели (настройка «Панель справа»).
+  if (type === 'panel:explain') {
+    const { request, job, hasTiming } = message as { request: ExplainRequest; job: number; hasTiming: boolean };
+    sendToSidePanel({ request, job, hasTiming }, _sender, (ok) => sendResponse({ ok }));
     return true;
   }
 

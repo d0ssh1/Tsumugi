@@ -42,6 +42,7 @@ function manifestVersion(): Plugin {
  * Основная сборка расширения:
  *  - options.html          -> dist/options.html + dist/assets/options.[js|css]
  *  - popup.html            -> окошко по щелчку на значок (быстрые настройки)
+ *  - sidepanel.html        -> боковая панель Chrome с разбором
  *  - background/service-worker.ts -> dist/background.js (ES-module service worker)
  *
  * Content script собирается отдельным конфигом (vite.content.config.ts),
@@ -62,6 +63,7 @@ export default defineConfig(({ mode }) => ({
       input: {
         options: resolve(__dirname, 'options.html'),
         popup: resolve(__dirname, 'popup.html'),
+        sidepanel: resolve(__dirname, 'sidepanel.html'),
         background: resolve(__dirname, 'src/background/service-worker.ts'),
       },
       output: {

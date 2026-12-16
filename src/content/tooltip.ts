@@ -5,9 +5,7 @@ import { PORT_NAME, extensionAlive } from '../shared/messages';
 import {
   PROVIDERS,
   loadMode,
-  loadDockWidth,
   loadPanelSize,
-  saveDockWidth,
   loadScope,
   savePanelSize,
   saveMode,
@@ -30,6 +28,7 @@ import type {
 import { analysisToText, limitToFragment, parseAnalysis, type Analysis } from './analysis';
 import { AnalysisView } from './analysis-view';
 import { AnkiPanel } from './anki-panel';
+import { localPage, type PageBridge } from './page-bridge';
 import { HistoryPanel } from './history-panel';
 import { renderMarkdown } from './markdown';
 import type { CueTiming } from './caption-history';
@@ -78,9 +77,6 @@ const MIN_HEIGHT = 220;
  * место; запас против стилевых 620 оставлен на таблицу полей Anki.
  */
 const MAX_WIDTH = 900;
-/** Панель у правого края: ширина по умолчанию и потолок. */
-const DOCK_WIDTH = 440;
-const DOCK_MAX_WIDTH = 760;
 
 /** Предел ширины из стилей: по нему оцениваем, до чего окно дорастёт к концу разбора. */
 const CSS_MAX_WIDTH = 620;
@@ -118,6 +114,18 @@ export interface OpenParams {
   point: { x: number; y: number };
   /** Где в видео звучит фраза — для записи аудио. null, если фраза не из субтитров. */
   timing?: CueTiming | null;
+  /**
+   * Доступ к видео страницы — кадр и запись фразы. В боковой панели страница чужая,
+   * и это делает content script вкладки по сообщению; по умолчанию — прямо здесь.
+   */
+  page?: PageBridge;
+}
+
+/** Окно разбора встроено в страницу расширения (боковую панель), а не лежит поверх сайта. */
+export interface EmbedOptions {
+  container: HTMLElement;
+  /** Пользователь закрыл разбор — панель возвращается к стартовому экрану. */
+  onClose: () => void;
 }
 
 export class ExplainTooltip {
@@ -192,7 +200,7 @@ export class ExplainTooltip {
   /** Полный разбор или компактная карточка. Тоже помнится: майнинг идёт сериями. */
   private mode: PanelMode = 'full';
 
-  constructor() {
+  constructor(private readonly embed: EmbedOptions | null = null) {
     // Размер, до которого пользователь растянул окно в прошлый раз.
     void loadPanelSize().then((size) => {
       this.userSize = size;
@@ -203,18 +211,16 @@ export class ExplainTooltip {
     void loadMode().then((mode) => {
       this.mode = mode;
     });
-    void loadDockWidth().then((width) => {
-      this.userDockWidth = width;
-    });
+
   }
 
   get isOpen(): boolean {
     return this.host !== null;
   }
 
-  /** Разбор открыт панелью у правого края (настройка «Вид окна»), а не окном у текста. */
+  /** Разбор показан в боковой панели: место и размер задаёт она, окно никуда не ездит. */
   private get docked(): boolean {
-    return this.params?.settings.layout === 'dock' && !this.panel?.classList.contains('jpm-hint');
+    return this.embed !== null;
   }
 
   /** Проверка «событие пришло изнутри тултипа» — работает и сквозь Shadow DOM. */
@@ -356,15 +362,22 @@ export class ExplainTooltip {
     // Наследуемые свойства (letter-spacing, text-transform, visibility и т.д.) протекают внутрь
     // Shadow DOM через хост. Правило страницы вида `div { letter-spacing: 2px !important }`
     // перебивает обычный инлайн-стиль, поэтому сбрасываем всё с !important.
-    const hostStyle: Array<[string, string]> = [
-      ['all', 'initial'],
-      ['position', 'fixed'],
-      ['top', '0'],
-      ['left', '0'],
-      ['width', '0'],
-      ['height', '0'],
-      ['z-index', '2147483647'],
-    ];
+    const hostStyle: Array<[string, string]> = this.embed
+      ? [
+          ['all', 'initial'],
+          ['display', 'block'],
+          ['width', '100%'],
+          ['height', '100%'],
+        ]
+      : [
+          ['all', 'initial'],
+          ['position', 'fixed'],
+          ['top', '0'],
+          ['left', '0'],
+          ['width', '0'],
+          ['height', '0'],
+          ['z-index', '2147483647'],
+        ];
     for (const [property, value] of hostStyle) {
       host.style.setProperty(property, value, 'important');
     }
@@ -374,7 +387,7 @@ export class ExplainTooltip {
     style.textContent = shadowStyles;
 
     const root = document.createElement('div');
-    root.className = 'jpm-root';
+    root.className = this.embed ? 'jpm-root jpm-embedded' : 'jpm-root';
     root.dataset['theme'] = settings.theme;
     root.style.fontSize = `${settings.fontSize}px`;
     // Перевод под спойлером: размыт до клика, чтобы сначала попробовать понять фразу самому.
@@ -514,6 +527,7 @@ export class ExplainTooltip {
 
   /** В полноэкранном режиме элементы вне fullscreen-элемента не отображаются. */
   private parentFor(): HTMLElement {
+    if (this.embed) return this.embed.container;
     const fullscreen = document.fullscreenElement;
     if (fullscreen instanceof HTMLElement) return fullscreen;
     return document.body ?? document.documentElement;
@@ -531,10 +545,7 @@ export class ExplainTooltip {
   private applyPanelSizing(): void {
     const panel = this.panel;
     if (!panel) return;
-    if (this.docked) {
-      this.dock();
-      return;
-    }
+    if (this.docked) return;
 
     if (this.mode === 'mini' || !this.userSize) {
       panel.style.width = '';
@@ -1000,10 +1011,7 @@ export class ExplainTooltip {
   private onResizePointerDown = (event: PointerEvent): void => {
     const panel = this.panel;
     if (event.button !== 0 || !panel) return;
-    if (this.docked) {
-      this.resizeDock(event, panel);
-      return;
-    }
+    if (this.docked) return;
 
     const rect = panel.getBoundingClientRect();
     const startX = event.clientX;
@@ -1036,15 +1044,7 @@ export class ExplainTooltip {
     const panel = this.panel;
     if (!panel) return;
     if (this.docked) {
-      const update = (): Promise<void> => {
-        this.dock();
-        return Promise.resolve();
-      };
-      this.updatePosition = update;
-      update();
-      const onResize = (): void => this.dock();
-      window.addEventListener('resize', onResize);
-      this.stopAutoUpdate = () => window.removeEventListener('resize', onResize);
+      panel.classList.add('jpm-docked');
       return;
     }
 
@@ -1101,47 +1101,6 @@ export class ExplainTooltip {
   }
 
   /**
-   * Панель у правого края: во всю высоту окна, ширина — та, до которой её растянули.
-   * За выделением не ездит и от щелчка мимо не закрывается — как боковая панель.
-   */
-  private dock(): void {
-    const panel = this.panel;
-    if (!panel) return;
-    panel.classList.add('jpm-docked');
-    const width = Math.round(clamp(this.dockWidth, MIN_WIDTH, Math.max(MIN_WIDTH, Math.min(DOCK_MAX_WIDTH, window.innerWidth - 40))));
-    panel.style.width = `${width}px`;
-    panel.style.maxWidth = 'none';
-    panel.style.height = `${window.innerHeight}px`;
-    panel.style.maxHeight = 'none';
-    panel.style.left = `${window.innerWidth - width}px`;
-    panel.style.top = '0px';
-  }
-
-  private get dockWidth(): number {
-    return this.userDockWidth ?? DOCK_WIDTH;
-  }
-
-  private userDockWidth: number | null = null;
-
-  /** У панели справа тянется левый край: правый прижат к краю экрана. */
-  private resizeDock(event: PointerEvent, panel: HTMLElement): void {
-    const startX = event.clientX;
-    const startWidth = panel.getBoundingClientRect().width;
-    this.startPointerDrag(
-      event,
-      (moveEvent) => {
-        this.userDockWidth = startWidth + startX - moveEvent.clientX;
-        this.dock();
-      },
-      () => {
-        saveDockWidth(panel.offsetWidth);
-        this.analysis?.refit();
-        this.miniView?.refit();
-      },
-    );
-  }
-
-  /**
    * Пересчёт позиции после того, как содержимое выросло.
    *
    * autoUpdate следит за окном и за якорем, но прибавление карточек к уже открытому
@@ -1178,8 +1137,14 @@ export class ExplainTooltip {
     if (event.key !== 'Escape' || !this.isOpen) return;
     event.preventDefault();
     event.stopPropagation();
-    this.close();
+    this.dismiss();
   };
+
+  /** Закрыть по воле пользователя: в боковой панели вместо окна встаёт стартовый экран. */
+  private dismiss(): void {
+    this.close();
+    this.embed?.onClose();
+  }
 
   private onOutsidePointerDown = (event: Event): void => {
     if (!this.isOpen || this.contains(event) || this.docked) return;
@@ -1211,7 +1176,7 @@ export class ExplainTooltip {
 
     switch (button.dataset['action']) {
       case 'close':
-        this.close();
+        this.dismiss();
         break;
       case 'retry':
         this.retry();
@@ -1439,7 +1404,7 @@ export class ExplainTooltip {
         // Пока разбор печатается, список неполный — панель дополнит его по готовности.
         this.streaming ? [] : this.units(),
         collapseWhitespace(this.params?.request.selection ?? ''),
-        this.params?.timing ?? null,
+        this.params?.page ?? localPage(this.params?.timing ?? null),
       );
       this.ankiPanel = panel;
 

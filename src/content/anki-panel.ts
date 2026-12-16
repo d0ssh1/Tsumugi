@@ -3,9 +3,9 @@ import { extensionAlive } from '../shared/messages';
 import { truncate } from '../shared/japanese';
 import { saveAnkiTarget, saveSentenceAudio } from '../shared/settings';
 import type { AnkiResponse, CardFields, CardToken, ExistingNote, Settings } from '../types';
-import { RecordingCancelled, recordSentence, type RecordedAudio } from './audio-capture';
-import type { CueTiming } from './caption-history';
-import { captureVideoFrame, type FrameCapture } from './capture';
+import { RecordingCancelled, type RecordedAudio } from './audio-capture';
+import type { FrameCapture } from './capture';
+import type { PageBridge } from './page-bridge';
 
 /** Откуда взялось значение поля — подпись справа от него. */
 const SOURCE_LABEL: Partial<Record<keyof CardFields, string>> = {
@@ -99,18 +99,18 @@ export class AnkiPanel {
     host: AnkiPanelHost,
     private units: CardToken[] = [],
     private readonly target = '',
-    private readonly timing: CueTiming | null = null,
+    private readonly page: PageBridge,
   ) {
     this.settings = settings;
     this.host = host;
     this.root = document.createElement('div');
     this.root.className = 'jpm-anki';
     this.render();
-    this.grabFrame();
+    void this.grabFrame();
     this.renderVoice();
     // Тумблер включили раньше — значит, звук фразы нужен: пишем сразу, чтобы его
     // можно было прослушать до того, как карточка уйдёт в Anki.
-    if (this.settings.anki.sentenceAudio && this.timing) void this.recordVoice();
+    if (this.settings.anki.sentenceAudio && this.page.hasTiming) void this.recordVoice();
     void this.loadMeta();
   }
 
@@ -295,7 +295,7 @@ export class AnkiPanel {
       return;
     }
     if (target.closest('[data-shot-retake]')) {
-      this.grabFrame();
+      void this.grabFrame();
       return;
     }
 
@@ -457,7 +457,7 @@ export class AnkiPanel {
     const el = this.voiceEl;
     if (!el) return;
     // Тайминги есть у субтитров YouTube и у вшитых, распознанных с кадра, — без них писать нечего.
-    el.hidden = !this.timing;
+    el.hidden = !this.page.hasTiming;
     if (el.hidden) return;
 
     const on = this.settings.anki.sentenceAudio;
@@ -507,14 +507,14 @@ export class AnkiPanel {
   }
 
   private async recordVoice(): Promise<void> {
-    if (!this.timing || this.recording) return;
+    if (!this.page.hasTiming || this.recording) return;
     this.recording = true;
     this.voiceError = '';
     this.renderVoice();
     const abort = new AbortController();
     this.recordingAbort = abort;
     try {
-      this.voice = await recordSentence(this.timing, abort.signal);
+      this.voice = await this.page.record(abort.signal);
     } catch (error) {
       if (error instanceof RecordingCancelled) return;
       this.voiceError = error instanceof Error ? error.message : 'Не удалось записать фразу.';
@@ -525,8 +525,8 @@ export class AnkiPanel {
     }
   }
 
-  private grabFrame(): void {
-    const result = captureVideoFrame();
+  private async grabFrame(): Promise<void> {
+    const result = await this.page.captureFrame();
     this.frame = result.ok ? result.frame : null;
     this.renderFrame(result.ok ? undefined : result.reason);
   }

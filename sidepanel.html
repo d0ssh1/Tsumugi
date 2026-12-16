@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tsumugi</title>
+  </head>
+  <body>
+    <div id="start" class="start">
+      <header class="start-head">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">紡</span>
+          <span class="brand-text">
+            <span class="brand-name">Tsumugi</span>
+            <span class="brand-sub">разбор японского по выделению</span>
+          </span>
+        </div>
+        <button id="open-options" class="icon-btn" type="button" title="Все настройки" aria-label="Все настройки">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </header>
+
+      <section class="demo" aria-hidden="true">
+        <p class="demo-line">今日は<span class="demo-pick">音楽観</span>について話そう</p>
+        <p class="demo-cap">Выделите японскую фразу на странице —<br />разбор откроется здесь, рядом с видео.</p>
+      </section>
+
+      <section class="ways">
+        <h2 class="section-title">Как вызвать</h2>
+        <ul class="way-list">
+          <li class="way" id="way-select">
+            <span class="keys"><span class="key key-wide">выделение</span></span>
+            <span class="way-text">Разбор сразу, как отпустили мышь</span>
+          </li>
+          <li class="way">
+            <span class="keys" id="hotkey"></span>
+            <span class="way-text">Строка под курсором или выделенная</span>
+          </li>
+          <li class="way">
+            <span class="keys" id="ocr-hotkey"></span>
+            <span class="way-text">Вшитые субтитры — прочитать с кадра</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="recent" id="recent" hidden>
+        <h2 class="section-title">Недавние разборы</h2>
+        <ul class="recent-list" id="recent-list"></ul>
+      </section>
+
+      <footer class="start-foot">
+        <button id="to-float" class="link-btn" type="button">Открывать окном рядом с текстом</button>
+      </footer>
+    </div>
+    <div id="panel" class="panel-slot" hidden></div>
+    <script type="module" src="/src/sidepanel/sidepanel.ts"></script>
+  </body>
+</html>

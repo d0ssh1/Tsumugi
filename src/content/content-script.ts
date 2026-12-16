@@ -6,12 +6,15 @@ import { CaptionLines } from './caption-lines';
 import { trackTiming } from './caption-track';
 import { captureContext } from './context';
 import { FrameOcr } from './frame-ocr';
-import { ExplainTooltip } from './tooltip';
+import { PAGE_MESSAGE, PageJobs, type PageRequest, type PageResponse } from './page-bridge';
+import { ExplainTooltip, type OpenParams } from './tooltip';
 
 /* Content script выполняется во всех фреймах; каждый фрейм обслуживает своё выделение. */
 
 let settings: Settings = DEFAULT_SETTINGS;
 const tooltip = new ExplainTooltip();
+// Фразы, разобранные в боковой панели: панель просит по ним кадр и запись звука.
+const pageJobs = new PageJobs();
 // Пока открыт разбор строки из распознанного кадра, сами строки не прячем.
 const frameOcr = new FrameOcr({
   keep: () => tooltip.isOpen,
@@ -228,7 +231,7 @@ function explain(range: Range, source: TriggerSource): boolean {
     return false;
   }
 
-  tooltip.open({
+  show({
     request: {
       selection: captured.selection,
       context: captured.context,
@@ -251,6 +254,25 @@ function explain(range: Range, source: TriggerSource): boolean {
         : null,
   });
   return true;
+}
+
+/**
+ * Разбор — в боковую панель, если она выбрана в настройках, иначе окном у текста.
+ * Панель не открылась (вкладка без окна, старый Chrome) — окно у текста, а не тишина.
+ */
+function show(params: OpenParams): void {
+  if (settings.layout !== 'dock') {
+    tooltip.open(params);
+    return;
+  }
+  tooltip.close();
+  const job = pageJobs.add(params.timing ?? null);
+  chrome.runtime
+    .sendMessage({ type: 'panel:explain', request: params.request, job, hasTiming: Boolean(params.timing) })
+    .then((response: { ok?: boolean } | undefined) => {
+      if (!response?.ok) tooltip.open(params);
+    })
+    .catch(() => tooltip.open(params));
 }
 
 function inOcrStrip(range: Range): boolean {
@@ -356,7 +378,10 @@ window.addEventListener(
 );
 
 try {
-  chrome.runtime.onMessage.addListener((message: unknown) => {
+  chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+    const page = message as PageRequest;
+    if (page?.type === PAGE_MESSAGE) return pageJobs.handle(page, sendResponse as (response: PageResponse) => void);
+
     const trigger = message as TriggerMessage;
     if (trigger?.type !== 'jpm-trigger') return false;
 
