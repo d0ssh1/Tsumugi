@@ -1,4 +1,5 @@
 import { loadSettings, normalizeSettings, saveSettings, STORAGE_KEY } from '../shared/settings';
+import { SUBS_MESSAGE, type SubsOp, type SubsStatus } from '../shared/subtitle-fix';
 import type { PanelLayout, Settings } from '../types';
 import '../options/options.css';
 import './popup.css';
@@ -86,6 +87,112 @@ ui.captionLines.addEventListener('change', () => void update((s) => void (s.capt
 ui.options.addEventListener('click', () => {
   void chrome.runtime.openOptionsPage();
   window.close();
+});
+
+/* ------------------------- субтитры видео ------------------------- */
+
+const subs = {
+  section: el<HTMLElement>('subs'),
+  note: el<HTMLParagraphElement>('subs-note'),
+  switcher: el<HTMLDivElement>('subs-switch'),
+  progress: el<HTMLDivElement>('subs-progress'),
+  fix: el<HTMLButtonElement>('subs-fix'),
+  stop: el<HTMLButtonElement>('subs-stop'),
+  error: el<HTMLParagraphElement>('subs-error'),
+};
+
+let tabId: number | undefined;
+let pollTimer = 0;
+
+function plural(n: number, one: string, few: string, many: string): string {
+  const tens = n % 100;
+  const units = n % 10;
+  if (tens >= 11 && tens <= 14) return many;
+  if (units === 1) return one;
+  if (units >= 2 && units <= 4) return few;
+  return many;
+}
+
+/** Прикидка расхода: звук — 32 токена в секунду, редкие кадры и текст строк — ещё немного. */
+function costNote(status: SubsStatus, left: number): string {
+  const minutes = Math.max(1, Math.round(status.seconds / 60));
+  const share = status.total > 0 ? left / status.total : 1;
+  const tokens = Math.max(1, Math.round((status.seconds * share * 45) / 1000));
+  return `Gemini прослушает видео и перепишет текст, тайминги останутся от YouTube. ${minutes} мин — <b>${left} ${plural(left, 'запрос', 'запроса', 'запросов')}</b>, около ${tokens} тыс. токенов.`;
+}
+
+function renderSubs(status: SubsStatus | null): void {
+  if (!status || status.state === 'no-video') {
+    subs.section.hidden = true;
+    return;
+  }
+  subs.section.hidden = false;
+  const left = Math.max(0, status.total - status.done);
+  subs.switcher.hidden = status.done === 0;
+  for (const button of subs.switcher.querySelectorAll<HTMLButtonElement>('[data-subs]')) {
+    const on = (button.dataset['subs'] === 'fixed') === status.active;
+    button.setAttribute('aria-checked', String(on));
+  }
+  subs.progress.hidden = status.state !== 'working';
+  subs.progress.classList.toggle('is-waiting', status.state === 'working' && status.done === 0);
+  const bar = subs.progress.querySelector('span');
+  if (bar) bar.style.width = `${status.total ? Math.max(6, (status.done / status.total) * 100) : 0}%`;
+  subs.stop.hidden = status.state !== 'working';
+  subs.fix.hidden = !(status.state === 'idle' || (status.state === 'fixed' && left > 0));
+  subs.fix.querySelector('span')!.textContent = status.state === 'fixed' ? 'Исправить остальное' : 'Обновить субтитры';
+  subs.error.hidden = !status.error;
+  subs.error.textContent = status.error ?? '';
+
+  switch (status.state) {
+    case 'no-track':
+      subs.note.textContent = 'Включите в плеере японские субтитры — подойдут и автоматические. Из них берутся тайминги.';
+      break;
+    case 'not-japanese':
+      subs.note.textContent = 'Сейчас в плеере не японские субтитры. Выберите японские — подойдут и автоматические.';
+      break;
+    case 'working':
+      subs.note.textContent =
+        status.done === 0
+          ? 'Gemini слушает видео — первый кусок будет готов примерно через минуту.'
+          : `Готово ${status.done} из ${status.total}. Исправленное уже на экране.`;
+      break;
+    case 'fixed':
+      subs.note.innerHTML =
+        left > 0
+          ? `Исправлено ${status.done} из ${status.total}. ${costNote(status, left).replace(/^[^.]+\. /, '')}`
+          : 'Текст переписан Gemini по звуку. Исходные можно вернуть в любой момент.';
+      break;
+    default:
+      subs.note.innerHTML = costNote(status, left);
+  }
+}
+
+async function sendSubs(command: SubsOp): Promise<SubsStatus | null> {
+  if (tabId === undefined) return null;
+  try {
+    return (await chrome.tabs.sendMessage(tabId, { type: SUBS_MESSAGE, ...command }, { frameId: 0 })) as SubsStatus;
+  } catch {
+    return null;
+  }
+}
+
+async function refreshSubs(command: SubsOp = { op: 'status' }): Promise<void> {
+  const status = await sendSubs(command);
+  renderSubs(status);
+  window.clearTimeout(pollTimer);
+  if (status?.state === 'working') pollTimer = window.setTimeout(() => void refreshSubs(), 1000);
+}
+
+subs.fix.addEventListener('click', () => void refreshSubs({ op: 'fix' }));
+subs.stop.addEventListener('click', () => void refreshSubs({ op: 'stop' }));
+for (const button of subs.switcher.querySelectorAll<HTMLButtonElement>('[data-subs]')) {
+  button.addEventListener('click', () => void refreshSubs({ op: 'use', fixed: button.dataset['subs'] === 'fixed' }));
+}
+
+void chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
+  if (!tab?.id || !/^https:\/\/(www|m)\.youtube\.com\/watch/.test(tab.url ?? '')) return;
+  tabId = tab.id;
+  void refreshSubs();
 });
 
 ui.version.textContent = `v${chrome.runtime.getManifest().version}`;

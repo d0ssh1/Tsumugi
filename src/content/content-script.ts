@@ -7,6 +7,7 @@ import { trackTiming } from './caption-track';
 import { captureContext } from './context';
 import { FrameOcr } from './frame-ocr';
 import { PAGE_MESSAGE, PageJobs, type PageRequest, type PageResponse } from './page-bridge';
+import { fixActive, handleSubsCommand, initSubtitleFix, isSubsCommand, onFixChange } from './subtitle-fix';
 import { ExplainTooltip, type OpenParams } from './tooltip';
 
 /* Content script выполняется во всех фреймах; каждый фрейм обслуживает своё выделение. */
@@ -96,7 +97,16 @@ function applyCaptionCopy(): void {
 }
 
 function applyCaptionLines(): void {
-  if (IS_YOUTUBE) captionLines.setCount(settings.captionLines, settings.captionAhead);
+  if (!IS_YOUTUBE) return;
+  // Исправленный текст есть только в своей панели: родные субтитры плеера показывают
+  // исходную дорожку. Поэтому при «Как в плеере» панель всё равно включается — на две строки.
+  const count = settings.captionLines || (fixActive() ? 2 : 0);
+  captionLines.setCount(count, settings.captionAhead);
+}
+
+if (IS_YOUTUBE && window === window.top) {
+  onFixChange(applyCaptionLines);
+  initSubtitleFix();
 }
 
 /* ------------------------------- хоткей ------------------------------- */
@@ -383,6 +393,10 @@ window.addEventListener(
 
 try {
   chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+    if (isSubsCommand(message)) {
+      if (!IS_YOUTUBE || window !== window.top) return false;
+      return handleSubsCommand(message, sendResponse);
+    }
     const page = message as PageRequest;
     if (page?.type === PAGE_MESSAGE) return pageJobs.handle(page, sendResponse as (response: PageResponse) => void);
 

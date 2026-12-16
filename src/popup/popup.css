@@ -53,3 +53,72 @@ body.popup {
   stroke-width: 2;
   stroke-linejoin: round;
 }
+
+/* Исправление субтитров: показывается только на странице видео YouTube. */
+.subs[hidden],
+.subs [hidden] {
+  display: none;
+}
+.subs {
+  @apply flex flex-col gap-2 rounded-[12px] border border-ink-700 bg-ink-850 p-3;
+}
+.subs .label {
+  @apply mb-0;
+}
+.subs-note {
+  @apply text-[12px] leading-snug text-ink-400;
+}
+.subs-note b {
+  @apply font-medium text-ink-100;
+}
+.subs-fix {
+  @apply flex w-full items-center justify-center gap-2 rounded-[10px] border border-jp bg-jp px-3 py-2
+         text-[13px] font-semibold text-ink-950 transition hover:brightness-110
+         focus:outline-none focus:ring-2 focus:ring-jp/40 disabled:cursor-default disabled:opacity-60;
+}
+.subs-fix svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.subs-switch {
+  @apply grid grid-cols-2 gap-1 rounded-[10px] border border-ink-700 bg-ink-900 p-1;
+}
+.subs-switch button {
+  @apply rounded-[7px] px-2 py-1.5 text-[12px] text-ink-300 transition hover:text-ink-100
+         focus:outline-none focus:ring-2 focus:ring-jp/30;
+}
+.subs-switch button[aria-checked='true'] {
+  @apply font-medium text-ink-950;
+  background: #ffd479;
+}
+.subs-progress {
+  @apply h-1.5 overflow-hidden rounded-full bg-ink-700;
+}
+.subs-progress span {
+  @apply block h-full rounded-full;
+  background: #ffd479;
+  transition: width 0.4s ease;
+}
+.subs-progress.is-waiting span {
+  width: 30% !important;
+  animation: subs-wait 1.4s ease-in-out infinite;
+}
+@keyframes subs-wait {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+.subs-link {
+  @apply self-center text-[12px] text-ink-400 underline decoration-ink-600 underline-offset-2 transition hover:text-ink-100;
+}
+.subs-error {
+  @apply text-[12px] leading-snug text-red-300;
+}

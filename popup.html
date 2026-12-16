@@ -11,6 +11,22 @@
     </header>
 
     <main class="flex flex-col gap-3 px-4 pb-3">
+      <section id="subs" class="subs" hidden>
+        <span class="label">Субтитры этого видео</span>
+        <p id="subs-note" class="subs-note"></p>
+        <div id="subs-switch" class="subs-switch" role="radiogroup" aria-label="Какие субтитры показывать" hidden>
+          <button type="button" role="radio" data-subs="fixed">Исправленные</button>
+          <button type="button" role="radio" data-subs="original">Исходные</button>
+        </div>
+        <div id="subs-progress" class="subs-progress" hidden><span></span></div>
+        <button id="subs-fix" type="button" class="subs-fix" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h9" /><path d="m15.5 14.5 2 2 4-4.5" /></svg>
+          <span>Обновить субтитры</span>
+        </button>
+        <button id="subs-stop" type="button" class="subs-link" hidden>Остановить</button>
+        <p id="subs-error" class="subs-error" hidden></p>
+      </section>
+
       <section>
         <span class="label">Где открывать разбор</span>
         <div class="segmented" role="radiogroup" aria-label="Где открывать разбор">

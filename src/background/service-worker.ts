@@ -38,6 +38,7 @@ import { listDicts, lookup } from '../shared/freq-dict';
 import { lookupPitch } from '../shared/pitch';
 import { openSidePanelForGesture, sendToSidePanel, watchSidePanels } from './side-panel';
 import { installBundledDicts } from './bundled-dicts';
+import { watchSubtitleFix } from './subtitle-fix';
 import { streamWithFallback } from './providers/fallback';
 import { usageNote } from './providers/quota';
 
@@ -88,6 +89,7 @@ void installBundledDicts(keepAlive);
 
 // Боковая панель с разбором: какие окна её держат открытой и что ей передать.
 watchSidePanels();
+watchSubtitleFix();
 
 /* ------------------------------------------------------------------ */
 /* Разовые запросы: настройки и Anki                                   */

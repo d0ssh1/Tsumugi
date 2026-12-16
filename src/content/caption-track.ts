@@ -37,6 +37,16 @@ const NOISE = /[[［【(（](?:音楽|拍手|笑い|笑|歓声|ため息|咳|Mus
 
 let track: Track | null = null;
 
+/** Исправленная моделью дорожка (subtitle-fix.ts): пока она включена, все берут реплики из неё. */
+let fixed: { videoId: string; cues: TrackCue[] } | null = null;
+const trackListeners = new Set<() => void>();
+
+/** Реплики, которые сейчас действуют: исправленные, если они включены, иначе исходные. */
+function activeCues(): TrackCue[] | null {
+  if (!track || track.videoId !== currentVideoId()) return null;
+  return fixed && fixed.videoId === track.videoId ? fixed.cues : track.cues;
+}
+
 const flat = (value: string): string => value.replace(/\s+/g, '');
 
 function videoIdOf(url: string): string {
@@ -123,6 +133,7 @@ function accept(url: string, body: string): void {
   console.debug(
     `[Tsumugi] субтитры YouTube получены целиком, реплик: ${cues.length} (${track.lang || '?'}${track.kind ? `, ${track.kind}` : ''})`,
   );
+  for (const listener of trackListeners) listener();
 }
 
 window.addEventListener('message', (event: MessageEvent) => {
@@ -156,14 +167,14 @@ interface Located {
  * Сравнивается без пробелов: в дорожке и на экране они расставлены по-разному.
  */
 function locate(fragment: string): Located | null {
-  if (!track || track.videoId !== currentVideoId()) return null;
+  const cues = activeCues();
+  if (!cues) return null;
   const video = document.querySelector('video');
   if (!video) return null;
   const time = video.currentTime;
   const needle = flat(fragment);
   if (!needle) return null;
 
-  const cues = track.cues;
   // Окрестность: реплики за последние полминуты и чуть вперёд.
   const from = cues.findIndex((cue) => cue.end >= time - 30);
   if (from < 0) return null;
@@ -224,8 +235,25 @@ export function trackTiming(sentence: string, screenText: string): CueTiming | n
 
 /** Реплики дорожки текущего видео — для многострочной панели субтитров. */
 export function currentCues(): TrackCue[] | null {
-  return track && track.videoId === currentVideoId() ? track.cues : null;
+  return activeCues();
 }
+
+/** Исходная дорожка текущего видео — то, что исправляет модель. */
+export function originalTrack(): Readonly<Track> | null {
+  return track && track.videoId === currentVideoId() ? track : null;
+}
+
+/** Включить исправленные реплики для видео или вернуть исходные (null). */
+export function setFixedCues(videoId: string, cues: TrackCue[] | null): void {
+  fixed = cues ? { videoId, cues } : null;
+}
+
+/** Сообщить, когда плеер загрузил дорожку: для видео могло быть сохранено исправление. */
+export function onTrack(listener: () => void): void {
+  trackListeners.add(listener);
+}
+
+export { currentVideoId };
 
 /** Есть ли дорожка для текущего видео — для диагностики и запасного пути. */
 export function hasTrack(): boolean {
