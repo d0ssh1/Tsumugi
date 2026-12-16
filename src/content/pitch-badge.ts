@@ -1,12 +1,15 @@
 import { patternName, pitchRuns, morae, type PitchHit } from '../shared/pitch';
 
+/** Словарная форма, которую назвала модель; фон проверит её правилами. */
+type Lemma = { term: string; reading: string };
+
 /**
  * Рисунок интонации рядом с чтением в карточке слова — как в Kaishi: черта над высокими
  * морами, у места падения она загибается вниз. Берётся из словаря интонации (Kanjium
  * ставится вместе со сборкой); слова нет в словаре — нет и рисунка.
  */
 
-let queue: Array<{ surface: string; reading: string; resolve: (hit: PitchHit | null) => void }> = [];
+let queue: Array<{ surface: string; reading: string; lemma?: Lemma; resolve: (hit: PitchHit | null) => void }> = [];
 let timer = 0;
 
 function flush(): void {
@@ -14,16 +17,16 @@ function flush(): void {
   const batch = queue;
   queue = [];
   chrome.runtime
-    .sendMessage({ type: 'pitch:lookup', words: batch.map(({ surface, reading }) => ({ surface, reading })) })
+    .sendMessage({ type: 'pitch:lookup', words: batch.map(({ surface, reading, lemma }) => ({ surface, reading, lemma })) })
     .then((response: { hits?: Array<PitchHit | null> } | undefined) => {
       batch.forEach((item, index) => item.resolve(response?.hits?.[index] ?? null));
     })
     .catch(() => batch.forEach((item) => item.resolve(null)));
 }
 
-function find(surface: string, reading: string): Promise<PitchHit | null> {
+function find(surface: string, reading: string, lemma?: Lemma): Promise<PitchHit | null> {
   return new Promise((resolve) => {
-    queue.push({ surface, reading, resolve });
+    queue.push({ surface, reading, lemma, resolve });
     if (!timer) timer = window.setTimeout(flush, 120);
   });
 }
@@ -44,9 +47,15 @@ function graph(reading: string, accent: number): HTMLElement {
  * @param title строка заголовка карточки; reading — элемент с чтением формы из текста:
  *   если словарная форма та же, рисунок заменяет его, иначе встаёт рядом.
  */
-export function attachPitch(title: HTMLElement, readingEl: HTMLElement | null, surface: string, reading: string): void {
+export function attachPitch(
+  title: HTMLElement,
+  readingEl: HTMLElement | null,
+  surface: string,
+  reading: string,
+  lemma?: Lemma,
+): void {
   if (!surface.trim()) return;
-  void find(surface, reading).then((hit) => {
+  void find(surface, reading, lemma).then((hit) => {
     if (!hit || !title.isConnected) return;
     const chip = document.createElement('span');
     chip.className = 'jpm-pitch';

@@ -33,7 +33,7 @@ import { cacheKey, readCache, writeCache } from './cache';
 import { generateCard } from './card';
 import { describeError } from './providers';
 import { ocrFrame } from './ocr';
-import { candidates } from '../shared/deinflect';
+import { candidatesWithLemma } from '../shared/deinflect';
 import { listDicts, lookup } from '../shared/freq-dict';
 import { lookupPitch } from '../shared/pitch';
 import { openSidePanelForGesture, sendToSidePanel, watchSidePanels } from './side-panel';
@@ -103,10 +103,10 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
 
   // Частота слов из импортированных словарей Yomitan — без модели.
   if (type === 'freq:lookup') {
-    const words = (message as { words?: Array<{ surface: string; reading: string }> }).words ?? [];
+    const words = (message as { words?: Array<{ surface: string; reading: string; lemma?: { term: string; reading: string } }> }).words ?? [];
     void Promise.all([
       listDicts().catch(() => []),
-      Promise.all(words.map((word) => lookup(candidates(word.surface, word.reading)).catch(() => null))),
+      Promise.all(words.map((word) => lookup(candidatesWithLemma(word.surface, word.reading, word.lemma)).catch(() => null))),
     ]).then(
       // Число словарей: без них бейдж не нужен вовсе, а «не нашлось» — это уже про само слово.
       ([dicts, hits]) => sendResponse({ ok: true, hits, dicts: dicts.length }),
@@ -124,8 +124,8 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
 
   // Интонация словарной формы — из словаря интонации (Kanjium и т. п.).
   if (type === 'pitch:lookup') {
-    const words = (message as { words?: Array<{ surface: string; reading: string }> }).words ?? [];
-    void Promise.all(words.map((word) => lookupPitch(candidates(word.surface, word.reading)).catch(() => null))).then(
+    const words = (message as { words?: Array<{ surface: string; reading: string; lemma?: { term: string; reading: string } }> }).words ?? [];
+    void Promise.all(words.map((word) => lookupPitch(candidatesWithLemma(word.surface, word.reading, word.lemma)).catch(() => null))).then(
       (hits) => sendResponse({ ok: true, hits }),
       () => sendResponse({ ok: false, hits: [] }),
     );

@@ -275,7 +275,7 @@ export class AnalysisView {
       title.append(readingEl);
     }
     // Интонация словарной формы (если установлен словарь интонации) — дорисуется сама.
-    attachPitch(title, readingEl, word.surface, word.reading ?? '');
+    attachPitch(title, readingEl, word.surface, word.reading ?? '', word.lemma);
 
     const meaning = document.createElement('div');
     meaning.className = 'jpm-word-meaning';
@@ -299,7 +299,7 @@ export class AnalysisView {
     head.append(main, side);
     card.append(head);
     // Частота из настоящего частотного словаря (если он импортирован) — дорисуется сама.
-    attachFrequency(tags, word.surface, word.reading);
+    attachFrequency(tags, word.surface, word.reading, word.lemma);
 
     if (word.detail) {
       const chevron = document.createElement('span');

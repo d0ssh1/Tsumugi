@@ -1,3 +1,6 @@
+/** Словарная форма, которую назвала модель; фон проверит её правилами. */
+type Lemma = { term: string; reading: string };
+
 /**
  * Бейдж частоты в карточке слова.
  *
@@ -26,7 +29,7 @@ const TIERS: Array<[limit: number, label: string]> = [
 /** Запросы собираем пачкой: карточки слов появляются по одной, пока печатается разбор. */
 /** Ответ на одно слово: нашлось / не нашлось / словарей нет вовсе (тогда бейджа не нужно). */
 type Result = { hit: FreqHit | null; noDicts: boolean };
-let queue: Array<{ surface: string; reading: string; resolve: (result: Result) => void }> = [];
+let queue: Array<{ surface: string; reading: string; lemma?: Lemma; resolve: (result: Result) => void }> = [];
 let timer = 0;
 
 function flush(): void {
@@ -34,7 +37,7 @@ function flush(): void {
   const batch = queue;
   queue = [];
   chrome.runtime
-    .sendMessage({ type: 'freq:lookup', words: batch.map(({ surface, reading }) => ({ surface, reading })) })
+    .sendMessage({ type: 'freq:lookup', words: batch.map(({ surface, reading, lemma }) => ({ surface, reading, lemma })) })
     .then((response: { ok?: boolean; hits?: Array<FreqHit | null>; dicts?: number } | undefined) => {
       const noDicts = !response?.ok || response.dicts === 0;
       batch.forEach((item, index) => item.resolve({ hit: response?.hits?.[index] ?? null, noDicts }));
@@ -42,9 +45,9 @@ function flush(): void {
     .catch(() => batch.forEach((item) => item.resolve({ hit: null, noDicts: true })));
 }
 
-function find(surface: string, reading: string): Promise<Result> {
+function find(surface: string, reading: string, lemma?: Lemma): Promise<Result> {
   return new Promise((resolve) => {
-    queue.push({ surface, reading, resolve });
+    queue.push({ surface, reading, lemma, resolve });
     if (!timer) timer = window.setTimeout(flush, 120);
   });
 }
@@ -68,7 +71,7 @@ function missingReason(surface: string): string {
   return 'Частоты нет: слова не нашлось в словаре — оно редкое, это имя или название, либо разговорная форма, которую не удалось свести к словарной.';
 }
 
-export function attachFrequency(side: HTMLElement, surface: string, reading: string): void {
+export function attachFrequency(side: HTMLElement, surface: string, reading: string, lemma?: Lemma): void {
   if (!surface.trim()) return;
   // Заглушка сразу: без неё не понять, частоты нет или она ещё грузится.
   const badge = document.createElement('span');
@@ -77,7 +80,7 @@ export function attachFrequency(side: HTMLElement, surface: string, reading: str
   badge.title = 'Частота загружается…';
   side.prepend(badge);
 
-  void find(surface, reading).then(({ hit, noDicts }) => {
+  void find(surface, reading, lemma).then(({ hit, noDicts }) => {
     if (!side.isConnected) return;
     badge.classList.remove('is-loading');
     if (!hit) {

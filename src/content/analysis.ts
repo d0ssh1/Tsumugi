@@ -22,6 +22,8 @@ export interface AnalysisWord {
   kind: string;
   meaning: string;
   detail: string;
+  /** Словарная форма по мнению модели (入って → 入る:はいる) — для частоты и интонации. */
+  lemma?: { term: string; reading: string };
 }
 
 export interface Analysis {
@@ -164,9 +166,15 @@ function parseWord(rest: string): AnalysisWord | null {
   // только засоряют разбор. Оставляем лишь то, в чём есть японский текст.
   if (!surface || !containsJapanese(surface)) return null;
 
-  const reading = clean(parts[1]);
+  // «はいって → 入る:はいる»: чтение формы из текста и словарная форма, которую назвала
+  // модель. Словарную форму потом проверяют правила (deinflect.ts) — выдумать слово,
+  // которое из этой формы не получается, модель не может.
+  const [readingPart = '', lemmaPart = ''] = clean(parts[1]).split(/\s*(?:→|->|⇒)\s*/);
+  const reading = readingPart.trim();
+  const lemma = parseLemma(lemmaPart);
   return balance({
     surface,
+    ...(lemma ? { lemma } : {}),
     // Чтение показываем только там, где есть кандзи: подписывать кану каной незачем.
     // Заодно отсекаем мусор — в это поле иногда попадает ромадзи или перевод.
     reading: hasKanji(surface) && KANA_ONLY.test(reading) && reading !== surface ? reading : '',
@@ -175,6 +183,14 @@ function parseWord(rest: string): AnalysisWord | null {
     // Пояснение может само содержать «|» — собираем хвост обратно.
     detail: sentenceCase(normalizeParens(clean(parts.slice(4).join('|')))),
   });
+}
+
+/** «入る:はいる» → { term: 入る, reading: はいる }. Чтение — только кана, иначе формы нет. */
+function parseLemma(text: string): { term: string; reading: string } | undefined {
+  const [term = '', reading = ''] = text.split(/[:：]/).map((part) => part.trim());
+  if (!term || !containsJapanese(term)) return undefined;
+  const kana = reading || (KANA_ONLY.test(term) ? term : '');
+  return KANA_ONLY.test(kana) ? { term, reading: kana } : undefined;
 }
 
 /**

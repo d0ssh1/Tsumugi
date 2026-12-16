@@ -225,3 +225,31 @@ export function candidates(surface: string, reading: string): Candidate[] {
   }
   return out;
 }
+
+/**
+ * Кандидаты с учётом словарной формы, которую назвала модель.
+ *
+ * Правила снятия окончаний не знают смысла: у います это и いる, и いむ (忌む), у
+ * かえった — 帰る и 変える. Модель знает, какое слово во фразе, но может и ошибиться.
+ * Поэтому её форма принимается, только если правила её допускают: совпадает с одним
+ * из кандидатов написанием или чтением (かいている → かく, а модель уточнила: 掻く).
+ * Тогда она идёт первой; иначе — обычные кандидаты, как будто модель ничего не сказала.
+ */
+export function candidatesWithLemma(
+  surface: string,
+  reading: string,
+  lemma?: { term?: unknown; reading?: unknown } | null,
+): Candidate[] {
+  const list = candidates(surface, reading);
+  const term = typeof lemma?.term === 'string' ? lemma.term.trim() : '';
+  const lemmaReading = typeof lemma?.reading === 'string' ? lemma.reading.trim() : '';
+  if (!term || !lemmaReading || !KANA.test(lemmaReading)) return list;
+  const allowed = list.some(
+    (candidate) =>
+      candidate.term === term ||
+      candidate.term === lemmaReading ||
+      (candidate.reading !== '' && candidate.reading === lemmaReading),
+  );
+  if (!allowed) return list;
+  return [{ term, reading: lemmaReading, steps: 0 }, ...list.filter((candidate) => candidate.term !== term)];
+}
