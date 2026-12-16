@@ -33,7 +33,7 @@ import { cacheKey, readCache, writeCache } from './cache';
 import { generateCard } from './card';
 import { describeError } from './providers';
 import { ocrFrame } from './ocr';
-import { candidatesWithLemma } from '../shared/deinflect';
+import { UNCOUNTED_ENDINGS, candidatesWithLemma } from '../shared/deinflect';
 import { listDicts, lookup } from '../shared/freq-dict';
 import { lookupPitch } from '../shared/pitch';
 import { openSidePanelForGesture, sendToSidePanel, watchSidePanels } from './side-panel';
@@ -106,7 +106,13 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
     const words = (message as { words?: Array<{ surface: string; reading: string; lemma?: { term: string; reading: string } }> }).words ?? [];
     void Promise.all([
       listDicts().catch(() => []),
-      Promise.all(words.map((word) => lookup(candidatesWithLemma(word.surface, word.reading, word.lemma)).catch(() => null))),
+      Promise.all(
+        words.map((word) =>
+          UNCOUNTED_ENDINGS.has(word.surface.trim())
+            ? Promise.resolve(null)
+            : lookup(candidatesWithLemma(word.surface, word.reading, word.lemma)).catch(() => null),
+        ),
+      ),
     ]).then(
       // Число словарей: без них бейдж не нужен вовсе, а «не нашлось» — это уже про само слово.
       ([dicts, hits]) => sendResponse({ ok: true, hits, dicts: dicts.length }),

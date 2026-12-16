@@ -1,3 +1,4 @@
+import { UNCOUNTED_ENDINGS } from '../shared/deinflect';
 /** Словарная форма, которую назвала модель; фон проверит её правилами. */
 type Lemma = { term: string; reading: string };
 
@@ -65,6 +66,9 @@ const KANA_ONLY = /^[぀-ゟ゠-ヿー]+$/;
 
 /** Почему у слова нет частоты — чтобы пустое место не выглядело как поломка. */
 function missingReason(surface: string): string {
+  if (UNCOUNTED_ENDINGS.has(surface.trim())) {
+    return `Частоты нет: ${surface.trim()} — окончание глагола, а не отдельное слово. Частотные словари его не считают (под этим написанием у них другое слово, например 升 или 鯛).`;
+  }
   if (KANA_ONLY.test(surface) && surface.length <= 3) {
     return 'Частоты нет: частицы, окончания, междометия и разговорные стяжения (んっ, ね, っす) частотные словари не считают отдельными словами.';
   }

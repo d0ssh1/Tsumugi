@@ -253,3 +253,13 @@ export function candidatesWithLemma(
   if (!allowed) return list;
   return [{ term, reading: lemmaReading, steps: 0 }, ...list.filter((candidate) => candidate.term !== term)];
 }
+
+/**
+ * Окончания, у которых в частотном словаре стоит чужое слово. JPDB не считает
+ * вежливое ます отдельным словом, а под «ます» у него — 升 (мерная коробка, 18 782),
+ * под «たい» — 鯛 (рыба). Показывать такое число значит врать: частоты у них нет.
+ */
+export const UNCOUNTED_ENDINGS = new Set([
+  'ます', 'ました', 'ません', 'ましょう', 'ませんでした', 'まして', 'ませ',
+  'たい', 'たかった', 'たくない', 'たくて',
+]);
