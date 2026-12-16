@@ -6,15 +6,12 @@ import {
   PROVIDERS,
   loadMode,
   loadPanelSize,
-  loadScope,
   savePanelSize,
   saveMode,
   saveModel,
-  saveScope,
 } from '../shared/settings';
 import { collapseWhitespace, truncate } from '../shared/japanese';
 import type {
-  AnalysisScope,
   AnkiResponse,
   CardFields,
   ExistingNote,
@@ -26,7 +23,7 @@ import type {
   ServerMessage,
   Settings,
 } from '../types';
-import { analysisToText, limitToFragment, parseAnalysis, type Analysis } from './analysis';
+import { analysisToText, parseAnalysis, type Analysis } from './analysis';
 import { AnalysisView } from './analysis-view';
 import { AnkiPanel } from './anki-panel';
 import { localPage, type PageBridge } from './page-bridge';
@@ -141,7 +138,6 @@ export class ExplainTooltip {
   private panel: HTMLDivElement | null = null;
   private sentenceEl: HTMLDivElement | null = null;
   private sentenceBodyEl: HTMLDivElement | null = null;
-  private scopeEl: HTMLDivElement | null = null;
   private bodyEl: HTMLDivElement | null = null;
   private analysisEl: HTMLDivElement | null = null;
   private alertEl: HTMLDivElement | null = null;
@@ -203,18 +199,14 @@ export class ExplainTooltip {
   private hintTimer = 0;
   /** Идёт анимация смены вида — новые переключения в это время игнорируются. */
   private viewTimer = 0;
-  /** Разбирать всё предложение или только выделенный фрагмент. Помнится между вызовами. */
-  private scope: AnalysisScope = 'sentence';
-  /** Полный разбор или компактная карточка. Тоже помнится: майнинг идёт сериями. */
+
+  /** Полный разбор или компактная карточка. Помнится между вызовами: майнинг идёт сериями. */
   private mode: PanelMode = 'full';
 
   constructor(private readonly embed: EmbedOptions | null = null) {
     // Размер, до которого пользователь растянул окно в прошлый раз.
     void loadPanelSize().then((size) => {
       this.userSize = size;
-    });
-    void loadScope().then((scope) => {
-      this.scope = scope;
     });
     void loadMode().then((mode) => {
       this.mode = mode;
@@ -307,7 +299,6 @@ export class ExplainTooltip {
     this.panel = null;
     this.sentenceEl = null;
     this.sentenceBodyEl = null;
-    this.scopeEl = null;
     this.bodyEl = null;
     this.analysisEl = null;
     this.alertEl = null;
@@ -433,22 +424,18 @@ export class ExplainTooltip {
       </div>
       <div class="jpm-sentence" data-role="sentence">
         <div data-role="sentence-body"></div>
-        <div class="jpm-scope" data-role="scope" hidden>
-          <button class="jpm-scope-btn" data-scope="sentence" title="Разобрать всё предложение по словам">Предложение</button>
-          <button class="jpm-scope-btn" data-scope="fragment" title="Разобрать только выделенный фрагмент и то, как его части связаны">Фрагмент</button>
-        </div>
       </div>
       <div class="jpm-body" tabindex="-1">
         <div data-role="analysis"></div>
         <div class="jpm-alert" data-role="alert"></div>
         <div class="jpm-ai" data-role="ai">
           <div class="jpm-ai-head"><span class="jpm-ai-dot"></span><span>Спросить AI</span></div>
+          <div class="jpm-chips"></div>
           <div class="jpm-ai-row">
             <textarea class="jpm-input" rows="1" enterkeyhint="send"
               placeholder="Задайте вопрос по фразе…" aria-label="Вопрос о выделенном фрагменте"></textarea>
             <button class="jpm-send" data-action="send" title="Отправить (Enter)" aria-label="Отправить">${ICONS.send}</button>
           </div>
-          <div class="jpm-chips"></div>
           <div class="jpm-thread" data-role="thread"></div>
         </div>
       </div>
@@ -470,7 +457,6 @@ export class ExplainTooltip {
     this.panel = panel;
     this.sentenceEl = panel.querySelector<HTMLDivElement>('[data-role="sentence"]');
     this.sentenceBodyEl = panel.querySelector<HTMLDivElement>('[data-role="sentence-body"]');
-    this.scopeEl = panel.querySelector<HTMLDivElement>('[data-role="scope"]');
     this.bodyEl = panel.querySelector<HTMLDivElement>('.jpm-body');
     this.analysisEl = panel.querySelector<HTMLDivElement>('[data-role="analysis"]');
     this.alertEl = panel.querySelector<HTMLDivElement>('[data-role="alert"]');
@@ -510,17 +496,7 @@ export class ExplainTooltip {
       source.textContent = truncate(request.pageTitle || hostnameOf(request.url) || 'Разбор фрагмента', 70);
     }
 
-    this.setupScope();
-
-    this.chipsEl?.append(
-      ...this.quickAsks().map((text) => {
-        const chip = document.createElement('button');
-        chip.className = 'jpm-chip';
-        chip.dataset['ask'] = text;
-        chip.textContent = text;
-        return chip;
-      }),
-    );
+    this.renderChips();
 
     this.inputEl?.addEventListener('keydown', this.onInputKeyDown);
     this.inputEl?.addEventListener('input', this.autoGrowInput);
@@ -1172,13 +1148,7 @@ export class ExplainTooltip {
 
     const chip = target?.closest<HTMLButtonElement>('[data-ask]');
     if (chip) {
-      this.ask(chip.dataset['ask'] ?? '');
-      return;
-    }
-
-    const scope = target?.closest<HTMLButtonElement>('[data-scope]');
-    if (scope) {
-      this.switchScope(scope.dataset['scope'] === 'fragment' ? 'fragment' : 'sentence');
+      this.ask(chip.dataset['ask'] ?? '', chip.textContent ?? undefined);
       return;
     }
 
@@ -1629,20 +1599,71 @@ export class ExplainTooltip {
   };
 
   /**
-   * Заготовки вопросов. В подписи стоит сам фрагмент: «Ещё примеры» не говорило,
-   * примеры чего именно будут показаны.
+   * Заготовки вопросов — по самому разбору, а не общие на все случаи. Пока разбор
+   * печатается, стоят общие; когда он готов, заготовки собираются заново:
+   * «Зачем здесь って?» про служебное слово, «Кандзи в 音楽観» про сложное слово.
+   * Подпись короткая, а в модель уходит полный вопрос — лёгкой модели так понятнее.
    */
-  private quickAsks(): string[] {
-    const target = truncate(collapseWhitespace(this.params?.request.selection ?? ''), 16);
-    return [
-      target ? `Примеры с 「${target}」` : 'Примеры употребления',
-      'Похожие конструкции',
-      'Как сказать это вежливо',
-    ];
+  private renderChips(): void {
+    const chips = this.chipsEl;
+    if (!chips) return;
+    chips.replaceChildren(
+      ...this.quickAsks().map((item) => {
+        const chip = document.createElement('button');
+        chip.className = 'jpm-chip';
+        chip.dataset['ask'] = item.ask;
+        const [before, jp, after] = item.label;
+        chip.append(before);
+        if (jp) {
+          const mark = document.createElement('span');
+          mark.className = 'jpm-chip-jp';
+          mark.textContent = jp;
+          chip.append(mark, after ?? '');
+        }
+        return chip;
+      }),
+    );
+  }
+
+  private quickAsks(): Array<{ label: [string, string?, string?]; ask: string }> {
+    const selection = collapseWhitespace(this.params?.request.selection ?? '');
+    const target = truncate(selection, 14);
+    const words = this.lastAnalysis?.words ?? [];
+    const out: Array<{ label: [string, string?, string?]; ask: string }> = [];
+
+    // Служебное слово или конструкция — самое непонятное в фразе обычно именно оно.
+    const grammar = words.find((word) => /част|грамм|конструк|вспомог|связк|оконч|суффикс/i.test(word.kind) && word.surface !== selection);
+    if (grammar) {
+      out.push({
+        label: ['Зачем здесь ', truncate(grammar.surface, 10), '?'],
+        ask: `Зачем здесь 「${grammar.surface}」? Что оно добавляет и как звучала бы фраза без него или с близкой заменой?`,
+      });
+    }
+    if (target) {
+      out.push({
+        label: ['Примеры с ', target],
+        ask: `Дай 3 коротких естественных примера с 「${selection}」 в том же значении, с переводом.`,
+      });
+    }
+    // Слово из нескольких кандзи: как знаки складываются в смысл — так оно запоминается.
+    const compound = words.find((word) => (word.surface.match(/[一-龯々]/g)?.length ?? 0) >= 2);
+    if (compound) {
+      out.push({
+        label: ['Кандзи в ', truncate(compound.surface, 8)],
+        ask: `Разбери кандзи в 「${compound.surface}」: значение каждого знака и как вместе они дают смысл слова. Коротко.`,
+      });
+    }
+    if (out.length < 4) {
+      out.push({
+        label: ['Как сказать иначе'],
+        ask: 'Как ещё можно сказать эту фразу: вежливее, проще или разговорнее? Покажи 2–3 варианта и разницу в оттенке.',
+      });
+    }
+    return out.slice(0, 4);
   }
 
   /** Задать уточняющий вопрос по текущему фрагменту. */
-  private ask(question: string): void {
+  private ask(question: string, label?: string): void {
     const text = question.trim();
     if (!text || this.streaming || !this.params) return;
 
@@ -1656,7 +1677,8 @@ export class ExplainTooltip {
 
     const asked = document.createElement('div');
     asked.className = 'jpm-ask';
-    asked.textContent = text;
+    // В ленте — короткая подпись заготовки, а не полный текст, ушедший в модель.
+    asked.textContent = label?.trim() || text;
     this.threadEl?.append(asked);
 
     this.raw = '';
@@ -1923,7 +1945,7 @@ export class ExplainTooltip {
     });
 
     try {
-      port.postMessage({ type: 'explain', request: { ...request, scope: this.scope } });
+      port.postMessage({ type: 'explain', request: { ...request, scope: 'sentence' } });
     } catch {
       this.streaming = false;
       this.showError('Не удалось отправить запрос.', 'Перезагрузите страницу и попробуйте снова.');
@@ -1987,49 +2009,6 @@ export class ExplainTooltip {
     if (this.statusEl) this.statusEl.textContent = 'Запрос…';
   }
 
-  /* -------------------------- режим разбора ---------------------------- */
-
-  /** Переключатель показывается, только когда выделен кусок предложения, а не оно целиком. */
-  private setupScope(): void {
-    const request = this.params?.request;
-    if (!this.scopeEl || !request) return;
-
-    const selection = collapseWhitespace(request.selection);
-    const sentence = collapseWhitespace(request.context);
-    this.scopeEl.hidden = !selection || !sentence || selection === sentence;
-    this.markScope();
-  }
-
-  private markScope(): void {
-    for (const button of this.scopeEl?.querySelectorAll<HTMLButtonElement>('[data-scope]') ?? []) {
-      button.classList.toggle('jpm-scope-btn-on', button.dataset['scope'] === this.scope);
-    }
-  }
-
-  private switchScope(scope: AnalysisScope): void {
-    if (scope === this.scope || this.streaming || this.viewTimer || !this.params) return;
-    this.scope = scope;
-    saveScope(scope);
-    this.markScope();
-
-    // Меняется не вид, а его содержимое, поэтому едут только предложение и разбор:
-    // сам переключатель должен остаться на месте.
-    const moving = [this.sentenceBodyEl, this.bodyEl].filter((el): el is HTMLDivElement => el !== null);
-    this.animateSwap(
-      moving,
-      scope === 'fragment',
-      () => {
-        this.turns = [];
-        this.raw = '';
-        this.threadEl?.replaceChildren();
-        this.chipsEl?.removeAttribute('hidden');
-        this.showLoading();
-        if (this.params) this.startStream(this.params.request);
-      },
-      () => moving,
-    );
-  }
-
   /** Новый блок ответа в ленте вопросов. */
   private prepareOutput(): void {
     if (!this.threadEl) return;
@@ -2055,14 +2034,14 @@ export class ExplainTooltip {
       // Первый ответ — разбор по словам. Незавершённую последнюю строку пропускаем:
       // карточка появляется целиком и больше не перерисовывается.
       // Список при этом не прокручиваем: читать разбор начинают сверху.
-      let analysis = parseAnalysis(this.raw, !this.streaming);
-      if (this.scope === 'fragment') {
-        analysis = limitToFragment(analysis, this.params?.request.selection ?? '');
-      }
+      const analysis = parseAnalysis(this.raw, !this.streaming);
       this.lastAnalysis = analysis;
       this.analysis?.update(analysis);
       // Панель Anki могли открыть, пока разбор ещё печатался — доносим единицы.
-      if (!this.streaming) this.ankiPanel?.setUnits(this.units());
+      if (!this.streaming) {
+        this.ankiPanel?.setUnits(this.units());
+        this.renderChips();
+      }
       if (hasContent(analysis)) this.alertEl?.replaceChildren();
       this.reposition();
       return;
