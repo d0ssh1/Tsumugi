@@ -245,6 +245,8 @@
   all: unset;
   box-sizing: border-box;
   display: inline-flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
@@ -633,16 +635,28 @@
 
 .jpm-word-side {
   display: flex;
-  align-items: center;
-  gap: 7px;
+  align-items: flex-start;
+  gap: 6px;
   flex: none;
   /* Тип иногда приходит не ярлыком, а фразой: без потолка он отжимал слово к левому краю. */
   max-width: 45%;
 }
+.jpm-word-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+.jpm-word-chevron {
+  height: 1.5em;
+}
 .jpm-word-side .jpm-badge {
   white-space: normal;
   text-align: right;
-  overflow-wrap: anywhere;
+  /* Ломать только между словами: «грамма-тика» посреди слова читается плохо. */
+  overflow-wrap: break-word;
 }
 .jpm-word-chevron {
   display: grid;
@@ -937,13 +951,104 @@
   flex: none;
 }
 .jpm-status {
+  all: unset;
+  box-sizing: border-box;
   flex: 1 1 auto;
   min-width: 0;
+  padding: 4px 6px;
+  margin: -4px 0;
+  border-radius: var(--jpm-r-sm);
   color: var(--jpm-muted);
   font-size: 0.78em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.jpm-status:hover,
+.jpm-status[aria-expanded='true'] {
+  background: var(--jpm-bg-soft);
+  color: var(--jpm-text);
+}
+.jpm-status:focus-visible {
+  outline: 2px solid var(--jpm-accent);
+  outline-offset: 1px;
+}
+
+/* Меню моделей: всплывает над подвалом, по ширине окна. */
+.jpm-model-menu {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 52px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  max-height: 60%;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--jpm-border);
+  border-radius: var(--jpm-r-md);
+  background: var(--jpm-bg-card);
+  box-shadow: var(--jpm-shadow);
+  animation: jpm-menu-in 140ms ease-out both;
+}
+.jpm-model-head {
+  padding: 5px 9px 6px;
+  color: var(--jpm-muted);
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.jpm-model-item {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: var(--jpm-r-sm);
+  color: var(--jpm-text-soft);
+  font-family: theme('fontFamily.mono');
+  font-size: 0.84em;
+  cursor: pointer;
+}
+.jpm-model-item::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.jpm-model-item[aria-checked='true'] {
+  color: var(--jpm-accent);
+}
+.jpm-model-item[aria-checked='true']::before {
+  background: var(--jpm-accent);
+}
+.jpm-model-item:hover,
+.jpm-model-item:focus-visible {
+  background: var(--jpm-bg-soft);
+}
+.jpm-model-more {
+  margin-top: 4px;
+  border-top: 1px solid var(--jpm-border);
+  border-radius: 0 0 var(--jpm-r-sm) var(--jpm-r-sm);
+  padding-top: 8px;
+  color: var(--jpm-muted);
+  font-family: theme('fontFamily.ui');
+  font-size: 0.8em;
+}
+.jpm-model-more::before {
+  display: none;
+}
+@keyframes jpm-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 /* ------------------------------- история -------------------------------- */

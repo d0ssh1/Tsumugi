@@ -449,6 +449,15 @@ export async function saveSentenceAudio(on: boolean): Promise<void> {
   write(STORAGE_KEY, settings);
 }
 
+/** Модель, выбранная прямо в окне разбора, — точечно поверх свежих настроек. */
+export async function saveModel(provider: ProviderId, model: string): Promise<void> {
+  const settings = normalizeSettings(await read(STORAGE_KEY));
+  if (settings.providers[provider].model === model) return;
+  settings.providers[provider].model = model;
+  // Ждём записи: сразу после неё разбор повторяется, и фон должен прочитать уже новую модель.
+  if (extensionAlive()) await chrome.storage.local.set({ [STORAGE_KEY]: settings });
+}
+
 export async function saveAnkiTarget(deck: string, model: string): Promise<void> {
   const settings = normalizeSettings(await read(STORAGE_KEY));
   if (settings.anki.deck === deck && settings.anki.model === model) return;

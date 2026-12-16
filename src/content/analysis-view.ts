@@ -284,17 +284,22 @@ export class AnalysisView {
 
     const side = document.createElement('div');
     side.className = 'jpm-word-side';
+    // Ярлыки отдельно от стрелки: в узком окне они встают друг под другом, а стрелка
+    // остаётся справа сверху, а не съезжает на отдельную строку.
+    const tags = document.createElement('div');
+    tags.className = 'jpm-word-tags';
     if (word.kind) {
       const badge = document.createElement('span');
       badge.className = 'jpm-badge';
       badge.textContent = word.kind;
-      side.append(badge);
+      tags.append(badge);
     }
+    side.append(tags);
 
     head.append(main, side);
     card.append(head);
     // Частота из настоящего частотного словаря (если он импортирован) — дорисуется сама.
-    attachFrequency(side, word.surface, word.reading);
+    attachFrequency(tags, word.surface, word.reading);
 
     if (word.detail) {
       const chevron = document.createElement('span');

@@ -140,23 +140,16 @@ body {
   font-feature-settings: 'palt';
 }
 .demo-pick {
-  position: relative;
+  /* Подсветка — фоном самого слова, а не отдельным слоем: так она ровно по знакам. */
+  padding: 0 3px;
+  margin: 0 -1px;
+  border-radius: 5px;
   color: var(--accent);
-}
-/* Выделение «протягивается» по слову и держится — как мышью. */
-.demo-pick::before {
-  content: '';
-  position: absolute;
-  inset: 2px -2px 0;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  transform-origin: left center;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--accent) 20%, transparent))
+    no-repeat left center / 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   animation: pick 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  z-index: -1;
-}
-.demo-line {
-  position: relative;
-  isolation: isolate;
 }
 .demo-cap {
   margin: 14px 0 0;
@@ -293,22 +286,22 @@ body {
 }
 @keyframes pick {
   0% {
-    transform: scaleX(0);
-    opacity: 1;
+    background-size: 0% 100%;
   }
   22%,
-  78% {
-    transform: scaleX(1);
-    opacity: 1;
+  80% {
+    background-size: 100% 100%;
   }
   100% {
-    transform: scaleX(1);
-    opacity: 0;
+    background-size: 100% 100%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .start,
-  .demo-pick::before {
+  .start {
     animation: none;
+  }
+  .demo-pick {
+    animation: none;
+    background-size: 100% 100%;
   }
 }

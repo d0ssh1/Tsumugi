@@ -9,6 +9,7 @@ import {
   loadScope,
   savePanelSize,
   saveMode,
+  saveModel,
   saveScope,
 } from '../shared/settings';
 import { collapseWhitespace, truncate } from '../shared/japanese';
@@ -145,7 +146,8 @@ export class ExplainTooltip {
   private analysisEl: HTMLDivElement | null = null;
   private alertEl: HTMLDivElement | null = null;
   private threadEl: HTMLDivElement | null = null;
-  private statusEl: HTMLSpanElement | null = null;
+  private statusEl: HTMLButtonElement | null = null;
+  private modelMenu: HTMLDivElement | null = null;
   private copyBtn: HTMLButtonElement | null = null;
   private inputEl: HTMLTextAreaElement | null = null;
   private sendBtn: HTMLButtonElement | null = null;
@@ -311,6 +313,7 @@ export class ExplainTooltip {
     this.alertEl = null;
     this.threadEl = null;
     this.statusEl = null;
+    this.modelMenu = null;
     this.copyBtn = null;
     this.inputEl = null;
     this.sendBtn = null;
@@ -451,7 +454,7 @@ export class ExplainTooltip {
       </div>
       <div class="jpm-footer">
         <button class="jpm-btn jpm-btn-sm" data-action="copy" title="Скопировать разбор" aria-label="Скопировать разбор">${ICONS.copy}</button>
-        <span class="jpm-status" data-role="status"></span>
+        <button class="jpm-status" data-action="models" data-role="status" title="Сменить модель" aria-haspopup="menu"></button>
         <button class="jpm-primary" data-action="anki" disabled>
           <span data-role="anki-label">Сделать карточку</span>${ICONS.plus}
         </button>
@@ -472,7 +475,7 @@ export class ExplainTooltip {
     this.analysisEl = panel.querySelector<HTMLDivElement>('[data-role="analysis"]');
     this.alertEl = panel.querySelector<HTMLDivElement>('[data-role="alert"]');
     this.threadEl = panel.querySelector<HTMLDivElement>('[data-role="thread"]');
-    this.statusEl = panel.querySelector<HTMLSpanElement>('[data-role="status"]');
+    this.statusEl = panel.querySelector<HTMLButtonElement>('[data-role="status"]');
     this.copyBtn = panel.querySelector<HTMLButtonElement>('[data-action="copy"]');
     this.inputEl = panel.querySelector<HTMLTextAreaElement>('.jpm-input');
     this.sendBtn = panel.querySelector<HTMLButtonElement>('.jpm-send');
@@ -1189,6 +1192,9 @@ export class ExplainTooltip {
       case 'retry':
         this.retry();
         break;
+      case 'models':
+        this.toggleModelMenu();
+        break;
       case 'dock': {
         const move = this.params?.toSidePanel;
         if (move) void move().then((ok) => ok && this.close());
@@ -1721,6 +1727,80 @@ export class ExplainTooltip {
     this.threadEl?.replaceChildren();
     this.showLoading();
     this.startAnalysis({ ...this.params.request, noCache: true });
+  }
+
+  /**
+   * Меню моделей над подвалом: щелчок по названию модели внизу. Выбор сохраняется
+   * в настройки (как на странице настроек) и сразу повторяет разбор новой моделью.
+   */
+  private toggleModelMenu(): void {
+    if (this.modelMenu) {
+      this.closeModelMenu();
+      return;
+    }
+    const panel = this.panel;
+    const settings = this.params?.settings;
+    if (!panel || !settings) return;
+    const provider = settings.provider;
+    const meta = PROVIDERS[provider];
+    const current = settings.providers[provider].model;
+    const models = [...new Set([current, ...meta.suggestedModels])];
+
+    const menu = document.createElement('div');
+    menu.className = 'jpm-model-menu';
+    menu.setAttribute('role', 'menu');
+    const head = document.createElement('div');
+    head.className = 'jpm-model-head';
+    head.textContent = meta.label;
+    menu.append(head);
+    for (const model of models) {
+      const item = document.createElement('button');
+      item.className = 'jpm-model-item';
+      item.setAttribute('role', 'menuitemradio');
+      item.setAttribute('aria-checked', String(model === current));
+      item.textContent = model;
+      item.addEventListener('click', () => this.pickModel(model));
+      menu.append(item);
+    }
+    const more = document.createElement('button');
+    more.className = 'jpm-model-item jpm-model-more';
+    more.textContent = 'Другой провайдер или ключ — в настройках';
+    more.addEventListener('click', () => {
+      this.closeModelMenu();
+      chrome.runtime.sendMessage({ type: 'jpm-open-options' }).catch(() => undefined);
+    });
+    menu.append(more);
+
+    panel.querySelector('.jpm-footer')?.before(menu);
+    this.modelMenu = menu;
+    this.statusEl?.setAttribute('aria-expanded', 'true');
+    // Щелчок мимо меню внутри окна закрывает его (щелчок вне окна и так закрывает окно).
+    const away = (event: Event): void => {
+      if (this.modelMenu && !event.composedPath().includes(this.modelMenu) && !event.composedPath().includes(this.statusEl!)) {
+        this.closeModelMenu();
+      }
+    };
+    panel.addEventListener('pointerdown', away, true);
+    this.disposers.push(() => panel.removeEventListener('pointerdown', away, true));
+  }
+
+  private closeModelMenu(): void {
+    this.modelMenu?.remove();
+    this.modelMenu = null;
+    this.statusEl?.setAttribute('aria-expanded', 'false');
+  }
+
+  private pickModel(model: string): void {
+    this.closeModelMenu();
+    const settings = this.params?.settings;
+    if (!settings) return;
+    settings.providers[settings.provider].model = model;
+    void saveModel(settings.provider, model)
+      .catch(() => undefined)
+      .then(() => {
+        if (this.streaming) this.stopStream();
+        this.retry();
+      });
   }
 
   /** Компактная карточка в буфер обмена: слово, чтение, значение — в том же порядке. */
