@@ -142,6 +142,15 @@ function player(): HTMLElement | null {
   return document.querySelector<HTMLElement>('#movie_player, .html5-video-player');
 }
 
+/**
+ * Чем строка отличается от других. Одного времени начала мало: у исправленных
+ * субтитров (subtitle-fix.ts) фраза начинается там же, где исходная строка, и панель
+ * оставляла бы на экране старый текст.
+ */
+function cueKey(cue: TrackCue): string {
+  return `${cue.start}|${cue.words ? 'w' : ''}|${cue.text}`;
+}
+
 /** Последняя реплика, начавшаяся к этому моменту (реплики отсортированы по началу). */
 function lastStarted(cues: TrackCue[], time: number): number {
   let lo = 0;
@@ -288,7 +297,7 @@ export class CaptionLines {
       this.prefs.karaoke = !this.prefs.karaoke;
       this.save();
       this.applyPrefs();
-      // Строки переиспользуются по времени начала — здесь их разметка меняется, собираем заново.
+      // Строки переиспользуются по ключу — здесь их разметка меняется, собираем заново.
       this.box?.replaceChildren();
       this.shown = '';
       this.tick();
@@ -428,7 +437,7 @@ export class CaptionLines {
     const visible =
       index < 0 && !this.ahead ? [] : cues.slice(Math.max(0, index - back), index + 1 + this.ahead);
     const current = index < 0 ? undefined : cues[index];
-    const key = `${this.prefs.karaoke}|${visible.map((cue) => cue.start).join('|')}`;
+    const key = `${this.prefs.karaoke}|${visible.map(cueKey).join('\n')}`;
     if (key === this.shown) return;
     this.shown = key;
     this.render(visible, current);
@@ -438,6 +447,7 @@ export class CaptionLines {
     const line = document.createElement('div');
     line.className = 'tsumugi-cap';
     line.dataset['start'] = String(cue.start);
+    line.dataset['key'] = cueKey(cue);
     if (this.prefs.karaoke && cue.words) {
       line.classList.add('is-karaoke');
       for (const word of cue.words) {
@@ -467,19 +477,19 @@ export class CaptionLines {
     const existing = new Map<string, HTMLElement>();
     for (const element of Array.from(box.children) as HTMLElement[]) {
       if (element.dataset['leaving']) continue;
-      existing.set(element.dataset['start'] ?? '', element);
+      existing.set(element.dataset['key'] ?? '', element);
     }
     const before = new Map<HTMLElement, DOMRect>();
     for (const element of existing.values()) before.set(element, element.getBoundingClientRect());
     const boxBefore = box.getBoundingClientRect();
 
-    const keep = new Set(visible.map((cue) => String(cue.start)));
+    const keep = new Set(visible.map(cueKey));
     const leaving = [...existing.entries()].filter(([start]) => !keep.has(start)).map(([, element]) => element);
 
     // Возраст строки: 0 — текущая, больше — прошлые, -1 — следующая (ещё не прозвучала).
     const at = current ? visible.indexOf(current) : -1;
     const lines = visible.map((cue, position) => {
-      const line = existing.get(String(cue.start)) ?? this.line(cue);
+      const line = existing.get(cueKey(cue)) ?? this.line(cue);
       line.dataset['age'] = String(at < 0 ? -1 : at - position);
       return line;
     });

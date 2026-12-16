@@ -96,6 +96,59 @@ function chunksOf(cues: TrackCue[]): Array<{ index: number; first: number; last:
   return result;
 }
 
+const flat = (text: string): string => text.replace(/\s+/g, '');
+const segmenter = new Intl.Segmenter('ja', { granularity: 'word' });
+
+/**
+ * Время слов исправленной фразы — для караоке.
+ *
+ * Модель отдаёт только текст, но у исходных строк автосубтитров есть время каждого
+ * слова. Исправленный текст говорит то же самое за то же время, поэтому позиция в нём
+ * переносится на исходную шкалу пропорционально длине: слово, стоящее на 40% фразы,
+ * звучит там же, где 40% исходного текста. У обычных субтитров без слов шкала — просто
+ * от начала строки до конца.
+ */
+export function synthWords(text: string, lines: TrackCue[]): TrackCue['words'] {
+  const points: Array<{ at: number; time: number }> = [];
+  let length = 0;
+  for (const line of lines) {
+    const units = line.words ?? [{ text: line.text, start: line.start }];
+    for (const unit of units) {
+      points.push({ at: length, time: unit.start });
+      length += flat(unit.text).length;
+    }
+    if (!line.words) points.push({ at: length, time: line.end });
+  }
+  const last = lines[lines.length - 1];
+  if (!last || length === 0) return undefined;
+  points.push({ at: length, time: last.end });
+
+  const timeAt = (position: number): number => {
+    let index = 0;
+    while (index + 1 < points.length && (points[index + 1]?.at ?? Infinity) <= position) index += 1;
+    const a = points[index]!;
+    const b = points.slice(index + 1).find((point) => point.at > a.at);
+    if (!b) return a.time;
+    return a.time + ((position - a.at) / (b.at - a.at)) * (b.time - a.time);
+  };
+
+  // Знаки препинания и пробелы прилипают к предыдущему слову: отдельно им звучать нечему.
+  const words: Array<{ text: string; start: number }> = [];
+  const total = flat(text).length;
+  let seen = 0;
+  for (const part of segmenter.segment(text)) {
+    const tail = words[words.length - 1];
+    if (!part.isWordLike && tail) {
+      tail.text += part.segment;
+    } else {
+      const start = timeAt((seen / Math.max(1, total)) * length);
+      words.push({ text: part.segment, start: Math.max(start, tail?.start ?? start) });
+    }
+    seen += flat(part.segment).length;
+  }
+  return words.length >= 2 ? words : undefined;
+}
+
 /** Исправленные реплики куска: фразы модели получают время своих строк. */
 function cuesFromPhrases(lines: TrackCue[], phrases: SubsPhrase[]): TrackCue[] {
   const result: TrackCue[] = [];
@@ -104,16 +157,21 @@ function cuesFromPhrases(lines: TrackCue[], phrases: SubsPhrase[]): TrackCue[] {
     // Строки, которые модель пропустила, остаются как были: лучше старый текст, чем пустота.
     for (; next < phrase.from; next += 1) {
       const line = lines[next];
-      if (line) result.push({ start: line.start, end: line.end, text: line.text });
+      if (line) result.push({ ...line });
     }
     const first = lines[phrase.from];
     const last = lines[phrase.to];
-    if (first && last) result.push({ start: first.start, end: Math.max(last.end, first.start + 0.4), text: phrase.text });
+    if (first && last) {
+      const cue: TrackCue = { start: first.start, end: Math.max(last.end, first.start + 0.4), text: phrase.text };
+      const words = synthWords(phrase.text, lines.slice(phrase.from, phrase.to + 1));
+      if (words) cue.words = words;
+      result.push(cue);
+    }
     next = phrase.to + 1;
   }
   for (; next < lines.length; next += 1) {
     const line = lines[next];
-    if (line) result.push({ start: line.start, end: line.end, text: line.text });
+    if (line) result.push({ ...line });
   }
   // Реплика не тянется дальше начала следующей: иначе на экране висели бы две сразу.
   for (const [index, cue] of result.entries()) {
@@ -127,8 +185,20 @@ function cuesFromPhrases(lines: TrackCue[], phrases: SubsPhrase[]): TrackCue[] {
 function assemble(cues: TrackCue[], saved: Saved): TrackCue[] {
   const result: TrackCue[] = [];
   for (const chunk of chunksOf(cues)) {
+    const lines = cues.slice(chunk.first, chunk.last + 1);
     const fixed = saved.chunks[String(chunk.index)];
-    result.push(...(fixed ?? cues.slice(chunk.first, chunk.last + 1)));
+    if (!fixed) {
+      result.push(...lines);
+      continue;
+    }
+    // Исправления, сохранённые до караоке, получают время слов по исходным строкам.
+    for (const cue of fixed) {
+      if (!cue.words) {
+        const words = synthWords(cue.text, lines.filter((line) => line.start >= cue.start - 0.01 && line.start < cue.end - 0.01));
+        if (words) cue.words = words;
+      }
+      result.push(cue);
+    }
   }
   return result;
 }
@@ -234,9 +304,9 @@ function start(): void {
     const message = raw as SubsServerMessage;
     if (!job || job.port !== port) return;
     if (message.type === 'chunk') {
-      const chunk = chunks.find((item) => item.index === message.index);
-      if (!chunk) return;
-      saved.chunks[String(message.index)] = cuesFromPhrases(chunk.lines, message.phrases);
+      const range = todo.find((item) => item.index === message.index);
+      if (!range) return;
+      saved.chunks[String(message.index)] = cuesFromPhrases(track.cues.slice(range.first, range.last + 1), message.phrases);
       saved.at = Date.now();
       job.done += 1;
       console.debug(
