@@ -99,6 +99,10 @@ const subs = {
   fix: el<HTMLButtonElement>('subs-fix'),
   stop: el<HTMLButtonElement>('subs-stop'),
   refix: el<HTMLButtonElement>('subs-refix'),
+  confirm: el<HTMLDivElement>('subs-confirm'),
+  confirmText: el<HTMLParagraphElement>('subs-confirm-text'),
+  confirmOk: el<HTMLButtonElement>('subs-confirm-ok'),
+  confirmCancel: el<HTMLButtonElement>('subs-confirm-cancel'),
   error: el<HTMLParagraphElement>('subs-error'),
 };
 
@@ -139,7 +143,8 @@ function renderSubs(status: SubsStatus | null): void {
   const bar = subs.progress.querySelector('span');
   if (bar) bar.style.width = `${status.total ? Math.max(6, (status.done / status.total) * 100) : 0}%`;
   subs.stop.hidden = status.state !== 'working';
-  subs.refix.hidden = !(status.state === 'fixed' && left === 0);
+  subs.refix.hidden = !(status.state === 'fixed' && left === 0) || !subs.confirm.hidden;
+  if (status.state !== 'fixed') subs.confirm.hidden = true;
   subs.fix.hidden = !(status.state === 'idle' || (status.state === 'fixed' && left > 0));
   subs.fix.querySelector('span')!.textContent = status.state === 'fixed' ? 'Исправить остальное' : 'Обновить субтитры';
   subs.refix.dataset['requests'] = String(status.total);
@@ -188,10 +193,21 @@ async function refreshSubs(command: SubsOp = { op: 'status' }): Promise<void> {
 
 subs.fix.addEventListener('click', () => void refreshSubs({ op: 'fix' }));
 subs.stop.addEventListener('click', () => void refreshSubs({ op: 'stop' }));
+// Подтверждение прямо в блоке, а не системным окном: исправление заново тратит квоту.
 subs.refix.addEventListener('click', () => {
   const requests = Number(subs.refix.dataset['requests'] ?? 0);
-  const ask = `Исправить заново? Это ещё ${requests} ${plural(requests, 'запрос', 'запроса', 'запросов')} к Gemini.`;
-  if (window.confirm(ask)) void refreshSubs({ op: 'refix' });
+  subs.confirmText.innerHTML = `Исправить заново? Это ещё <b>${requests} ${plural(requests, 'запрос', 'запроса', 'запросов')}</b> к Gemini, сохранённое исправление заменится новым.`;
+  subs.confirm.hidden = false;
+  subs.refix.hidden = true;
+  subs.confirmOk.focus();
+});
+subs.confirmCancel.addEventListener('click', () => {
+  subs.confirm.hidden = true;
+  subs.refix.hidden = false;
+});
+subs.confirmOk.addEventListener('click', () => {
+  subs.confirm.hidden = true;
+  void refreshSubs({ op: 'refix' });
 });
 for (const button of subs.switcher.querySelectorAll<HTMLButtonElement>('[data-subs]')) {
   button.addEventListener('click', () => void refreshSubs({ op: 'use', fixed: button.dataset['subs'] === 'fixed' }));

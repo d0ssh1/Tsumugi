@@ -122,3 +122,33 @@ body.popup {
 .subs-error {
   @apply text-[12px] leading-snug text-red-300;
 }
+
+/* Подтверждение «Исправить заново» — внутри блока, а не системным окном. */
+.subs-confirm {
+  @apply flex flex-col gap-2.5 rounded-[10px] border border-jp/40 p-2.5;
+  background: color-mix(in srgb, #ffd479 7%, transparent);
+  animation: subs-confirm-in 160ms ease-out;
+}
+.subs-confirm p {
+  @apply text-[12px] leading-snug text-ink-300;
+}
+.subs-confirm p b {
+  @apply font-medium text-ink-100;
+}
+.subs-confirm-actions {
+  @apply grid grid-cols-2 gap-1.5;
+}
+.subs-confirm-actions .btn,
+.subs-confirm-actions .subs-fix {
+  @apply py-1.5 text-[12px];
+}
+@keyframes subs-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
