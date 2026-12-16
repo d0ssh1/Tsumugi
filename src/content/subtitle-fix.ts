@@ -5,11 +5,11 @@ import {
   type SubsChunk,
   type SubsCommand,
   type SubsMeta,
-  type SubsPhrase,
   type SubsServerMessage,
   type SubsStatus,
 } from '../shared/subtitle-fix';
 import { currentVideoId, onTrack, originalTrack, setFixedCues, type TrackCue } from './caption-track';
+import { alignPhrases, type RawPhrase } from './subs-align';
 
 /**
  * Исправленные субтитры YouTube: заказ у фона, сборка, хранение и переключение.
@@ -34,7 +34,8 @@ interface Saved {
   sig: string;
   active: boolean;
   total: number;
-  chunks: Record<string, TrackCue[]>;
+  /** Фразы модели по кускам — как пришли, с её временем. Точное время считается при сборке. */
+  chunks: Record<string, RawPhrase[]>;
 }
 
 type Store = Record<string, Saved>;
@@ -84,121 +85,56 @@ async function writeSaved(videoId: string, saved: Saved): Promise<void> {
   await chrome.storage.local.set({ [STORE_KEY]: store }).catch(() => undefined);
 }
 
-/** Куски дорожки по 10 минут: границы всегда одинаковые, чтобы сохранённое совпадало. */
-function chunksOf(cues: TrackCue[]): Array<{ index: number; first: number; last: number }> {
-  const result: Array<{ index: number; first: number; last: number }> = [];
-  for (const [position, cue] of cues.entries()) {
-    const index = Math.floor(cue.start / CHUNK_SECONDS);
-    const tail = result[result.length - 1];
-    if (tail && tail.index === index) tail.last = position;
-    else result.push({ index, first: position, last: position });
+/** Длина видео: у плеера, а если он не знает — по концу дорожки. */
+function duration(cues: TrackCue[]): number {
+  const video = document.querySelector('video')?.duration;
+  if (video && Number.isFinite(video)) return video;
+  return cues[cues.length - 1]?.end ?? 0;
+}
+
+/**
+ * Куски по 10 минут — по времени видео, а не по строкам дорожки: если автосубтитры
+ * где-то пропали или сбились, речь там всё равно попадёт в свой кусок. Границы всегда
+ * одинаковые, чтобы сохранённое совпадало.
+ */
+function windowsOf(seconds: number): Array<{ index: number; start: number; end: number }> {
+  const result: Array<{ index: number; start: number; end: number }> = [];
+  for (let index = 0; index * CHUNK_SECONDS < seconds; index += 1) {
+    result.push({ index, start: index * CHUNK_SECONDS, end: Math.min(seconds, (index + 1) * CHUNK_SECONDS) });
   }
   return result;
 }
 
-const flat = (text: string): string => text.replace(/\s+/g, '');
-const segmenter = new Intl.Segmenter('ja', { granularity: 'word' });
+/** Готовые реплики кусков: сопоставление не бесплатное, а собирается дорожка часто. */
+const aligned = new Map<string, TrackCue[]>();
 
-/**
- * Время слов исправленной фразы — для караоке.
- *
- * Модель отдаёт только текст, но у исходных строк автосубтитров есть время каждого
- * слова. Исправленный текст говорит то же самое за то же время, поэтому позиция в нём
- * переносится на исходную шкалу пропорционально длине: слово, стоящее на 40% фразы,
- * звучит там же, где 40% исходного текста. У обычных субтитров без слов шкала — просто
- * от начала строки до конца.
- */
-export function synthWords(text: string, lines: TrackCue[]): TrackCue['words'] {
-  const points: Array<{ at: number; time: number }> = [];
-  let length = 0;
-  for (const line of lines) {
-    const units = line.words ?? [{ text: line.text, start: line.start }];
-    for (const unit of units) {
-      points.push({ at: length, time: unit.start });
-      length += flat(unit.text).length;
-    }
-    if (!line.words) points.push({ at: length, time: line.end });
-  }
-  const last = lines[lines.length - 1];
-  if (!last || length === 0) return undefined;
-  points.push({ at: length, time: last.end });
-
-  const timeAt = (position: number): number => {
-    let index = 0;
-    while (index + 1 < points.length && (points[index + 1]?.at ?? Infinity) <= position) index += 1;
-    const a = points[index]!;
-    const b = points.slice(index + 1).find((point) => point.at > a.at);
-    if (!b) return a.time;
-    return a.time + ((position - a.at) / (b.at - a.at)) * (b.time - a.time);
-  };
-
-  // Знаки препинания и пробелы прилипают к предыдущему слову: отдельно им звучать нечему.
-  const words: Array<{ text: string; start: number }> = [];
-  const total = flat(text).length;
-  let seen = 0;
-  for (const part of segmenter.segment(text)) {
-    const tail = words[words.length - 1];
-    if (!part.isWordLike && tail) {
-      tail.text += part.segment;
-    } else {
-      const start = timeAt((seen / Math.max(1, total)) * length);
-      words.push({ text: part.segment, start: Math.max(start, tail?.start ?? start) });
-    }
-    seen += flat(part.segment).length;
-  }
-  return words.length >= 2 ? words : undefined;
-}
-
-/** Исправленные реплики куска: фразы модели получают время своих строк. */
-function cuesFromPhrases(lines: TrackCue[], phrases: SubsPhrase[]): TrackCue[] {
-  const result: TrackCue[] = [];
-  let next = 0;
-  for (const phrase of phrases) {
-    // Строки, которые модель пропустила, остаются как были: лучше старый текст, чем пустота.
-    for (; next < phrase.from; next += 1) {
-      const line = lines[next];
-      if (line) result.push({ ...line });
-    }
-    const first = lines[phrase.from];
-    const last = lines[phrase.to];
-    if (first && last) {
-      const cue: TrackCue = { start: first.start, end: Math.max(last.end, first.start + 0.4), text: phrase.text };
-      const words = synthWords(phrase.text, lines.slice(phrase.from, phrase.to + 1));
-      if (words) cue.words = words;
-      result.push(cue);
-    }
-    next = phrase.to + 1;
-  }
-  for (; next < lines.length; next += 1) {
-    const line = lines[next];
-    if (line) result.push({ ...line });
-  }
-  // Реплика не тянется дальше начала следующей: иначе на экране висели бы две сразу.
-  for (const [index, cue] of result.entries()) {
-    const following = result[index + 1];
-    if (following && cue.end > following.start) cue.end = Math.max(cue.start + 0.2, following.start);
-  }
+function alignedChunk(videoId: string, index: number, phrases: RawPhrase[], cues: TrackCue[]): TrackCue[] {
+  const key = `${videoId}|${index}|${phrases.length}|${phrases[0]?.start ?? ''}`;
+  const cached = aligned.get(key);
+  if (cached) return cached;
+  const start = index * CHUNK_SECONDS;
+  const end = start + CHUNK_SECONDS;
+  // Автосубтитры с запасом: фраза на границе куска может опираться на соседние строки.
+  const near = cues.filter((cue) => cue.start >= start - 20 && cue.start < end + 20);
+  const result = alignPhrases(phrases, near, start).filter((cue) => cue.start >= start - 2 && cue.start < end + 2);
+  aligned.set(key, result);
   return result;
 }
 
 /** Полная дорожка: исправленные куски вместо исходных, остальное — как было. */
-function assemble(cues: TrackCue[], saved: Saved): TrackCue[] {
+function assemble(videoId: string, cues: TrackCue[], saved: Saved): TrackCue[] {
   const result: TrackCue[] = [];
-  for (const chunk of chunksOf(cues)) {
-    const lines = cues.slice(chunk.first, chunk.last + 1);
-    const fixed = saved.chunks[String(chunk.index)];
-    if (!fixed) {
-      result.push(...lines);
-      continue;
-    }
-    // Исправления, сохранённые до караоке, получают время слов по исходным строкам.
-    for (const cue of fixed) {
-      if (!cue.words) {
-        const words = synthWords(cue.text, lines.filter((line) => line.start >= cue.start - 0.01 && line.start < cue.end - 0.01));
-        if (words) cue.words = words;
-      }
-      result.push(cue);
-    }
+  for (const window of windowsOf(Math.max(duration(cues), cues[cues.length - 1]?.end ?? 0))) {
+    const phrases = saved.chunks[String(window.index)];
+    const fixed = phrases && phrases.length > 0 ? alignedChunk(videoId, window.index, phrases, cues) : null;
+    if (fixed) result.push(...fixed);
+    else result.push(...cues.filter((cue) => cue.start >= window.start && cue.start < window.start + CHUNK_SECONDS));
+  }
+  // На стыке кусков фразы могли зайти друг на друга.
+  result.sort((a, b) => a.start - b.start);
+  for (const [index, cue] of result.entries()) {
+    const next = result[index + 1];
+    if (next && cue.end > next.start) cue.end = Math.max(cue.start + 0.2, next.start);
   }
   return result;
 }
@@ -206,7 +142,7 @@ function assemble(cues: TrackCue[], saved: Saved): TrackCue[] {
 function apply(): void {
   const track = originalTrack();
   if (track && current && current.videoId === track.videoId && current.saved.active) {
-    setFixedCues(track.videoId, assemble(track.cues, current.saved));
+    setFixedCues(track.videoId, assemble(track.videoId, track.cues, current.saved));
   } else if (track) {
     setFixedCues(track.videoId, null);
   }
@@ -255,7 +191,7 @@ function start(): void {
     current?.videoId === videoId && current.saved.sig === sig
       ? current.saved
       : { at: Date.now(), sig, active: true, total: 0, chunks: {} };
-  const all = chunksOf(track.cues);
+  const all = windowsOf(duration(track.cues));
   saved.total = all.length;
   saved.active = true;
   current = { videoId, saved };
@@ -276,18 +212,14 @@ function start(): void {
     return;
   }
 
-  const duration = document.querySelector('video')?.duration ?? Infinity;
-  const chunks: SubsChunk[] = todo.map((chunk) => {
-    const lines = track.cues.slice(chunk.first, chunk.last + 1);
-    const first = lines[0];
-    const last = lines[lines.length - 1];
-    return {
-      index: chunk.index,
-      start: Math.max(0, (first?.start ?? 0) - 1),
-      end: Math.min(Number.isFinite(duration) ? duration : Infinity, (last?.end ?? 0) + 1),
-      lines: lines.map((line) => ({ start: line.start, end: line.end, text: line.text })),
-    };
-  });
+  const chunks: SubsChunk[] = todo.map((window) => ({
+    index: window.index,
+    start: window.start,
+    end: window.end,
+    lines: track.cues
+      .filter((cue) => cue.start >= window.start && cue.start < window.end)
+      .map((cue) => ({ start: cue.start, end: cue.end, text: cue.text })),
+  }));
 
   let port: chrome.runtime.Port;
   try {
@@ -304,9 +236,8 @@ function start(): void {
     const message = raw as SubsServerMessage;
     if (!job || job.port !== port) return;
     if (message.type === 'chunk') {
-      const range = todo.find((item) => item.index === message.index);
-      if (!range) return;
-      saved.chunks[String(message.index)] = cuesFromPhrases(track.cues.slice(range.first, range.last + 1), message.phrases);
+      if (!todo.some((item) => item.index === message.index)) return;
+      saved.chunks[String(message.index)] = message.phrases;
       saved.at = Date.now();
       job.done += 1;
       console.debug(
@@ -376,7 +307,7 @@ function status(): SubsStatus {
   const last = track.cues[track.cues.length - 1];
   const seconds = last?.end ?? 0;
   if (!isJapanese(track.lang)) return { state: 'not-japanese', ...base, seconds };
-  const total = chunksOf(track.cues).length;
+  const total = windowsOf(duration(track.cues)).length;
   const error = lastError?.videoId === track.videoId ? { error: lastError.message } : {};
   if (job && job.videoId === track.videoId) {
     return { state: 'working', ...base, active: fixActive(), done: job.done, total: job.total, seconds, ...error };
@@ -390,6 +321,11 @@ function status(): SubsStatus {
 /** Команда из окошка значка. Отвечает состоянием после неё. */
 export function handleSubsCommand(command: SubsCommand, respond: (status: SubsStatus) => void): boolean {
   if (command.op === 'fix') start();
+  else if (command.op === 'refix') {
+    if (!job && current && current.videoId === currentVideoId()) current.saved.chunks = {};
+    aligned.clear();
+    start();
+  }
   else if (command.op === 'stop') stop();
   else if (command.op === 'use') use(command.fixed);
   respond(status());

@@ -36,8 +36,8 @@ function clock(seconds: number): string {
 }
 
 const SYSTEM = `Ты расшифровываешь японскую речь из видео для изучающих японский.
-Тебе дают отрывок видео и автоматические субтитры YouTube к нему. Автосубтитры часто ошибаются: путают слова на слух, коверкают имена и названия, не ставят знаков препинания.
-Твоя задача — послушать звук и записать, что на самом деле сказано, опираясь на номера строк автосубтитров как на разметку времени.
+Тебе дают отрывок видео и автоматические субтитры YouTube к нему. Автосубтитры часто ошибаются: путают слова на слух, коверкают имена и названия, не ставят знаков препинания. Бывает сбито и их время: кусок текста появляется разом раньше или позже, чем его говорят, а потом строк нет совсем.
+Твоя задача — послушать звук и записать, что на самом деле сказано и когда. Автосубтитры — только подсказка; главное — звук.
 
 Как писать текст:
 - Ровно то, что произносится, без пересказа, сокращений и перевода. Ничего не добавляй от себя.
@@ -48,19 +48,19 @@ const SYSTEM = `Ты расшифровываешь японскую речь и
 - Если в строках только музыка или шум без речи — не выдавай для них фразу.
 
 Как разбивать:
-- Каждая фраза — это отрезок подряд идущих строк from..to (номера строк из списка, включительно) и текст, который звучит за время этих строк.
-- Фразы идут по порядку и не перекрываются: from каждой следующей больше to предыдущей.
-- Фраза — законченное предложение или его естественная часть до паузы. Обычно 1–3 строки, не длиннее примерно 40 знаков. Длинное предложение дели на части по паузам, после запятой.
-- Слово, разрезанное границей строк, целиком относи к той фразе, где звучит его большая часть.`;
+- Фраза — законченное предложение или его естественная часть до паузы, не длиннее примерно 40 знаков. Длинное предложение дели на части по паузам, после запятой.
+- У каждой фразы start и end — когда она начинает и перестаёт звучать, в секундах от начала ВСЕГО видео (не отрывка), с десятыми долями. Определяй время по звуку.
+- Фразы идут по порядку и не перекрываются.
+- Только речь внутри отрывка. Фразу, оборванную на границе отрывка, записывай только ту её часть, что звучит внутри.`;
 
 function userPrompt(meta: SubsMeta, chunk: SubsChunk): string {
-  const lines = chunk.lines.map((line, index) => `${index} [${clock(line.start)}] ${line.text}`).join('\n');
+  const lines = chunk.lines.map((line) => `[${line.start.toFixed(1)}] ${line.text}`).join('\n');
   return `Видео: «${meta.title}»${meta.channel ? `, канал «${meta.channel}»` : ''}.
 ${meta.description ? `Начало описания:\n${meta.description}\n` : ''}
-Отрывок видео — с ${clock(chunk.start)} по ${clock(chunk.end)}. Время у строк указано от начала всего видео.
+Отрывок видео — с ${clock(chunk.start)} по ${clock(chunk.end)}, то есть с ${chunk.start.toFixed(1)} по ${chunk.end.toFixed(1)} секунды от начала видео.
 
-Автосубтитры этого отрывка (номер, время начала, текст):
-${lines}
+Автосубтитры этого отрывка (время начала в секундах от начала видео, текст):
+${lines || '(автосубтитров здесь нет)'}
 
 Верни фразы для всего отрывка.`;
 }
@@ -128,11 +128,11 @@ async function fixChunk(
                 items: {
                   type: 'OBJECT',
                   properties: {
-                    from: { type: 'INTEGER' },
-                    to: { type: 'INTEGER' },
+                    start: { type: 'NUMBER' },
+                    end: { type: 'NUMBER' },
                     text: { type: 'STRING' },
                   },
-                  required: ['from', 'to', 'text'],
+                  required: ['start', 'end', 'text'],
                 },
               },
             },
@@ -174,27 +174,24 @@ async function fixChunk(
     throw new ApiError(`Gemini вернул непонятный ответ${reason && reason !== 'STOP' ? ` (${reason})` : ''}.`);
   }
   const tokens = data.usageMetadata?.totalTokenCount;
-  return { phrases: validPhrases(parsed.phrases, chunk.lines.length), ...(tokens ? { tokens } : {}) };
+  return { phrases: validPhrases(parsed.phrases), ...(tokens ? { tokens } : {}) };
 }
 
 /**
- * Только то, чему можно верить: номера в пределах куска, по порядку, без перекрытий.
- * Нарушившая порядок фраза отбрасывается — её строки останутся исходными.
+ * Фразы с осмысленным временем, по порядку. Насколько время точное, здесь не решить:
+ * его сверяют с автосубтитрами на странице (content/subs-align.ts).
  */
-export function validPhrases(raw: unknown[], count: number): SubsPhrase[] {
+export function validPhrases(raw: unknown[]): SubsPhrase[] {
   const phrases: SubsPhrase[] = [];
-  let last = -1;
   for (const item of raw) {
-    const phrase = item as { from?: unknown; to?: unknown; text?: unknown };
-    const from = Number(phrase.from);
-    const to = Number(phrase.to);
+    const phrase = item as { start?: unknown; end?: unknown; text?: unknown };
+    const start = Number(phrase.start);
+    const end = Number(phrase.end);
     const text = typeof phrase.text === 'string' ? phrase.text.replace(/\s+/g, ' ').trim() : '';
-    if (!Number.isInteger(from) || !Number.isInteger(to) || !text) continue;
-    if (from <= last || to < from || to >= count) continue;
-    phrases.push({ from, to, text });
-    last = to;
+    if (!Number.isFinite(start) || start < 0 || !text) continue;
+    phrases.push({ start, end: Number.isFinite(end) && end > start ? end : start + Math.max(1, text.length / 8), text });
   }
-  return phrases;
+  return phrases.sort((a, b) => a.start - b.start);
 }
 
 /** Один кусок с перебором моделей цепочки — как у распознавания кадра. */

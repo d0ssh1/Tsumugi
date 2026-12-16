@@ -98,6 +98,7 @@ const subs = {
   progress: el<HTMLDivElement>('subs-progress'),
   fix: el<HTMLButtonElement>('subs-fix'),
   stop: el<HTMLButtonElement>('subs-stop'),
+  refix: el<HTMLButtonElement>('subs-refix'),
   error: el<HTMLParagraphElement>('subs-error'),
 };
 
@@ -138,8 +139,10 @@ function renderSubs(status: SubsStatus | null): void {
   const bar = subs.progress.querySelector('span');
   if (bar) bar.style.width = `${status.total ? Math.max(6, (status.done / status.total) * 100) : 0}%`;
   subs.stop.hidden = status.state !== 'working';
+  subs.refix.hidden = !(status.state === 'fixed' && left === 0);
   subs.fix.hidden = !(status.state === 'idle' || (status.state === 'fixed' && left > 0));
   subs.fix.querySelector('span')!.textContent = status.state === 'fixed' ? 'Исправить остальное' : 'Обновить субтитры';
+  subs.refix.dataset['requests'] = String(status.total);
   subs.error.hidden = !status.error;
   subs.error.textContent = status.error ?? '';
 
@@ -185,6 +188,11 @@ async function refreshSubs(command: SubsOp = { op: 'status' }): Promise<void> {
 
 subs.fix.addEventListener('click', () => void refreshSubs({ op: 'fix' }));
 subs.stop.addEventListener('click', () => void refreshSubs({ op: 'stop' }));
+subs.refix.addEventListener('click', () => {
+  const requests = Number(subs.refix.dataset['requests'] ?? 0);
+  const ask = `Исправить заново? Это ещё ${requests} ${plural(requests, 'запрос', 'запроса', 'запросов')} к Gemini.`;
+  if (window.confirm(ask)) void refreshSubs({ op: 'refix' });
+});
 for (const button of subs.switcher.querySelectorAll<HTMLButtonElement>('[data-subs]')) {
   button.addEventListener('click', () => void refreshSubs({ op: 'use', fixed: button.dataset['subs'] === 'fixed' }));
 }
