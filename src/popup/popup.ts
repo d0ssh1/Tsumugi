@@ -24,6 +24,7 @@ const ui = {
   light: el<HTMLInputElement>('light'),
   captionLines: el<HTMLSelectElement>('caption-lines'),
   options: el<HTMLButtonElement>('open-options'),
+  openPanel: el<HTMLButtonElement>('open-panel'),
 };
 
 function render(settings: Settings): void {
@@ -32,6 +33,7 @@ function render(settings: Settings): void {
     button.setAttribute('aria-checked', String(on));
     button.tabIndex = on ? 0 : -1;
   }
+  ui.openPanel.hidden = settings.layout !== 'dock';
   ui.trigger.checked = settings.triggerOnSelection;
   ui.hideTranslation.checked = settings.hideTranslation;
   ui.anki.checked = settings.anki.enabled;
@@ -54,13 +56,26 @@ void chrome.windows.getCurrent().then((window) => {
   windowId = window.id;
 });
 
+/** Открыть панель и закрыть окошко: оно встало бы поверх только что открытой панели. */
+function openPanel(saving: Promise<void> = Promise.resolve()): void {
+  if (windowId === undefined) return;
+  void chrome.sidePanel
+    .open({ windowId })
+    .then(() => saving)
+    .then(() => window.close())
+    .catch(() => undefined);
+}
+
+ui.openPanel.addEventListener('click', () => openPanel());
+
 for (const button of ui.layout) {
   button.addEventListener('click', () => {
     const layout = button.dataset['layout'] as PanelLayout;
-    if (layout === 'dock' && windowId !== undefined) void chrome.sidePanel.open({ windowId }).catch(() => undefined);
-    void update((settings) => {
+    // Панель открываем первым делом, пока длится щелчок; окошко закроется после сохранения.
+    const saving = update((settings) => {
       settings.layout = layout;
     });
+    if (layout === 'dock') openPanel(saving);
   });
 }
 ui.trigger.addEventListener('change', () => void update((s) => void (s.triggerOnSelection = ui.trigger.checked)));

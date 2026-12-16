@@ -36,7 +36,7 @@ import { ocrFrame } from './ocr';
 import { candidates } from '../shared/deinflect';
 import { listDicts, lookup } from '../shared/freq-dict';
 import { lookupPitch } from '../shared/pitch';
-import { sendToSidePanel, watchSidePanels } from './side-panel';
+import { openSidePanelForGesture, sendToSidePanel, watchSidePanels } from './side-panel';
 import { installBundledDicts } from './bundled-dicts';
 import { streamWithFallback } from './providers/fallback';
 import { usageNote } from './providers/quota';
@@ -213,8 +213,10 @@ function notifyTab(tabId: number, message: TriggerMessage, frameId?: number): vo
   });
 }
 
-chrome.commands.onCommand.addListener((command) => {
+chrome.commands.onCommand.addListener((command, activeTab) => {
   if (command !== EXPLAIN_COMMAND) return;
+  // Боковую панель — сразу, пока длится жест; разбор придёт в неё от вкладки.
+  openSidePanelForGesture(activeTab?.windowId);
   chrome.tabs.query({ active: true, lastFocusedWindow: true }, ([tab]) => {
     if (tab?.id !== undefined) notifyTab(tab.id, { type: 'jpm-trigger' });
   });
@@ -222,6 +224,7 @@ chrome.commands.onCommand.addListener((command) => {
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId !== CONTEXT_MENU_ID || tab?.id === undefined) return;
+  openSidePanelForGesture(tab.windowId);
   notifyTab(tab.id, { type: 'jpm-trigger', selectionText: info.selectionText }, info.frameId);
 });
 

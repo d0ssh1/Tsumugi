@@ -83,7 +83,7 @@ body {
   border-radius: 10px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 600 22px/1 'Noto Sans JP', 'Yu Gothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+  font: 700 22px/1 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'MS Gothic', system-ui, sans-serif;
 }
 .brand-text {
   display: flex;
@@ -134,14 +134,14 @@ body {
 }
 .demo-line {
   margin: 0;
-  font: 400 21px/1.6 'Noto Sans JP', 'Yu Gothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
-  color: var(--soft);
-  letter-spacing: 0.02em;
+  /* Как предложение в окне разбора: жирный японский, невыделенное — приглушённо. */
+  font: 700 22px/1.6 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'MS Gothic', system-ui, sans-serif;
+  color: var(--muted);
+  font-feature-settings: 'palt';
 }
 .demo-pick {
   position: relative;
   color: var(--accent);
-  font-weight: 500;
 }
 /* Выделение «протягивается» по слову и держится — как мышью. */
 .demo-pick::before {
@@ -249,7 +249,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 15px/1.5 'Noto Sans JP', 'Yu Gothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+  font: 700 15px/1.5 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'MS Gothic', system-ui, sans-serif;
   color: var(--accent);
 }
 .recent-when {

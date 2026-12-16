@@ -5,7 +5,7 @@ import type { HistoryEntry, Settings } from '../types';
 import { parseAnalysis } from '../content/analysis';
 import { remotePage } from '../content/page-bridge';
 import { ExplainTooltip } from '../content/tooltip';
-import { SIDE_PANEL_PORT, type PanelJob } from '../background/side-panel';
+import { SIDE_PANEL_PORT, type PanelJob } from '../shared/messages';
 import './sidepanel.css';
 
 /**

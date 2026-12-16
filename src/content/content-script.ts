@@ -267,12 +267,16 @@ function show(params: OpenParams): void {
   }
   tooltip.close();
   const job = pageJobs.add(params.timing ?? null);
-  chrome.runtime
-    .sendMessage({ type: 'panel:explain', request: params.request, job, hasTiming: Boolean(params.timing) })
-    .then((response: { ok?: boolean } | undefined) => {
-      if (!response?.ok) tooltip.open(params);
-    })
-    .catch(() => tooltip.open(params));
+  const send = (): Promise<boolean> =>
+    chrome.runtime
+      .sendMessage({ type: 'panel:explain', request: params.request, job, hasTiming: Boolean(params.timing) })
+      .then((response: { ok?: boolean } | undefined) => Boolean(response?.ok))
+      .catch(() => false);
+  // Открыть панель Chrome разрешает только прямо в ответ на действие пользователя, а
+  // выделение им не всегда считается. Тогда — окно у текста с кнопкой «В боковую панель».
+  void send().then((ok) => {
+    if (!ok) tooltip.open({ ...params, toSidePanel: send });
+  });
 }
 
 function inOcrStrip(range: Range): boolean {

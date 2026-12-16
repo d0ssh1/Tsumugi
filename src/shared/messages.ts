@@ -1,3 +1,5 @@
+import type { ExplainRequest } from '../types';
+
 /** Имя порта, по которому идёт стриминг ответа модели. */
 export const PORT_NAME = 'jpm-stream';
 
@@ -22,3 +24,18 @@ export function extensionAlive(): boolean {
     return false;
   }
 }
+
+/* ------------------------------ боковая панель ------------------------------ */
+
+export const SIDE_PANEL_PORT = 'tsumugi-side-panel';
+
+/** Что уходит в панель: фраза и адрес фрейма, у которого панель попросит кадр и звук. */
+export interface PanelJob {
+  type: 'explain';
+  request: ExplainRequest;
+  tabId: number;
+  frameId: number;
+  job: number;
+  hasTiming: boolean;
+}
+

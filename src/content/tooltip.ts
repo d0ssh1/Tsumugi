@@ -50,6 +50,7 @@ import {
 import shadowStyles from './content.css?inline';
 
 const ICONS = {
+  dock: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>',
   retry: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>',
   copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
@@ -119,6 +120,11 @@ export interface OpenParams {
    * и это делает content script вкладки по сообщению; по умолчанию — прямо здесь.
    */
   page?: PageBridge;
+  /**
+   * Выбрана боковая панель, но открыть её сама собой Chrome не дал: в шапке окна
+   * появляется кнопка «В боковую панель». Щелчок — жест, на него панель открывается.
+   */
+  toSidePanel?: () => Promise<boolean>;
 }
 
 /** Окно разбора встроено в страницу расширения (боковую панель), а не лежит поверх сайта. */
@@ -415,6 +421,7 @@ export class ExplainTooltip {
         <span class="jpm-dot"></span>
         <div class="jpm-source" data-role="source"></div>
         <div class="jpm-actions">
+          <button class="jpm-btn" data-action="dock" data-role="dock" title="Открыть в боковой панели" aria-label="Открыть в боковой панели" hidden>${ICONS.dock}</button>
           <button class="jpm-btn" data-action="mode" data-role="mode"></button>
           <button class="jpm-btn" data-action="history" title="История разборов" aria-label="История разборов">${ICONS.history}</button>
           <button class="jpm-btn" data-action="retry" title="Повторить запрос" aria-label="Повторить запрос">${ICONS.retry}</button>
@@ -483,6 +490,7 @@ export class ExplainTooltip {
     this.miniView.refit();
 
     this.applyPanelSizing();
+    panel.querySelector<HTMLButtonElement>('[data-role="dock"]')?.toggleAttribute('hidden', !this.params?.toSidePanel);
 
     panel.querySelector('.jpm-header')?.addEventListener('pointerdown', this.onHeaderPointerDown as EventListener);
     panel.querySelector('.jpm-header')?.addEventListener('dblclick', this.onHeaderDoubleClick as EventListener);
@@ -1181,6 +1189,11 @@ export class ExplainTooltip {
       case 'retry':
         this.retry();
         break;
+      case 'dock': {
+        const move = this.params?.toSidePanel;
+        if (move) void move().then((ok) => ok && this.close());
+        break;
+      }
       case 'copy':
         void this.copy();
         break;
