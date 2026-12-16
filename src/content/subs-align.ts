@@ -32,6 +32,8 @@ export interface RawPhrase {
 
 /** Обычный темп японской речи, знаков в секунду: для краёв фразы без якорей. */
 const RATE = 8;
+/** Быстрее этого кусок без якорей не раскладываем: подсветка должна по нему пройти. */
+const FAST_RATE = 14;
 /** Быстрее этого строку не произнести — значит, её время сбито. */
 const MAX_RATE = 20;
 /** Окна поиска якорей вокруг ожидаемого времени фразы: сначала широкое, потом узкое. */
@@ -92,29 +94,69 @@ function asrChars(cues: TrackCue[]): AsrChar[] {
   return chars;
 }
 
-/** Самая длинная общая подпоследовательность: пары (номер в a, номер в b). */
-function lcs(a: Array<string | null>, b: AsrChar[]): Array<[number, number]> {
+/**
+ * Выравнивание фразы по куску автосубтитров: пары (номер знака фразы, номер знака там).
+ *
+ * Не просто самая длинная общая подпоследовательность: та не видит времени и, когда
+ * фраза в речи повторяется («僕は今日も元気ですよ» трижды подряд), склеивает начало из
+ * одного повтора и конец из другого. Здесь фраза ложится на автосубтитры одним
+ * сплошным куском: пропуски в автосубтитрах внутри него штрафуются, а совпадение
+ * весит тем меньше, чем дальше оно от времени, где фраза ожидается. Поэтому из
+ * повторов выбирается ближайший. Неверно расслышанные знаки идут как замены — так
+ * кусок остаётся сплошным и там, где автосубтитры ошиблись.
+ */
+function alignToAsr(work: PhraseWork, b: AsrChar[]): Array<[number, number]> {
+  const a = work.keys;
   const n = a.length;
   const m = b.length;
   if (n === 0 || m === 0) return [];
-  const table = new Uint16Array((n + 1) * (m + 1));
   const width = m + 1;
+  const score = new Float32Array((n + 1) * width);
+  // 0 — по диагонали (совпадение или замена), 1 — знак фразы без пары, 2 — пропуск в автосубтитрах.
+  const move = new Uint8Array((n + 1) * width);
+  const SUBSTITUTE = -0.4;
+  const SKIP_PHRASE = -0.7;
+  const SKIP_ASR = -0.7;
   for (let i = 1; i <= n; i += 1) {
-    const ai = a[i - 1];
+    const key = a[i - 1] ?? null;
+    // Знак препинания не звучит — пропустить его ничего не стоит.
+    const skipPhrase = key === null ? 0 : SKIP_PHRASE;
+    score[i * width] = score[(i - 1) * width]! + skipPhrase;
+    move[i * width] = 1;
+    const want = expected(work, i - 1);
     for (let j = 1; j <= m; j += 1) {
-      table[i * width + j] =
-        ai !== null && ai === b[j - 1]?.key
-          ? table[(i - 1) * width + j - 1]! + 1
-          : Math.max(table[(i - 1) * width + j]!, table[i * width + j - 1]!);
+      const char = b[j - 1]!;
+      const pair =
+        key !== null && key === char.key ? 2 - Math.min(1.6, Math.abs(char.time - want) / 2.5) : key === null ? -Infinity : SUBSTITUTE;
+      const diagonal = score[(i - 1) * width + j - 1]! + pair;
+      const up = score[(i - 1) * width + j]! + skipPhrase;
+      // Пропуск внутри фразы штрафуется; до её начала (строка 0) пропуски бесплатны.
+      const left = score[i * width + j - 1]! + SKIP_ASR;
+      let best = diagonal;
+      let how = 0;
+      if (up > best) {
+        best = up;
+        how = 1;
+      }
+      if (left > best) {
+        best = left;
+        how = 2;
+      }
+      score[i * width + j] = best;
+      move[i * width + j] = how;
     }
   }
+  // Хвост автосубтитров после фразы тоже бесплатен: конец — лучшая клетка последней строки.
+  let end = 0;
+  for (let j = 1; j <= m; j += 1) if (score[n * width + j]! > score[n * width + end]!) end = j;
   const pairs: Array<[number, number]> = [];
-  for (let i = n, j = m; i > 0 && j > 0; ) {
-    if (a[i - 1] !== null && a[i - 1] === b[j - 1]?.key) {
-      pairs.push([i - 1, j - 1]);
+  for (let i = n, j = end; i > 0; ) {
+    const how = j === 0 ? 1 : move[i * width + j]!;
+    if (how === 0) {
+      if (a[i - 1] !== null && a[i - 1] === b[j - 1]?.key) pairs.push([i - 1, j - 1]);
       i -= 1;
       j -= 1;
-    } else if (table[(i - 1) * width + j]! >= table[i * width + j - 1]!) i -= 1;
+    } else if (how === 1) i -= 1;
     else j -= 1;
   }
   return pairs.reverse();
@@ -152,7 +194,7 @@ function findAnchors(work: PhraseWork, asr: AsrChar[], window: number): Anchor[]
   let last = first;
   while (last < asr.length && asr[last]!.time <= to) last += 1;
   const slice = asr.slice(first, last);
-  const pairs = lcs(work.keys, slice);
+  const pairs = alignToAsr(work, slice);
   const matched = new Map(pairs.map(([at, j]) => [at, j]));
   const anchors: Anchor[] = [];
   for (const [at, j] of pairs) {
@@ -285,8 +327,10 @@ function letterTimes(work: PhraseWork): number[] {
   const first = anchors[0]!;
   const last = anchors[anchors.length - 1]!;
   // Края без якорей — с обычным темпом речи, но не дальше, чем позволяет Gemini.
+  // Но и не быстрее FAST_RATE: иначе кусок сжался бы в точку, и подсветка его проскочила бы.
   for (let at = 0; at < first.at; at += 1) {
-    times[at] = Math.max(first.time - (first.at - at) / RATE, expected(work, at) - 1);
+    const span = first.at - at;
+    times[at] = Math.min(Math.max(first.time - span / RATE, expected(work, at) - 1), first.time - span / FAST_RATE);
   }
   for (let index = 0; index < anchors.length; index += 1) {
     const a = anchors[index]!;
@@ -296,7 +340,8 @@ function letterTimes(work: PhraseWork): number[] {
     for (let at = a.at + 1; at < b.at; at += 1) times[at] = a.time + ((b.time - a.time) * (at - a.at)) / (b.at - a.at);
   }
   for (let at = last.at + 1; at < count; at += 1) {
-    times[at] = Math.min(last.time + (at - last.at) / RATE, expected(work, at) + 1);
+    const span = at - last.at;
+    times[at] = Math.max(Math.min(last.time + span / RATE, expected(work, at) + 1), last.time + span / FAST_RATE);
   }
   // Время внутри фразы только растёт.
   for (let at = 1; at < count; at += 1) times[at] = Math.max(times[at]!, times[at - 1]!);
