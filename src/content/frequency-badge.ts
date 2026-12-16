@@ -50,7 +50,7 @@ function find(surface: string, reading: string): Promise<Result> {
 }
 
 function format(display: string, value: number): string {
-  // «1234» → «1 234»; пометки словаря вроде «㋕» (чаще пишут каной) оставляем.
+  // «1234» → «1 234»; пометки словаря вроде «㋕» (частота написания каной) оставляем.
   const match = /^(\d+)(.*)$/.exec(display.trim());
   if (!match) return display || value.toLocaleString('ru');
   const mark = (match[2] ?? '').trim();
@@ -92,9 +92,14 @@ export function attachFrequency(side: HTMLElement, surface: string, reading: str
     }
     const tier = TIERS.findIndex(([limit]) => hit.value <= limit);
     badge.dataset['tier'] = String(tier + 1);
-    badge.textContent = format(hit.display, hit.value);
+    // ㋕ у JPDB значит «это частота написания каной». У слова, которое и так написано
+    // каной (います, って), пометка ничего не сообщает — показываем её только там, где
+    // в тексте кандзи, а чаще слово встречается каной (居る → いる).
+    const kanaWritten = KANA_ONLY.test(surface);
+    const display = kanaWritten ? hit.display.replace('㋕', '') : hit.display;
+    badge.textContent = format(display, hit.value);
     const form = hit.term !== surface ? ` · словарная форма: ${hit.term}${hit.reading ? `（${hit.reading}）` : ''}` : '';
-    const kana = hit.display.includes('㋕') ? ' · ㋕ — так слово обычно пишут каной' : '';
+    const kana = !kanaWritten && hit.display.includes('㋕') ? ' · ㋕ — чаще это слово встречается написанным каной' : '';
     badge.title = `${hit.dict}: ${hit.value.toLocaleString('ru')}-е по частоте — ${TIERS[tier]?.[1] ?? ''}${form}${kana}`;
   });
 }

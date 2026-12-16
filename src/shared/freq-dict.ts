@@ -25,7 +25,7 @@ interface Reading {
   /** Чтение; пусто — словарь не различает чтения. */
   r: string;
   v: number;
-  /** Как показать: у JPDB это бывает «1234㋕» — слово чаще пишут каной. */
+  /** Как показать: у JPDB это бывает «1234㋕» — частота написания каной. */
   s: string;
 }
 
@@ -171,7 +171,7 @@ export async function importDict(
  * Берётся первый кандидат, который есть в словаре; из чтений — совпавшее с нашим,
  * иначе самое частое. Словари перебираются в порядке импорта.
  */
-export async function lookup(candidates: Array<{ term: string; reading: string }>): Promise<FreqHit | null> {
+export async function lookup(candidates: Array<{ term: string; reading: string; steps?: number }>): Promise<FreqHit | null> {
   const hit = await lookupExact(candidates);
   // みたいな, 好きな: JPDB делит такое на основу и な, а «みたいな» целиком у него — редкая
   // отдельная запись (13 788 против 451 у みたい). Частоту слова показывает основа.
@@ -182,7 +182,7 @@ export async function lookup(candidates: Array<{ term: string; reading: string }
   return hit;
 }
 
-async function lookupExact(candidates: Array<{ term: string; reading: string }>): Promise<FreqHit | null> {
+async function lookupExact(candidates: Array<{ term: string; reading: string; steps?: number }>): Promise<FreqHit | null> {
   const db = await open();
   const dicts = await listDicts();
   if (dicts.length === 0) return null;
@@ -190,7 +190,7 @@ async function lookupExact(candidates: Array<{ term: string; reading: string }>)
   const order = dicts.map((dict) => dict.id);
   const index = db.transaction(TERMS).objectStore(TERMS).index('t');
 
-  const found: Array<{ candidate: { term: string; reading: string }; record: TermRecord }> = [];
+  const found: Array<{ candidate: { term: string; reading: string; steps?: number }; record: TermRecord }> = [];
   for (const candidate of candidates) {
     const records = (await request(index.getAll(candidate.term))) as TermRecord[];
     if (records.length === 0) continue;
@@ -215,8 +215,18 @@ async function lookupExact(candidates: Array<{ term: string; reading: string }>)
     if (exact.length > 0) return hit(candidate, record, exact);
   }
   // Иначе — ближайший к исходной форме; из чтений — без чтения или самое частое.
+  // Если на том же расстоянии нашлось несколько форм, берём самую частую: у います это
+  // и いる, и いむ (忌む) — правила снятия окончаний не знают, какое слово настоящее,
+  // а первым в списке стояло редкое いむ.
   const first = found[0];
   if (!first) return null;
-  const plain = first.record.list.filter((item) => !item.r || item.r === first.candidate.term);
-  return hit(first.candidate, first.record, plain.length > 0 ? plain : first.record.list);
+  const pick = ({ candidate, record }: (typeof found)[number]): FreqHit => {
+    const plain = record.list.filter((item) => !item.r || item.r === candidate.term);
+    return hit(candidate, record, plain.length > 0 ? plain : record.list);
+  };
+  const steps = (candidate: { steps?: number }): number => candidate.steps ?? 0;
+  return found
+    .filter((item) => steps(item.candidate) === steps(first.candidate))
+    .map(pick)
+    .reduce((a, b) => (b.value < a.value ? b : a));
 }
