@@ -1,0 +1,354 @@
+[
+ {
+  "word": "国会",
+  "reading": "こっかい",
+  "type": "A",
+  "sound": {
+   "ru": "кок + кайман",
+   "overlap": "кок+кай ~ こっ+かい"
+  },
+  "story": "Корабельный **кок** со всей страны и **кайман** в галстуке собираются на огромную встречу и голосуют за закон о супе. Так заседает __парламент__.",
+  "check": {
+   "skeleton_reading": "к-к",
+   "skeleton_anchor": "к-к",
+   "overlap_pct": 100,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 4,
+   "memorable": 5,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "経験",
+  "reading": "けいけん",
+  "type": "A",
+  "sound": {
+   "ru": "кейс + кентавр",
+   "overlap": "кей+кен ~ けい+けん"
+  },
+  "story": "Ты проходишь через пустыню с **кейсом**, а **кентавр** ставит на тебе опыты: жара, змеи, миражи. Вернёшься — и у тебя бесценный __жизненный опыт__.",
+  "check": {
+   "skeleton_reading": "к-к-н",
+   "skeleton_anchor": "к-к-н",
+   "overlap_pct": 100,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 4,
+   "memorable": 4,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "勉強",
+  "reading": "べんきょう",
+  "type": "A",
+  "sound": {
+   "ru": "Бендер + Кёнигсберг",
+   "overlap": "бен+кё ~ べん+きょう"
+  },
+  "story": "Остап **Бендер** с усердием зубрит карту **Кёнигсберга**, чтобы стать сильным. Вот это __учёба__.",
+  "check": {
+   "skeleton_reading": "б-н-к",
+   "skeleton_anchor": "б-н-к",
+   "overlap_pct": 100,
+   "natural": false
+  },
+  "critic": {
+   "sound": 4,
+   "natural": 3,
+   "memorable": 3,
+   "meaning": 3
+  }
+ },
+ {
+  "word": "問題",
+  "reading": "もんだい",
+  "type": "A",
+  "sound": {
+   "ru": "монах + дайвер",
+   "overlap": "мон+дай ~ もん+だい"
+  },
+  "story": "**Монах** задаёт **дайверу** вопрос на тему «как дышать под водой без трубки?», и дайвер тонет в раздумьях. Вот это __проблема__ — настоящая __задача__.",
+  "check": {
+   "skeleton_reading": "м-н-д",
+   "skeleton_anchor": "м-н-д",
+   "overlap_pct": 100,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 4,
+   "memorable": 5,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "難しい",
+  "reading": "むずかしい",
+  "type": "B",
+  "sound": {
+   "ru": "музыка",
+   "overlap": "музык ~ むずか"
+  },
+  "story": "Воробей пытается сыграть **музыку** Баха на скрипке, но струны путаются в лапках. Это очень __трудно__.",
+  "check": {
+   "skeleton_reading": "м-з-к-(ш)",
+   "skeleton_anchor": "м-з-к",
+   "overlap_pct": 75,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 5,
+   "memorable": 5,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "食べる",
+  "reading": "たべる",
+  "type": "B",
+  "sound": {
+   "ru": "тебе",
+   "overlap": "тебе ~ たべ"
+  },
+  "story": "Мама ставит на стол миску: «**Тебе**! __Ешь__!»",
+  "check": {
+   "skeleton_reading": "т-б-р",
+   "skeleton_anchor": "т-б",
+   "overlap_pct": 67,
+   "natural": true
+  },
+  "critic": {
+   "sound": 3,
+   "natural": 4,
+   "memorable": 3,
+   "meaning": 4
+  }
+ },
+ {
+  "word": "休む",
+  "reading": "やすむ",
+  "type": "B",
+  "sound": {
+   "ru": "ясень",
+   "overlap": "ясе ~ やす"
+  },
+  "story": "Путник прислоняется к **ясеню** и __отдыхает__.",
+  "check": {
+   "skeleton_reading": "(й)-с-м",
+   "skeleton_anchor": "(й)-с-н",
+   "overlap_pct": 50,
+   "natural": true
+  },
+  "critic": {
+   "sound": 3,
+   "natural": 4,
+   "memorable": 3,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "今日",
+  "reading": "きょう",
+  "type": "C",
+  "sound": {
+   "ru": "кио",
+   "overlap": "кио ~ きょう"
+  },
+  "story": "Петух на часах кричит «**Кио-кио**!» — значит, наступило __сегодня__.",
+  "check": {
+   "skeleton_reading": "к",
+   "skeleton_anchor": "к",
+   "overlap_pct": 100,
+   "natural": false
+  },
+  "critic": {
+   "sound": 3,
+   "natural": 1,
+   "memorable": 2,
+   "meaning": 4
+  }
+ },
+ {
+  "word": "大人",
+  "reading": "おとな",
+  "type": "C",
+  "sound": {
+   "ru": "а то нам",
+   "overlap": "атонам ~ おとな"
+  },
+  "story": "«**А то нам** не указ!» — кричат дети, но __взрослый__ всё равно уводит их спать.",
+  "check": {
+   "skeleton_reading": "т-н",
+   "skeleton_anchor": "т-н-м",
+   "overlap_pct": 100,
+   "natural": false
+  },
+  "critic": {
+   "sound": 3,
+   "natural": 2,
+   "memorable": 2,
+   "meaning": 4
+  }
+ },
+ {
+  "word": "一人",
+  "reading": "ひとり",
+  "type": "B",
+  "sound": {
+   "ru": "хитрый",
+   "overlap": "хитр ~ ひとり"
+  },
+  "story": "**Хитрый** кот никогда не делится сметаной и ест её __один__, в полном __одиночестве__.",
+  "check": {
+   "skeleton_reading": "х-т-р",
+   "skeleton_anchor": "х-т-р",
+   "overlap_pct": 100,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 5,
+   "memorable": 5,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "匂い",
+  "reading": "におい",
+  "type": "B",
+  "sound": {
+   "ru": "ниоткуда",
+   "overlap": "нио ~ におい"
+  },
+  "story": "Посреди пустой комнаты **ниоткуда** появляется __запах__ жареной картошки. Ты нюхаешь воздух, но кухни нет.",
+  "check": {
+   "skeleton_reading": "н",
+   "skeleton_anchor": "н",
+   "overlap_pct": 100,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 5,
+   "memorable": 5,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "約束",
+  "reading": "やくそく",
+  "type": "A",
+  "sound": {
+   "ru": "як + сокровище",
+   "overlap": "як+сок ~ やく+そく"
+  },
+  "story": "**Як** стережёт **сокровище** в горах, потому что дал слово хозяину. Это его __обещание__, твёрдый __уговор__.",
+  "check": {
+   "skeleton_reading": "(й)-к-с-к",
+   "skeleton_anchor": "(й)-к-с-к",
+   "overlap_pct": 100,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 4,
+   "memorable": 5,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "確かに",
+  "reading": "たしかに",
+  "type": "B",
+  "sound": {
+   "ru": "тащи-ка",
+   "overlap": "тащика ~ たしか"
+  },
+  "story": "«**Тащи-ка** сюда доказательство!» — ты поднимаешь камень, а там воробей. «__Точно__, живёт тут!»",
+  "check": {
+   "skeleton_reading": "т-ш-к-н",
+   "skeleton_anchor": "т-щ-к",
+   "overlap_pct": 75,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 5,
+   "memorable": 5,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "手紙",
+  "reading": "てがみ",
+  "type": "B",
+  "sound": {
+   "ru": "тегами",
+   "overlap": "тегами ~ てがみ"
+  },
+  "story": "Ты держишь лист бумаги в руке и обвешиваешь его **тегами** #привет #скучаю — вот такое у тебя __письмо__.",
+  "check": {
+   "skeleton_reading": "т-г-м",
+   "skeleton_anchor": "т-г-м",
+   "overlap_pct": 100,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 4,
+   "memorable": 5,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "お茶",
+  "reading": "おちゃ",
+  "type": "A",
+  "sound": {
+   "ru": "чародей",
+   "overlap": "ча ~ ちゃ"
+  },
+  "story": "**Чародей** щёлкает пальцами, и в чашке закипает зелёный __чай__. Вежливое お — потому что чай подают с поклоном.",
+  "check": {
+   "skeleton_reading": "ч",
+   "skeleton_anchor": "ч",
+   "overlap_pct": 100,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 4,
+   "memorable": 4,
+   "meaning": 5
+  }
+ },
+ {
+  "word": "ちょっと",
+  "reading": "ちょっと",
+  "type": "C",
+  "sound": {
+   "ru": "чё-то",
+   "overlap": "чёто ~ ちょっと"
+  },
+  "story": "«**Чё-то** мне __немножко__ не то», — говоришь ты, откусив пирожок. Подожди __минутку__, сейчас разберёмся.",
+  "check": {
+   "skeleton_reading": "ч-т",
+   "skeleton_anchor": "ч-т",
+   "overlap_pct": 100,
+   "natural": true
+  },
+  "critic": {
+   "sound": 5,
+   "natural": 5,
+   "memorable": 5,
+   "meaning": 4
+  }
+ }
+]

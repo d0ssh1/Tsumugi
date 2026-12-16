@@ -1,0 +1,4262 @@
+[
+ {
+  "r": "しょう",
+  "anchor": "шоумен",
+  "freq_rank": 4,
+  "kanji_with_reading": 54,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "こう",
+  "anchor": "ковбой",
+  "freq_rank": 2,
+  "kanji_with_reading": 65,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "し",
+  "anchor": "шимпанзе",
+  "freq_rank": 1,
+  "kanji_with_reading": 50,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "そう",
+  "anchor": "сова",
+  "freq_rank": 17,
+  "kanji_with_reading": 39,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "かん",
+  "anchor": "канатоходец",
+  "freq_rank": 3,
+  "kanji_with_reading": 44,
+  "verdict": "weak",
+  "problem": "«канатоходец» длинное редкое слово, цирковая профессия; картинка не мгновенная",
+  "candidates": [
+   {
+    "anchor": "канарейка",
+    "why": "кан-: жёлтая птичка, все знают",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "канистра",
+    "why": "кан-: бензиновая канистра",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "канистра",
+  "user_ok": true
+ },
+ {
+  "r": "とう",
+  "anchor": "товарищ",
+  "freq_rank": 12,
+  "kanji_with_reading": 38,
+  "verdict": "weak",
+  "problem": "«товарищ» абстрактно, нечего нарисовать",
+  "candidates": [
+   {
+    "anchor": "кот Том",
+    "why": "«Том» ≈ とう (то-о), персонаж «Том и Джерри», может действовать",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "торт",
+    "why": "тор- ≈ とう, р почти глотается",
+    "familiarity": 5,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "торт",
+  "user_ok": true
+ },
+ {
+  "r": "き",
+  "anchor": "киви",
+  "freq_rank": 5,
+  "kanji_with_reading": 37,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "きょう",
+  "anchor": "Кёнигсберг",
+  "freq_rank": 20,
+  "kanji_with_reading": 28,
+  "verdict": "bad",
+  "problem": "«Кёнигсберг» — город, не образ; его же отклоняет сам PROMPT.md; частое чтение (今日, 教, 京, 強)",
+  "candidates": [
+   {
+    "anchor": "кёрлингист",
+    "why": "кё- ≈ きょう: человек со щёткой и камнем",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "попугай Кеша",
+    "why": "«Ке-» ≈ きょ, персонаж мультика; но близко к け «кеды»",
+    "familiarity": 4,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "попугай Кеша",
+  "chosen_why": "«Кеша» ≈ кё, персонаж-болтун, все знают"
+ },
+ {
+  "r": "せい",
+  "anchor": "сейф",
+  "freq_rank": 6,
+  "kanji_with_reading": 31,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "けん",
+  "anchor": "кентавр",
+  "freq_rank": 11,
+  "kanji_with_reading": 32,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "か",
+  "anchor": "казак",
+  "freq_rank": 10,
+  "kanji_with_reading": 30,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "せん",
+  "anchor": "сенбернар",
+  "freq_rank": 19,
+  "kanji_with_reading": 29,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "けい",
+  "anchor": "кейс",
+  "freq_rank": 13,
+  "kanji_with_reading": 31,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "しゅう",
+  "anchor": "шулер",
+  "freq_rank": 26,
+  "kanji_with_reading": 24,
+  "verdict": "bad",
+  "problem": "«шулер» подросток не знает",
+  "candidates": [
+   {
+    "anchor": "Шурик",
+    "why": "«Шу-» ≈ しゅう, герой Гайдая, растяпа-студент",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "шуба",
+    "why": "шу- ≈ しゅう",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "шутка",
+  "user_ok": true
+ },
+ {
+  "r": "ちょう",
+  "anchor": "чау-чау",
+  "freq_rank": 25,
+  "kanji_with_reading": 25,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "しん",
+  "anchor": "шиншилла",
+  "freq_rank": 9,
+  "kanji_with_reading": 28,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "かい",
+  "anchor": "кайман",
+  "freq_rank": 8,
+  "kanji_with_reading": 24,
+  "verdict": "bad",
+  "problem": "«кайман» многие не знают (жалоба пользователя); частое чтение (会, 海, 界, 回)",
+  "candidates": [
+   {
+    "anchor": "кайф",
+    "why": "кай-ф: звучит точно как かい; все знают, легко представить блаженствующего человека (выбор пользователя)",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "Кай",
+    "why": "мальчик Кай из «Снежной королевы»: «Кай» = かい точно",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "кайтсёрфер",
+    "why": "кайт- ≈ かい, парень с воздушным змеем на доске",
+    "familiarity": 3,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "кайф",
+  "user_ok": true
+ },
+ {
+  "r": "じょう",
+  "anchor": "жонглёр",
+  "freq_rank": 18,
+  "kanji_with_reading": 20,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "さい",
+  "anchor": "сайгак",
+  "freq_rank": 15,
+  "kanji_with_reading": 26,
+  "verdict": "weak",
+  "problem": "«сайгак» знают не все, картинка расплывчата",
+  "candidates": [
+   {
+    "anchor": "сайра",
+    "why": "консервы «сайра»: сай- ≈ さい",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "Майли Сайрус",
+    "why": "«Сай-» ≈ さい, известная певица",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "сайт",
+  "user_ok": true
+ },
+ {
+  "r": "ほう",
+  "anchor": "хохлома",
+  "freq_rank": 28,
+  "kanji_with_reading": 21,
+  "verdict": "weak",
+  "problem": "«хохлома» — узор, не может действовать в сцене",
+  "candidates": [
+   {
+    "anchor": "хоббит",
+    "why": "хо- ≈ ほう, Бильбо — персонаж",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "хобот слона",
+    "why": "хо-б ≈ ほう: слон с хоботом",
+    "familiarity": 5,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "хобот слона",
+  "chosen_why": "хо-, слон машет хоботом"
+ },
+ {
+  "r": "てい",
+  "anchor": "Тейлор Свифт",
+  "freq_rank": 24,
+  "kanji_with_reading": 22,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "い",
+  "anchor": "игуана",
+  "freq_rank": 7,
+  "kanji_with_reading": 25,
+  "verdict": "weak",
+  "problem": "«игуана» экзотика, многие путают с ящерицей вообще; частое чтение (以, 意, 位, 医)",
+  "candidates": [
+   {
+    "anchor": "Илья Муромец",
+    "why": "«И-» ≈ い, богатырь, легко действует",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "иголка",
+    "why": "и- ≈ い",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "иголка",
+  "chosen_why": "и-, острый предмет, 5/5"
+ },
+ {
+  "r": "しゅ",
+  "anchor": "шуруп",
+  "freq_rank": 83,
+  "kanji_with_reading": 12,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "よう",
+  "anchor": "Йода",
+  "freq_rank": 21,
+  "kanji_with_reading": 21,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぼう",
+  "anchor": "боулинг",
+  "freq_rank": 32,
+  "kanji_with_reading": 23,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じ",
+  "anchor": "жираф",
+  "freq_rank": 16,
+  "kanji_with_reading": 20,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ふ",
+  "anchor": "фуражка",
+  "freq_rank": 23,
+  "kanji_with_reading": 23,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "はん",
+  "anchor": "хан",
+  "freq_rank": 22,
+  "kanji_with_reading": 24,
+  "verdict": "weak",
+  "problem": "«хан» абстрактен (какой хан?), картинка размыта",
+  "candidates": [
+   {
+    "anchor": "Хан Соло",
+    "why": "«Хан» = はん, пилот из «Звёздных войн»",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "ханурик",
+    "why": "хан-: бедолага; разговорное, знают не все",
+    "familiarity": 3,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "«Хана!»",
+  "chosen_why": "разговорное «всем хана», точное хан"
+ },
+ {
+  "r": "たい",
+  "anchor": "тайфун",
+  "freq_rank": 14,
+  "kanji_with_reading": 18,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "こ",
+  "anchor": "кобра",
+  "freq_rank": 34,
+  "kanji_with_reading": 23,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "きゅう",
+  "anchor": "Кюри",
+  "freq_rank": 27,
+  "kanji_with_reading": 21,
+  "verdict": "weak",
+  "problem": "Мария Кюри известна по имени, но сцену с ней не нарисуешь",
+  "candidates": [
+   {
+    "anchor": "QR-код",
+    "why": "«кью-ар» ≈ きゅう, все сканируют",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "кюветка",
+    "why": "кю- ≈ きゅう; слово редкое",
+    "familiarity": 2,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "QR-код",
+  "chosen_why": "«кью» точно, все сканируют"
+ },
+ {
+  "r": "えん",
+  "anchor": "энот",
+  "freq_rank": 49,
+  "kanji_with_reading": 17,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "たん",
+  "anchor": "танкист",
+  "freq_rank": 38,
+  "kanji_with_reading": 17,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "きん",
+  "anchor": "кинжал",
+  "freq_rank": 59,
+  "kanji_with_reading": 15,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ひ",
+  "anchor": "хиппи",
+  "freq_rank": 31,
+  "kanji_with_reading": 19,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "せき",
+  "anchor": "секира",
+  "freq_rank": 54,
+  "kanji_with_reading": 15,
+  "verdict": "weak",
+  "problem": "«секира» — устаревшее оружие",
+  "candidates": [
+   {
+    "anchor": "секундомер",
+    "why": "сек- ≈ せき: тренер с секундомером",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "секретарша",
+    "why": "сек- ≈ せき: секретарша с бумагами",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "секрет",
+  "chosen_why": "се-к, шепчут секрет на ухо, 5/5"
+ },
+ {
+  "r": "く",
+  "anchor": "кукушка",
+  "freq_rank": 93,
+  "kanji_with_reading": 10,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "かく",
+  "anchor": "какаду",
+  "freq_rank": 29,
+  "kanji_with_reading": 17,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ゆう",
+  "anchor": "ютубер",
+  "freq_rank": 33,
+  "kanji_with_reading": 16,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りょう",
+  "anchor": "лётчик",
+  "freq_rank": 30,
+  "kanji_with_reading": 17,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "さん",
+  "anchor": "сантехник",
+  "freq_rank": 44,
+  "kanji_with_reading": 12,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ちゅう",
+  "anchor": "чучело",
+  "freq_rank": 61,
+  "kanji_with_reading": 12,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "すい",
+  "anchor": "свинья",
+  "freq_rank": 113,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "しゃ",
+  "anchor": "шахтёр",
+  "freq_rank": 40,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "おう",
+  "anchor": "овод",
+  "freq_rank": 73,
+  "kanji_with_reading": 13,
+  "verdict": "weak",
+  "problem": "«овод» — насекомое, которое мало кто узнает на картинке",
+  "candidates": [
+   {
+    "anchor": "овца",
+    "why": "ов- ≈ おう (о-о)",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "Оззи Осборн",
+    "why": "«Оз-» ≈ おう, рок-звезда",
+    "familiarity": 2,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "овца",
+  "chosen_why": "о-, все знают"
+ },
+ {
+  "r": "ご",
+  "anchor": "гонщик",
+  "freq_rank": 35,
+  "kanji_with_reading": 13,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "こん",
+  "anchor": "конюх",
+  "freq_rank": 57,
+  "kanji_with_reading": 14,
+  "verdict": "weak",
+  "problem": "«конюх» устаревшая профессия",
+  "candidates": [
+   {
+    "anchor": "конфета",
+    "why": "кон- ≈ こん",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "конструктор Лего",
+    "why": "кон- ≈ こん",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "конфета",
+  "chosen_why": "кон-, отлично от кобры/ковбоя/кота"
+ },
+ {
+  "r": "げん",
+  "anchor": "гений",
+  "freq_rank": 37,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "へい",
+  "anchor": "Хейердал",
+  "freq_rank": 96,
+  "kanji_with_reading": 11,
+  "verdict": "bad",
+  "problem": "«Хейердал» подросток не знает",
+  "candidates": [
+   {
+    "anchor": "хейтер",
+    "why": "хей- ≈ へい: злой комментатор, может действовать",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "«Эй-хей!» (окрик)",
+    "why": "междометие-окрик ≈ へい",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "хейтер",
+  "chosen_why": "хей- точно, сленг"
+ },
+ {
+  "r": "そ",
+  "anchor": "сокол",
+  "freq_rank": 107,
+  "kanji_with_reading": 14,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "どう",
+  "anchor": "доярка",
+  "freq_rank": 42,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ち",
+  "anchor": "Чиполлино",
+  "freq_rank": 48,
+  "kanji_with_reading": 12,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ろう",
+  "anchor": "ловелас",
+  "freq_rank": 80,
+  "kanji_with_reading": 11,
+  "verdict": "bad",
+  "problem": "«ловелас» — книжное слово",
+  "candidates": [
+   {
+    "anchor": "лось",
+    "why": "ло- ≈ ろう (р→л)",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "лошадь",
+    "why": "ло- ≈ ろう",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "лось",
+  "chosen_why": "ло-, отличен от робота"
+ },
+ {
+  "r": "ぶ",
+  "anchor": "Буратино",
+  "freq_rank": 75,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぎ",
+  "anchor": "гитарист",
+  "freq_rank": 43,
+  "kanji_with_reading": 12,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "と",
+  "anchor": "тореадор",
+  "freq_rank": 71,
+  "kanji_with_reading": 10,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "そく",
+  "anchor": "сокровище",
+  "freq_rank": 67,
+  "kanji_with_reading": 10,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じん",
+  "anchor": "джинн",
+  "freq_rank": 127,
+  "kanji_with_reading": 9,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "いん",
+  "anchor": "индюк",
+  "freq_rank": 58,
+  "kanji_with_reading": 12,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "さく",
+  "anchor": "саксофонист",
+  "freq_rank": 104,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "さ",
+  "anchor": "самурай",
+  "freq_rank": 56,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "しょ",
+  "anchor": "шофёр",
+  "freq_rank": 36,
+  "kanji_with_reading": 9,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ばい",
+  "anchor": "байкер",
+  "freq_rank": 146,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "れい",
+  "anchor": "рейнджер",
+  "freq_rank": 55,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じゅう",
+  "anchor": "журавль",
+  "freq_rank": 46,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぞう",
+  "anchor": "Зорро",
+  "freq_rank": 85,
+  "kanji_with_reading": 9,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "がい",
+  "anchor": "гайка",
+  "freq_rank": 66,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "しょく",
+  "anchor": "шоколадка",
+  "freq_rank": 97,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "せつ",
+  "anchor": "сеттер",
+  "freq_rank": 45,
+  "kanji_with_reading": 11,
+  "verdict": "weak",
+  "problem": "«сеттер» — порода собак, знают немногие",
+  "candidates": [
+   {
+    "anchor": "сетка",
+    "why": "сет- ≈ せつ: рыболовная сетка",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "сетевой админ",
+    "why": "сет- ≈ せつ",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "сетка",
+  "chosen_why": "сет- точно"
+ },
+ {
+  "r": "ほ",
+  "anchor": "хорёк",
+  "freq_rank": 100,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "てん",
+  "anchor": "теннисист",
+  "freq_rank": 50,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "こく",
+  "anchor": "кок",
+  "freq_rank": 70,
+  "kanji_with_reading": 9,
+  "verdict": "weak",
+  "problem": "«кок» знают не все; созвучие отличное, но картинка «повара на корабле» не у всех",
+  "candidates": [
+   {
+    "anchor": "кокос",
+    "why": "кок- ≈ こく: кокос падает на голову",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "Кока-Кола",
+    "why": "кок- ≈ こく; бренд мирового масштаба",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "кокос",
+  "chosen_why": "кок- точно"
+ },
+ {
+  "r": "え",
+  "anchor": "эльф",
+  "freq_rank": 212,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ごう",
+  "anchor": "Говорун",
+  "freq_rank": 121,
+  "kanji_with_reading": 7,
+  "verdict": "bad",
+  "problem": "«птица Говорун» — старый мультфильм, подростки не знают",
+  "candidates": [
+   {
+    "anchor": "горилла",
+    "why": "го- ≈ ごう, может действовать",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "гоблин",
+    "why": "го- ≈ ごう",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "горилла",
+  "chosen_why": "го-, сильный персонаж"
+ },
+ {
+  "r": "じゅ",
+  "anchor": "жулик",
+  "freq_rank": 128,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "しつ",
+  "anchor": "шитьё",
+  "freq_rank": 65,
+  "kanji_with_reading": 9,
+  "verdict": "weak",
+  "problem": "«шитьё» — действие без персонажа",
+  "candidates": [
+   {
+    "anchor": "щит",
+    "why": "щит ≈ しつ (ши-ц)",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "шило",
+    "why": "ши- ≈ しつ",
+    "familiarity": 4,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "щит",
+  "chosen_why": "щит ≈ шицу"
+ },
+ {
+  "r": "ひょう",
+  "anchor": "Хёндай",
+  "freq_rank": 81,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "け",
+  "anchor": "кеды",
+  "freq_rank": 213,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "きょ",
+  "anchor": "Кёльн",
+  "freq_rank": 72,
+  "kanji_with_reading": 9,
+  "verdict": "bad",
+  "problem": "«Кёльн» — город, не картинка; должен отличаться от きょう",
+  "candidates": [
+   {
+    "anchor": "клён",
+    "why": "кл-ё ≈ кё (л выпадает)",
+    "familiarity": 5,
+    "phonetic": 3
+   },
+   {
+    "anchor": "клёш (брюки-клёш)",
+    "why": "кл-ё ≈ кё",
+    "familiarity": 3,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "«Клёво!»",
+  "chosen_why": "разговорное, кё; отлично от Кеши"
+ },
+ {
+  "r": "はい",
+  "anchor": "Хайди",
+  "freq_rank": 51,
+  "kanji_with_reading": 10,
+  "verdict": "weak",
+  "problem": "«Хайди» почти никто не знает",
+  "candidates": [
+   {
+    "anchor": "«Хай!» (машущий рукой)",
+    "why": "англ. приветствие «хай» = はい, все знают",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "хайпожор",
+    "why": "хай- = はい, блогер ради хайпа",
+    "familiarity": 4,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "Хай!",
+  "user_ok": true
+ },
+ {
+  "r": "じゅん",
+  "anchor": "джунгли",
+  "freq_rank": 78,
+  "kanji_with_reading": 11,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "だい",
+  "anchor": "дайвер",
+  "freq_rank": 39,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぜん",
+  "anchor": "зенитчик",
+  "freq_rank": 47,
+  "kanji_with_reading": 8,
+  "verdict": "weak",
+  "problem": "«зенитчик» — военная специализация",
+  "candidates": [
+   {
+    "anchor": "болельщик «Зенита»",
+    "why": "«Зен-» = ぜん, шарф и дудка",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "зеркало",
+    "why": "зе-р ≈ ぜん",
+    "familiarity": 5,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "зеркало",
+  "chosen_why": "зе-, все знают"
+ },
+ {
+  "r": "す",
+  "anchor": "суслик",
+  "freq_rank": 116,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "り",
+  "anchor": "римлянин",
+  "freq_rank": 53,
+  "kanji_with_reading": 10,
+  "verdict": "weak",
+  "problem": "«римлянин» — абстрактный человек без черт",
+  "candidates": [
+   {
+    "anchor": "рысь",
+    "why": "ры- ≈ り",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "рис",
+    "why": "ри- = り, тарелка риса",
+    "familiarity": 5,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "рис",
+  "chosen_why": "ри-, предмет 5/5"
+ },
+ {
+  "r": "がん",
+  "anchor": "гангстер",
+  "freq_rank": 124,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "えい",
+  "anchor": "Эйнштейн",
+  "freq_rank": 64,
+  "kanji_with_reading": 10,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ゆ",
+  "anchor": "юбка",
+  "freq_rank": 154,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "しゃく",
+  "anchor": "шакал",
+  "freq_rank": 151,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ふく",
+  "anchor": "фуксия",
+  "freq_rank": 63,
+  "kanji_with_reading": 9,
+  "verdict": "bad",
+  "problem": "«фуксия» — цвет, его не нарисуешь как персонажа, слово мало кто знает; чтение частое (服, 福, 復, 複)",
+  "candidates": [
+   {
+    "anchor": "фургон",
+    "why": "фу-г ≈ ふく",
+    "familiarity": 5,
+    "phonetic": 3
+   },
+   {
+    "anchor": "фуфайка",
+    "why": "фу- ≈ ふく",
+    "familiarity": 4,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "фургон",
+  "chosen_why": "фу-, все знают"
+ },
+ {
+  "r": "もう",
+  "anchor": "Мойдодыр",
+  "freq_rank": 145,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "はく",
+  "anchor": "хакер",
+  "freq_rank": 117,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ちん",
+  "anchor": "чиновник",
+  "freq_rank": 182,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りゅう",
+  "anchor": "рюкзак",
+  "freq_rank": 175,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "めい",
+  "anchor": "мейн-кун",
+  "freq_rank": 52,
+  "kanji_with_reading": 8,
+  "verdict": "weak",
+  "problem": "«мейн-кун» — порода, знают кошатники",
+  "candidates": [
+   {
+    "anchor": "мэр",
+    "why": "мэ- ≈ めい: мэр с ключом от города",
+    "familiarity": 5,
+    "phonetic": 3
+   },
+   {
+    "anchor": "мейкап-блогер",
+    "why": "мейк- ≈ めい",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "мем",
+  "chosen_why": "сленг, мэ- точно"
+ },
+ {
+  "r": "ぼく",
+  "anchor": "боксёр",
+  "freq_rank": 153,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "かつ",
+  "anchor": "катер",
+  "freq_rank": 115,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ばん",
+  "anchor": "банкир",
+  "freq_rank": 92,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "が",
+  "anchor": "гаишник",
+  "freq_rank": 120,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "だん",
+  "anchor": "дантист",
+  "freq_rank": 41,
+  "kanji_with_reading": 8,
+  "verdict": "weak",
+  "problem": "«дантист» реже «стоматолога», смысл не у всех",
+  "candidates": [
+   {
+    "anchor": "Данила Багров",
+    "why": "«Дан-» = だん, «Брат»",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "Дамблдор",
+    "why": "Дам- ≈ だん (м/н сливаются)",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "Дамблдор",
+  "chosen_why": "да-, персонаж 5/5"
+ },
+ {
+  "r": "だ",
+  "anchor": "дачник",
+  "freq_rank": 149,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "さつ",
+  "anchor": "сатир",
+  "freq_rank": 82,
+  "kanji_with_reading": 9,
+  "verdict": "weak",
+  "problem": "«сатир» — мифология, знают не все",
+  "candidates": [
+   {
+    "anchor": "Сатурн",
+    "why": "Сат- = さつ: планета с кольцами",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "сатана",
+    "why": "сат- = さつ",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "Сатурн",
+  "chosen_why": "сат- точно, планета с кольцами"
+ },
+ {
+  "r": "おん",
+  "anchor": "Онегин",
+  "freq_rank": 133,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ふん",
+  "anchor": "фундук",
+  "freq_rank": 132,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "やく",
+  "anchor": "як",
+  "freq_rank": 69,
+  "kanji_with_reading": 8,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "たく",
+  "anchor": "таксист",
+  "freq_rank": 106,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "む",
+  "anchor": "муха",
+  "freq_rank": 90,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "とく",
+  "anchor": "токарь",
+  "freq_rank": 76,
+  "kanji_with_reading": 6,
+  "verdict": "weak",
+  "problem": "«токарь» — профессия, которую школьник не представит",
+  "candidates": [
+   {
+    "anchor": "токсик",
+    "why": "ток- = とく: токсичный геймер",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "ток (розетка, молния)",
+    "why": "ток = とく",
+    "familiarity": 4,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "ток",
+  "chosen_why": "ток точно: удар током из розетки"
+ },
+ {
+  "r": "ぐ",
+  "anchor": "гусар",
+  "freq_rank": 160,
+  "kanji_with_reading": 3,
+  "verdict": "weak",
+  "problem": "«гусар» — исторический образ",
+  "candidates": [
+   {
+    "anchor": "Губка Боб",
+    "why": "«Гу-» = ぐ, персонаж",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "гусь",
+    "why": "гу- = ぐ",
+    "familiarity": 5,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "гусь",
+  "chosen_why": "гу-, отличен от гуру"
+ },
+ {
+  "r": "へん",
+  "anchor": "хна-хенна",
+  "freq_rank": 86,
+  "kanji_with_reading": 7,
+  "verdict": "bad",
+  "problem": "«хна-хенна» — косметика, знают немногие, нельзя действовать",
+  "candidates": [
+   {
+    "anchor": "хэндспиннер",
+    "why": "хэн- = へん",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "Хэнкок",
+    "why": "«Хэн-» = へん, супергерой-пьяница",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "хэндспиннер 4/5 при freq 86, нужна 5"
+ },
+ {
+  "r": "のう",
+  "anchor": "ноутбук",
+  "freq_rank": 74,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "び",
+  "anchor": "бизон",
+  "freq_rank": 98,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぼ",
+  "anchor": "боцман",
+  "freq_rank": 159,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ばく",
+  "anchor": "бакенбарды",
+  "freq_rank": 168,
+  "kanji_with_reading": 6,
+  "verdict": "weak",
+  "problem": "«бакенбарды» — часть лица, не персонаж",
+  "candidates": [
+   {
+    "anchor": "баклажан",
+    "why": "бак- = ばく",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "бакс (доллар)",
+    "why": "бак- = ばく",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "баклажан",
+  "chosen_why": "бак- точно"
+ },
+ {
+  "r": "にん",
+  "anchor": "нимфа",
+  "freq_rank": 87,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ねん",
+  "anchor": "ненец",
+  "freq_rank": 79,
+  "kanji_with_reading": 5,
+  "verdict": "weak",
+  "problem": "«ненец» — этноним, многие не представят",
+  "candidates": [
+   {
+    "anchor": "ненормальный",
+    "why": "нен- = ねん: псих с вытаращенными глазами",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "Нэнси Дрю",
+    "why": "«Нэн-» = ねん; известна немногим",
+    "familiarity": 2,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "ненормальный",
+  "chosen_why": "нен- точно, разговорное"
+ },
+ {
+  "r": "に",
+  "anchor": "нищий",
+  "freq_rank": 166,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "はつ",
+  "anchor": "хата",
+  "freq_rank": 122,
+  "kanji_with_reading": 3,
+  "verdict": "weak",
+  "problem": "«хата» — региональное слово, просто дом",
+  "candidates": [
+   {
+    "anchor": "хатка бобра",
+    "why": "хат- = はつ: бобёр строит хатку",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "хакуна-матата? (ха-к)",
+    "why": "песня из «Короля Льва»: хаку ≈ はつ слабо",
+    "familiarity": 4,
+    "phonetic": 2
+   }
+  ],
+  "chosen": "хатка бобра",
+  "chosen_why": "хат- точно"
+ },
+ {
+  "r": "ごん",
+  "anchor": "гонг",
+  "freq_rank": 290,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "けつ",
+  "anchor": "кетчуп",
+  "freq_rank": 62,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "げ",
+  "anchor": "гепард",
+  "freq_rank": 292,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "てき",
+  "anchor": "текила",
+  "freq_rank": 60,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "びょう",
+  "anchor": "бёдра",
+  "freq_rank": 141,
+  "kanji_with_reading": 5,
+  "verdict": "weak",
+  "problem": "«бёдра» — часть тела, странно в сцене",
+  "candidates": [
+   {
+    "anchor": "бёрпи",
+    "why": "бё- = びょう: упражнение, тренер кричит «бёрпи!»",
+    "familiarity": 3,
+    "phonetic": 5
+   },
+   {
+    "anchor": "бьюти-блогер",
+    "why": "бью- ≈ びょう",
+    "familiarity": 4,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "бьюти-блогер",
+  "chosen_why": "бью- ≈ びょう"
+ },
+ {
+  "r": "じょ",
+  "anchor": "жокей",
+  "freq_rank": 89,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "う",
+  "anchor": "удав",
+  "freq_rank": 234,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ろ",
+  "anchor": "робот",
+  "freq_rank": 118,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りん",
+  "anchor": "ринг",
+  "freq_rank": 157,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "しゅく",
+  "anchor": "Шукшин",
+  "freq_rank": 178,
+  "kanji_with_reading": 6,
+  "verdict": "bad",
+  "problem": "«Шукшин» подросток не знает",
+  "candidates": [
+   {
+    "anchor": "щука",
+    "why": "щу-к = しゅく: «по щучьему веленью»",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "Шумахер",
+    "why": "Шу-м ≈ しゅく слабо; гонщик",
+    "familiarity": 3,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "щука",
+  "chosen_why": "щу-к, 5/5"
+ },
+ {
+  "r": "らん",
+  "anchor": "ранец",
+  "freq_rank": 169,
+  "kanji_with_reading": 7,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "よく",
+  "anchor": "йогурт",
+  "freq_rank": 143,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ほん",
+  "anchor": "Хонда",
+  "freq_rank": 103,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ず",
+  "anchor": "зубр",
+  "freq_rank": 217,
+  "kanji_with_reading": 3,
+  "verdict": "weak",
+  "problem": "«зубр» знают не все",
+  "candidates": [
+   {
+    "anchor": "зубная фея",
+    "why": "зу- = ず",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "зуб",
+    "why": "зу- = ず",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "зуб",
+  "chosen_why": "зу- точно"
+ },
+ {
+  "r": "ぎょう",
+  "anchor": "Гёте",
+  "freq_rank": 126,
+  "kanji_with_reading": 5,
+  "verdict": "bad",
+  "problem": "«Гёте» — имя без образа",
+  "candidates": [
+   {
+    "anchor": "гёрлфренд",
+    "why": "гё- = ぎょう",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "Гёрл-бэнд",
+    "why": "гё- = ぎょう; близко к ぎょ «гёрлскаут»",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "«гёрлфренд» сливается с ぎょ=гёрлскаут"
+ },
+ {
+  "r": "れん",
+  "anchor": "ренегат",
+  "freq_rank": 112,
+  "kanji_with_reading": 5,
+  "verdict": "bad",
+  "problem": "«ренегат» — книжное слово",
+  "candidates": [
+   {
+    "anchor": "рентген",
+    "why": "рен- = れん",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "Рэмбо",
+    "why": "Рэм- ≈ れん (м/н)",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "рентген",
+  "chosen_why": "рен- точно"
+ },
+ {
+  "r": "まい",
+  "anchor": "майор",
+  "freq_rank": 109,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "みょう",
+  "anchor": "Мёбиус",
+  "freq_rank": 176,
+  "kanji_with_reading": 4,
+  "verdict": "weak",
+  "problem": "«Мёбиус» — математика, знают единицы",
+  "candidates": [
+   {
+    "anchor": "мёд",
+    "why": "мё- = みょう: Винни-Пух с бочкой мёда",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "мёрзнущий пингвин? — «мёрз-»",
+    "why": "мё- = みょう",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "мёд",
+  "chosen_why": "мё- точно"
+ },
+ {
+  "r": "ろく",
+  "anchor": "рокер",
+  "freq_rank": 174,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "らい",
+  "anchor": "лайка",
+  "freq_rank": 130,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "た",
+  "anchor": "тамада",
+  "freq_rank": 136,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぞく",
+  "anchor": "зомби",
+  "freq_rank": 99,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "とん",
+  "anchor": "тоннель",
+  "freq_rank": 224,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "そん",
+  "anchor": "соня",
+  "freq_rank": 111,
+  "kanji_with_reading": 6,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "る",
+  "anchor": "рулевой",
+  "freq_rank": 262,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "えき",
+  "anchor": "экипаж",
+  "freq_rank": 131,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ふう",
+  "anchor": "футболист",
+  "freq_rank": 137,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "み",
+  "anchor": "мишка",
+  "freq_rank": 91,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "あん",
+  "anchor": "ангел",
+  "freq_rank": 94,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "つい",
+  "anchor": "Цой",
+  "freq_rank": 249,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "がく",
+  "anchor": "Гагарин",
+  "freq_rank": 114,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "もん",
+  "anchor": "монах",
+  "freq_rank": 84,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "でん",
+  "anchor": "денди",
+  "freq_rank": 142,
+  "kanji_with_reading": 4,
+  "verdict": "weak",
+  "problem": "«денди» — устаревшее слово",
+  "candidates": [
+   {
+    "anchor": "деньги",
+    "why": "день- = でん: пачка денег",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "Дэдпул? (дэ-)",
+    "why": "Дэ- ≈ でん, но н теряется",
+    "familiarity": 4,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "деньги",
+  "chosen_why": "ден- точно"
+ },
+ {
+  "r": "ど",
+  "anchor": "дозорный",
+  "freq_rank": 68,
+  "kanji_with_reading": 5,
+  "verdict": "weak",
+  "problem": "«дозорный» — книжное",
+  "candidates": [
+   {
+    "anchor": "домовой Кузя",
+    "why": "до- = ど, персонаж мультфильма",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "дождь",
+    "why": "до- = ど",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "дождь",
+  "chosen_why": "до-, 5/5"
+ },
+ {
+  "r": "は",
+  "anchor": "хамелеон",
+  "freq_rank": 102,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "よ",
+  "anchor": "ёлка",
+  "freq_rank": 95,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "べん",
+  "anchor": "Бендер",
+  "freq_rank": 140,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ざい",
+  "anchor": "зайчик",
+  "freq_rank": 77,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ひん",
+  "anchor": "хинкали",
+  "freq_rank": 138,
+  "kanji_with_reading": 5,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "なん",
+  "anchor": "нанаец",
+  "freq_rank": 161,
+  "kanji_with_reading": 4,
+  "verdict": "weak",
+  "problem": "«нанаец» — этноним",
+  "candidates": [
+   {
+    "anchor": "наноробот",
+    "why": "нан- = なん",
+    "familiarity": 3,
+    "phonetic": 5
+   },
+   {
+    "anchor": "нанду",
+    "why": "нан- = なん; страус-нанду малоизвестен",
+    "familiarity": 2,
+    "phonetic": 5
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "наноробот/нанду малоизвестны"
+ },
+ {
+  "r": "しき",
+  "anchor": "Шикотан",
+  "freq_rank": 105,
+  "kanji_with_reading": 3,
+  "verdict": "bad",
+  "problem": "«Шикотан» — остров, никто не представит",
+  "candidates": [
+   {
+    "anchor": "шикарная дама",
+    "why": "шик- = しき",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "«Шик!» (восклицание стилиста)",
+    "why": "шик = しき",
+    "familiarity": 4,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "шикарная дама",
+  "chosen_why": "шик- точно, персонаж"
+ },
+ {
+  "r": "ひつ",
+  "anchor": "хитрец",
+  "freq_rank": 135,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "きゃく",
+  "anchor": "каяк",
+  "freq_rank": 139,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ばつ",
+  "anchor": "батут",
+  "freq_rank": 205,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "げき",
+  "anchor": "Гекльберри",
+  "freq_rank": 108,
+  "kanji_with_reading": 4,
+  "verdict": "weak",
+  "problem": "«Гекльберри» знают из школы, но не все",
+  "candidates": [
+   {
+    "anchor": "Гек (из «Чука и Гека»)",
+    "why": "Гек = げき",
+    "familiarity": 2,
+    "phonetic": 5
+   },
+   {
+    "anchor": "гейм-мастер",
+    "why": "гей- ≈ げき слабо",
+    "familiarity": 3,
+    "phonetic": 2
+   }
+  ],
+  "chosen": "гик",
+  "chosen_why": "компьютерный гик, гэки ≈ гик"
+ },
+ {
+  "r": "ちく",
+  "anchor": "Чикаго",
+  "freq_rank": 186,
+  "kanji_with_reading": 5,
+  "verdict": "weak",
+  "problem": "«Чикаго» — город",
+  "candidates": [
+   {
+    "anchor": "чикен-наггетс",
+    "why": "чик- = ちく",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "Цыплёнок Цыпа (Chicken Little)",
+    "why": "чик- = ちく",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "чикен-наггетс",
+  "chosen_why": "чик- точно, все знают"
+ },
+ {
+  "r": "おく",
+  "anchor": "окунь",
+  "freq_rank": 163,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "げい",
+  "anchor": "гейзер",
+  "freq_rank": 211,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ま",
+  "anchor": "Маша",
+  "freq_rank": 144,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "てつ",
+  "anchor": "тетерев",
+  "freq_rank": 129,
+  "kanji_with_reading": 5,
+  "verdict": "weak",
+  "problem": "«тетерев» — птица, мало кто узнает",
+  "candidates": [
+   {
+    "anchor": "тетрис",
+    "why": "тет- = てつ",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "тётя",
+    "why": "тё-т ≈ てつ",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "тетрис",
+  "chosen_why": "тет- точно"
+ },
+ {
+  "r": "りょ",
+  "anchor": "Лёлик",
+  "freq_rank": 170,
+  "kanji_with_reading": 5,
+  "verdict": "weak",
+  "problem": "«Лёлик» — старый мультфильм/кино",
+  "candidates": [
+   {
+    "anchor": "лёд",
+    "why": "лё- = りょ (р→л)",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "Лёха",
+    "why": "Лё- = りょ",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "лёд",
+  "chosen_why": "лё-, коротко, отличен от лётчика"
+ },
+ {
+  "r": "えつ",
+  "anchor": "этажерка",
+  "freq_rank": 242,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "れつ",
+  "anchor": "реторта",
+  "freq_rank": 148,
+  "kanji_with_reading": 4,
+  "verdict": "bad",
+  "problem": "«реторта» — лабораторное слово, не знают",
+  "candidates": [
+   {
+    "anchor": "ретривер",
+    "why": "рет- = れつ",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "рэтро-автомобиль",
+    "why": "рет- = れつ",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "ретривер",
+  "chosen_why": "рет- точно"
+ },
+ {
+  "r": "いつ",
+  "anchor": "итальянец",
+  "freq_rank": 270,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぶん",
+  "anchor": "бунтарь",
+  "freq_rank": 101,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りつ",
+  "anchor": "ритор",
+  "freq_rank": 165,
+  "kanji_with_reading": 4,
+  "verdict": "bad",
+  "problem": "«ритор» — книжное",
+  "candidates": [
+   {
+    "anchor": "Рита",
+    "why": "«Рит-» = りつ",
+    "familiarity": 3,
+    "phonetic": 4
+   },
+   {
+    "anchor": "ритмичный барабанщик",
+    "why": "рит- = りつ",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "ритуал",
+  "chosen_why": "рит- точно, сцена шамана"
+ },
+ {
+  "r": "べい",
+  "anchor": "бейсболист",
+  "freq_rank": 274,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "つ",
+  "anchor": "цуцик",
+  "freq_rank": 254,
+  "kanji_with_reading": 1,
+  "verdict": "bad",
+  "problem": "«цуцик» — региональный жаргон",
+  "candidates": [
+   {
+    "anchor": "цуккини",
+    "why": "цу- = つ",
+    "familiarity": 3,
+    "phonetic": 5
+   },
+   {
+    "anchor": "цунами — японское, нельзя; цукерберг",
+    "why": "Цукерберг: Цу- = つ, создатель Facebook",
+    "familiarity": 4,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "Цукерберг",
+  "chosen_why": "цу- точно, известное лицо"
+ },
+ {
+  "r": "もく",
+  "anchor": "мокасин",
+  "freq_rank": 184,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "や",
+  "anchor": "ягуар",
+  "freq_rank": 158,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "めん",
+  "anchor": "менестрель",
+  "freq_rank": 123,
+  "kanji_with_reading": 4,
+  "verdict": "bad",
+  "problem": "«менестрель» — средневековое слово",
+  "candidates": [
+   {
+    "anchor": "менеджер",
+    "why": "мен- = めん: менеджер в галстуке",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "мент",
+    "why": "мен- = めん; разговорное",
+    "familiarity": 4,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "менеджер",
+  "chosen_why": "мен- точно"
+ },
+ {
+  "r": "うん",
+  "anchor": "унитаз",
+  "freq_rank": 189,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "な",
+  "anchor": "наездник",
+  "freq_rank": 225,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぐう",
+  "anchor": "гувернантка",
+  "freq_rank": 191,
+  "kanji_with_reading": 3,
+  "verdict": "weak",
+  "problem": "«гувернантка» — устаревшее",
+  "candidates": [
+   {
+    "anchor": "гуру",
+    "why": "гу- = ぐう",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "гул",
+    "why": "гу- ≈ ぐう",
+    "familiarity": 3,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "гуру",
+  "chosen_why": "гу-у, персонаж"
+ },
+ {
+  "r": "らく",
+  "anchor": "ракета",
+  "freq_rank": 179,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "まん",
+  "anchor": "мандарин",
+  "freq_rank": 110,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ちゃく",
+  "anchor": "Чак Норрис",
+  "freq_rank": 253,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じゃく",
+  "anchor": "жакет",
+  "freq_rank": 239,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ざん",
+  "anchor": "занавес",
+  "freq_rank": 199,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "しゅん",
+  "anchor": "шумовка",
+  "freq_rank": 164,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "も",
+  "anchor": "морж",
+  "freq_rank": 245,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "あい",
+  "anchor": "айсберг",
+  "freq_rank": 125,
+  "kanji_with_reading": 4,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "るい",
+  "anchor": "руины",
+  "freq_rank": 173,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "きつ",
+  "anchor": "кит",
+  "freq_rank": 248,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "びん",
+  "anchor": "бинокль",
+  "freq_rank": 194,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ふつ",
+  "anchor": "футляр",
+  "freq_rank": 278,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ちょ",
+  "anchor": "чоппер",
+  "freq_rank": 244,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぼん",
+  "anchor": "Бонифаций",
+  "freq_rank": 236,
+  "kanji_with_reading": 3,
+  "verdict": "weak",
+  "problem": "«Бонифаций» — старый мультфильм",
+  "candidates": [
+   {
+    "anchor": "Джеймс Бонд",
+    "why": "Бон- = ぼん, агент 007",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "бонсай — японское, нельзя; бонус",
+    "why": "бон- = ぼん (бонус в игре)",
+    "familiarity": 4,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "Джеймс Бонд",
+  "chosen_why": "бон- точно, персонаж 5/5"
+ },
+ {
+  "r": "こつ",
+  "anchor": "кот",
+  "freq_rank": 241,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "くん",
+  "anchor": "куница",
+  "freq_rank": 171,
+  "kanji_with_reading": 4,
+  "verdict": "weak",
+  "problem": "«куница» — зверёк, знают не все",
+  "candidates": [
+   {
+    "anchor": "Кунг-фу Панда",
+    "why": "кун- = くん, персонаж",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "кунжут",
+    "why": "кун- = くん",
+    "familiarity": 3,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "Кунг-фу Панда",
+  "chosen_why": "кун- точно, персонаж"
+ },
+ {
+  "r": "くつ",
+  "anchor": "кутила",
+  "freq_rank": 187,
+  "kanji_with_reading": 3,
+  "verdict": "weak",
+  "problem": "«кутила» — устаревшее",
+  "candidates": [
+   {
+    "anchor": "Кутузов",
+    "why": "Кут- = くつ, одноглазый полководец",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "кутёнок",
+    "why": "кут- = くつ; диалектное",
+    "familiarity": 2,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "Кутузов",
+  "chosen_why": "кут- точно, одноглазый полководец"
+ },
+ {
+  "r": "しゅつ",
+  "anchor": "шут",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "みん",
+  "anchor": "минёр",
+  "freq_rank": 206,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ほつ",
+  "anchor": "Хоттабыч",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ない",
+  "anchor": "найдёныш",
+  "freq_rank": 162,
+  "kanji_with_reading": 1,
+  "verdict": "weak",
+  "problem": "«найдёныш» — абстрактно, не картинка",
+  "candidates": [
+   {
+    "anchor": "кроссовки Найк",
+    "why": "Найк = ない",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "найти (кладоискатель)",
+    "why": "най- = ない",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "кроссовки Найк",
+  "chosen_why": "най- точно"
+ },
+ {
+  "r": "にゅう",
+  "anchor": "ньюфаундленд",
+  "freq_rank": 240,
+  "kanji_with_reading": 3,
+  "verdict": "weak",
+  "problem": "«ньюфаундленд» — порода, знают немногие",
+  "candidates": [
+   {
+    "anchor": "Ньютон",
+    "why": "Нью- = にゅう: яблоко падает на голову",
+    "familiarity": 5,
+    "phonetic": 5
+   },
+   {
+    "anchor": "ньюсмейкер",
+    "why": "нью- = にゅう",
+    "familiarity": 2,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "Ньютон",
+  "chosen_why": "нью- точно, яблоко на голову"
+ },
+ {
+  "r": "しち",
+  "anchor": "шишка",
+  "freq_rank": 243,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "わ",
+  "anchor": "ваза",
+  "freq_rank": 150,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "お",
+  "anchor": "олень",
+  "freq_rank": 287,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "すう",
+  "anchor": "Суворов",
+  "freq_rank": 152,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "にょう",
+  "anchor": "Нёма",
+  "freq_rank": 276,
+  "kanji_with_reading": 1,
+  "verdict": "bad",
+  "problem": "«Нёма» — никто не знает",
+  "candidates": [
+   {
+    "anchor": "нёрд",
+    "why": "нё- = にょう: ботаник в очках",
+    "familiarity": 3,
+    "phonetic": 5
+   },
+   {
+    "anchor": "без якоря",
+    "why": "чтение редкое — лучше не давать",
+    "familiarity": 1,
+    "phonetic": 1
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "нёрд малоизвестен, にょ уже нёбо"
+ },
+ {
+  "r": "ぐん",
+  "anchor": "гунн",
+  "freq_rank": 181,
+  "kanji_with_reading": 3,
+  "verdict": "weak",
+  "problem": "«гунн» — история",
+  "candidates": [
+   {
+    "anchor": "гуманоид",
+    "why": "гу-м ≈ ぐん",
+    "familiarity": 3,
+    "phonetic": 3
+   },
+   {
+    "anchor": "Гунтер? нет; гумми-мишка",
+    "why": "гу-м ≈ ぐん, жевательный мишка",
+    "familiarity": 4,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "гумми-мишка",
+  "chosen_why": "гу-м, сладость"
+ },
+ {
+  "r": "ちょく",
+  "anchor": "чокнутый",
+  "freq_rank": 203,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぜい",
+  "anchor": "Зевс",
+  "freq_rank": 267,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "きょく",
+  "anchor": "киоск",
+  "freq_rank": 156,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "くう",
+  "anchor": "кувшин",
+  "freq_rank": 204,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ゆい",
+  "anchor": "Юлий Цезарь",
+  "freq_rank": 251,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "どく",
+  "anchor": "доктор",
+  "freq_rank": 147,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じゃ",
+  "anchor": "жаба",
+  "freq_rank": 190,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "とつ",
+  "anchor": "тотем",
+  "freq_rank": 219,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ば",
+  "anchor": "балерина",
+  "freq_rank": 185,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "へき",
+  "anchor": "хек",
+  "freq_rank": 210,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぎょ",
+  "anchor": "гёрлскаут",
+  "freq_rank": 226,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "どん",
+  "anchor": "Дон Кихот",
+  "freq_rank": 265,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ら",
+  "anchor": "радист",
+  "freq_rank": 229,
+  "kanji_with_reading": 3,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じつ",
+  "anchor": "житель",
+  "freq_rank": 88,
+  "kanji_with_reading": 2,
+  "verdict": "weak",
+  "problem": "«житель» — абстрактно",
+  "candidates": [
+   {
+    "anchor": "жилет",
+    "why": "жи- ≈ じつ",
+    "familiarity": 4,
+    "phonetic": 3
+   },
+   {
+    "anchor": "житель (оставить)",
+    "why": "жит- = じつ; образ слабый",
+    "familiarity": 3,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "жилет",
+  "chosen_why": "жи-, предмет"
+ },
+ {
+  "r": "いち",
+  "anchor": "ищейка",
+  "freq_rank": 119,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りょく",
+  "anchor": "легкоатлет",
+  "freq_rank": 134,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "つう",
+  "anchor": "цукаты",
+  "freq_rank": 167,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "はち",
+  "anchor": "хачапури",
+  "freq_rank": 201,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りく",
+  "anchor": "рикотта",
+  "freq_rank": 237,
+  "kanji_with_reading": 1,
+  "verdict": "weak",
+  "problem": "«рикотта» — сыр, знают немногие; к тому же рядом りき «Рикки-Тикки-Тави»",
+  "candidates": [
+   {
+    "anchor": "Рик (Рик и Морти)",
+    "why": "Рик = りく",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "рикша",
+    "why": "рик- = りく",
+    "familiarity": 3,
+    "phonetic": 5
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "Рик/рикша сливаются с りき Рикки-Тикки-Тави"
+ },
+ {
+  "r": "せ",
+  "anchor": "сеньор",
+  "freq_rank": 183,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "にょ",
+  "anchor": "нёбо",
+  "freq_rank": 291,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ほく",
+  "anchor": "хоккеист",
+  "freq_rank": 247,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "びゃく",
+  "anchor": "бяка",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "べつ",
+  "anchor": "бетон",
+  "freq_rank": 155,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぶつ",
+  "anchor": "бутса",
+  "freq_rank": 216,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "もつ",
+  "anchor": "мотоцикл",
+  "freq_rank": 268,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ろん",
+  "anchor": "Рональдо",
+  "freq_rank": 188,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じき",
+  "anchor": "джигит",
+  "freq_rank": 263,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じゅつ",
+  "anchor": "Жучка",
+  "freq_rank": 177,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "でき",
+  "anchor": "декан",
+  "freq_rank": 281,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "そつ",
+  "anchor": "сотник",
+  "freq_rank": 220,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぎん",
+  "anchor": "гинеколог",
+  "freq_rank": 200,
+  "kanji_with_reading": 2,
+  "verdict": "weak",
+  "problem": "«гинеколог» — неловкая картинка для 15-летних",
+  "candidates": [
+   {
+    "anchor": "Гиннесс (рекорд)",
+    "why": "Гин- = ぎん: книга рекордов",
+    "familiarity": 3,
+    "phonetic": 5
+   },
+   {
+    "anchor": "гиена? (ги-)",
+    "why": "ги-е ≈ ぎん",
+    "familiarity": 5,
+    "phonetic": 3
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "гиена/Гиннесс неточны или малоизвестны"
+ },
+ {
+  "r": "まつ",
+  "anchor": "матрос",
+  "freq_rank": 207,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ごく",
+  "anchor": "Гоголь",
+  "freq_rank": 235,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "のん",
+  "anchor": "Нонна",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "あく",
+  "anchor": "акула",
+  "freq_rank": 180,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "わん",
+  "anchor": "ванна",
+  "freq_rank": 261,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ざ",
+  "anchor": "заяц",
+  "freq_rank": 209,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "れき",
+  "anchor": "рекрут",
+  "freq_rank": 214,
+  "kanji_with_reading": 2,
+  "verdict": "weak",
+  "problem": "«рекрут» — исторический образ",
+  "candidates": [
+   {
+    "anchor": "рекламщик",
+    "why": "рек- = れき",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "рекордсмен",
+    "why": "рек- = れき",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "рекордсмен",
+  "chosen_why": "рек- точно"
+ },
+ {
+  "r": "ぎゃく",
+  "anchor": "гяур",
+  "freq_rank": 193,
+  "kanji_with_reading": 2,
+  "verdict": "bad",
+  "problem": "«гяур» — архаизм",
+  "candidates": [
+   {
+    "anchor": "гиена",
+    "why": "ги-я ≈ ぎゃ",
+    "familiarity": 5,
+    "phonetic": 3
+   },
+   {
+    "anchor": "без якоря",
+    "why": "мягкое «гя» в русском почти не встречается",
+    "familiarity": 1,
+    "phonetic": 1
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "гиена звучит неточно"
+ },
+ {
+  "r": "きち",
+  "anchor": "Китти",
+  "freq_rank": 269,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りゃく",
+  "anchor": "лягушка",
+  "freq_rank": 231,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "だつ",
+  "anchor": "датчанин",
+  "freq_rank": 223,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぜつ",
+  "anchor": "Зета-Джонс",
+  "freq_rank": 172,
+  "kanji_with_reading": 2,
+  "verdict": "weak",
+  "problem": "«Зета-Джонс» — актриса, подростки знают плохо",
+  "candidates": [
+   {
+    "anchor": "Зета-Джонс (оставить)",
+    "why": "лучшего «зет-» нет",
+    "familiarity": 3,
+    "phonetic": 4
+   },
+   {
+    "anchor": "зефир",
+    "why": "зеф- ≈ ぜつ",
+    "familiarity": 5,
+    "phonetic": 3
+   }
+  ],
+  "chosen": "зефир",
+  "chosen_why": "зе-, 5/5"
+ },
+ {
+  "r": "みつ",
+  "anchor": "митрополит",
+  "freq_rank": 195,
+  "kanji_with_reading": 2,
+  "verdict": "bad",
+  "problem": "«митрополит» — церковный чин",
+  "candidates": [
+   {
+    "anchor": "Митя",
+    "why": "Мит- = みつ",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "митинг (оратор)",
+    "why": "мит- = みつ",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "митинг",
+  "chosen_why": "мит- точно, оратор"
+ },
+ {
+  "r": "まく",
+  "anchor": "макака",
+  "freq_rank": 218,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "おつ",
+  "anchor": "оттоманка",
+  "freq_rank": 286,
+  "kanji_with_reading": 1,
+  "verdict": "bad",
+  "problem": "«оттоманка» — архаизм",
+  "candidates": [
+   {
+    "anchor": "отличник",
+    "why": "от- = おつ",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "отвёртка",
+    "why": "от- = おつ",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "отвёртка",
+  "chosen_why": "от- точно"
+ },
+ {
+  "r": "せち",
+  "anchor": "сечевик",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "bad",
+  "problem": "«сечевик» — исторический термин; чтение крайне редкое",
+  "candidates": [
+   {
+    "anchor": "без якоря",
+    "why": "редкое чтение (お節), лучше не давать",
+    "familiarity": 1,
+    "phonetic": 1
+   },
+   {
+    "anchor": "сечка (каша)",
+    "why": "сеч- = せち",
+    "familiarity": 2,
+    "phonetic": 5
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "редкое чтение, нет слова"
+ },
+ {
+  "r": "で",
+  "anchor": "демон",
+  "freq_rank": 275,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ちつ",
+  "anchor": "читатель",
+  "freq_rank": 264,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じゅく",
+  "anchor": "жук",
+  "freq_rank": 230,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぼつ",
+  "anchor": "ботаник",
+  "freq_rank": 233,
+  "kanji_with_reading": 2,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ずい",
+  "anchor": "зуёк",
+  "freq_rank": 222,
+  "kanji_with_reading": 2,
+  "verdict": "bad",
+  "problem": "«зуёк» — редкая птица",
+  "candidates": [
+   {
+    "anchor": "зумер",
+    "why": "зу- ≈ ずい",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "без якоря",
+    "why": "чтение редкое",
+    "familiarity": 1,
+    "phonetic": 1
+   }
+  ],
+  "chosen": "зумер",
+  "chosen_why": "сленг, зу-"
+ },
+ {
+  "r": "だく",
+  "anchor": "дакота",
+  "freq_rank": 256,
+  "kanji_with_reading": 2,
+  "verdict": "weak",
+  "problem": "«дакота» — штат/племя",
+  "candidates": [
+   {
+    "anchor": "Дональд Дак",
+    "why": "Дак = だく; но «Дон» = どん",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "дактилоскопист",
+    "why": "дак- = だく",
+    "familiarity": 2,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "Дональд Дак",
+  "chosen_why": "дак точно, персонаж"
+ },
+ {
+  "r": "じょく",
+  "anchor": "жокер",
+  "freq_rank": 260,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "らつ",
+  "anchor": "ратник",
+  "freq_rank": 280,
+  "kanji_with_reading": 1,
+  "verdict": "weak",
+  "problem": "«ратник» — архаизм",
+  "candidates": [
+   {
+    "anchor": "Рататуй",
+    "why": "Рат- = らつ, крыса-повар",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "ратуша",
+    "why": "рат- = らつ",
+    "familiarity": 2,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "Рататуй",
+  "chosen_why": "рат- точно, крыса-повар"
+ },
+ {
+  "r": "にち",
+  "anchor": "Ницше",
+  "freq_rank": 227,
+  "kanji_with_reading": 1,
+  "verdict": "bad",
+  "problem": "«Ницше» — имя без образа, а 日 (毎日, 日本) — один из самых частых кандзи",
+  "candidates": [
+   {
+    "anchor": "нитка",
+    "why": "нит- ≈ にち",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "ничья (шахматист пожимает руку)",
+    "why": "нич- = にち",
+    "familiarity": 4,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "ничья",
+  "user_ok": true
+ },
+ {
+  "r": "じっ",
+  "anchor": "джип",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じゅっ",
+  "anchor": "Джульетта",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "げつ",
+  "anchor": "гетман",
+  "freq_rank": 238,
+  "kanji_with_reading": 1,
+  "verdict": "bad",
+  "problem": "«гетман» — история; 月曜日 очень частое слово",
+  "candidates": [
+   {
+    "anchor": "гетры",
+    "why": "гет- = げつ",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "гетто",
+    "why": "гет- = げつ",
+    "familiarity": 3,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "гетры",
+  "chosen_why": "гет- точно"
+ },
+ {
+  "r": "がつ",
+  "anchor": "Гатчина",
+  "freq_rank": 282,
+  "kanji_with_reading": 1,
+  "verdict": "bad",
+  "problem": "«Гатчина» — город; а 月 (一月 いちがつ) — частое слово",
+  "candidates": [
+   {
+    "anchor": "гадюка",
+    "why": "гад- ≈ がつ (д/т)",
+    "familiarity": 5,
+    "phonetic": 4
+   },
+   {
+    "anchor": "гантели",
+    "why": "ган- ≈ がつ слабо; лучше гадюка",
+    "familiarity": 5,
+    "phonetic": 2
+   }
+  ],
+  "chosen": "гадюка",
+  "chosen_why": "га-, отлична от гаишника"
+ },
+ {
+  "r": "しゃん",
+  "anchor": "шансонье",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "がっ",
+  "anchor": "гаджет",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "かっ",
+  "anchor": "капитан",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りっとる",
+  "anchor": "литавры",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "めえとる",
+  "anchor": "метрдотель",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りき",
+  "anchor": "Рикки-Тикки-Тави",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りい",
+  "anchor": "риэлтор",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "はっ",
+  "anchor": "хапуга",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ほっ",
+  "anchor": "хоплит",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "bad",
+  "problem": "«хоплит» — история",
+  "candidates": [
+   {
+    "anchor": "«Хоп!» (фокусник)",
+    "why": "междометие «хоп» ≈ ほっ",
+    "familiarity": 4,
+    "phonetic": 4
+   },
+   {
+    "anchor": "хот-дог",
+    "why": "хот- = ほっ; но близко к ほつ «Хоттабыч»",
+    "familiarity": 5,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "«Хоп!»",
+  "chosen_why": "междометие фокусника, хоп точно"
+ },
+ {
+  "r": "ふらん",
+  "anchor": "француз",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "けち",
+  "anchor": "кечуанец",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "bad",
+  "problem": "«кечуанец» — никто не знает",
+  "candidates": [
+   {
+    "anchor": "без якоря",
+    "why": "редкое чтение",
+    "familiarity": 1,
+    "phonetic": 1
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "нет слова"
+ },
+ {
+  "r": "ひゃく",
+  "anchor": "хиакинт",
+  "freq_rank": 198,
+  "kanji_with_reading": 1,
+  "verdict": "bad",
+  "problem": "«хиакинт» — ошибка написания (гиацинт), редкий цветок; а 百 — очень частый кандзи",
+  "candidates": [
+   {
+    "anchor": "Хьюстон",
+    "why": "Хью- ≈ ひゃ: «Хьюстон, у нас проблемы»",
+    "familiarity": 3,
+    "phonetic": 3
+   },
+   {
+    "anchor": "хи-хикающий як? — фраза",
+    "why": "«хи-як» ≈ ひゃく, но як занят у やく; запасной",
+    "familiarity": 3,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "хряк",
+  "chosen_why": "хряк ≈ хяку, все знают"
+ },
+ {
+  "r": "だーす",
+  "anchor": "Дарт Вейдер",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じか",
+  "anchor": "Жигарханян",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "weak",
+  "problem": "«Жигарханян» — знает старшее поколение",
+  "candidates": [
+   {
+    "anchor": "без якоря",
+    "why": "встречается почти только в 直に",
+    "familiarity": 1,
+    "phonetic": 1
+   },
+   {
+    "anchor": "Жигарханян (оставить)",
+    "why": "вариант без замены; чтение редкое",
+    "familiarity": 2,
+    "phonetic": 4
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "нет известного слова"
+ },
+ {
+  "r": "ぢゅう",
+  "anchor": "джудоист",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "いく",
+  "anchor": "икра",
+  "freq_rank": 250,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "いき",
+  "anchor": "Иккинг",
+  "freq_rank": 221,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "さっ",
+  "anchor": "сапёр",
+  "freq_rank": 271,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "にゃく",
+  "anchor": "нянька",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "にゃ",
+  "anchor": "няша",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "たつ",
+  "anchor": "татарин",
+  "freq_rank": 228,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぞん",
+  "anchor": "зонтик",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "れっき",
+  "anchor": "рэкетир",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "め",
+  "anchor": "мельник",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ねつ",
+  "anchor": "нетопырь",
+  "freq_rank": 202,
+  "kanji_with_reading": 1,
+  "verdict": "weak",
+  "problem": "«нетопырь» — устаревшее",
+  "candidates": [
+   {
+    "anchor": "Нетфликс",
+    "why": "Нет- = ねつ",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "нетбук",
+    "why": "нет- = ねつ; близко к のう «ноутбук»",
+    "familiarity": 3,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "Нетфликс",
+  "chosen_why": "нет- точно"
+ },
+ {
+  "r": "あつ",
+  "anchor": "атаман",
+  "freq_rank": 215,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぎょく",
+  "anchor": "геккон",
+  "freq_rank": 277,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "わく",
+  "anchor": "Вакула",
+  "freq_rank": 197,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ざつ",
+  "anchor": "затейник",
+  "freq_rank": 208,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "れ",
+  "anchor": "рельсы",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "にく",
+  "anchor": "Никита",
+  "freq_rank": 192,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "なっ",
+  "anchor": "Наполеон",
+  "freq_rank": 246,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "りち",
+  "anchor": "Ричард",
+  "freq_rank": 283,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "て",
+  "anchor": "телёнок",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぜ",
+  "anchor": "зебра",
+  "freq_rank": 259,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ちゃ",
+  "anchor": "чародей",
+  "freq_rank": 196,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "まあ",
+  "anchor": "мавр",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "せんと",
+  "anchor": "Сент-Экзюпери",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぎゅう",
+  "anchor": "гюрза",
+  "freq_rank": 266,
+  "kanji_with_reading": 1,
+  "verdict": "weak",
+  "problem": "«гюрза» — змея, знают немногие; 牛 (牛肉, 牛乳) частый",
+  "candidates": [
+   {
+    "anchor": "Виктор Гюго",
+    "why": "Гю- = ぎゅう",
+    "familiarity": 3,
+    "phonetic": 5
+   },
+   {
+    "anchor": "гуляш? (гу-)",
+    "why": "гу-л ≈ ぎゅう, говяжье блюдо — по смыслу 牛!",
+    "familiarity": 4,
+    "phonetic": 3
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "Гюго/гуляш неточны или малоизвестны"
+ },
+ {
+  "r": "ばち",
+  "anchor": "бачок",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぬ",
+  "anchor": "нутрия",
+  "freq_rank": 285,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "めつ",
+  "anchor": "метла",
+  "freq_rank": 232,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "きゃ",
+  "anchor": "кьянти",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "じく",
+  "anchor": "жиклёр",
+  "freq_rank": 272,
+  "kanji_with_reading": 1,
+  "verdict": "bad",
+  "problem": "«жиклёр» — деталь карбюратора",
+  "candidates": [
+   {
+    "anchor": "жигули",
+    "why": "жиг- ≈ じく",
+    "familiarity": 3,
+    "phonetic": 4
+   },
+   {
+    "anchor": "без якоря",
+    "why": "чтение редкое",
+    "familiarity": 1,
+    "phonetic": 1
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "жигули 3/5"
+ },
+ {
+  "r": "わい",
+  "anchor": "вайфай",
+  "freq_rank": 284,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "きく",
+  "anchor": "Кикабидзе",
+  "freq_rank": 279,
+  "kanji_with_reading": 1,
+  "verdict": "weak",
+  "problem": "«Кикабидзе» — подросток не знает",
+  "candidates": [
+   {
+    "anchor": "кикбоксёр",
+    "why": "кик- = きく",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "кикимора",
+    "why": "ки-ки ≈ きく",
+    "familiarity": 4,
+    "phonetic": 4
+   }
+  ],
+  "chosen": "кикбоксёр",
+  "chosen_why": "кик- точно"
+ },
+ {
+  "r": "みゃく",
+  "anchor": "мякиш",
+  "freq_rank": 252,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ちゃん",
+  "anchor": "чан",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "あ",
+  "anchor": "арбуз",
+  "freq_rank": 273,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "かち",
+  "anchor": "качок",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "すく",
+  "anchor": "сукно",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "でい",
+  "anchor": "Дейл",
+  "freq_rank": 288,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "すん",
+  "anchor": "сундук",
+  "freq_rank": 257,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ねい",
+  "anchor": "нейрохирург",
+  "freq_rank": 255,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぼち",
+  "anchor": "бочка",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ぼっ",
+  "anchor": "ботфорты",
+  "freq_rank": 289,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "びつ",
+  "anchor": "битюг",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "bad",
+  "problem": "«битюг» — устаревшее",
+  "candidates": [
+   {
+    "anchor": "битбоксер",
+    "why": "бит- = びつ",
+    "familiarity": 4,
+    "phonetic": 5
+   },
+   {
+    "anchor": "битлз",
+    "why": "бит- = びつ",
+    "familiarity": 4,
+    "phonetic": 5
+   }
+  ],
+  "chosen": "битбоксер",
+  "chosen_why": "бит- точно"
+ },
+ {
+  "r": "きけ",
+  "anchor": "кикер",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "bad",
+  "problem": "«кикер» — никто не знает; само чтение сомнительное",
+  "candidates": [
+   {
+    "anchor": "без якоря",
+    "why": "редкое/неканоническое чтение",
+    "familiarity": 1,
+    "phonetic": 1
+   }
+  ],
+  "chosen": null,
+  "chosen_why": "сомнительное чтение"
+ },
+ {
+  "r": "こち",
+  "anchor": "кочегар",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "へつ",
+  "anchor": "хетчбэк",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "けき",
+  "anchor": "кекс",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "ちゅ",
+  "anchor": "чудак",
+  "freq_rank": null,
+  "kanji_with_reading": 0,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ },
+ {
+  "r": "うつ",
+  "anchor": "утюг",
+  "freq_rank": 258,
+  "kanji_with_reading": 1,
+  "verdict": "ok",
+  "problem": "",
+  "candidates": []
+ }
+]

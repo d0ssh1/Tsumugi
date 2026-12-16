@@ -1,0 +1,2611 @@
+# KANJI: c | grade | freq | en | keyword | alt | part
+日 | 1 | 1 | day; sun; Japan | солнце | ['Япония'] | 
+一 | 1 | 2 | one; one radical (no.1) | один |  | земля
+国 | 2 | 3 | country | страна | ['государство'] | 
+会 | 2 | 4 | meeting; meet; party | встреча |  | тусовка
+人 | 1 | 5 | person | человек | ['люди'] | 
+年 | 1 | 6 | year; counter for years | год |  | 
+大 | 1 | 7 | large; big | большой |  | 
+十 | 1 | 8 | ten | десять |  | крест
+二 | 1 | 9 | two; two radical (no. 7) | два |  | шпалы
+本 | 1 | 10 | book; present; main | книга | ['главный'] | 
+中 | 1 | 11 | in; inside; middle | середина |  | копилка
+長 | 2 | 12 | long; leader; superior | длинный | ['долгий'] | патлы
+出 | 1 | 13 | exit; leave; go out | выход | ['выходить'] | трезубец
+三 | 1 | 14 | three | три |  | тельняшка
+同 | 2 | 15 | same; agree; equal | одинаковый | ['тот же'] | клон
+時 | 2 | 16 | time; hour | время | ['час'] | 
+政 | 5 | 17 | politics; government | политика | ['правление'] | 
+事 | 3 | 18 | matter; thing; fact | дело | ['факт'] | 
+自 | 2 | 19 | oneself | сам |  | шнобель
+行 | 2 | 20 | going; journey; carry out | идти | ['поход'] | перекрёсток
+社 | 2 | 21 | company; firm; office | компания | ['фирма'] | 
+見 | 1 | 22 | see; hopes; chances | видеть | ['смотреть'] | зритель
+月 | 1 | 23 | month; moon | луна | ['месяц'] | 
+分 | 2 | 24 | part; minute of time; segment | часть | ['минута'] | секач
+議 | 4 | 25 | deliberation; consultation; debate | обсуждение | ['дебаты'] | 
+後 | 2 | 26 | behind; back; later | после | ['сзади', 'позже'] | 
+前 | 2 | 27 | in front; before | перед | ['раньше'] | фронт
+民 | 4 | 28 | people; nation; subjects | народ | ['подданные'] | 
+生 | 1 | 29 | life; genuine; birth | жизнь | ['сырой'] | всход
+連 | 4 | 30 | take along; lead; join | соединять |  | 
+五 | 1 | 31 | five | пять |  | гантель
+発 | 3 | 32 | departure; discharge; publish | отправление |  | старт
+間 | 2 | 33 | interval; space | промежуток | ['интервал', 'между'] | просвет
+対 | 3 | 34 | vis-a-vis; opposite; even | напротив |  | 
+上 | 1 | 35 | above; up | верх | ['над', 'подниматься'] | шпиль
+部 | 3 | 36 | section; bureau; dept | отдел | ['бюро'] | 
+東 | 2 | 37 | east | восток |  | торба
+者 | 3 | 38 | someone; person | некто | ['тот кто'] | незнакомец
+党 | 6 | 39 | party; faction; clique | партия |  | 
+地 | 2 | 40 | ground; earth | местность | ['земной шар'] | 
+合 | 2 | 41 | fit; suit; join | совпадать |  | стыковка
+市 | 2 | 42 | market; city; town | рынок | ['город'] | 
+業 | 3 | 43 | business; vocation; arts | ремесло | ['бизнес'] | 
+内 | 2 | 44 | inside; within; between | внутри | ['внутренний'] | нутро
+相 | 3 | 45 | inter-; mutual; together | взаимный |  | напарник
+方 | 2 | 46 | direction; person; alternative | сторона | ['способ', 'направление'] | компас
+四 | 1 | 47 | four | четыре |  | 
+定 | 3 | 48 | determine; fix; establish | определить | ['установить'] | кнопка
+今 | 2 | 49 | now | сейчас | ['ныне'] | часы
+回 | 2 | 50 | -times; round; game | раз | ['оборот'] | спираль
+新 | 2 | 51 | new | новый |  | обновка
+場 | 2 | 52 | location; place | место | ['площадка'] | 
+金 | 1 | 53 | gold | золото | ['деньги', 'металл'] | 
+員 | 3 | 54 | employee; member; number | сотрудник | ['член'] | 
+九 | 1 | 55 | nine | девять |  | бейсбол
+入 | 1 | 56 | enter; insert | входить |  | шатёр
+選 | 4 | 57 | elect; select; choose | выбирать | ['избирать'] | 
+立 | 1 | 58 | stand up; rise; set up | стоять | ['вставать'] | постовой
+開 | 3 | 59 | open; unfold; unseal | открывать |  | 
+手 | 1 | 60 | hand | рука |  | 
+米 | 2 | 61 | rice; USA; metre | рис | ['Америка', 'метр'] | 
+力 | 1 | 62 | power; strength; strong | сила |  | 
+学 | 1 | 63 | study; learning; science | учёба | ['наука'] | 
+問 | 3 | 64 | question; ask; problem | вопрос | ['спрашивать'] | 
+高 | 2 | 65 | tall; high; expensive | высокий | ['дорогой'] | высотка
+代 | 3 | 66 | substitute; change; convert | замена |  | подменыш
+明 | 2 | 67 | bright; light | яркий | ['светлый'] | сияние
+実 | 3 | 68 | reality; truth; seed | реальность | ['правда'] | 
+円 | 1 | 69 | circle; yen; round | круг | ['иена'] | 
+関 | 4 | 70 | connection; barrier; gateway | связь |  | 
+決 | 3 | 71 | decide; fix; agree upon | решить | ['постановить'] | 
+子 | 1 | 72 | child; sign of the rat; 11PM-1AM | ребёнок | ['дитя'] | 
+動 | 3 | 73 | move; motion; change | двигаться | ['движение'] | мотор
+京 | 2 | 74 | capital; 10**16 | столица | ['миллион миллиардов'] | Киото
+全 | 3 | 75 | whole; entire; all | целый | ['весь'] | монолит
+目 | 1 | 76 | eye; class; look | глаз | ['взгляд'] | 
+表 | 3 | 77 | surface; table; chart | поверхность | ['таблица', 'выражать'] | фасад
+戦 | 4 | 78 | war; battle; match | война |  | 
+経 | 5 | 79 | sutra; longitude; pass thru | пройти через | ['долгота'] | 
+通 | 2 | 80 | traffic; pass through; avenue | проходить | ['сообщение'] | 
+外 | 2 | 81 | outside | снаружи | ['внешний'] | 
+最 | 4 | 82 | utmost; most; extreme | самый | ['крайний'] | чемпион
+言 | 2 | 83 | say; word | слово | ['сказать'] | 
+氏 | 4 | 84 | family name; surname; clan | фамилия |  | поварёшка
+現 | 5 | 85 | present; existing; actual | нынешний |  | 
+理 | 2 | 86 | logic; arrangement; reason | логика | ['резон'] | 
+調 | 3 | 87 | tune; tone; meter | настраивать | ['настройка', 'расследовать'] | 
+体 | 2 | 88 | body; substance; object | тело | ['корпус'] | 
+化 | 3 | 89 | change; take the form of; influence | превращение |  | оборотень
+田 | 1 | 90 | rice field; rice paddy | поле | ['рисовое поле'] | 
+当 | 2 | 91 | hit; right; appropriate | попадать | ['этот'] | 
+八 | 1 | 92 | eight; eight radical (no. 12) | восемь |  | плавники
+六 | 1 | 93 | six | шесть |  | юрта
+約 | 4 | 94 | promise; approximately; shrink | обещание | ['примерно'] | 
+主 | 3 | 95 | lord; chief; master | хозяин | ['главный'] | 
+題 | 3 | 96 | topic; subject | тема | ['заголовок'] | 
+下 | 1 | 97 | below; down; descend | низ | ['под'] | погреб
+首 | 2 | 98 | neck; counter for songs and poems | шея |  | 
+意 | 3 | 99 | idea; mind; heart | смысл | ['намерение'] | лампочка
+法 | 4 | 100 | method; law; rule | закон | ['метод'] | 
+不 | 4 | 101 | negative; non-; bad | не | ['без'] | шлагбаум
+来 | 2 | 102 | come; due; next | приходить |  | 
+作 | 2 | 103 | make; production; prepare | делать | ['изготовлять'] | 
+性 | 5 | 104 | sex; gender; nature | природа |  | 
+的 | 4 | 105 | bull's eye; mark; target | цель | ['-овый'] | 
+要 | 4 | 106 | need; main point; essence | нужно |  | талия
+用 | 2 | 107 | utilize; business; service | использовать |  | кадка
+制 | 5 | 108 | system; law; rule | система | ['ограничение'] | секатор
+治 | 4 | 109 | reign; be at peace; calm down | править | ['лечить'] | 
+度 | 3 | 110 | degrees; occurrence; time | градус |  | градусник
+務 | 5 | 111 | task; duties | обязанность |  | вахта
+強 | 2 | 112 | strong | сильный | ['крепкий'] | 
+気 | 1 | 113 | spirit; mind; air | дух | ['воздух', 'настроение'] | 
+小 | 1 | 114 | little; small | маленький |  | гарпун
+七 | 1 | 115 | seven | семь |  | удочка
+成 | 4 | 116 | turn into; become; get | стать | ['осуществиться'] | бердыш
+期 | 3 | 117 | period; time; date | период | ['срок'] | 
+公 | 2 | 118 | public; prince; official | общественный | ['публичный'] | площадь
+持 | 3 | 119 | hold; have | держать |  | 
+野 | 2 | 120 | plains; field; rustic | равнина |  | 
+協 | 4 | 121 | co-; cooperation | сотрудничество | ['сообща'] | 
+取 | 3 | 122 | take; fetch; take up | брать | ['достать'] | трофей
+都 | 3 | 123 | metropolis; capital; all | метрополия |  | 
+和 | 3 | 124 | harmony; Japanese style; peace | гармония | ['японский'] | 
+統 | 5 | 125 | overall; relationship; ruling | объединять |  | 
+以 | 4 | 126 | by means of; because; in view of | посредством | ['с помощью'] | рогатка
+機 | 4 | 127 | loom; mechanism; machine | механизм |  | 
+平 | 3 | 128 | even; flat; peace | ровный |  | гладь
+総 | 5 | 129 | general; whole; all | общий | ['целиком'] | 
+加 | 4 | 130 | add; addition; increase | добавлять | ['прибавлять'] | довесок
+山 | 1 | 131 | mountain | гора |  | 
+思 | 2 | 132 | think | думать | ['мыслить'] | мыслитель
+家 | 2 | 133 | house; home; family | дом | ['семья'] | 
+話 | 2 | 134 | tale; talk | разговор | ['рассказ'] | 
+世 | 3 | 135 | generation; world; society | поколение |  | эпоха
+受 | 3 | 136 | accept; undergo; answer (phone) | принимать |  | посылка
+区 | 3 | 137 | ward; district | район | ['участок'] | сейф
+領 | 5 | 138 | jurisdiction; dominion; territory | владение | ['территория'] | 
+多 | 2 | 139 | many; frequent; much | много | ['частый'] | куча
+県 | 3 | 140 | prefecture | префектура |  | губерния
+続 | 4 | 141 | continue; series; sequel | продолжать | ['продолжение'] | 
+進 | 3 | 142 | advance; proceed; progress | продвигаться | ['вперёд'] | 
+正 | 1 | 143 | correct; justice; righteous | правильный | ['справедливый'] | штанга
+安 | 3 | 144 | relax; cheap; low | безопасный | ['спокойный'] | распродажа
+設 | 5 | 145 | establishment; provision; prepare | учреждать |  | 
+保 | 5 | 146 | protect; guarantee; keep | охранять | ['сохранять'] | опекун
+改 | 4 | 147 | reformation; change; modify | исправлять | ['менять'] | 
+数 | 2 | 148 | number; strength; fate | число | ['считать'] | 
+記 | 2 | 149 | scribe; account; narrative | записывать |  | 
+院 | 3 | 150 | Inst.; institution; temple | институт | ['учреждение'] | 
+女 | 1 | 151 | woman; female | женщина |  | 
+初 | 4 | 152 | first time; beginning | впервые |  | 
+北 | 2 | 153 | north | север |  | полюс
+午 | 2 | 154 | noon; sign of the horse; 11AM-1PM | полдень |  | пестик
+指 | 3 | 155 | finger; point to; indicate | палец | ['указывать'] | 
+権 | 6 | 156 | authority; power; rights | права | ['власть'] | 
+心 | 2 | 157 | heart; mind; spirit | сердце |  | 
+界 | 3 | 158 | world; boundary | мир |  | 
+支 | 5 | 159 | branch; support; sustain | поддержка | ['ветвь'] | подпорка
+第 | 3 | 160 | No.; residence | по счёту |  | 
+産 | 4 | 161 | products; bear; give birth | производить | ['рожать'] | 
+結 | 4 | 162 | tie; bind; contract | завязывать |  | 
+百 | 1 | 163 | hundred | сто |  | сотня
+派 | 6 | 164 | faction; group; party | фракция | ['группировка'] | 
+点 | 2 | 165 | spot; point; mark | точка | ['балл'] | 
+教 | 2 | 166 | teach; faith; doctrine | учить |  | 
+報 | 5 | 167 | report; news; reward | доклад | ['весть'] | 
+済 | 6 | 168 | settle (debt, etc.); relieve (burden); finish | уладить |  | 
+書 | 2 | 169 | write | писать |  | 
+府 | 4 | 170 | borough; urban prefecture; govt office | управа |  | ратуша
+活 | 2 | 171 | lively; resuscitation; being helped | оживление |  | 
+原 | 2 | 172 | meadow; original; primitive | луг | ['исходный'] | 
+先 | 1 | 173 | before; ahead; previous | впереди | ['ранее'] | авангард
+共 | 4 | 174 | together; both; neither | вместе |  | хоровод
+得 | 5 | 175 | gain; get; find | получать |  | 
+解 | 5 | 176 | unravel; notes; key | разгадка | ['развязать'] | 
+名 | 1 | 177 | name; noted; distinguished | имя | ['известный'] | бейдж
+交 | 2 | 178 | mingle; mixing; association | смешение | ['общение'] | скрещение
+資 | 5 | 179 | assets; resources; capital | ресурсы | ['капитал'] | 
+予 | 3 | 180 | beforehand; previous; myself | заранее |  | пророк
+川 | 1 | 181 | stream; river; river or three-stroke river radical (no. 47) | река |  | 
+向 | 3 | 182 | yonder; facing; beyond | направляться |  | 
+際 | 5 | 183 | occasion; side; edge | случай |  | 
+査 | 5 | 184 | investigate | проверка | ['расследовать'] | 
+勝 | 3 | 185 | victory; win; prevail | победа | ['побеждать'] | 
+面 | 3 | 186 | mask; face; features | маска |  | 
+委 | 3 | 187 | committee; entrust to; leave to | поручать | ['комитет'] | доверенный
+告 | 5 | 188 | revelation; tell; inform | сообщать | ['объявлять'] | рупор
+軍 | 4 | 189 | army; force; troops | армия | ['войско'] | 
+文 | 1 | 190 | sentence; literature; style | текст | ['литература'] | татуировка
+反 | 3 | 191 | anti- | против | ['анти'] | трамплин
+元 | 2 | 192 | beginning; former time; origin | начало | ['прежний'] | исток
+重 | 3 | 193 | heavy; important; esteem | тяжёлый | ['важный'] | гиря
+近 | 2 | 194 | near; early; akin | близко | ['недавно'] | 
+千 | 1 | 195 | thousand | тысяча |  | шило
+考 | 2 | 196 | consider; think over | обдумывать |  | философ
+判 | 5 | 197 | judgement; judgment; signature | суждение |  | 
+認 | 6 | 198 | acknowledge; witness; discern | признавать | ['одобрять'] | 
+画 | 2 | 199 | brush-stroke; picture | картина | ['черта'] | 
+海 | 2 | 200 | sea; ocean | море |  | 
+参 | 4 | 201 | nonplussed; three (in documents); going | участвовать | ['посещать'] | паломник
+売 | 2 | 202 | sell | продавать |  | прилавок
+利 | 4 | 203 | profit; advantage; benefit | выгода |  | барыш
+組 | 2 | 204 | association; braid; plait | группа | ['плести'] | 
+知 | 2 | 205 | know; wisdom | знать | ['мудрость'] | мудрец
+案 | 4 | 206 | plan; suggestion; draft | план | ['проект'] | 
+道 | 2 | 207 | road-way; street; district | путь |  | 
+信 | 4 | 208 | faith; truth; fidelity | вера |  | 
+策 | 6 | 209 | scheme; plan; policy | стратегия | ['мера'] | 
+集 | 3 | 210 | gather; meet; congregate | собирать | ['собираться'] | 
+在 | 5 | 211 | exist; outskirts; suburbs | находиться |  | 
+件 | 5 | 212 | affair; case; matter | происшествие |  | 
+団 | 5 | 213 | group; association | коллектив |  | 
+別 | 4 | 214 | separate; branch off; diverge | отдельный |  | 
+物 | 3 | 215 | thing; object; matter | вещь | ['предмет'] | 
+側 | 4 | 216 | side; lean; oppose | бок |  | 
+任 | 5 | 217 | responsibility; duty; term | ответственность |  | бремя
+引 | 2 | 218 | pull; tug; jerk | тянуть |  | 
+使 | 3 | 219 | use; send on a mission; order | применять | ['посланник'] | 
+求 | 4 | 220 | request; want; wish for | требовать |  | мех
+所 | 3 | 221 | place; extent | пункт | ['контора'] | 
+次 | 3 | 222 | next; order; sequence | следующий | ['очередной'] | чихун
+水 | 1 | 223 | water | вода |  | 
+半 | 2 | 224 | half; middle; odd number | половина |  | дольки
+品 | 3 | 225 | goods; refinement; dignity | товар | ['изделие', 'достоинство'] | 
+昨 | 4 | 226 | yesterday; previous | вчера | ['прошлый'] | 
+論 | 6 | 227 | argument; discourse | рассуждение | ['теория'] | 
+計 | 2 | 228 | plot; plan; scheme | расчёт | ['измерять'] | 
+死 | 3 | 229 | death; die | смерть | ['умирать'] | мертвец
+官 | 4 | 230 | bureaucrat; the government; organ | чиновник | ['власти'] | 
+増 | 5 | 231 | increase; add; augment | увеличиваться | ['прирост'] | 
+係 | 3 | 232 | person in charge; connection; duty | ответственный |  | 
+感 | 3 | 233 | emotion; feeling; sensation | чувство | ['ощущение'] | мурашки
+特 | 4 | 234 | special | особый |  | 
+情 | 5 | 235 | feelings; emotion; passion | эмоции | ['страсть'] | 
+投 | 3 | 236 | throw; discard; abandon | бросать | ['кидать'] | 
+示 | 5 | 237 | show; indicate; point out | показ | ['указывать'] | отбойный молоток
+変 | 4 | 238 | unusual; change; strange | перемена | ['изменение'] | 
+打 | 3 | 239 | strike; hit; knock | ударить | ['бить'] | 
+男 | 1 | 240 | male | мужчина |  | 
+基 | 5 | 241 | fundamentals; radical (chem); counter for machines | основание |  | 
+私 | 6 | 242 | private; I; me | я | ['частный'] | 
+各 | 4 | 243 | each; every; either | каждый |  | прохожий
+始 | 3 | 244 | commence; begin | начинать |  | 
+島 | 3 | 245 | island | остров |  | 
+直 | 2 | 246 | straightaway; honesty; frankness | прямо | ['честный'] | отвес
+両 | 3 | 247 | both; old Japanese coin; counter for carriages (e.g., in a train) | оба |  | коромысло
+朝 | 2 | 248 | morning; dynasty; regime | утро | ['династия'] | 
+革 | 6 | 249 | leather; skin; reform | реформа |  | 
+価 | 5 | 250 | value; price | цена | ['ценность'] | 
+式 | 3 | 251 | style; ceremony; rite | церемония | ['стиль', 'формула'] | 
+確 | 5 | 252 | assurance; firm; tight | достоверный |  | 
+村 | 1 | 253 | village; town | деревня |  | 
+提 | 5 | 254 | propose; take along; carry in hand | предлагать | ['нести в руке'] | 
+運 | 3 | 255 | carry; luck; destiny | везти |  | 
+終 | 3 | 256 | end; finish | конец | ['кончать'] | 
+挙 | 4 | 257 | raise; plan; project | поднимать | ['совершать'] | 
+果 | 4 | 258 | fruit; reward; carry out | плод | ['результат'] | 
+西 | 2 | 259 | west; Spain | запад |  | бутыль
+勢 | 5 | 260 | forces; energy; military strength | напор |  | 
+減 | 5 | 261 | dwindle; decrease; reduce | уменьшаться | ['сокращать'] | 
+台 | 2 | 262 | pedestal; a stand; counter for machines and vehicles | подставка | ['счётное слово машин'] | 
+広 | 2 | 263 | wide; broad; spacious | широкий | ['просторный'] | простор
+容 | 5 | 264 | contain; form; looks | вмещать |  | вместилище
+必 | 4 | 265 | invariably; certain; inevitable | непременно | ['обязательно'] | разбитое сердце
+応 | 5 | 266 | apply; answer; yes | отклик | ['откликаться'] | 
+演 | 5 | 267 | performance; act; play | выступление | ['играть роль'] | 
+電 | 2 | 268 | electricity | электричество |  | 
+歳 | 8 | 269 | year-end; age; occasion | возраст |  | 
+住 | 3 | 270 | dwell; reside; live | жить | ['проживать'] | 
+争 | 4 | 271 | contend; dispute; argue | спор | ['бороться'] | потасовка
+談 | 3 | 272 | discuss; talk | беседа |  | 
+能 | 5 | 273 | ability; talent; skill | способность |  | умелец
+無 | 4 | 274 | nothingness; none; ain't | ничто | ['нет'] | 
+再 | 5 | 275 | again; twice; second time | снова | ['повторно'] | козлы
+位 | 4 | 276 | rank; grade; throne | ранг |  | 
+置 | 4 | 277 | placement; put; set | класть | ['ставить'] | 
+企 | 8 | 278 | undertake; scheme; design | затевать | ['замысел'] | 
+真 | 3 | 279 | true; reality; Buddhist sect | истина | ['подлинный'] | детектор лжи
+流 | 3 | 280 | current; a sink; flow | течение |  | 
+格 | 5 | 281 | status; rank; capacity | статус | ['разряд'] | 
+有 | 3 | 282 | possess; have; exist | иметь |  | владелец
+疑 | 6 | 283 | doubt; distrust; be suspicious | сомнение | ['подозрение'] | скептик
+口 | 1 | 284 | mouth | рот |  | 
+過 | 5 | 285 | overdo; exceed; go beyond | превышать | ['проходить мимо'] | 
+局 | 3 | 286 | bureau; board; office | управление | ['бюро'] | 
+少 | 2 | 287 | few; little | мало | ['немного'] | крошки
+放 | 3 | 288 | set free; release; fire | отпускать | ['освобождать'] | воздушный змей
+税 | 5 | 289 | tax; duty | налог | ['пошлина'] | 
+検 | 5 | 290 | examination; investigate | осмотр |  | 
+藤 | 8 | 291 | wisteria | глициния |  | 
+町 | 1 | 292 | town; village; block | городок |  | 
+常 | 5 | 293 | usual; ordinary; normal | обычный | ['постоянный'] | 
+校 | 1 | 294 | exam; school; printing | школа |  | 
+料 | 4 | 295 | fee; materials | плата | ['материал'] | 
+沢 | 8 | 296 | swamp; marsh; brilliance | топь | ['болотце'] | 
+裁 | 6 | 297 | tailor; judge; decision | кроить | ['судить'] | 
+状 | 5 | 298 | status quo; conditions; circumstances | состояние | ['обстоятельства'] | 
+工 | 2 | 299 | craft; construction; katakana e radical (no. 48) | мастерство |  | рельс
+建 | 4 | 300 | build | строить |  | стройка
+語 | 2 | 301 | word; speech; language | речь |  | 
+球 | 3 | 302 | ball; sphere | мяч |  | 
+営 | 5 | 303 | camp; perform; build | предприятие |  | 
+空 | 1 | 304 | empty; sky; void | пустой | ['воздух'] | небосвод
+職 | 5 | 305 | post; employment; work | должность | ['работа'] | 
+証 | 5 | 306 | evidence; proof; certificate | доказательство | ['свидетельство'] | 
+土 | 1 | 307 | soil; earth; ground | почва |  | 
+与 | 8 | 308 | bestow; participate in; give | давать |  | подачка
+急 | 3 | 309 | hurry; emergency; sudden | спешка | ['внезапный'] | 
+止 | 2 | 310 | stop; halt | стоп | ['останавливать'] | пятка
+送 | 3 | 311 | escort; send | отправлять | ['провожать'] | 
+援 | 8 | 312 | abet; help; save | помощь |  | 
+供 | 6 | 313 | submit; offer; present | подношение |  | 
+可 | 5 | 314 | can; passable; approval | можно | ['допустимо'] | пропуск
+役 | 3 | 315 | duty; war; campaign | роль |  | 
+構 | 5 | 316 | posture; stance; appearance | строение | ['позиция'] | 
+木 | 1 | 317 | tree; wood | дерево |  | 
+割 | 6 | 318 | proportion; comparatively; divide | делить |  | 
+聞 | 2 | 319 | hear; ask; listen | слышать | ['спрашивать'] | 
+身 | 3 | 320 | somebody; person; one's station in life | плоть |  | 
+費 | 5 | 321 | expense; cost; spend | расход | ['трата'] | 
+付 | 4 | 322 | adhere; attach; refer to | прикреплять |  | скрепка
+施 | 8 | 323 | give; bestow; perform | осуществлять | ['подавать'] | 
+切 | 2 | 324 | cut; cutoff; be sharp | резать |  | нарезка
+由 | 3 | 325 | wherefore; a reason | причина |  | бутон
+説 | 4 | 326 | opinion; theory; explanation | объяснение | ['теория'] | 
+転 | 3 | 327 | revolve; turn around; change | вертеться | ['катиться'] | 
+食 | 2 | 328 | eat; food | еда | ['есть'] | 
+比 | 5 | 329 | compare; race; ratio | сравнивать | ['соотношение'] | двойняшки
+難 | 6 | 330 | difficult; impossible; trouble | трудный |  | 
+防 | 5 | 331 | ward off; defend; protect | защищать |  | 
+補 | 6 | 332 | supplement; supply; make good | дополнять | ['восполнять'] | 
+車 | 1 | 333 | car | машина | ['повозка'] | 
+優 | 6 | 334 | tenderness; excel; surpass | превосходный | ['нежный'] | 
+夫 | 4 | 335 | husband; man | муж |  | 
+研 | 3 | 336 | polish; study of; sharpen | шлифовать | ['исследовать'] | 
+収 | 6 | 337 | income; obtain; reap | доход |  | 
+断 | 5 | 338 | severance; decline; refuse | пресекать | ['отрезать'] | 
+井 | 4 | 339 | well; well crib; town | колодец |  | 
+何 | 2 | 340 | what | что |  | знак вопроса
+南 | 2 | 341 | south | юг |  | пальма
+石 | 1 | 342 | stone | камень |  | 
+足 | 1 | 343 | leg; foot; be sufficient | нога |  | 
+違 | 8 | 344 | difference; differ | отличаться |  | 
+消 | 3 | 345 | extinguish; blow out; turn off | гасить | ['исчезать'] | 
+境 | 5 | 346 | boundary; border; region | граница | ['рубеж'] | 
+神 | 3 | 347 | gods; mind; soul | бог |  | 
+番 | 2 | 348 | turn; number in a series | дежурство |  | талончик
+規 | 5 | 349 | standard; measure | норма |  | 
+術 | 5 | 350 | art; technique; skill | приём | ['техника'] | 
+護 | 5 | 351 | safeguard; protect | оберегать | ['защита'] | 
+展 | 6 | 352 | unfold; expand | развернуть | ['выставка'] | 
+態 | 5 | 353 | attitude; condition; figure | положение | ['поза'] | 
+導 | 5 | 354 | guidance; leading; conduct | вести |  | 
+鮮 | 8 | 355 | fresh; vivid; clear | свежий |  | 
+備 | 5 | 356 | equip; provision; preparation | снаряжать | ['готовить'] | 
+宅 | 6 | 357 | home; house; residence | жилище |  | 
+害 | 4 | 358 | harm; injury | вред |  | вредитель
+配 | 3 | 359 | distribute; spouse; exile | раздавать | ['супруг'] | 
+副 | 4 | 360 | vice-; assistant; aide | заместитель | ['вице-'] | 
+算 | 2 | 361 | calculate; divining; number | вычислять | ['считать'] | 
+視 | 6 | 362 | inspection; regard as; see | взирать | ['считать кем-то'] | 
+条 | 5 | 363 | article; clause; counter for articles, clauses, paragraphs, etc. | статья |  | 
+幹 | 5 | 364 | tree trunk; main part; talent | ствол | ['главная часть'] | 
+独 | 5 | 365 | single; alone; spontaneously | одиночка | ['Германия'] | 
+警 | 6 | 366 | admonish; commandment | предостерегать | ['полиция'] | 
+宮 | 3 | 367 | Shinto shrine; constellations; palace | святилище |  | 
+究 | 3 | 368 | research; study | исследование | ['изучать'] | 
+育 | 3 | 369 | bring up; grow up; raise | растить | ['воспитывать'] | кормилица
+席 | 4 | 370 | seat; mat; occasion | сиденье |  | 
+輸 | 5 | 371 | transport; send; be inferior | перевозка | ['транспорт'] | 
+訪 | 6 | 372 | call on; visit; look up | навещать | ['посещать'] | 
+楽 | 2 | 373 | music; comfort; ease | музыка |  | 
+起 | 3 | 374 | rouse; wake up; get up | просыпаться | ['вставать'] | 
+万 | 2 | 375 | ten thousand; 10,000 | десять тысяч | ['множество'] | легион
+着 | 3 | 376 | don; arrive; wear | надевать | ['прибывать'] | 
+乗 | 3 | 377 | ride; power; multiplication | садиться | ['ехать'] | пассажир
+店 | 2 | 378 | store; shop | магазин |  | 
+述 | 5 | 379 | mention; state; speak | излагать | ['говорить'] | 
+残 | 4 | 380 | remainder; leftover; balance | остаток | ['оставаться'] | 
+想 | 3 | 381 | idea; thought; conception | мысль | ['представлять'] | 
+線 | 2 | 382 | line; track | линия |  | 
+率 | 5 | 383 | ratio; rate; proportion | доля | ['коэффициент'] | 
+病 | 3 | 384 | ill; sick | болезнь | ['больной'] | 
+農 | 3 | 385 | agriculture; farmers | земледелие |  | агроном
+州 | 3 | 386 | state; province | штат | ['провинция'] | отмель
+武 | 5 | 387 | warrior; military; chivalry | воинский | ['военный'] | копейщик
+声 | 2 | 388 | voice | голос |  | 
+質 | 5 | 389 | substance; quality; matter | качество | ['вещество'] | 
+念 | 4 | 390 | wish; sense; idea | помысел | ['ощущение'] | чётки
+待 | 3 | 391 | wait; depend on | ждать |  | 
+試 | 4 | 392 | test; try; attempt | пробовать | ['испытание'] | 
+族 | 3 | 393 | tribe; family | племя |  | 
+象 | 5 | 394 | elephant; pattern after; imitate | слон | ['образ', 'явление'] | 
+銀 | 3 | 395 | silver | серебро |  | 
+域 | 6 | 396 | range; region; limits | область | ['зона'] | 
+助 | 3 | 397 | help; rescue; assist | помогать | ['спасать'] | 
+労 | 4 | 398 | labor; thank for; reward for | труд | ['благодарность'] | 
+例 | 4 | 399 | example; custom; usage | пример | ['обычай'] | 
+衛 | 5 | 400 | defense; protection | оборона | ['охрана'] | 
+然 | 4 | 401 | sort of thing; so; if so | так | ['в таком случае'] | жаркое
+早 | 1 | 402 | early; fast | рано | ['быстро'] | петух
+張 | 5 | 403 | counter for bows & stringed instruments; stretch; spread | натягивать | ['растягивать'] | 
+映 | 6 | 404 | reflect; reflection; projection | отражать | ['кино'] | 
+限 | 5 | 405 | limit; restrict; to best of ability | предел | ['ограничивать'] | 
+親 | 2 | 406 | parent; intimacy; relative | родитель | ['близкий'] | 
+額 | 5 | 407 | forehead; tablet; plaque | лоб | ['сумма'] | 
+監 | 8 | 408 | oversee; official; govt office | надзор | ['надзирать'] | надзиратель
+環 | 8 | 409 | ring; circle; loop | кольцо | ['окружение'] | 
+験 | 4 | 410 | verification; effect; testing | опыт |  | 
+追 | 3 | 411 | chase; drive away; follow | гнаться | ['преследовать'] | 
+審 | 8 | 412 | hearing; judge; trial | разбирательство | ['судить'] | 
+商 | 3 | 413 | make a deal; selling; dealing in | торговля |  | 
+葉 | 3 | 414 | leaf; plane; lobe | лист |  | 
+義 | 5 | 415 | righteousness; justice; morality | долг чести | ['справедливость'] | рыцарь
+伝 | 4 | 416 | transmit; go along; walk along | передавать |  | 
+働 | 4 | 417 | work; (kokuji) | работать | ['трудиться'] | 
+形 | 2 | 418 | shape; form; style | форма | ['фигура'] | 
+景 | 4 | 419 | scenery; view | пейзаж | ['вид'] | 
+落 | 3 | 420 | fall; drop; come down | падать | ['ронять'] | 
+欧 | 8 | 421 | Europe | Европа |  | 
+担 | 6 | 422 | shouldering; carry; raise | взвалить | ['брать на себя'] | 
+好 | 4 | 423 | fond; pleasing; like something | любить | ['нравиться'] | 
+退 | 6 | 424 | retreat; withdraw; retire | отступать |  | 
+準 | 5 | 425 | semi-; correspond to; proportionate to | стандарт | ['соответствовать'] | 
+賞 | 5 | 426 | prize; reward; praise | приз | ['награда'] | 
+訴 | 8 | 427 | accusation; sue; complain of pain | жаловаться | ['судиться'] | 
+辺 | 4 | 428 | environs; boundary; border | окрестности |  | 
+造 | 5 | 429 | create; make; structure | создать | ['изготовить'] | 
+英 | 4 | 430 | England; English; hero | Англия |  | 
+被 | 8 | 431 | incur; cover; veil | претерпеть | ['покрыть', 'подвергнуться'] | 
+株 | 6 | 432 | stocks; stump; shares | акция |  | 
+頭 | 2 | 433 | head; counter for large animals | голова | ['штука скота'] | 
+技 | 5 | 434 | skill; art; craft | навык | ['техника'] | 
+低 | 4 | 435 | lower; short; humble | низкий | ['скромный'] | 
+毎 | 2 | 436 | every | всякий раз | ['всякий'] | ёжик
+医 | 3 | 437 | doctor; medicine | врач | ['медицина', 'лечить'] | 
+復 | 5 | 438 | restore; return to; revert | возврат | ['восстановить', 'повторить'] | йо-йо
+仕 | 3 | 439 | attend; doing; official | служить |  | 
+去 | 3 | 440 | gone; past; quit | уходить | ['покинуть'] | чайник
+姿 | 6 | 441 | figure; form; shape | осанка | ['фигура', 'поза'] | 
+味 | 3 | 442 | flavor; taste | вкус | ['привкус'] | 
+負 | 3 | 443 | defeat; negative; - | поражение | ['проиграть', 'минус'] | 
+閣 | 6 | 444 | tower; tall building; palace | павильон | ['кабинет министров', 'палаты'] | 
+韓 | 8 | 445 | Korea | Корея | ['корейский'] | 
+渡 | 8 | 446 | transit; ford; ferry | переправа | ['пересечь', 'передать'] | 
+失 | 4 | 447 | lose; error; fault | потерять | ['упущение'] | упавший кошелёк
+移 | 5 | 448 | shift; move; change | переехать | ['перенести', 'сдвинуть'] | 
+差 | 4 | 449 | distinction; difference; variation | разница | ['различие', 'отличие'] | 
+衆 | 6 | 450 | masses; great numbers; multitude | массы |  | 
+個 | 5 | 451 | individual; counter for articles | штука | ['особь'] | 
+門 | 2 | 452 | gate; counter for cannons | ворота | ['врата'] | 
+写 | 3 | 453 | copy; be photographed; describe | копия | ['снимок', 'описать'] | 
+評 | 5 | 454 | evaluate; criticism; comment | оценка | ['отзыв'] | 
+課 | 4 | 455 | chapter; lesson; section | урок | ['раздел'] | 
+末 | 4 | 456 | end; close; tip | кончик | ['окончание'] | 
+守 | 3 | 457 | guard; protect; defend | стеречь |  | сторож
+若 | 6 | 458 | young; if; perhaps | молодой | ['юный', 'если'] | юнец
+脳 | 6 | 459 | brain; memory | мозги | ['ум', 'память'] | 
+極 | 4 | 460 | extreme; pole; extremely | крайность | ['крайний'] | 
+種 | 4 | 461 | species; kind; class | семя | ['вид'] | 
+美 | 3 | 462 | beauty; beautiful | красота | ['красивый'] | 
+岡 | 4 | 463 | mount; hill; knoll | возвышенность |  | 
+影 | 8 | 464 | shadow; silhouette; phantom | тень | ['отражение'] | 
+命 | 3 | 465 | fate; command; decree | судьба |  | 
+含 | 8 | 466 | contain; include; hold in the mouth | содержать | ['включать', 'держать во рту'] | 
+福 | 3 | 467 | blessing; fortune; luck | удача | ['благо'] | 
+蔵 | 6 | 468 | storehouse; hide; own | кладовая | ['хранить'] | 
+量 | 4 | 469 | quantity; measure; weight | количество | ['мера', 'вес'] | безмен
+望 | 4 | 470 | ambition; full moon; hope | надежда | ['полнолуние'] | 
+松 | 4 | 471 | pine tree | сосна |  | 
+非 | 5 | 472 | un-; mistake; negative | неверный | ['неправда'] | гребёнка
+撃 | 8 | 473 | beat; attack; defeat | разить | ['атаковать'] | 
+佐 | 4 | 474 | assistant; help | ассистент | ['помощник'] | 
+核 | 8 | 475 | nucleus; core; kernel | ядро |  | 
+観 | 4 | 476 | outlook; look; appearance | наблюдать | ['взгляд', 'зрелище'] | 
+察 | 4 | 477 | guess; presume; surmise | вникать | ['понимать', 'осматривать'] | лупа
+整 | 3 | 478 | organize; arranging; tune | упорядочить | ['привести в порядок', 'наладить'] | 
+段 | 6 | 479 | grade; steps; stairs | ступень | ['уровень', 'ступенька'] | лестница
+横 | 3 | 480 | sideways; side; horizontal | поперёк | ['горизонталь'] | 
+融 | 8 | 481 | dissolve; melt | плавить |  | 
+型 | 5 | 482 | mould; type; model | шаблон | ['модель', 'тип'] | 
+白 | 1 | 483 | white | белый | ['светлый'] | 
+深 | 3 | 484 | deep; heighten; intensify | глубокий | ['углублять'] | 
+字 | 1 | 485 | character; letter; word | иероглиф | ['буква', 'знак'] | 
+答 | 2 | 486 | solution; answer | ответ | ['решение'] | 
+夜 | 2 | 487 | night; evening | ночь |  | 
+製 | 5 | 488 | made in...; manufacture | производство | ['изготовление', 'сделано в'] | 
+票 | 4 | 489 | ballot; label; ticket | бюллетень |  | 
+況 | 8 | 490 | condition; situation | обстановка |  | 
+音 | 1 | 491 | sound; noise | звук |  | 
+申 | 3 | 492 | have the honor to; sign of the monkey; 3-5PM | докладывать | ['говорить почтительно'] | зарница
+様 | 3 | 493 | Esq.; way; manner | господин | ['способ', 'вид'] | 
+財 | 5 | 494 | property; money; wealth | богатство | ['имущество', 'капитал'] | 
+港 | 3 | 495 | harbor | гавань | ['порт'] | 
+識 | 5 | 496 | discriminating; know; write | распознавать | ['сознание'] | 
+注 | 3 | 497 | pour; irrigate; shed (tears) | налить | ['вливать', 'внимание'] | 
+呼 | 6 | 498 | call; call out to; invite | звать | ['окликать', 'приглашать'] | 
+渉 | 8 | 499 | ford; go cross; transit | вброд | ['переходить', 'вмешиваться'] | 
+達 | 4 | 500 | accomplished; reach; arrive | достичь | ['добраться'] | 
+良 | 4 | 501 | good; pleasing; skilled | хороший | ['добрый'] | гусеница-кокон
+響 | 8 | 502 | echo; sound; resound | эхо | ['отзвук', 'звучать'] | 
+阪 | 4 | 503 | heights; slope | Осака | ['откос'] | 
+帰 | 2 | 504 | homecoming; arrive at; lead to | домой |  | 
+針 | 6 | 505 | needle; pin; staple | игла | ['булавка'] | 
+専 | 6 | 506 | specialty; exclusive; mainly | специальность | ['исключительно'] | катушка
+推 | 6 | 507 | conjecture; infer; guess | предполагать | ['выдвигать', 'толкать'] | 
+谷 | 2 | 508 | valley | долина |  | 
+古 | 2 | 509 | old | старый | ['древний'] | надгробие
+候 | 4 | 510 | climate; season; weather | погода | ['время года'] | 
+史 | 5 | 511 | history; chronicle | история |  | 
+天 | 1 | 512 | heavens; sky; imperial | небо | ['небеса', 'небесный'] | 
+階 | 3 | 513 | storey; stair; counter for storeys of a building | этаж | ['ярус'] | 
+程 | 5 | 514 | extent; degree; law | степень | ['мера', 'пределы'] | 
+満 | 4 | 515 | full; fullness; enough | полный | ['удовлетворить'] | 
+敗 | 4 | 516 | failure; defeat; reversal | провал | ['неудача', 'разгром'] | 
+管 | 4 | 517 | pipe; tube; wind instrument | труба |  | 
+値 | 6 | 518 | price; cost; value | стоимость | ['ценность'] | 
+歌 | 2 | 519 | song; sing | песня | ['петь'] | 
+買 | 2 | 520 | buy | покупать | ['купить'] | авоська
+突 | 8 | 521 | stab; protruding; thrust | проткнуть | ['выпирать'] | 
+兵 | 4 | 522 | soldier; private; troops | воин | ['войско'] | 
+接 | 5 | 523 | touch; contact; adjoin | соприкоснуться |  | 
+請 | 8 | 524 | solicit; invite; ask | просить | ['приглашать'] | 
+器 | 4 | 525 | utensil; vessel; receptacle | посуда | ['прибор'] | 
+士 | 5 | 526 | gentleman; scholar; samurai | витязь | ['учёный'] | 
+光 | 2 | 527 | ray; light | свет | ['луч'] | 
+討 | 6 | 528 | chastise; attack; defeat | покарать | ['обсуждать'] | 
+路 | 3 | 529 | path; route; road | тропинка |  | 
+悪 | 3 | 530 | bad; vice; rascal | плохой | ['злой'] | 
+科 | 2 | 531 | department; course; section | факультет | ['курс', 'отрасль'] | 
+攻 | 8 | 532 | aggression; attack; criticize | нападать | ['штурмовать'] | 
+崎 | 4 | 533 | promontory; cape; spit | мыс |  | 
+督 | 8 | 534 | coach; command; urge | руководить | ['надзирать'] | 
+授 | 5 | 535 | impart; instruct; grant | даровать | ['передать знание', 'обучать'] | 
+催 | 8 | 536 | sponsor; hold (a meeting); give (a dinner) | устраивать | ['проводить', 'побуждать'] | 
+細 | 2 | 537 | dainty; get thin; taper | тонкий | ['узкий'] | 
+効 | 5 | 538 | merit; efficacy; efficiency | действие | ['эффект'] | 
+図 | 2 | 539 | map; drawing; plan | чертёж | ['схема', 'карта'] | 
+週 | 2 | 540 | week | неделя |  | 
+積 | 4 | 541 | volume; product (x*y); acreage | накопить | ['объём'] | 
+丸 | 2 | 542 | round; full (month); perfection | шар | ['круглый'] | шарик
+他 | 3 | 543 | other; another; the others | другой | ['прочие'] | 
+及 | 8 | 544 | reach out; exert; exercise | дотянуться |  | сачок
+湾 | 8 | 545 | gulf; bay; inlet | залив |  | 
+録 | 4 | 546 | record | запись | ['записать'] | 
+処 | 6 | 547 | dispose; manage; deal with | распоряжаться | ['разобраться', 'обрабатывать'] | шезлонг
+省 | 4 | 548 | government ministry; conserve; omit | министерство | ['сокращать', 'беречь'] | 
+旧 | 5 | 549 | old times; old things; old friend | бывший | ['старинный', 'прежний'] | ветеран
+室 | 2 | 550 | room; apartment; chamber | комната | ['палата'] | 
+憲 | 6 | 551 | constitution; law | конституция |  | 
+太 | 2 | 552 | plump; thick; big around | толстый | ['жирный'] | толстяк
+橋 | 3 | 553 | bridge | мост |  | 
+歩 | 2 | 554 | walk; counter for steps | шаг | ['идти пешком'] | 
+離 | 8 | 555 | detach; separation; disjoin | разлука | ['отделиться', 'покинуть'] | 
+岸 | 3 | 556 | beach | берег | ['прибрежье'] | 
+客 | 3 | 557 | guest; visitor; customer | гость | ['посетитель', 'гостья'] | 
+風 | 2 | 558 | wind; air; style | ветер | ['стиль', 'манера'] | 
+紙 | 2 | 559 | paper | бумага |  | 
+激 | 6 | 560 | violent; get excited; enraged | бурный | ['яростный', 'волнение'] | 
+否 | 6 | 561 | negate; no; noes | отрицать | ['нет'] | 
+周 | 4 | 562 | circumference; circuit; lap | окружность | ['обход'] | обруч
+師 | 5 | 563 | expert; teacher; master | учитель | ['наставник'] | 
+摘 | 8 | 564 | pinch; pick; pluck | сорвать | ['щипнуть'] | 
+材 | 4 | 565 | lumber; log; timber | древесина | ['материал'] | 
+登 | 3 | 566 | ascend; climb up | подъём | ['взбираться'] | скалолаз
+系 | 6 | 567 | lineage; system | родословная |  | кудель
+批 | 6 | 568 | criticism; strike | критика |  | 
+郎 | 8 | 569 | son; counter for sons | парень | ['сын'] | 
+母 | 2 | 570 | mother | мать | ['мама'] | 
+易 | 5 | 571 | easy; ready to; simple | несложно | ['простой', 'гадание по книге'] | хамелеон
+健 | 4 | 572 | healthy; health; strength | здоровье | ['крепкий'] | 
+黒 | 2 | 573 | black | чёрный |  | 
+火 | 1 | 574 | fire | огонь |  | 
+戸 | 2 | 575 | door; counter for houses; door radical (no. 63) | дверь |  | 
+速 | 3 | 576 | quick; fast | скорость | ['быстрый'] | 
+存 | 6 | 577 | exist; suppose; be aware of | существовать | ['полагать'] | 
+花 | 1 | 578 | flower | цветок |  | 
+春 | 2 | 579 | springtime; spring (season) | весна |  | 
+飛 | 4 | 580 | fly; skip (pages); scatter | летать | ['лететь', 'прыгать'] | 
+殺 | 5 | 581 | kill; murder; butcher | убить | ['умертвить'] | 
+央 | 3 | 582 | center; middle | центр |  | яблочко
+券 | 6 | 583 | ticket | билет | ['талон'] | 
+赤 | 1 | 584 | red | красный |  | 
+号 | 3 | 585 | nickname; number; item | номер | ['знак', 'псевдоним'] | 
+単 | 4 | 586 | simple; one; single | одиночный | ['простой'] | цыплёнок
+盟 | 6 | 587 | alliance; oath | союз |  | 
+座 | 6 | 588 | squat; seat; cushion | восседать | ['сидеть'] | 
+青 | 1 | 589 | blue; green | синий | ['голубой'] | 
+破 | 5 | 590 | rend; rip; tear | порвать |  | 
+編 | 5 | 591 | compilation; knit; plait | вязать | ['составлять', 'редактировать'] | 
+捜 | 8 | 592 | search; look for; locate | искать |  | 
+竹 | 1 | 593 | bamboo | бамбук |  | 
+除 | 6 | 594 | exclude; division (x/3); remove | исключить | ['удалять', 'деление'] | 
+完 | 4 | 595 | perfect; completion; end | завершённый |  | финишная лента
+降 | 6 | 596 | descend; precipitate; fall | спускаться | ['сдаваться'] | 
+超 | 8 | 597 | transcend; super-; ultra- | сверх | ['превосходить', 'пересекать'] | 
+責 | 5 | 598 | blame; condemn; censure | вина | ['упрекать'] | плеть
+並 | 6 | 599 | row; and; besides | ряд | ['выстроиться', 'и'] | 
+療 | 8 | 600 | heal; cure | лечение | ['исцелить'] | 
+従 | 6 | 601 | accompany; obey; submit to | следовать | ['подчиняться'] | оруженосец
+右 | 1 | 602 | right | правый | ['право'] | правая рука
+修 | 5 | 603 | discipline; conduct oneself well; study | совершенствовать | ['изучать', 'чинить'] | 
+捕 | 8 | 604 | catch; capture | поймать | ['схватить'] | 
+隊 | 4 | 605 | regiment; party; company | отряд | ['взвод', 'команда'] | 
+危 | 6 | 606 | dangerous; fear; uneasy | опасный | ['опасность'] | 
+採 | 5 | 607 | pick; take; fetch | добывать |  | 
+織 | 5 | 608 | weave; fabric | ткать |  | 
+森 | 1 | 609 | forest; woods | лес | ['чаща'] | 
+競 | 4 | 610 | emulate; compete with; bid | соревноваться | ['состязаться', 'торги'] | 
+拡 | 6 | 611 | broaden; extend; expand | расширить | ['увеличить'] | 
+故 | 5 | 612 | happenstance; especially; intentionally | покойный | ['поэтому'] | 
+館 | 3 | 613 | building; mansion; large building | здание |  | 
+振 | 8 | 614 | shake; wave; wag | махать | ['трясти', 'взмахнуть'] | 
+給 | 4 | 615 | salary; wage; gift | жалованье | ['выдавать', 'снабжать'] | 
+屋 | 3 | 616 | roof; house; shop | кров |  | 
+介 | 8 | 617 | jammed in; shellfish; mediate | посредник | ['между'] | кольчуга
+読 | 2 | 618 | read | читать |  | 
+弁 | 5 | 619 | valve; petal; braid | красноречие | ['клапан', 'лепесток'] | 
+根 | 3 | 620 | root; radical; head (pimple) | корень |  | 
+色 | 2 | 621 | color | цвет | ['краска'] | 
+友 | 2 | 622 | friend | друг | ['приятель'] | 
+苦 | 3 | 623 | suffering; trial; worry | горький | ['страдание'] | 
+就 | 6 | 624 | concerning; settle; take position | приступить | ['занять', 'касательно'] | поселенец
+迎 | 8 | 625 | welcome; meet; greet | встречать | ['приветствовать'] | 
+走 | 2 | 626 | run | бежать | ['бег'] | спринтер
+販 | 8 | 627 | marketing; sell; trade | торговать |  | 
+園 | 2 | 628 | park; garden; yard | сад | ['парк'] | 
+具 | 3 | 629 | tool; utensil; means | инструмент | ['средство', 'обладать'] | 
+左 | 1 | 630 | left | левый | ['лево'] | левая рука
+異 | 6 | 631 | uncommon; different; queerness | иной | ['отличный'] | чудище
+歴 | 5 | 632 | curriculum; continuation; passage of time | прошлое | ['история опыта'] | 
+辞 | 4 | 633 | resign; word; term | отставка | ['оставить пост'] | 
+将 | 6 | 634 | leader; commander; general | полководец | ['генерал', 'в будущем'] | 
+秋 | 2 | 635 | autumn | осень |  | 
+因 | 5 | 636 | cause; factor; be associated with | повод | ['из-за'] | циновка
+献 | 8 | 637 | offering; counter for drinks; present | дар | ['преподнести'] | 
+厳 | 6 | 638 | stern; strictness; severity | строгий | ['суровый'] | 
+馬 | 2 | 639 | horse | лошадь | ['конь'] | 
+愛 | 4 | 640 | love; affection; favourite | любовь | ['привязанность'] | влюблённый
+幅 | 8 | 641 | hanging scroll; width | ширина |  | 
+休 | 1 | 642 | rest; day off; retire | отдых | ['отдыхать', 'выходной'] | 
+維 | 8 | 643 | fiber; tie; rope | скреплять |  | бечёвка
+富 | 4 | 644 | wealth; enrich; abundant | богатый |  | 
+浜 | 8 | 645 | seacoast; beach; seashore | взморье | ['побережье'] | 
+父 | 2 | 646 | father | отец | ['папа'] | 
+遺 | 6 | 647 | bequeath; leave behind; reserve | наследие | ['завещать'] | 
+彼 | 8 | 648 | he; that; the | он | ['тот'] | 
+般 | 8 | 649 | carrier; carry; all | сорт | ['всякий'] | лодочник
+未 | 4 | 650 | un-; not yet; hitherto | ещё не | ['не-'] | молодое деревце
+塁 | 8 | 651 | bases; fort; rampart | база | ['укрепление'] | 
+貿 | 5 | 652 | trade; exchange | обмен |  | 
+講 | 5 | 653 | lecture; club; association | лекция | ['братство'] | 
+邦 | 8 | 654 | home country; country; Japan | держава | ['Япония'] | 
+舞 | 8 | 655 | dance; flit; circle | танец | ['кружиться'] | 
+林 | 1 | 656 | grove; forest | роща |  | 
+装 | 6 | 657 | attire; dress; pretend | наряд | ['притворяться'] | 
+諸 | 6 | 658 | various; many; several | многие | ['разные'] | 
+夏 | 2 | 659 | summer | лето |  | 
+素 | 5 | 660 | elementary; principle; naked | основа | ['стихия'] | 
+亡 | 6 | 661 | deceased; the late; dying | умерший | ['погибнуть'] | 
+劇 | 6 | 662 | drama; play | драма | ['пьеса', 'театр'] | 
+河 | 5 | 663 | river | русло |  | 
+遣 | 8 | 664 | dispatch; despatch; send | послать | ['отправить', 'направить'] | 
+航 | 5 | 665 | navigate; sail; cruise | плавание | ['плыть', 'полёт'] | 
+抗 | 8 | 666 | confront; resist; defy | сопротивляться | ['противостоять'] | 
+冷 | 4 | 667 | cool; cold (beer, person); chill | холодный | ['прохладный', 'остыть'] | 
+模 | 6 | 668 | imitation; copy; mock | подражание |  | 
+雄 | 8 | 669 | masculine; male; hero | самец | ['мужественный'] | 
+適 | 5 | 670 | suitable; occasional; rare | подходящий | ['годный'] | 
+婦 | 5 | 671 | lady; woman; wife | дама |  | 
+鉄 | 3 | 672 | iron | железо |  | 
+寄 | 5 | 673 | draw near; stop in; bring near | заглянуть | ['приближаться'] | 
+益 | 5 | 674 | benefit; gain; profit | польза | ['прибыль'] | 
+込 | 8 | 675 | crowded; mixture; in bulk | набиться | ['втиснуть', 'включая'] | 
+顔 | 2 | 676 | face; expression | лицо | ['выражение'] | 
+緊 | 8 | 677 | tense; solid; hard | напряжённый | ['тугой'] | 
+類 | 4 | 678 | sort; kind; variety | разновидность |  | 
+児 | 4 | 679 | newborn babe; child; young of animals | малыш | ['дитя'] | 
+余 | 5 | 680 | too much; myself; surplus | излишек |  | ёлка
+禁 | 5 | 681 | prohibition; ban; forbid | запрет | ['запрещать'] | заповедник
+印 | 4 | 682 | stamp; seal; mark | печать | ['знак', 'отметка'] | 
+逆 | 5 | 683 | inverted; reverse; opposite | обратный | ['наоборот', 'мятеж'] | 
+王 | 1 | 684 | king; rule; magnate | король | ['государь'] | 
+返 | 3 | 685 | return; answer; fade | вернуть | ['отвечать'] | 
+標 | 4 | 686 | signpost; seal; mark | указатель | ['знак', 'метка'] | 
+換 | 8 | 687 | interchange; period; change | обменять |  | 
+久 | 5 | 688 | long time; old story | долго | ['давний'] | долговязый
+短 | 3 | 689 | short; brevity; fault | короткий | ['недостаток'] | 
+油 | 3 | 690 | oil; fat | масло |  | 
+妻 | 5 | 691 | wife; spouse | жена | ['супруга'] | 
+暴 | 5 | 692 | outburst; rave; fret | буйство | ['насилие', 'вскрыть'] | буян
+輪 | 4 | 693 | wheel; ring; circle | колесо |  | 
+占 | 8 | 694 | fortune-telling; divining; forecasting | гадать |  | гадалка
+宣 | 6 | 695 | proclaim; say; announce | провозгласить | ['объявить'] | 
+背 | 6 | 696 | stature; height; back | спина | ['позади'] | 
+昭 | 3 | 697 | shining; bright | сияющий |  | прожектор
+廃 | 8 | 698 | abolish; obsolete; cessation | упразднить | ['отменить', 'заброшенный'] | 
+植 | 3 | 699 | plant | сажать | ['растение'] | 
+熱 | 4 | 700 | heat; temperature; fever | жар |  | 
+宿 | 3 | 701 | inn; lodging; relay station | ночлег |  | постоялый двор
+薬 | 3 | 702 | medicine; chemical; enamel | лекарство | ['химикат'] | 
+江 | 8 | 704 | creek; inlet; bay | бухта | ['залив-рукав'] | 
+清 | 4 | 705 | pure; purify; cleanse | чистый |  | 
+習 | 3 | 706 | learn | учиться | ['осваивать'] | 
+険 | 5 | 707 | precipitous; inaccessible place; impregnable position | крутизна | ['суровый'] | 
+頼 | 8 | 708 | trust; request | доверие | ['полагаться'] | доверенное лицо
+僚 | 8 | 709 | colleague; official; companion | сослуживец | ['коллега'] | 
+覚 | 4 | 710 | memorize; learn; remember | запомнить | ['проснуться', 'осознать'] | 
+吉 | 8 | 711 | good luck; joy; congratulations | везение |  | счастливчик
+盛 | 6 | 712 | boom; prosper; copulate | процветать | ['насыпать горкой'] | 
+船 | 2 | 713 | ship; boat | корабль |  | 
+倍 | 3 | 714 | double; twice; times | вдвое | ['кратный'] | 
+均 | 5 | 715 | level; average | поровну | ['средний'] | 
+億 | 4 | 716 | hundred million; 10**8 | сто миллионов |  | 
+途 | 8 | 717 | route; way; road | маршрут | ['по пути'] | 
+圧 | 5 | 718 | pressure; push; overwhelm | давление | ['давить'] | 
+芸 | 4 | 719 | technique; art; craft | искусство | ['представление'] | 
+許 | 5 | 720 | permit; approve | разрешить | ['позволить'] | 
+皇 | 6 | 721 | emperor | император |  | 
+臨 | 6 | 722 | look to; face; meet | предстать | ['присутствовать'] | 
+踏 | 8 | 723 | step; trample; carry through | ступить | ['топтать'] | 
+駅 | 3 | 724 | station | станция | ['вокзал'] | 
+署 | 6 | 725 | signature; govt office; police station | ведомство | ['участок', 'подпись'] | 
+抜 | 8 | 726 | slip out; extract; pull out | выдернуть | ['вытащить', 'пропустить'] | 
+壊 | 8 | 727 | demolition; break; destroy | разрушить |  | 
+債 | 8 | 728 | bond; loan; debt | долг | ['заём'] | 
+便 | 4 | 729 | convenience; facility; excrement | удобство | ['оказия'] | 
+伸 | 8 | 730 | expand; stretch; extend | растянуть |  | 
+留 | 5 | 731 | detain; fasten; halt | задержать | ['остановить', 'оставаться'] | якорь
+罪 | 5 | 732 | guilt; sin; crime | преступление | ['грех'] | 
+停 | 5 | 733 | halt; stopping | остановка |  | 
+興 | 5 | 734 | entertain; revive; retrieve | интерес | ['возродить'] | 
+爆 | 8 | 735 | bomb; burst open; pop | взрыв | ['бомба'] | 
+陸 | 4 | 736 | land; six | суша | ['материк'] | 
+玉 | 1 | 737 | jewel; ball | жемчуг |  | 
+源 | 6 | 738 | source; origin | источник |  | 
+儀 | 8 | 739 | ceremony; rule; affair | обряд |  | 
+波 | 3 | 740 | waves; billows; Poland | волна |  | 
+創 | 6 | 741 | genesis; wound; injury | творить | ['основать', 'рана'] | 
+障 | 6 | 742 | hinder; hurt; harm | помеха |  | 
+継 | 8 | 743 | inherit; succeed; continue | продолжить | ['наследовать', 'латать'] | 
+筋 | 6 | 744 | muscle; sinew; tendon | мышца | ['сюжет'] | 
+狙 | 8 | 745 | aim at; sight; shadow | целиться | ['высматривать'] | 
+帯 | 4 | 746 | sash; belt; obi | пояс | ['зона', 'кушак'] | 
+延 | 6 | 747 | prolong; stretching | продлить | ['растягивать'] | тянучка
+羽 | 2 | 748 | feathers; counter for birds, rabbits | перо |  | 
+努 | 4 | 749 | toil; diligent; as much as possible | стараться |  | 
+固 | 4 | 750 | harden; set; clot | твёрдый | ['затвердеть', 'упорный'] | кремень
+闘 | 8 | 751 | fight; war | битва | ['бороться'] | 
+精 | 5 | 752 | refined; ghost; fairy | энергия | ['тщательный'] | 
+則 | 5 | 753 | rule; law; follow | правило |  | свод правил
+葬 | 8 | 754 | interment; bury; shelve | похороны | ['хоронить'] | 
+乱 | 6 | 755 | riot; war; disorder | беспорядок | ['смута', 'бунт'] | 
+避 | 8 | 756 | evade; avoid; avert | избегать |  | 
+普 | 8 | 757 | universal; wide(ly); generally | всеобщий |  | шествие
+散 | 4 | 758 | scatter; disperse; spend | рассыпать | ['рассеять', 'тратить'] | 
+司 | 4 | 759 | director; official; govt office | ведать | ['управляющий'] | начальник
+康 | 4 | 760 | ease; peace | спокойствие |  | 
+測 | 5 | 761 | fathom; plan; scheme | измерить | ['мерить'] | 
+豊 | 5 | 762 | bountiful; excellent; rich | обильный | ['богатый урожай'] | урожай
+洋 | 3 | 763 | ocean; sea; foreign | океан | ['западный'] | 
+静 | 4 | 764 | quiet | тихий | ['спокойный'] | 
+善 | 6 | 765 | virtuous; good; goodness | добро | ['добрый', 'благой'] | добряк
+逮 | 8 | 766 | apprehend; chase | арестовать |  | 
+婚 | 8 | 767 | marriage | брак | ['свадьба'] | 
+厚 | 5 | 768 | thick; heavy; rich | плотный | ['щедрый'] | 
+喜 | 5 | 769 | rejoice; take pleasure in | радость | ['радоваться'] | 
+齢 | 8 | 770 | age | лета |  | 
+囲 | 5 | 771 | surround; besiege; store | окружить |  | 
+卒 | 4 | 772 | graduate; soldier; private | выпуск | ['окончить', 'рядовой'] | 
+迫 | 8 | 773 | urge; force; imminent | настигать | ['давить', 'близкий'] | 
+略 | 5 | 774 | abbreviation; omission; outline | сокращение | ['опустить'] | 
+承 | 6 | 775 | acquiesce; hear; listen to | согласиться | ['выслушать'] | 
+浮 | 8 | 776 | floating; float; rise to surface | всплывать |  | 
+惑 | 8 | 777 | beguile; delusion; perplexity | смятение | ['заблуждение'] | 
+崩 | 8 | 778 | crumble; die; demolish | обрушиться | ['рухнуть'] | 
+順 | 4 | 779 | obey; order; turn | очередь | ['послушный'] | 
+紀 | 5 | 780 | chronicle; account; narrative | хроника | ['летоисчисление'] | 
+聴 | 8 | 781 | listen; headstrong; naughty | слушать | ['внимать'] | 
+脱 | 8 | 782 | undress; removing; escape from | раздеться | ['сбросить', 'вырваться'] | 
+旅 | 3 | 783 | trip; travel | путешествие | ['поездка'] | 
+絶 | 5 | 784 | discontinue; sever; cut off | прервать | ['оборвать', 'прекратить'] | 
+級 | 3 | 785 | class; rank; grade | класс | ['разряд'] | 
+幸 | 3 | 786 | happiness; blessing; fortune | счастье | ['благо'] | подкова
+岩 | 2 | 787 | boulder; rock; cliff | скала |  | 
+練 | 3 | 788 | practice; gloss; train | тренировка | ['упражняться'] | 
+押 | 8 | 789 | push; stop; check | нажать | ['толкать'] | 
+軽 | 3 | 790 | lightly; trifling; unimportant | лёгкий | ['пустячный'] | 
+倒 | 8 | 791 | overthrow; fall; collapse | свалить | ['упасть', 'опрокинуть'] | 
+了 | 8 | 792 | complete; finish | завершить | ['окончить'] | рыболовный крючок
+庁 | 6 | 793 | government office | агентство |  | 
+博 | 4 | 794 | Dr.; command; esteem | эрудиция | ['обширный', 'выставка'] | 
+城 | 4 | 795 | castle | замок |  | 
+患 | 8 | 796 | afflicted; disease; suffer from | болеть |  | 
+締 | 8 | 797 | tighten; tie; shut | затянуть | ['завязать', 'запереть'] | 
+等 | 3 | 798 | etc.; and so forth; class (first) | и прочее | ['разряд', 'равный'] | 
+救 | 5 | 799 | salvation; save; help | спасти | ['выручить'] | 
+執 | 8 | 800 | tenacious; take hold; grasp | цепкость |  | оковы
+層 | 6 | 801 | stratum; social class; layer | слой | ['пласт'] | 
+版 | 5 | 802 | printing block; printing plate; edition | тираж |  | 
+老 | 4 | 803 | old man; old age; grow old | старость |  | 
+令 | 4 | 804 | orders; laws; command | приказ |  | приказчик
+角 | 2 | 805 | angle; corner; square | рог |  | 
+絡 | 8 | 806 | entwine; coil around; get caught in | переплетаться | ['обвиваться'] | 
+損 | 5 | 807 | damage; loss; disadvantage | ущерб |  | 
+房 | 8 | 808 | tassel; tuft; fringe | покои | ['комнатка'] | 
+募 | 8 | 809 | recruit; campaign; gather (contributions) | набирать | ['вербовать'] | 
+曲 | 3 | 810 | bend; music; melody | мелодия | ['кривой'] | излучина реки
+撤 | 8 | 811 | remove; withdraw; disarm | отозвать | ['убрать', 'снять'] | 
+裏 | 6 | 812 | back; amidst; in | изнанка | ['оборотная сторона', 'позади'] | 
+払 | 8 | 813 | pay; clear out; prune | платить | ['отмахнуть'] | 
+削 | 8 | 814 | plane; sharpen; whittle | строгать | ['точить', 'урезать'] | 
+密 | 6 | 815 | secrecy; density (pop); minuteness | тайный |  | 
+庭 | 3 | 816 | courtyard; garden; yard | двор |  | 
+徒 | 4 | 817 | on foot; junior; emptiness | пешком | ['ученик', 'тщетно'] | 
+措 | 8 | 818 | set aside; give up; suspend | отложить |  | 
+仏 | 5 | 819 | Buddha; the dead; France | Будда | ['Франция'] | 
+績 | 5 | 820 | exploits; achievements; unreeling cocoons | заслуга | ['достижения'] | 
+築 | 5 | 821 | fabricate; build; construct | возводить |  | 
+貨 | 4 | 822 | freight; goods; property | валюта |  | 
+志 | 5 | 823 | intention; plan; resolve | стремление | ['намерение', 'воля'] | вымпел
+混 | 5 | 824 | mix; blend; confuse | смешать |  | 
+載 | 8 | 825 | ride; board; get on | погрузить | ['поместить', 'печатать'] | 
+昇 | 8 | 826 | rise up | взойти | ['подняться'] | 
+池 | 2 | 827 | pond; cistern; pool | пруд | ['водоём'] | 
+陣 | 8 | 828 | camp; battle array; ranks | лагерь | ['позиция', 'боевой порядок'] | 
+我 | 6 | 829 | ego; I; selfish | эго | ['мы'] | вилы
+勤 | 6 | 830 | diligence; become employed; serve | служба |  | 
+為 | 8 | 831 | do; change; make | ради |  | мамонт
+血 | 3 | 832 | blood | кровь |  | 
+遅 | 8 | 833 | slow; late; back | поздно | ['медленный'] | 
+抑 | 8 | 834 | repress; well; now | подавить |  | 
+幕 | 6 | 835 | curtain; bunting; act of play | занавес | ['завеса', 'акт пьесы'] | 
+居 | 5 | 836 | reside; to be; exist | пребывать |  | домосед
+染 | 6 | 837 | dye; color; paint | красить | ['окрашивать'] | 
+温 | 3 | 838 | warm | тёплый |  | 
+雑 | 5 | 839 | miscellaneous | смесь | ['разное'] | 
+招 | 5 | 840 | beckon; invite; summon | пригласить | ['манить'] | 
+奈 | 4 | 841 | Nara; what? | Нара |  | 
+季 | 4 | 842 | seasons | сезон | ['время года'] | 
+困 | 6 | 843 | quandary; become distressed; annoyed | затруднение |  | 
+星 | 2 | 844 | star; spot; dot | звезда |  | 
+傷 | 6 | 845 | wound; hurt; injure | ранение | ['рана', 'ранить'] | 
+永 | 5 | 846 | eternity; long; lengthy | вечность | ['вечный'] | струя
+択 | 8 | 847 | choose; select; elect | выбрать |  | 
+秀 | 8 | 848 | excel; excellence; beauty | выдающийся | ['превосходить'] | отличник
+著 | 6 | 849 | renowned; publish; write | видный | ['издать'] | 
+徴 | 8 | 850 | indications; sign; omen | признак |  | примета
+誌 | 6 | 851 | document; records | журнал | ['записи'] | 
+庫 | 3 | 852 | warehouse; storehouse | склад | ['гараж'] | 
+弾 | 8 | 853 | bullet; twang; flip | пуля | ['играть на струнах', 'пружинить'] | 
+償 | 8 | 854 | reparation; make up for; recompense | возмещение | ['искупить'] | 
+刊 | 5 | 855 | publish; carve; engrave | издание | ['выпускать'] | 
+像 | 5 | 856 | statue; picture; image | статуя | ['изображение'] | 
+功 | 4 | 857 | achievement; merits; success | подвиг | ['успех'] | 
+拠 | 8 | 858 | foothold; based on; follow | опора | ['оплот'] | 
+香 | 4 | 859 | incense; smell; perfume | аромат |  | 
+欠 | 4 | 860 | lack; gap; fail | нехватка | ['недостаток'] | зевака
+更 | 8 | 861 | grow late; night watch; sit up late | заново | ['вдобавок', 'ночная стража'] | ночной сторож
+秘 | 6 | 862 | secret; conceal | тайна | ['секрет'] | 
+拒 | 8 | 863 | repel; refuse; reject | отказ |  | 
+刑 | 8 | 864 | punish; penalty; sentence | наказание | ['кара', 'приговор'] | эшафот
+坂 | 3 | 865 | slope; incline; hill | склон | ['косогор'] | 
+刻 | 6 | 866 | engrave; cut fine; chop | вырезать | ['гравировать', 'миг'] | 
+底 | 4 | 867 | bottom; sole; depth | дно | ['подошва', 'глубина'] | 
+賛 | 5 | 868 | approve; praise; title or inscription on picture | одобрение |  | 
+塚 | 8 | 869 | hillock; mound | курган | ['холмик'] | 
+致 | 8 | 870 | doth; do; send | добиться | ['причинить'] | посыльный
+抱 | 8 | 871 | embrace; hug; hold in arms | обнимать | ['держать на руках'] | 
+繰 | 8 | 872 | winding; reel; spin | наматывать | ['перебирать'] | 
+服 | 3 | 873 | clothing; admit; obey | одежда | ['подчиняться'] | 
+犯 | 5 | 874 | crime; sin; offense | нарушать | ['нарушить'] | 
+尾 | 8 | 875 | tail; end; counter for fish | хвост |  | 
+描 | 8 | 876 | sketch; compose; write | рисовать | ['изображать'] | 
+布 | 5 | 877 | linen; cloth; spread | ткань | ['полотно', 'расстилать'] | 
+恐 | 8 | 878 | fear; dread; awe | страх | ['бояться'] | 
+寺 | 2 | 879 | Buddhist temple | храм | ['буддийский храм'] | 
+鈴 | 8 | 880 | small bell; buzzer | бубенчик | ['звоночек'] | 
+盤 | 8 | 881 | tray; shallow bowl; platter | диск |  | 
+息 | 3 | 882 | breath; respiration; son | дыхание | ['сын'] | ноздри
+宇 | 6 | 883 | eaves; roof; house | вселенная | ['кровля'] | 
+項 | 8 | 884 | paragraph; nape of neck; clause | параграф | ['затылок'] | 
+喪 | 8 | 885 | miss; mourning | траур | ['утрата'] | 
+伴 | 8 | 886 | consort; accompany; bring with | сопровождать |  | 
+遠 | 2 | 887 | distant; far | далеко | ['далёкий'] | 
+養 | 4 | 888 | foster; bring up; rear | кормить | ['воспитывать'] | 
+懸 | 8 | 889 | state of suspension; hang; depend | подвесить | ['висеть'] | 
+戻 | 8 | 890 | re-; return; revert | вернуться |  | блудный пёс
+街 | 4 | 891 | boulevard; street; town | улица | ['город'] | 
+巨 | 8 | 892 | gigantic; big; large | огромный | ['гигантский'] | великан
+震 | 8 | 893 | quake; shake; tremble | землетрясение | ['дрожь', 'трясти'] | 
+願 | 4 | 894 | petition; request; vow | просьба | ['мольба'] | 
+絵 | 2 | 895 | picture; drawing; painting | рисунок |  | 
+希 | 4 | 896 | hope; beg; request | чаяние | ['редкий'] | 
+越 | 8 | 897 | surpass; cross over; move to | перейти | ['превзойти'] | 
+契 | 8 | 898 | pledge; promise; vow | договор | ['обет'] | клятвенная бирка
+掲 | 8 | 899 | put up (a notice); put up; hoist | вывесить | ['поднять'] | 
+躍 | 8 | 900 | leap; dance; skip | прыжок |  | 
+棄 | 8 | 901 | abandon; throw away; discard | выбросить | ['бросить'] | 
+欲 | 6 | 902 | longing; covetousness; greed | желание | ['желать', 'хотеть'] | 
+痛 | 6 | 903 | pain; hurt; damage | боль | ['больно'] | 
+触 | 8 | 904 | contact; touch; feel | касаться | ['трогать'] | 
+邸 | 8 | 905 | residence; mansion | особняк | ['резиденция'] | 
+依 | 8 | 906 | reliant; depend on; consequently | зависеть | ['полагаться'] | 
+籍 | 8 | 907 | enroll; domiciliary register; membership | реестр | ['членство', 'прописка'] | 
+汚 | 8 | 908 | dirty; pollute; disgrace | грязный | ['пачкать'] | 
+縮 | 6 | 909 | shrink; contract; shrivel | сжаться | ['сокращать'] | 
+還 | 8 | 910 | send back; return | возвращать | ['отсылать назад'] | 
+枚 | 6 | 911 | sheet of...; counter for flat thin objects or sheets | пластина | ['счётное для плоского'] | 
+属 | 5 | 912 | belong; genus; subordinate official | принадлежать |  | прицеп
+笑 | 4 | 913 | laugh | смех | ['смеяться', 'улыбка'] | 
+互 | 8 | 914 | mutually; reciprocally; together | обоюдный | ['друг друга'] | 
+複 | 5 | 915 | duplicate; double; compound | двойной | ['сложный', 'повторный'] | 
+慮 | 8 | 916 | prudence; thought; concern | забота | ['размышление'] | 
+郵 | 6 | 917 | mail; stagecoach stop | почта | ['почтовый'] | 
+束 | 4 | 918 | bundle; sheaf; ream | пучок | ['связка', 'сноп'] | 
+仲 | 4 | 919 | go-between; relationship | отношения |  | 
+栄 | 4 | 920 | flourish; prosperity; honor | слава |  | 
+札 | 4 | 921 | tag; paper money; counter for bonds | бирка |  | 
+枠 | 8 | 922 | frame; framework; spindle | каркас | ['рамки'] | 
+似 | 5 | 923 | becoming; resemble; counterfeit | похожий | ['походить'] | 
+夕 | 1 | 924 | evening | вечер |  | 
+恵 | 8 | 925 | favor; blessing; grace | милость | ['благодать'] | ангел
+板 | 3 | 926 | plank; board; plate | доска | ['плита'] | 
+列 | 3 | 927 | file; row; rank | вереница | ['шеренга'] | 
+露 | 8 | 928 | dew; tears; expose | роса | ['обнажить'] | 
+沖 | 4 | 929 | open sea; offing; rise high into sky | открытое море |  | 
+探 | 6 | 930 | grope; search; look for | разведывать |  | 
+逃 | 8 | 931 | escape; flee; shirk | удирать | ['ускользать'] | 
+借 | 4 | 932 | borrow; rent | занимать | ['брать взаймы'] | 
+緩 | 8 | 933 | slacken; loosen; relax | ослабить | ['медленный'] | 
+節 | 4 | 934 | node; season; period | сустав | ['коленце'] | 
+需 | 8 | 935 | demand; request; need | спрос | ['потребность'] | заказчик
+骨 | 6 | 936 | skeleton; bone; remains | кость | ['остов'] | 
+射 | 6 | 937 | shoot; shine into; onto | стрелять | ['выстрел'] | 
+傾 | 8 | 938 | lean; incline; tilt | наклон | ['клониться'] | 
+届 | 6 | 939 | deliver; reach; arrive | доставить |  | 
+曜 | 2 | 940 | weekday | день недели | ['светило'] | 
+遊 | 3 | 941 | play | играть | ['игра'] | 
+迷 | 5 | 942 | astray; be perplexed; in doubt | заблудиться | ['растеряться'] | лабиринт
+夢 | 5 | 943 | dream; vision; illusion | сон | ['мечта', 'грёза'] | 
+巻 | 6 | 944 | scroll; volume; book | рулон | ['свернуть'] | 
+購 | 8 | 945 | subscription; buy | приобретать | ['подписка'] | 
+揮 | 6 | 946 | brandish; wave; wag | размахивать |  | 
+君 | 3 | 947 | mister; you; ruler | повелитель | ['ты'] | 
+燃 | 5 | 948 | burn; blaze; glow | гореть | ['пылать'] | 
+充 | 8 | 949 | allot; fill | наполнить | ['отвести'] | бурдюк
+雨 | 1 | 950 | rain | дождь | ['ливень'] | 
+閉 | 6 | 951 | closed; shut | закрыть | ['запереть'] | 
+緒 | 8 | 952 | thong; beginning; inception | шнурок |  | 
+跡 | 8 | 953 | tracks; mark; print | след | ['отпечатки'] | 
+包 | 4 | 954 | wrap; pack up; cover | обёртка | ['завернуть'] | 
+駐 | 8 | 955 | stop-over; reside in; resident | стоянка |  | 
+貢 | 8 | 956 | tribute; support; finance | дань |  | 
+鹿 | 4 | 957 | deer | олень |  | 
+弱 | 2 | 958 | weak; frail | слабый | ['хилый'] | хлюпик
+却 | 8 | 959 | instead; on the contrary; rather | отступить | ['наоборот'] | рак
+端 | 8 | 960 | edge; origin; end | край | ['окраина'] | 
+賃 | 6 | 961 | fare; fee; hire | аренда |  | 
+折 | 4 | 962 | fold; break; fracture | сломать | ['сложить'] | обломок
+紹 | 8 | 963 | introduce; inherit; help | представить | ['знакомить'] | 
+獲 | 8 | 964 | seize; get; find | добыча | ['ловить'] | 
+郡 | 4 | 965 | county; district | округ |  | 
+併 | 8 | 966 | join; get together; unite | объединить |  | 
+草 | 1 | 967 | grass; weeds; herbs | трава | ['сорняк', 'зелень'] | 
+徹 | 8 | 968 | penetrate; clear; pierce | насквозь | ['проникать'] | 
+飲 | 3 | 969 | drink; smoke; take | пить | ['напиток'] | 
+貴 | 6 | 970 | precious; value; prize | драгоценный | ['знатный'] | бриллиант
+埼 | 4 | 971 | cape; spit; promontory | Сайтама |  | 
+衝 | 8 | 972 | collide; brunt; highway | столкновение | ['удар'] | 
+焦 | 8 | 973 | char; hurry; impatient | обуглить | ['торопиться'] | головешка
+奪 | 8 | 974 | rob; take by force; snatch away | отнять | ['похитить'] | 
+雇 | 8 | 975 | employ; hire | нанять | ['наём'] | батрак
+災 | 5 | 976 | disaster; calamity; woe | бедствие | ['несчастье'] | 
+浦 | 8 | 977 | bay; creek; inlet | заводь |  | 
+暮 | 6 | 978 | evening; twilight; season's end | вечереть | ['закат года'] | 
+替 | 8 | 979 | exchange; spare; substitute | заменить |  | двойник
+析 | 8 | 980 | chop; divide; tear | расщепить | ['анализ'] | 
+預 | 6 | 981 | deposit; custody; leave with | вклад | ['сдать на хранение'] | 
+焼 | 4 | 982 | bake; burning | жарить | ['печь', 'сжигать'] | 
+簡 | 6 | 983 | simplicity; brevity | простота | ['краткость'] | 
+譲 | 8 | 984 | defer; turnover; transfer | уступить | ['передать'] | 
+称 | 8 | 985 | appellation; praise; admire | звание | ['хвалить', 'именовать'] | 
+肉 | 2 | 986 | meat | мясо |  | 
+納 | 6 | 987 | settlement; obtain; reap | уплатить | ['убрать', 'принять'] | 
+樹 | 6 | 988 | timber; trees; wood | древо | ['деревья', 'насаждать'] | 
+挑 | 8 | 989 | challenge; contend for; make love to | вызов | ['бросить вызов'] | 
+章 | 3 | 990 | badge; chapter; composition | глава | ['значок'] | медаль
+臓 | 6 | 991 | entrails; viscera; bowels | внутренности | ['органы'] | 
+律 | 6 | 992 | rhythm; law; regulation | регламент |  | 
+誘 | 8 | 993 | entice; lead; tempt | соблазн | ['приглашать'] | 
+紛 | 8 | 994 | distract; be mistaken for; go astray | запутаться | ['смешаться'] | 
+貸 | 5 | 995 | lend | одолжить | ['давать взаймы'] | 
+至 | 6 | 996 | climax; arrive; proceed | дойти |  | причал
+宗 | 6 | 997 | religion; sect; denomination | религия | ['секта'] | капище
+促 | 8 | 998 | stimulate; urge; press | торопить | ['побуждать'] | 
+慎 | 8 | 999 | humility; be careful; discreet | осторожность |  | 
+控 | 8 | 1000 | withdraw; draw in; hold back | сдерживать | ['воздерживаться'] | 
+贈 | 8 | 1001 | presents; send; give to | подарок | ['дарить'] | 
+握 | 8 | 1003 | grip; hold; mould sushi | сжимать | ['хватка'] | 
+照 | 4 | 1004 | illuminate; shine; compare | освещать | ['сиять'] | 
+宙 | 6 | 1005 | mid-air; air; space | космос | ['воздух'] | 
+酒 | 3 | 1006 | sake; alcohol | сакэ | ['алкоголь', 'вино'] | 
+俊 | 8 | 1007 | sagacious; genius; excellence | гений |  | 
+銭 | 6 | 1008 | coin; .01 yen; money | монета | ['деньги'] | 
+薄 | 8 | 1009 | dilute; thin; weak (tea) | негустой | ['жидкий'] | 
+堂 | 5 | 1010 | public chamber; hall | зал | ['палата'] | 
+渋 | 8 | 1011 | astringent; hesitate; reluctant | терпкий | ['неохотно'] | 
+群 | 4 | 1012 | flock; group; crowd | стая |  | 
+銃 | 8 | 1013 | gun; arms | ружьё | ['оружие'] | 
+悲 | 3 | 1014 | grieve; sad; deplore | печаль | ['грустный'] | 
+秒 | 3 | 1015 | second (1/60 minute) | секунда |  | 
+操 | 6 | 1016 | maneuver; manipulate; operate | управлять | ['манипулировать'] | 
+携 | 8 | 1017 | portable; carry (in hand); armed with | прихватить | ['портативный'] | 
+奥 | 8 | 1018 | heart; interior | глубь | ['недра'] | 
+診 | 8 | 1019 | checkup; seeing; diagnose | диагноз |  | 
+詰 | 8 | 1020 | packed; close; pressed | набить | ['упаковать'] | 
+託 | 8 | 1021 | consign; requesting; entrusting with | поручить | ['доверить'] | 
+晴 | 2 | 1022 | clear up | ясное небо | ['проясняться'] | 
+撮 | 8 | 1023 | snapshot; take pictures | снимать | ['фотографировать'] | 
+誕 | 6 | 1024 | nativity; be born; declension | рождение | ['родиться'] | 
+侵 | 8 | 1025 | encroach; invade; raid | вторжение | ['захватывать'] | 
+括 | 8 | 1026 | fasten; tie up; arrest | связать | ['обобщить'] | 
+掛 | 8 | 1027 | hang; suspend; depend | повесить | ['вешать'] | 
+謝 | 5 | 1028 | apologize; thank; refuse | извиниться | ['благодарить'] | 
+双 | 8 | 1029 | pair; set; comparison | пара | ['двойня'] | 
+孝 | 6 | 1030 | filial piety; child's respect | сыновний долг |  | послушник
+刺 | 8 | 1031 | thorn; pierce; stab | колоть | ['заноза'] | 
+到 | 8 | 1032 | arrival; proceed; reach | прибытие | ['достигнуть'] | перрон
+駆 | 8 | 1033 | drive; run; gallop | скакать |  | 
+寝 | 8 | 1034 | lie down; sleep; rest | спать | ['лечь'] | 
+透 | 8 | 1035 | transparent; permeate; filter | прозрачный | ['просвечивать'] | 
+津 | 8 | 1036 | haven; port; harbor | пристань | ['порт'] | 
+壁 | 8 | 1037 | wall; lining (stomach); fence | стена | ['перегородка'] | 
+稲 | 8 | 1038 | rice plant | рисовый стебель |  | 
+仮 | 5 | 1039 | sham; temporary; interim | временный | ['мнимый'] | 
+暗 | 3 | 1040 | darkness; disappear; shade | тёмный |  | 
+裂 | 8 | 1041 | split; rend; tear | разорвать |  | 
+敏 | 8 | 1042 | cleverness; agile; alert | проворный | ['чуткий'] | ловкач
+鳥 | 2 | 1043 | bird; chicken | птица |  | 
+純 | 6 | 1044 | genuine; purity; innocence | беспримесный | ['подлинный'] | 
+是 | 8 | 1045 | just so; this; right | верно | ['правильно'] | солнечные часы
+飯 | 4 | 1046 | meal; boiled rice | трапеза | ['варёный рис'] | 
+排 | 8 | 1047 | repudiate; exclude; expel | вытеснять | ['изгнать'] | 
+裕 | 8 | 1048 | abundant; rich; fertile | изобилие |  | 
+堅 | 8 | 1049 | strict; hard; solid | прочный |  | 
+訳 | 6 | 1050 | translate; reason; circumstance | перевод |  | 
+盗 | 8 | 1051 | steal; rob; pilfer | украсть | ['вор'] | 
+芝 | 8 | 1052 | turf; lawn | газон | ['лужайка'] | 
+綱 | 8 | 1053 | hawser; class (genus); rope | канат | ['трос'] | 
+吸 | 6 | 1054 | suck; imbibe; inhale | вдыхать | ['сосать'] | 
+典 | 4 | 1055 | code; ceremony; law | канон |  | 
+賀 | 4 | 1056 | congratulations; joy | поздравление |  | 
+扱 | 8 | 1057 | handle; entertain; thresh | обращаться | ['обходиться'] | 
+顧 | 8 | 1058 | look back; review; examine oneself | оглянуться | ['вспоминать'] | 
+看 | 6 | 1060 | watch over; see | присматривать | ['смотреть'] | 
+訟 | 8 | 1061 | sue; accuse | тяжба | ['иск'] | 
+戒 | 8 | 1062 | commandment | заповедь | ['остерегаться'] | страж
+祉 | 8 | 1063 | welfare; happiness | благополучие |  | 
+誉 | 8 | 1064 | reputation; praise; honor | честь | ['репутация'] | 
+歓 | 8 | 1065 | delight; joy | ликование |  | 
+勉 | 3 | 1066 | exertion; endeavour; encourage | усердие |  | 
+奏 | 6 | 1067 | play music; speak to a ruler; complete | исполнять |  | 
+勧 | 8 | 1068 | persuade; recommend; advise | советовать |  | 
+騒 | 8 | 1069 | boisterous; make noise; clamor | шум | ['галдеть'] | 
+翌 | 6 | 1070 | the following; next | назавтра | ['наступающий'] | 
+陽 | 3 | 1071 | sunshine; yang principle; positive | солнечный свет | ['ян'] | 
+閥 | 8 | 1072 | clique; lineage; pedigree | клика | ['клан'] | 
+甲 | 8 | 1073 | armor; high (voice); A grade | броня | ['первый'] | 
+快 | 5 | 1074 | cheerful; pleasant; agreeable | приятный | ['бодрый'] | 
+縄 | 4 | 1075 | straw rope; cord | верёвка | ['шнур'] | 
+片 | 6 | 1076 | one-sided; leaf; sheet | фрагмент | ['одна сторона', 'кусочек'] | 
+郷 | 6 | 1077 | home town; village; native place | родина | ['родное место'] | родное село
+敬 | 6 | 1078 | awe; respect; honor | уважение | ['почтение'] | почётный караул
+揺 | 8 | 1079 | swing; shake; sway | качать | ['трястись'] | 
+免 | 8 | 1080 | excuse; dismissal | освободить | ['избежать'] | беглец
+既 | 8 | 1081 | previously; already; long ago | уже | ['ранее'] | объевшийся
+薦 | 8 | 1082 | recommend; mat; advise | рекомендовать |  | 
+隣 | 8 | 1083 | neighboring | сосед | ['соседний'] | 
+悩 | 8 | 1084 | trouble; worry; in pain | мучиться |  | 
+華 | 8 | 1085 | splendor; flower; petal | великолепие |  | 
+泉 | 6 | 1086 | spring; fountain | родник |  | 
+御 | 8 | 1087 | honorable; manipulate; govern | почтенный |  | 
+範 | 8 | 1088 | pattern; example; model | образец | ['модель'] | 
+隠 | 8 | 1089 | conceal; hide; cover | прятать | ['скрывать'] | 
+冬 | 2 | 1090 | winter | зима |  | 
+徳 | 4 | 1091 | benevolence; virtue; goodness | добродетель | ['нравственность'] | 
+皮 | 3 | 1092 | pelt; skin; hide | шкура | ['кожура'] | 
+哲 | 8 | 1093 | philosophy; clear | философия |  | 
+漁 | 4 | 1094 | fishing; fishery | рыбалка | ['рыболовство'] | 
+杉 | 8 | 1095 | cedar; cryptomeria | криптомерия | ['кедр'] | 
+里 | 2 | 1096 | ri; village; parent's home | селение | ['ри'] | 
+釈 | 8 | 1097 | explanation | толкование |  | 
+己 | 6 | 1098 | self | себя |  | верёвочка
+荒 | 8 | 1099 | laid waste; rough; rude | дикий | ['опустошённый'] | пустырь
+貯 | 5 | 1100 | savings; store; lay in | копить | ['сбережения'] | 
+硬 | 8 | 1101 | stiff; hard | жёсткий | ['твердеть'] | 
+妥 | 8 | 1102 | gentle; peace; satisfactory | компромисс | ['приемлемый'] | 
+威 | 8 | 1103 | intimidate; dignity; majesty | величие | ['угроза'] | 
+豪 | 8 | 1104 | overpowering; great; powerful | мощный | ['роскошный'] | 
+熊 | 4 | 1105 | bear | медведь | ['бурый'] | 
+歯 | 3 | 1106 | tooth; cog | зуб | ['шестерня'] | 
+滞 | 8 | 1107 | stagnate; be delayed; overdue | застой | ['задержка'] | 
+微 | 8 | 1108 | delicate; minuteness; insignificance | мельчайший |  | 
+隆 | 8 | 1109 | hump; high; noble | возвышение |  | 
+埋 | 8 | 1110 | bury; be filled up; embedded | закопать | ['зарыть'] | 
+症 | 8 | 1111 | symptoms; illness | симптом |  | 
+暫 | 8 | 1112 | temporarily; a while; moment | ненадолго | ['временно'] | 
+忠 | 6 | 1113 | loyalty; fidelity; faithfulness | верность | ['преданность'] | 
+倉 | 4 | 1114 | godown; warehouse; storehouse | амбар | ['амбарчик'] | 
+昼 | 2 | 1115 | daytime; noon | день |  | 
+茶 | 2 | 1116 | tea | чай |  | 
+肝 | 8 | 1118 | liver; pluck; nerve | печень | ['выдержка'] | 
+柱 | 3 | 1119 | pillar; post; cylinder | столб | ['опора здания'] | 
+喚 | 8 | 1120 | yell; cry; call | вызывать |  | 
+沿 | 6 | 1121 | run alongside; follow along; run along | вдоль |  | 
+妙 | 8 | 1122 | exquisite; strange; queer | диковинный | ['изысканный'] | 
+唱 | 4 | 1123 | chant; recite; call upon | петь хором | ['декламировать'] | 
+祭 | 3 | 1124 | ritual; offer prayers; celebrate | праздник | ['ритуал'] | 
+袋 | 8 | 1125 | sack; bag; pouch | мешок | ['сумка'] | 
+索 | 8 | 1127 | cord; rope; searching | поиск | ['трос'] | 
+誠 | 6 | 1128 | sincerity; admonish; warn | искренность | ['честность'] | 
+忘 | 6 | 1129 | forget | забыть |  | 
+襲 | 8 | 1130 | attack; advance on; succeed to | налёт | ['наследовать'] | 
+雪 | 2 | 1131 | snow | снег |  | 
+筆 | 3 | 1132 | writing brush; writing; painting brush | кисть | ['почерк'] | 
+吹 | 8 | 1133 | blow; breathe; puff | дуть | ['дунуть'] | 
+訓 | 4 | 1134 | instruction; Japanese character reading; explanation | наставление | ['кунное чтение'] | 
+懇 | 8 | 1135 | sociable; kind; courteous | радушный | ['задушевный'] | 
+浴 | 4 | 1136 | bathe; be favored with; bask in | купаться |  | 
+俳 | 6 | 1137 | haiku; actor | хайку | ['актёр'] | 
+童 | 3 | 1138 | juvenile; child | детвора | ['ребятня'] | 
+宝 | 6 | 1139 | treasure; wealth; valuables | сокровище | ['клад'] | 
+柄 | 8 | 1140 | design; pattern; build | узор | ['рукоятка', 'сложение'] | 
+驚 | 8 | 1141 | wonder; be surprised; frightened | удивиться | ['испугаться'] | 
+麻 | 8 | 1142 | hemp; flax; numb | конопля | ['лён', 'онемение'] | 
+封 | 8 | 1143 | seal; closing | пломба | ['запечатать'] | 
+胸 | 6 | 1144 | bosom; breast; chest | грудь |  | 
+娘 | 8 | 1145 | daughter; girl | дочь | ['девушка'] | 
+砂 | 6 | 1146 | sand | песок |  | 
+塩 | 4 | 1148 | salt | соль |  | 
+誤 | 6 | 1150 | mistake; err; do wrong | ошибка | ['ошибаться'] | 
+剤 | 8 | 1151 | dose; medicine; drug | снадобье | ['доза'] | 
+瀬 | 8 | 1152 | rapids; current; torrent | быстрина | ['перекат'] | 
+趣 | 8 | 1153 | purport; gist; elegance | изящество | ['увлечение'] | 
+陥 | 8 | 1154 | collapse; fall into; cave in | провалиться | ['пасть'] | 
+斎 | 8 | 1155 | purification; Buddhist food; room | очищение | ['кабинет'] | 
+貫 | 8 | 1156 | pierce; 8 1/3lbs; penetrate | пронзить |  | связка монет
+仙 | 8 | 1157 | hermit; wizard; cent | отшельник | ['маг'] | 
+慰 | 8 | 1158 | consolation; amusement; seduce | утешение | ['развлечь'] | 
+賢 | 8 | 1159 | intelligent; wise; wisdom | мудрый | ['умный'] | 
+序 | 5 | 1160 | preface; beginning; order | предисловие |  | 
+弟 | 2 | 1161 | younger brother; faithful service to elders | младший брат |  | юнга
+旬 | 8 | 1162 | decameron; ten-day period; season (for specific products) | декада |  | численник
+腕 | 8 | 1163 | arm; ability; talent | предплечье | ['умение'] | 
+兼 | 8 | 1164 | concurrently; and; beforehand | совмещать |  | жонглёр
+聖 | 6 | 1165 | holy; saint; sage | святой |  | 
+旨 | 8 | 1166 | delicious; relish; show a liking for | суть |  | лакомка
+即 | 8 | 1167 | instant; namely; as is | немедленно | ['то есть'] | щелчок
+洗 | 6 | 1168 | wash; inquire into; probe | мыть |  | 
+柳 | 8 | 1169 | willow | ива |  | 
+舎 | 5 | 1170 | cottage; inn; hut | домик | ['хижина'] | 
+偽 | 8 | 1171 | falsehood; lie; deceive | подделка | ['ложь'] | 
+較 | 8 | 1172 | contrast; compare | сопоставлять | ['сопоставить'] | 
+覇 | 8 | 1173 | hegemony; supremacy; leadership | господство | ['гегемония'] | 
+兆 | 4 | 1174 | portent; 10**12; trillion | знамение | ['триллион'] | трещина
+床 | 8 | 1175 | bed; counter for beds; floor | пол | ['ложе'] | 
+畑 | 3 | 1176 | farm; field; garden | огород | ['пашня'] | 
+慣 | 5 | 1177 | accustomed; get used to; become experienced | привыкнуть |  | 
+詳 | 8 | 1178 | detailed; full; minute | подробный | ['детальный'] | 
+毛 | 2 | 1179 | fur; hair; feather | шерсть | ['пух'] | 
+緑 | 3 | 1180 | green | зелёный |  | 
+尊 | 6 | 1181 | revered; valuable; precious | почитать |  | кубок
+抵 | 8 | 1182 | resist; reach; touch | упираться | ['достигать'] | 
+脅 | 8 | 1183 | threaten; coerce | угрожать | ['запугивать'] | 
+祝 | 4 | 1184 | celebrate; congratulate | праздновать | ['поздравлять'] | 
+礼 | 3 | 1185 | salute; bow; ceremony | этикет | ['благодарность'] | 
+窓 | 6 | 1186 | window; pane | окно |  | 
+柔 | 8 | 1187 | tender; weakness; gentleness | мягкий | ['нежный'] | 
+茂 | 8 | 1188 | overgrown; grow thick; be luxuriant | разрастись |  | 
+犠 | 8 | 1189 | sacrifice | жертва |  | 
+旗 | 4 | 1190 | flag; banner; standard | знамя | ['стяг'] | 
+距 | 8 | 1191 | long-distance; spur; fetlock | расстояние | ['шпора'] | 
+雅 | 8 | 1192 | gracious; elegant; graceful | изящный | ['элегантный'] | 
+飾 | 8 | 1193 | decorate; ornament; adorn | украшать | ['убор'] | 
+網 | 8 | 1194 | netting; network | сеть |  | 
+竜 | 8 | 1195 | dragon; imperial | дракон |  | 
+詩 | 3 | 1196 | poem; poetry | стихи | ['поэзия'] | 
+昔 | 3 | 1197 | once upon a time; antiquity; old times | старина | ['давным-давно'] | летопись
+繁 | 8 | 1198 | luxuriant; thick; overgrown | пышный | ['частый'] | 
+殿 | 8 | 1199 | Mr.; hall; mansion | чертог |  | 
+濃 | 8 | 1200 | concentrated; thick; dark | густой | ['насыщенный'] | 
+翼 | 8 | 1201 | wing; plane; flank | крылья | ['фланг'] | 
+牛 | 2 | 1202 | cow | корова | ['бык'] | 
+茨 | 4 | 1203 | briar; thorn | колючки | ['терновник'] | 
+潟 | 4 | 1204 | lagoon | лагуна |  | 
+敵 | 6 | 1205 | enemy; foe; opponent | враг | ['противник'] | 
+魅 | 8 | 1206 | fascination; charm; bewitch | очарование |  | 
+嫌 | 8 | 1207 | dislike; detest; hate | неприязнь | ['ненавидеть'] | 
+魚 | 2 | 1208 | fish | рыба |  | 
+斉 | 8 | 1209 | adjusted; alike; equal | одновременно |  | шеренга солдат
+液 | 5 | 1210 | fluid; liquid; juice | жидкость | ['сок'] | 
+貧 | 5 | 1211 | poverty; poor | бедность | ['бедный'] | 
+敷 | 8 | 1212 | spread; pave; sit | расстелить | ['мостить'] | 
+擁 | 8 | 1213 | hug; embrace; possess | обхватить | ['обладать'] | 
+衣 | 4 | 1214 | garment; clothes; dressing | одеяние | ['платье'] | 
+肩 | 8 | 1215 | shoulder | плечо |  | 
+圏 | 8 | 1216 | sphere; circle; radius | сфера | ['зона'] | 
+零 | 8 | 1217 | zero; spill; overflow | ноль | ['пролить'] | 
+酸 | 5 | 1218 | acid; bitterness; sour | кислота | ['кислый'] | 
+兄 | 2 | 1219 | elder brother; big brother | брат | ['старший брат'] | 
+罰 | 8 | 1220 | penalty; punishment | штраф | ['кара'] | 
+怒 | 8 | 1221 | angry; be offended | гнев | ['сердиться'] | 
+滅 | 8 | 1222 | destroy; ruin; overthrow | гибель | ['уничтожать'] | 
+泳 | 3 | 1223 | swim | плавать |  | 
+礎 | 8 | 1224 | cornerstone; foundation stone | фундамент |  | 
+腐 | 8 | 1225 | rot; decay; sour | гнить | ['тухнуть'] | 
+祖 | 5 | 1226 | ancestor; pioneer; founder | предок | ['основатель'] | 
+幼 | 6 | 1227 | infancy; childhood | детство |  | 
+脚 | 8 | 1228 | skids; leg; undercarriage | голень | ['ножка'] | 
+荷 | 3 | 1230 | baggage; shoulder-pole load; bear (a burden) | груз | ['ноша'] | 
+潮 | 6 | 1231 | tide; salt water; opportunity | прилив | ['отлив'] | 
+梅 | 4 | 1232 | plum | слива |  | 
+泊 | 8 | 1233 | overnight stay; put up at; ride at anchor | переночевать | ['ночевать'] | 
+尽 | 8 | 1234 | exhaust; use up; run out of | исчерпать | ['истощить'] | 
+杯 | 8 | 1235 | counter for cupfuls; wine glass; glass | бокал | ['чарка'] | 
+僕 | 8 | 1236 | me; I (male); servant | скромное я |  | 
+桜 | 5 | 1237 | cherry | сакура |  | 
+滑 | 8 | 1238 | slippery; slide; slip | скользкий | ['скользить'] | 
+孤 | 8 | 1239 | orphan; alone | сирота | ['одинокий'] | 
+黄 | 2 | 1240 | yellow | жёлтый |  | желток
+炎 | 8 | 1242 | inflammation; flame; blaze | пламя | ['воспаление'] | 
+賠 | 8 | 1243 | compensation; indemnify | компенсация |  | 
+句 | 5 | 1244 | phrase; clause; sentence | фраза | ['строфа'] | кавычки
+寿 | 8 | 1245 | longevity; congratulations; one's natural life | долголетие |  | долгожитель
+鋼 | 6 | 1246 | steel | сталь |  | 
+頑 | 8 | 1247 | stubborn; foolish; firmly | упрямый | ['упорный'] | 
+甘 | 8 | 1248 | sweet; coax; pamper | сладкий | ['баловать'] | леденец
+臣 | 4 | 1249 | retainer; subject | вассал | ['подданный'] | 
+鎖 | 8 | 1250 | chain; irons; connection | цепь |  | 
+彩 | 8 | 1251 | coloring; paint; makeup | раскраска | ['краски'] | 
+摩 | 8 | 1252 | chafe; rub; polish | тереть |  | 
+浅 | 4 | 1253 | shallow; superficial; frivolous | мелкий | ['поверхностный'] | 
+励 | 8 | 1254 | encourage; be diligent; inspire | подбадривать | ['старание'] | 
+掃 | 8 | 1255 | sweep; brush | подметать | ['мести'] | 
+雲 | 2 | 1256 | cloud | облако |  | 
+掘 | 8 | 1257 | dig; delve; excavate | копать | ['рыть'] | 
+縦 | 6 | 1258 | vertical; length; height | вертикаль | ['длина'] | 
+輝 | 8 | 1259 | radiance; shine; sparkle | блеск | ['сиять'] | 
+蓄 | 8 | 1260 | amass; raise; hoard | запасать |  | 
+軸 | 8 | 1261 | axis; pivot; stem | ось | ['стержень'] | 
+巡 | 8 | 1262 | patrol; go around; circumference | патруль | ['обходить'] | 
+疲 | 8 | 1263 | exhausted; tire; weary | усталость | ['утомиться'] | 
+稼 | 8 | 1264 | earnings; work; earn money | заработок | ['трудиться'] | 
+瞬 | 8 | 1265 | wink; blink; twinkle | мгновение | ['моргнуть'] | 
+捨 | 6 | 1266 | discard; throw away; abandon | покидать | ['выкинуть'] | 
+皆 | 8 | 1267 | all; everything | все |  | публика
+砲 | 8 | 1268 | cannon; gun | пушка | ['орудие'] | 
+軟 | 8 | 1269 | soft | мягкотелый |  | 
+噴 | 8 | 1270 | erupt; spout; emit | извергать | ['бить струёй'] | 
+沈 | 8 | 1271 | sink; be submerged; subside | тонуть | ['погружаться'] | 
+誇 | 8 | 1272 | boast; be proud; pride | гордость | ['хвалиться'] | 
+祥 | 8 | 1273 | auspicious; happiness; blessedness | благой знак |  | 
+牲 | 8 | 1274 | animal sacrifice; offering | жертвенное животное |  | 
+秩 | 8 | 1275 | regularity; salary; order | порядок |  | 
+帝 | 8 | 1276 | sovereign; the emperor; god | монарх |  | 
+唆 | 8 | 1278 | tempt; seduce; instigate | подстрекать | ['науськивать'] | 
+鳴 | 2 | 1279 | chirp; cry; bark | щебетать | ['звучать', 'реветь'] | 
+阻 | 8 | 1280 | thwart; separate from; prevent | препятствовать |  | 
+泰 | 8 | 1281 | peaceful; calm; peace | безмятежность |  | 
+賄 | 8 | 1282 | bribe; board; supply | взятка | ['содержание'] | 
+撲 | 8 | 1283 | slap; strike; hit | шлёпать | ['бить'] | 
+凍 | 8 | 1284 | frozen; congeal; refrigerate | замёрзнуть | ['мёрзлый'] | 
+堀 | 8 | 1285 | ditch; moat; canal | ров | ['канал'] | 
+腹 | 6 | 1286 | abdomen; belly; stomach | живот | ['брюхо'] | 
+菊 | 8 | 1287 | chrysanthemum | хризантема |  | 
+絞 | 8 | 1288 | strangle; constrict; wring | душить |  | 
+乳 | 6 | 1289 | milk; breasts | молоко | ['грудь матери'] | 
+煙 | 8 | 1290 | smoke | дым | ['курить'] | 
+縁 | 8 | 1291 | affinity; relation; connection | узы | ['кромка'] | 
+唯 | 8 | 1292 | solely; only; merely | только | ['лишь'] | 
+膨 | 8 | 1293 | swell; get fat; thick | раздуваться | ['пухнуть'] | 
+矢 | 2 | 1294 | dart; arrow | стрела |  | 
+耐 | 8 | 1295 | -proof; enduring | стойкость | ['терпеть', 'выносливый'] | 
+恋 | 8 | 1296 | romance; in love; yearn for | влюблённость | ['тосковать'] | 
+塾 | 8 | 1297 | cram school; private school | репетиторская | ['частная школа'] | 
+漏 | 8 | 1298 | leak; escape; time | утечка | ['течь', 'просачиваться'] | 
+紅 | 6 | 1299 | crimson; deep red | алый | ['багровый', 'румяна'] | 
+慶 | 8 | 1300 | jubilation; congratulate; rejoice | празднество | ['поздравлять'] | 
+猛 | 8 | 1301 | fierce; rave; rush | свирепый | ['яростный'] | 
+芳 | 8 | 1302 | perfume; balmy; favorable | благоухание |  | 
+懲 | 8 | 1303 | penal; chastise; punish | проучить | ['карать'] | 
+郊 | 8 | 1304 | outskirts; suburbs; rural area | пригород |  | 
+剣 | 8 | 1305 | sabre; sword; blade | клинок |  | 
+腰 | 8 | 1306 | loins; hips; waist | поясница | ['бёдра'] | 
+炭 | 3 | 1307 | charcoal; coal | уголь | ['древесный уголь'] | 
+踊 | 8 | 1308 | jump; dance; leap | пляска | ['плясать'] | 
+彰 | 8 | 1310 | patent; clear | прославлять | ['явный'] | 
+棋 | 8 | 1311 | chess piece; Japanese chess; shogi | сёги | ['шахматы', 'фигура'] | 
+丁 | 3 | 1312 | street; ward; town | квартал | ['чётный'] | гвоздь
+冊 | 6 | 1313 | tome; counter for books; volume | том | ['книжка', 'счётное для книг'] | 
+恒 | 8 | 1314 | constancy; always | постоянство | ['всегда'] | 
+眠 | 8 | 1315 | sleep; die; sleepy | спячка | ['сонный'] | 
+揚 | 8 | 1316 | raise; elevate; hoist | вздымать | ['жарить во фритюре', 'взмывать'] | 
+冒 | 8 | 1317 | risk; face; defy | риск | ['бросать вызов', 'дерзать'] | шлем
+勇 | 4 | 1319 | courage; cheer up; be in high spirits | храбрость | ['отвага'] | рубака
+曽 | 8 | 1320 | formerly; once; before | прежде | ['когда-то', 'некогда'] | котелок
+械 | 4 | 1321 | contraption; fetter; machine | аппарат |  | 
+倫 | 8 | 1322 | ethics; companion | этика | ['мораль', 'товарищ'] | 
+陳 | 8 | 1323 | exhibit; state; relate | выставлять |  | 
+憶 | 8 | 1324 | recollection; think; remember | воспоминание | ['помнить'] | 
+怖 | 8 | 1325 | dreadful; be frightened; fearful | ужас | ['бояться'] | 
+犬 | 1 | 1326 | dog | собака |  | 
+菜 | 4 | 1327 | vegetable; side dish; greens | овощи | ['зелень', 'закуска'] | 
+耳 | 1 | 1328 | ear | ухо | ['уши'] | 
+潜 | 8 | 1329 | submerge; conceal; hide | нырять | ['прятаться', 'погружаться'] | 
+珍 | 8 | 1330 | rare; curious; strange | редкость | ['диковина'] | 
+梨 | 4 | 1331 | pear tree | груша | ['грушевое дерево'] | 
+仁 | 6 | 1332 | humanity; virtue; benevolence | человечность |  | 
+克 | 8 | 1333 | overcome; kindly; skillfully | преодолевать | ['одолеть'] | 
+岳 | 8 | 1334 | point; peak; mountain | вершина | ['горный хребет'] | 
+概 | 8 | 1335 | outline; condition; approximation | приблизительно | ['обзор'] | 
+拘 | 8 | 1336 | arrest; seize; concerned | задержание | ['арест', 'придираться'] | 
+墓 | 5 | 1337 | grave; tomb | могила |  | 
+黙 | 8 | 1338 | silence; become silent; stop speaking | молчание | ['молчать', 'безмолвие'] | 
+須 | 8 | 1339 | ought; by all means; necessarily | необходимо |  | 
+偏 | 8 | 1340 | partial; side; left-side radical | однобокость | ['предвзятость', 'боковой ключ'] | 
+雰 | 8 | 1341 | atmosphere; fog | атмосфера |  | 
+卵 | 6 | 1342 | egg; ovum; spawn | яйцо | ['икра'] | 
+遇 | 8 | 1343 | meet; encounter; interview | участь | ['обращаться с'] | 
+湖 | 3 | 1344 | lake | озеро |  | 
+諮 | 8 | 1345 | consult with | советоваться | ['консультация'] | 
+狭 | 8 | 1346 | cramped; narrow; contract | теснота | ['узкий'] | 
+喫 | 8 | 1347 | consume; eat; drink | вкушать | ['курить'] | 
+卓 | 8 | 1348 | eminent; table; desk | стол |  | 
+干 | 6 | 1349 | dry; parch; ebb | сушить | ['сухой', 'отлив'] | рогатина
+頂 | 6 | 1350 | place on the head; receive; top of head | макушка |  | 
+虫 | 1 | 1351 | insect; bug; temper | насекомое | ['жук'] | 
+刷 | 4 | 1352 | printing; print; brush | печатание | ['печатать'] | 
+亀 | 8 | 1353 | tortoise; turtle | черепаха |  | 
+糧 | 8 | 1354 | provisions; food; bread | провиант | ['пища', 'припасы'] | 
+湯 | 3 | 1356 | hot water; bath; hot spring | кипяток | ['горячая вода', 'баня'] | 
+箱 | 3 | 1357 | box; chest; case | ящик |  | 
+簿 | 8 | 1358 | register; record book | ведомость | ['книга учёта'] | 
+炉 | 8 | 1359 | hearth; furnace; kiln | очаг | ['печь'] | 
+牧 | 4 | 1360 | breed; care for; shepherd | пастбище | ['пасти', 'скотоводство'] | 
+殊 | 8 | 1361 | particularly; especially; exceptionally | особенно | ['исключительно'] | 
+殖 | 8 | 1362 | augment; increase; multiply | размножаться | ['колония'] | 
+艦 | 8 | 1363 | warship | крейсер | ['линкор'] | 
+溶 | 8 | 1364 | melt; dissolve; thaw | растворять | ['таять'] | 
+輩 | 8 | 1365 | comrade; fellow; people | собратья | ['товарищи', 'ровесники'] | 
+穴 | 6 | 1366 | hole; aperture; slit | дыра |  | 
+奇 | 8 | 1367 | strange; strangeness; curiosity | странный | ['чудной', 'нечётный'] | фокусник
+慢 | 8 | 1368 | ridicule; laziness | зазнайство |  | 
+鶴 | 8 | 1369 | crane; stork | журавль |  | 
+謀 | 8 | 1370 | conspire; cheat; impose on | заговор | ['интрига', 'замышлять'] | 
+暖 | 6 | 1371 | warmth | тепло | ['греть'] | 
+拍 | 8 | 1373 | clap; beat (music) | хлопок | ['бить в ладоши', 'такт'] | 
+朗 | 6 | 1374 | melodious; clear; bright | звонкий | ['светлый'] | 
+丈 | 8 | 1375 | length; ten shaku; measure | рост | ['длина', 'крепкий'] | мерило
+鉱 | 5 | 1376 | mineral; ore | руда | ['минерал'] | 
+寛 | 8 | 1377 | tolerant; leniency; generosity | снисходительность | ['терпимость'] | 
+覆 | 8 | 1378 | capsize; cover; shade | переворачивать | ['опрокидывать'] | 
+胞 | 8 | 1379 | placenta; sac; sheath | оболочка | ['мешочек'] | 
+泣 | 4 | 1380 | cry; weep; moan | плакать | ['рыдать'] | 
+涙 | 8 | 1381 | tears; sympathy | слёзы | ['слеза'] | 
+隔 | 8 | 1382 | isolate; alternate; distance | разделять | ['отгораживать', 'через один'] | 
+浄 | 8 | 1383 | clean; purify; cleanse | очищать |  | 
+匹 | 8 | 1384 | equal; head; counter for small animals | поголовье |  | зверёк
+没 | 8 | 1385 | drown; sink; hide | кануть | ['погружаться', 'исчезать'] | 
+暇 | 8 | 1386 | spare time; rest; leisure | досуг | ['свободное время'] | 
+肺 | 6 | 1387 | lungs | лёгкие |  | 
+孫 | 4 | 1388 | grandchild; descendants | внук | ['потомки'] | 
+貞 | 8 | 1389 | upright; chastity; constancy | целомудрие |  | оракул
+鑑 | 8 | 1391 | specimen; take warning from; learn from | справочник | ['зерцало'] | 
+飼 | 5 | 1392 | domesticate; raise; keep | питомец | ['разводить'] | 
+陰 | 8 | 1393 | shade; yin; negative | сумрак | ['инь'] | 
+銘 | 8 | 1394 | inscription; signature (of artisan) | гравировка | ['надпись', 'подпись мастера'] | 
+鋭 | 8 | 1395 | pointed; sharpness; edge | острота | ['проницательный'] | 
+随 | 8 | 1396 | follow; though; notwithstanding | повиноваться |  | 
+烈 | 8 | 1397 | ardent; violent; vehement | неистовый | ['пылкий'] | 
+尋 | 8 | 1398 | inquire; fathom; look for | разыскивать | ['спрашивать'] | 
+稿 | 8 | 1400 | draft; copy; manuscript | рукопись | ['черновик'] | 
+枝 | 5 | 1401 | bough; branch; twig | ветка | ['сук'] | 
+丹 | 8 | 1402 | rust-colored; red; red lead | киноварь |  | 
+啓 | 8 | 1403 | disclose; open; say | просвещать |  | 
+丘 | 8 | 1405 | hill; knoll | холм |  | 
+棟 | 8 | 1406 | ridgepole; ridge | конёк крыши | ['корпус здания'] | 
+壌 | 8 | 1407 | lot; earth; soil | грунт |  | 
+漫 | 8 | 1408 | cartoon; involuntarily; unrestrained | манга | ['невольно', 'без удержу'] | 
+玄 | 8 | 1409 | mysterious; occultness; black | мрак | ['сокровенный'] | чёрная бездна
+粘 | 8 | 1410 | sticky; glutinous; greasy | липкий | ['клейкий', 'вязкий'] | 
+悟 | 8 | 1411 | enlightenment; perceive; discern | прозрение | ['постигать', 'просветление'] | 
+舗 | 8 | 1412 | shop; store; pave | лавка | ['мостить'] | 
+妊 | 8 | 1413 | pregnancy | беременность | ['зачать'] | 
+塗 | 8 | 1414 | paint; plaster; daub | мазать | ['штукатурить'] | 
+熟 | 6 | 1415 | mellow; ripen; mature | спелый | ['зрелый', 'созревать'] | 
+軒 | 8 | 1416 | flats; counter for houses; eaves | карниз | ['счётное для домов'] | 
+恩 | 6 | 1418 | grace; kindness; goodness | признательность | ['благодеяние', 'доброта'] | 
+毒 | 5 | 1419 | poison; virus; venom | яд | ['отрава', 'вирус'] | 
+騰 | 8 | 1420 | leaping up; jumping up; rising | взлёт | ['подниматься', 'вздыматься'] | 
+往 | 5 | 1421 | journey; travel; chase away | отправляться | ['туда'] | 
+豆 | 3 | 1422 | beans; pea; midget | боб |  | 
+遂 | 8 | 1423 | consummate; accomplish; attain | свершить | ['достигать'] | 
+晩 | 6 | 1424 | nightfall; night | сумерки |  | 
+狂 | 8 | 1425 | lunatic; insane; crazy | безумие | ['сумасшедший'] | 
+叫 | 8 | 1426 | shout; exclaim; yell | кричать | ['вопить'] | 
+栃 | 4 | 1427 | horse chestnut; (kokuji) | конский каштан |  | 
+岐 | 4 | 1428 | branch off; fork in road; scene | развилка | ['ответвление'] | 
+陛 | 6 | 1429 | highness; steps (of throne) | высочество | ['ступени трона'] | 
+緯 | 8 | 1430 | horizontal; woof; left & right | широта | ['уток', 'поперечный'] | 
+培 | 8 | 1431 | cultivate; foster | выращивать | ['культивировать'] | 
+衰 | 8 | 1432 | decline; wane; weaken | угасать | ['слабеть', 'упадок'] | 
+艇 | 8 | 1433 | rowboat; small boat | шлюпка | ['катер'] | 
+屈 | 8 | 1434 | yield; bend; flinch | сгибаться | ['уступать'] | багор
+径 | 4 | 1435 | diameter; path; method | диаметр | ['тропа'] | 
+淡 | 8 | 1436 | thin; faint; pale | бледный | ['нежный'] | 
+抽 | 8 | 1437 | pluck; pull; extract | вытягивать | ['извлекать'] | 
+披 | 8 | 1438 | expose; open | раскрывать | ['обнародовать'] | 
+廷 | 8 | 1439 | courts; imperial court; government office | придворные |  | трон
+錦 | 8 | 1440 | brocade; fine dress; honors | парча |  | 
+准 | 8 | 1441 | quasi-; semi-; associate | почти | ['полу-', 'приравнивать'] | 
+暑 | 3 | 1442 | sultry; hot; summer heat | жара | ['знойный'] | 
+拝 | 6 | 1443 | worship; adore; pray to | поклоняться |  | 
+奨 | 8 | 1445 | exhort; urge; encourage | поощрять | ['побуждать'] | 
+妹 | 2 | 1446 | younger sister | младшая сестра |  | 
+浸 | 8 | 1447 | immersed; soak; dip | замачивать | ['пропитывать', 'погружать'] | 
+剰 | 8 | 1448 | surplus; besides | избыток |  | 
+胆 | 8 | 1449 | gall bladder; courage; pluck | желчь | ['смелость'] | 
+氷 | 3 | 1450 | icicle; ice; hail | лёд |  | 
+繊 | 8 | 1451 | slender; fine; thin kimono | волокно |  | 
+駒 | 8 | 1452 | pony; horse; colt | жеребёнок | ['пони', 'фигура в сёги'] | 
+乾 | 8 | 1453 | drought; dry; desiccate | засуха | ['сухой'] | 
+虚 | 8 | 1454 | void; emptiness; unpreparedness | пустота | ['мнимый'] | череп
+棒 | 6 | 1455 | rod; stick; cane | палка | ['дубинка'] | 
+寒 | 3 | 1456 | cold | холод |  | 
+霊 | 8 | 1458 | spirits; soul | привидение |  | 
+帳 | 3 | 1459 | notebook; account book; album | тетрадь | ['полог'] | 
+悔 | 8 | 1460 | repent; regret | раскаяние | ['сожалеть'] | 
+諭 | 8 | 1461 | rebuke; admonish; charge | наставлять | ['увещевать'] | 
+祈 | 8 | 1462 | pray; wish | молиться | ['желать'] | 
+惨 | 8 | 1463 | wretched; disaster; cruelty | трагедия | ['жалкий', 'жестокость'] | 
+虐 | 8 | 1464 | tyrannize; oppress | тиранить | ['угнетать', 'жестокость'] | 
+翻 | 8 | 1465 | flip; turn over; wave | листать | ['развеваться', 'переводить'] | 
+墜 | 8 | 1466 | crash; fall (down) | крушение |  | 
+沼 | 8 | 1467 | marsh; lake; bog | болото |  | 
+据 | 8 | 1468 | set; lay a foundation; install | устанавливать | ['ставить'] | 
+肥 | 5 | 1469 | fertilizer; get fat; fertile | удобрение | ['толстеть', 'тучный'] | 
+徐 | 8 | 1470 | gradually; slowly; deliberately | постепенно | ['медленно'] | 
+糖 | 6 | 1471 | sugar | сахар |  | 
+搭 | 8 | 1472 | board; load (a vehicle); ride | грузить | ['садиться в транспорт'] | 
+姉 | 2 | 1473 | elder sister | старшая сестра |  | 
+髪 | 8 | 1474 | hair of the head | волосы | ['причёска'] | 
+忙 | 8 | 1475 | busy; occupied; restless | занятость | ['занятой', 'хлопотливый'] | 
+盾 | 8 | 1476 | shield; escutcheon; pretext | щит | ['предлог'] | 
+脈 | 5 | 1477 | vein; pulse; hope | жила | ['вена'] | 
+滝 | 8 | 1478 | waterfall; rapids; cascade | водопад |  | 
+拾 | 3 | 1479 | pick up; gather; find | подбирать | ['находить'] | 
+軌 | 8 | 1480 | rut; wheel; track | колея | ['след колеса'] | 
+俵 | 6 | 1481 | bag; bale; sack | тюк | ['мешок соломы'] | 
+妨 | 8 | 1482 | disturb; prevent; hamper | мешать |  | 
+粉 | 5 | 1484 | flour; powder; dust | мука | ['порошок', 'пыль'] | 
+擦 | 8 | 1485 | grate; rub; scratch | ссадина | ['натирать'] | 
+鯨 | 8 | 1486 | whale | кит |  | 
+漢 | 3 | 1487 | Sino-; China | Китай | ['ханьский'] | 
+糸 | 1 | 1488 | thread | нить | ['нитка'] | 
+荘 | 8 | 1489 | villa; inn; cottage | поместье | ['вилла'] | 
+諾 | 8 | 1490 | consent; assent; agreement | согласие | ['соглашаться'] | 
+雷 | 8 | 1491 | thunder; lightning bolt | гром |  | 
+漂 | 8 | 1492 | drift; float (on liquid) | дрейфовать | ['плыть по воде'] | 
+懐 | 8 | 1493 | feelings; heart; yearn | ностальгия | ['пазуха', 'лелеять'] | 
+勘 | 8 | 1494 | intuition; perception; check | чутьё | ['интуиция', 'проверять'] | 
+綿 | 5 | 1495 | cotton | вата |  | 
+栽 | 8 | 1496 | plantation; planting | насаждение |  | 
+才 | 2 | 1497 | genius; years old; cubic shaku | талант | ['лет от роду'] | вешалка
+拐 | 8 | 1498 | kidnap; falsify | похищение |  | 
+駄 | 8 | 1500 | burdensome; pack horse; horse load | вьюк | ['никчёмный'] | 
+添 | 8 | 1501 | annexed; accompany; marry | прилагать |  | 
+汗 | 8 | 1502 | sweat; perspire | пот | ['потеть'] | 
+冠 | 8 | 1503 | crown; best; peerless | венец | ['лучший'] | 
+斜 | 8 | 1504 | diagonal; slanting; oblique | наискось | ['косой', 'диагональ'] | 
+銅 | 5 | 1505 | copper | медь |  | 
+鏡 | 4 | 1506 | mirror; speculum; barrel-head | зеркало |  | 
+浪 | 8 | 1508 | wandering; waves; billows | скитание | ['скитаться'] | 
+亜 | 8 | 1509 | Asia; rank next; come after | Азия | ['под-', 'следующий за'] | склеп
+覧 | 6 | 1510 | perusal; see | обозрение | ['смотреть'] | 
+詐 | 8 | 1511 | lie; falsehood; deceive | обман | ['лгать'] | 
+壇 | 8 | 1512 | podium; stage; rostrum | трибуна | ['кафедра', 'сцена'] | 
+勲 | 8 | 1513 | meritorious deed; merit | орден |  | 
+魔 | 8 | 1514 | witch; demon; evil spirit | демон | ['колдовство', 'злой дух'] | 
+酬 | 8 | 1515 | repay; reward; retribution | вознаграждение | ['отплата'] | 
+紫 | 8 | 1516 | purple; violet | фиолетовый | ['лиловый'] | 
+湿 | 8 | 1517 | damp; wet; moist | сырость | ['влажный'] | 
+紋 | 8 | 1519 | family crest; figures | герб |  | 
+卸 | 8 | 1520 | wholesale | оптом | ['оптовая торговля'] | грузчик
+奮 | 6 | 1521 | stirred up; be invigorated; flourish | воодушевляться | ['взбодриться'] | 
+欄 | 8 | 1523 | column; handrail; blank | графа | ['колонка'] | 
+逸 | 8 | 1524 | deviate; idleness; leisure | уклоняться |  | 
+涯 | 8 | 1525 | horizon; shore; limit | горизонт |  | 
+拓 | 8 | 1526 | clear (the land); open; break up (land) | освоение | ['расчищать'] | 
+眼 | 5 | 1527 | eyeball | глазное яблоко | ['взгляд'] | 
+瓶 | 8 | 1528 | bottle; vial; jar | бутылка |  | 
+獄 | 8 | 1529 | prison; jail | тюрьма | ['темница'] | 
+尚 | 8 | 1531 | esteem; furthermore; still | уважать | ['ещё', 'более того'] | штандарт
+阜 | 4 | 1532 | hill; mound; left village radical (no. 170) | вал |  | 
+彫 | 8 | 1533 | carve; engrave; chisel | резьба | ['гравировать', 'высекать'] | 
+咲 | 8 | 1534 | blossom; bloom | цвести | ['расцветать'] | 
+穏 | 8 | 1535 | calm; quiet; moderation | покой | ['мирный'] | 
+顕 | 8 | 1536 | appear; existing | проявляться | ['явный'] | 
+巧 | 8 | 1537 | adroit; skilled; ingenuity | ловкость | ['искусный', 'умелый'] | 
+矛 | 8 | 1538 | halberd; arms; festival float | пика |  | 
+垣 | 8 | 1539 | hedge; fence; wall | изгородь |  | 
+召 | 8 | 1540 | seduce; call; send for | призывать |  | глашатай
+欺 | 8 | 1541 | deceit; cheat; delude | обманывать | ['надувать'] | 
+釣 | 8 | 1542 | angling; fish; catch | клёв | ['удить'] | 
+缶 | 8 | 1543 | tin can; container; jar radical (no. 121) | жестянка | ['банка'] | 
+粧 | 8 | 1545 | cosmetics; adorn (one's person) | косметика | ['наряжаться'] | 
+隻 | 8 | 1546 | vessels; counter for ships; fish | непарный |  | челн
+葛 | 8 | 1547 | arrowroot; kudzu | кудзу | ['маранта'] | 
+脂 | 8 | 1548 | fat; grease; tallow | жир |  | 
+粛 | 8 | 1549 | solemn; quietly; softly | торжественный | ['тихо'] | 
+愚 | 8 | 1551 | foolish; folly; absurdity | глупость | ['глупый'] | 
+蒸 | 6 | 1552 | steam; heat; sultry | испарение | ['парить', 'душный'] | 
+遭 | 8 | 1554 | encounter; meet; party | сталкиваться | ['попадать в беду'] | 
+架 | 8 | 1555 | erect; frame; mount | стеллаж | ['рама', 'перекидывать'] | 
+鬼 | 8 | 1557 | ghost; devil | чёрт | ['бес'] | 
+庶 | 8 | 1558 | commoner; all; bastard | чернь | ['всякий'] | 
+肌 | 8 | 1559 | texture; skin; body | кожа | ['текстура'] | 
+稚 | 8 | 1560 | immature; young | младенческий | ['незрелый'] | 
+靴 | 8 | 1561 | shoes | обувь | ['ботинки'] | 
+滋 | 4 | 1563 | nourishing; more & more; be luxuriant | питательный | ['всё больше'] | 
+幻 | 8 | 1564 | phantasm; vision; dream | мираж | ['видение', 'иллюзия'] | 
+煮 | 8 | 1565 | boil; cook | варить | ['тушить'] | 
+姫 | 8 | 1566 | princess | принцесса |  | 
+誓 | 8 | 1567 | vow; swear; pledge | клятва | ['клясться'] | 
+耕 | 5 | 1568 | till; plow; cultivate | пахать | ['возделывать'] | 
+把 | 8 | 1569 | grasp; faggot; bunch | хватать |  | 
+践 | 8 | 1570 | tread; step on; trample | ступать | ['топтать'] | 
+呈 | 8 | 1571 | display; offer; present | преподносить | ['вручать'] | гостинец
+疎 | 8 | 1572 | alienate; rough; neglect | отчуждение | ['редкий', 'пренебрегать'] | 
+仰 | 8 | 1573 | face-up; look up; depend | смотреть вверх | ['полагаться'] | 
+鈍 | 8 | 1574 | dull; slow; foolish | тупой | ['медлительный'] | 
+恥 | 8 | 1575 | shame; dishonor | стыд | ['позор'] | 
+剛 | 8 | 1576 | sturdy; strength | несгибаемость | ['стойкий'] | 
+疾 | 8 | 1577 | rapidly | недуг | ['быстро'] | лихорадка
+征 | 8 | 1578 | subjugate; attack the rebellious; collect taxes | покорять | ['поход'] | 
+砕 | 8 | 1579 | smash; break; crush | дробить | ['разбивать'] | 
+謡 | 8 | 1580 | song; sing; ballad | песнопение | ['петь', 'баллада'] | 
+嫁 | 8 | 1581 | marry into; bride | невеста | ['выйти замуж'] | 
+謙 | 8 | 1582 | self-effacing; humble oneself; condescend | скромность | ['смирение'] | 
+后 | 6 | 1583 | empress; queen; after | императрица | ['королева'] | 
+嘆 | 8 | 1584 | sigh; lament; moan | вздох | ['сетовать'] | 
+菌 | 8 | 1586 | germ; fungus; bacteria | бактерия | ['грибок', 'микроб'] | 
+鎌 | 8 | 1587 | sickle; scythe; trick | серп |  | 
+巣 | 4 | 1588 | nest; rookery; hive | гнездо |  | 
+泥 | 8 | 1589 | mud; mire; adhere to | грязь | ['слякоть'] | 
+頻 | 8 | 1590 | repeatedly; recur | часто | ['повторяться'] | 
+琴 | 8 | 1591 | harp; koto | кото | ['арфа'] | 
+班 | 6 | 1592 | squad; corps; unit | бригада |  | 
+棚 | 8 | 1594 | shelf; ledge; rack | полка |  | 
+潔 | 5 | 1595 | undefiled; pure; clean | чистота |  | 
+酷 | 8 | 1596 | cruel; severe; atrocious | жестокий | ['суровый'] | 
+宰 | 8 | 1597 | superintend; manager; rule | заведовать | ['распорядитель'] | 
+廊 | 8 | 1598 | corridor; hall; tower | коридор | ['галерея'] | 
+寂 | 8 | 1599 | loneliness; quietly; mellow | одиночество | ['тишина'] | 
+隅 | 8 | 1601 | corner; nook | угол | ['закуток'] | 
+偶 | 8 | 1602 | accidentally; even number; couple | случайно | ['чётный'] | 
+伏 | 8 | 1604 | prostrated; bend down; bow | пасть ниц | ['склоняться'] | 
+灯 | 4 | 1605 | lamp; a light; light | лампа |  | 
+辛 | 8 | 1607 | spicy; bitter; hot | острый | ['мучительный'] | перец
+磨 | 8 | 1608 | grind; polish; scour | полировать | ['точить'] | 
+碁 | 8 | 1609 | Go | го | ['игра го'] | 
+俗 | 8 | 1610 | vulgar; customs; manners | обычаи | ['вульгарный', 'мирской'] | 
+漠 | 8 | 1611 | vague; obscure; desert | пустыня | ['смутный'] | 
+邪 | 8 | 1612 | wicked; injustice; wrong | зло | ['порочный'] | 
+晶 | 8 | 1613 | sparkle; clear; crystal | кристалл | ['сверкать'] | 
+麦 | 2 | 1615 | barley; wheat | пшеница | ['ячмень'] | 
+墨 | 8 | 1616 | black ink; India ink; ink stick | тушь | ['чернила'] | 
+鎮 | 8 | 1617 | tranquilize; ancient peace-preservation centers | усмирять | ['успокаивать'] | 
+洞 | 8 | 1618 | den; cave; excavation | пещера |  | 
+履 | 8 | 1619 | perform; complete; footgear | обувать |  | 
+劣 | 8 | 1620 | inferiority; be inferior to; be worse | хуже | ['уступать'] | 
+那 | 8 | 1621 | what? | который |  | 
+殴 | 8 | 1622 | assault; hit; beat | избивать | ['бить'] | 
+娠 | 8 | 1623 | with child; pregnancy | зачатие |  | 
+奉 | 8 | 1624 | observance; offer; present | подносить |  | дароносец
+憂 | 8 | 1625 | melancholy; grieve; lament | тревога |  | вдовец
+朴 | 8 | 1626 | crude; simple; plain | безыскусность | ['бесхитростный'] | 
+亭 | 8 | 1627 | pavilion; restaurant; mansion | беседка | ['ресторанчик'] | 
+姓 | 8 | 1628 | surname | род |  | 
+筒 | 8 | 1631 | cylinder; pipe; tube | трубка | ['цилиндр'] | 
+鼻 | 3 | 1632 | nose; snout | нос |  | 
+怪 | 8 | 1634 | suspicious; mystery; apparition | подозрительный | ['загадочный'] | 
+粒 | 8 | 1635 | grains; drop; counter for tiny particles | крупица | ['частица'] | 
+詞 | 6 | 1636 | part of speech; words; poetry | лексема | ['слова'] | 
+偉 | 8 | 1639 | admirable; greatness; remarkable | великий |  | 
+酔 | 8 | 1640 | drunk; feel sick; poisoned | опьянение | ['пьяный', 'укачать'] | 
+惜 | 8 | 1641 | pity; be sparing of; frugal | жалеть | ['скупиться'] | 
+穫 | 8 | 1642 | harvest; reap | жатва | ['собирать урожай'] | 
+佳 | 8 | 1643 | excellent; beautiful; good | прекрасный |  | 
+潤 | 8 | 1644 | wet; be watered; profit by | увлажнять | ['влага'] | 
+悼 | 8 | 1645 | lament; grieve over | оплакивать | ['скорбеть'] | 
+乏 | 8 | 1646 | destitution; scarce; limited | скудость | ['скудный'] | 
+胃 | 6 | 1647 | stomach; paunch; crop | желудок |  | 
+該 | 8 | 1648 | above-stated; the said; that specific | данный | ['упомянутый'] | 
+赴 | 8 | 1649 | proceed; get; become | выезжать |  | 
+桑 | 8 | 1650 | mulberry | шелковица |  | 
+髄 | 8 | 1652 | marrow; pith; essence | сердцевина |  | 
+虎 | 8 | 1653 | tiger; drunkard | тигр |  | 
+盆 | 8 | 1654 | basin; lantern festival; tray | блюдо | ['обон'] | 
+穂 | 8 | 1656 | ear; ear (grain); head | колос |  | 
+壮 | 8 | 1657 | robust; manhood; prosperity | мощь | ['бодрый', 'зрелые годы'] | силач
+堤 | 8 | 1658 | dike; bank; embankment | дамба |  | 
+飢 | 8 | 1659 | hungry; starve | голод |  | 
+傍 | 8 | 1660 | bystander; side; besides | посторонний | ['рядом'] | 
+疫 | 8 | 1661 | epidemic | эпидемия |  | 
+累 | 8 | 1662 | accumulate; involvement; trouble | накапливать | ['обуза'] | 
+痴 | 8 | 1663 | stupid; foolish | слабоумие | ['глупый'] | 
+搬 | 8 | 1664 | conveyor; carry; transport | таскать | ['переносить'] | 
+畳 | 8 | 1665 | tatami mat; counter for tatami mats; fold | татами | ['складывать'] | 
+癒 | 8 | 1667 | healing; cure; quench (thirst) | исцеление | ['лечить'] | 
+寸 | 6 | 1669 | measurement; tenth of a shaku; a little | сун |  | клей
+郭 | 8 | 1670 | enclosure; quarters; fortification | крепостная стена |  | 
+机 | 6 | 1671 | desk; table | парта | ['письменный стол'] | 
+尿 | 8 | 1672 | urine | моча |  | 
+凶 | 8 | 1673 | villain; evil; bad luck | злодей | ['дурной'] | 
+吐 | 8 | 1674 | spit; vomit; belch | рвота | ['плевать', 'изрыгать'] | 
+宴 | 8 | 1675 | banquet; feast; party | пир | ['банкет'] | 
+賓 | 8 | 1677 | V.I.P.; guest | почётный гость |  | 
+虜 | 8 | 1678 | captive; barbarian; low epithet for the enemy | пленник |  | 
+膚 | 8 | 1679 | skin; body; grain | кожный покров |  | 
+陶 | 8 | 1680 | pottery; porcelain | керамика | ['фарфор'] | 
+鐘 | 8 | 1681 | bell; gong; chimes | колокол |  | 
+憾 | 8 | 1682 | remorse; regret; be sorry | досада |  | 
+畿 | 8 | 1683 | capital; suburbs of capital | столичный округ |  | 
+磁 | 6 | 1686 | magnet; porcelain | магнит | ['фарфор'] | 
+弥 | 8 | 1687 | all the more; increasingly | всё более |  | 
+昆 | 8 | 1688 | descendants; elder brother; insect | потомство | ['старший брат'] | сороконожка
+粗 | 8 | 1689 | coarse; rough; rugged | грубый | ['шероховатый'] | 
+訂 | 8 | 1690 | revise; correct; decide | правка | ['редактировать'] | 
+芽 | 4 | 1691 | bud; sprout; spear | побег |  | 
+尻 | 8 | 1692 | buttocks; hips; butt | зад | ['ягодицы'] | 
+傘 | 8 | 1694 | umbrella | зонт |  | 
+騎 | 8 | 1696 | equestrian; riding on horses; counter for equestrians | всадник |  | 
+寧 | 8 | 1697 | rather; preferably; peaceful | скорее | ['мирный'] | 
+濯 | 8 | 1698 | laundry; wash; pour on | стирка | ['полоскать'] | 
+循 | 8 | 1699 | sequential; follow | циркуляция |  | 
+忍 | 8 | 1700 | endure; bear; put up with | терпение |  | ниндзя
+猫 | 8 | 1702 | cat | кот | ['кошка'] | 
+怠 | 8 | 1703 | neglect; laziness | небрежность | ['лениться'] | 
+如 | 8 | 1704 | likeness; like; such as | подобно | ['как'] | 
+寮 | 8 | 1705 | dormitory; hostel; villa | общежитие |  | 
+塔 | 8 | 1708 | pagoda; tower; steeple | ступа |  | 
+沸 | 8 | 1709 | seethe; boil; ferment | кипеть | ['бурлить'] | 
+鉛 | 8 | 1710 | lead | свинец |  | 
+珠 | 8 | 1711 | pearl; gem; jewel | бисер | ['жемчужина'] | 
+凝 | 8 | 1712 | congeal; freeze; stiff | застывать | ['сгущаться'] | 
+苗 | 8 | 1713 | seedling; sapling; shoot | всходы |  | 
+獣 | 8 | 1714 | animal; beast | зверь |  | 
+哀 | 8 | 1715 | pathetic; grief; sorrow | скорбь | ['жалость'] | 
+跳 | 8 | 1716 | hop; leap up; spring | подпрыгнуть |  | 
+灰 | 6 | 1717 | ashes; puckery juice; cremate | пепел | ['зола'] | 
+匠 | 8 | 1718 | artisan; workman; carpenter | мастер | ['ремесленник'] | 
+菓 | 8 | 1719 | candy; cakes; fruit | сладости | ['пирожное'] | 
+垂 | 6 | 1720 | droop; suspend; hang | свисать |  | капель
+蛇 | 8 | 1721 | snake; serpent; hard drinker | змея |  | 
+澄 | 8 | 1722 | lucidity; be clear; clear | кристальный |  | 
+縫 | 8 | 1723 | sew; stitch; embroider | шить | ['стежок'] | 
+僧 | 8 | 1724 | Buddhist priest; monk | монах |  | 
+幾 | 8 | 1725 | how many; how much; how far | сколько | ['несколько'] | прялка
+眺 | 8 | 1726 | stare; watch; look at | любоваться видом | ['глядеть'] | 
+唐 | 8 | 1727 | T'ang; China; foreign | древний Китай | ['заморский'] | мандарин
+呉 | 8 | 1729 | give; do something for; kingdom of Wu | наделять | ['царство У'] | горлопан
+凡 | 8 | 1730 | commonplace; ordinary; mediocre | заурядный |  | простыня
+憩 | 8 | 1731 | recess; rest; relax | передышка |  | 
+媛 | 4 | 1735 | beautiful woman; princess | красавица |  | 
+溝 | 8 | 1736 | gutter; ditch; sewer | канава |  | 
+恭 | 8 | 1737 | respect; reverent | почтительность |  | 
+刈 | 8 | 1738 | reap; cut; clip | косить | ['стричь'] | 
+睡 | 8 | 1739 | drowsy; sleep; die | дремота | ['сонливость'] | 
+錯 | 8 | 1740 | confused; mix; be in disorder | путаница | ['смешивать'] | 
+伯 | 8 | 1741 | chief; count; earl | граф |  | 
+帽 | 8 | 1742 | cap; headgear | шапка | ['головной убор'] | 
+穀 | 6 | 1744 | cereals; grain | зерно | ['злаки'] | 
+柿 | 8 | 1745 | persimmon | хурма |  | 
+陵 | 8 | 1746 | mausoleum; imperial tomb; mound | мавзолей | ['императорская гробница'] | 
+霧 | 8 | 1747 | fog; mist | туман | ['мгла'] | 
+魂 | 8 | 1748 | soul; spirit | душа |  | 
+枯 | 8 | 1749 | wither; die; dry up | увядать | ['засыхать'] | 
+弊 | 8 | 1750 | abuse; evil; vice | пагуба |  | 
+妃 | 8 | 1752 | queen; princess | княгиня | ['королева'] | 
+舶 | 8 | 1753 | liner; ship | судно |  | 
+餓 | 8 | 1754 | starve; hungry; thirst | голодать | ['истощение'] | 
+腎 | 8 | 1755 | kidney | почка |  | 
+窮 | 8 | 1756 | hard up; destitute; suffer | нужда | ['бедствовать'] | 
+掌 | 8 | 1757 | palm of hand; rule; administer | ладонь |  | 
+麗 | 8 | 1758 | lovely; beautiful; graceful | прелестный |  | 
+臭 | 8 | 1760 | stinking; ill-smelling; suspicious looking | вонь |  | 
+釜 | 8 | 1761 | kettle; cauldron; iron pot | котёл |  | 
+悦 | 8 | 1762 | ecstasy; joy; rapture | восторг |  | 
+刃 | 8 | 1763 | blade; sword; edge | лезвие |  | 
+縛 | 8 | 1764 | truss; arrest; bind | связывать | ['путы'] | 
+暦 | 8 | 1765 | calendar; almanac | календарь |  | 
+宜 | 8 | 1766 | best regards; good | надлежащий | ['хорошо'] | 
+盲 | 8 | 1767 | blind; blind man; ignoramus | слепой | ['слепота'] | 
+粋 | 8 | 1768 | chic; style; purity | шик |  | 
+辱 | 8 | 1769 | embarrass; humiliate; shame | унижение | ['позорить'] | 
+轄 | 8 | 1771 | control; wedge | юрисдикция | ['чека'] | 
+猿 | 8 | 1772 | monkey | обезьяна |  | 
+弦 | 8 | 1773 | bowstring; chord; hypotenuse | тетива | ['струна', 'хорда'] | 
+窒 | 8 | 1776 | plug up; obstruct | удушье | ['азот'] | 
+炊 | 8 | 1777 | cook; boil | варить рис | ['стряпать'] | 
+洪 | 8 | 1778 | deluge; flood; vast | потоп | ['наводнение', 'обширный'] | 
+摂 | 8 | 1779 | vicarious; surrogate; act in addition to | замещать | ['регент'] | 
+飽 | 8 | 1780 | sated; tired of; bored | пресыщение | ['сытость', 'надоесть'] | 
+冗 | 8 | 1782 | superfluous; uselessness | лишнее | ['многословие'] | 
+涼 | 8 | 1783 | refreshing; nice and cool | прохлада | ['свежесть'] | 
+桃 | 8 | 1784 | peach | персик |  | 
+狩 | 8 | 1785 | hunt; raid; gather | охота | ['облава'] | 
+舟 | 8 | 1786 | boat; ship | лодка |  | 
+貝 | 1 | 1787 | shellfish | ракушка | ['раковина', 'моллюск'] | 
+朱 | 8 | 1788 | vermilion; cinnabar; scarlet | багрянец |  | 
+渦 | 8 | 1789 | whirlpool; eddy; vortex | водоворот | ['вихрь', 'воронка'] | 
+紳 | 8 | 1790 | sire; good belt; gentleman | джентльмен |  | 
+枢 | 8 | 1791 | hinge; pivot; door | шарнир | ['стержень'] | 
+碑 | 8 | 1792 | tombstone; monument | памятник | ['стела'] | 
+鍛 | 8 | 1793 | forge; discipline; train | ковать | ['закалять', 'тренировать'] | 
+刀 | 2 | 1794 | sword; saber; knife | меч | ['нож'] | 
+鼓 | 8 | 1795 | drum; beat; rouse | барабан | ['бить в барабан', 'воодушевлять'] | 
+裸 | 8 | 1796 | naked; nude; uncovered | голый | ['нагота'] | 
+符 | 8 | 1798 | token; sign; mark | талисман | ['знак', 'метка'] | 
+猶 | 8 | 1799 | furthermore; still; yet | всё ещё | ['тем более'] | 
+塊 | 8 | 1800 | clod; lump; chunk | ком | ['глыба', 'кусок'] | 
+旋 | 8 | 1801 | rotation; go around | вращение | ['кружение'] | 
+弓 | 2 | 1802 | bow; bow (archery, violin) | лук | ['дуга'] | 
+幣 | 8 | 1803 | cash; bad habit; humble prefix | купюра | ['деньги'] | 
+膜 | 8 | 1804 | membrane | плёнка | ['мембрана'] | 
+扇 | 8 | 1805 | fan; folding fan | опахало |  | 
+脇 | 8 | 1806 | armpit; the other way; another place | подмышка |  | 
+腸 | 6 | 1807 | intestines; guts; bowels | кишки |  | 
+憎 | 8 | 1808 | hate; detest | ненависть | ['ненавидеть'] | 
+槽 | 8 | 1809 | vat; tub; tank | чан | ['бак', 'корыто'] | 
+鍋 | 8 | 1810 | pot; pan; kettle | чугунок |  | 
+慈 | 8 | 1811 | mercy | милосердие | ['сострадание'] | 
+皿 | 3 | 1812 | dish; a helping; plate | тарелка |  | 
+肯 | 8 | 1813 | agreement; consent; comply with | кивок | ['соглашаться'] | 
+伐 | 8 | 1816 | fell; strike; attack | вырубка | ['карать'] | 
+漬 | 8 | 1818 | pickling; soak; moisten | соленье | ['мариновать'] | 
+燥 | 8 | 1819 | parch; dry up | сушь | ['сохнуть'] | 
+糾 | 8 | 1820 | twist; ask; investigate | скручивать | ['расследовать'] | 
+墳 | 8 | 1822 | tomb; mound | гробница |  | 
+坪 | 8 | 1823 | two-mat area; approx. thirty-six sq ft | цубо | ['мера площади'] | 
+畜 | 8 | 1824 | livestock; domestic fowl and animals | скот | ['домашние животные'] | 
+紺 | 8 | 1825 | dark blue; navy | тёмно-синий | ['индиго-синий'] | 
+慌 | 8 | 1826 | disconcerted; be confused; lose one's head | переполох | ['растерянность'] | 
+娯 | 8 | 1827 | recreation; pleasure | развлечение | ['забава'] | 
+舌 | 6 | 1830 | tongue; reed; clapper | язык | ['язычок'] | 
+羅 | 8 | 1831 | gauze; thin silk; Rome | кисея | ['Рим'] | 
+坊 | 8 | 1832 | boy; priest's residence; priest | бонза | ['мальчуган', 'келья'] | 
+峡 | 8 | 1833 | gorge; ravine | ущелье | ['теснина'] | 
+俸 | 8 | 1834 | stipend; salary | оклад |  | 
+厘 | 8 | 1835 | rin; 1/10 sen; 1/10 bu | рин | ['сотая доля'] | 
+峰 | 8 | 1836 | summit; peak | пик |  | 
+醸 | 8 | 1838 | brew; cause | брожение | ['варить пиво', 'порождать'] | 
+弔 | 8 | 1840 | condolences; mourning; funeral | соболезнование |  | катафалк
+乙 | 8 | 1841 | the latter; duplicate; strange | второй |  | лебедь
+汁 | 8 | 1843 | soup; juice; broth | суп | ['сок', 'бульон'] | 
+尼 | 8 | 1844 | nun | монахиня |  | 
+遍 | 8 | 1845 | everywhere; times; widely | повсюду | ['всюду'] | 
+衡 | 8 | 1847 | equilibrium; measuring rod; scale | равновесие |  | 
+薫 | 8 | 1849 | send forth fragrance; fragrant; be scented | благовоние |  | 
+瓦 | 8 | 1850 | tile; gram | черепица | ['грамм'] | 
+猟 | 8 | 1851 | game-hunting; shooting; game | охота на дичь | ['дичь', 'стрельба'] | 
+羊 | 3 | 1852 | sheep | овца |  | 
+款 | 8 | 1854 | goodwill; article; section | оговорка | ['доброжелательство'] | 
+閲 | 8 | 1855 | review; inspection; revision | просмотр |  | 
+偵 | 8 | 1857 | spy | сыщик | ['шпион'] | 
+喝 | 8 | 1858 | hoarse; scold | окрик | ['бранить'] | 
+敢 | 8 | 1859 | daring; brave; bold | дерзость | ['отвага'] | сорвиголова
+胎 | 8 | 1861 | womb; uterus | утроба | ['чрево'] | 
+酵 | 8 | 1862 | fermentation | закваска |  | 
+憤 | 8 | 1863 | aroused; resent; be indignant | негодование |  | 
+豚 | 8 | 1864 | pork; pig | свинья | ['свиньи'] | 
+遮 | 8 | 1865 | intercept; interrupt; obstruct | заслонять | ['преграждать'] | 
+扉 | 8 | 1866 | front door; title page; front page | створка | ['титульный лист'] | 
+硫 | 8 | 1867 | sulphur | сера |  | 
+赦 | 8 | 1868 | pardon; forgiveness | помилование | ['прощение'] | 
+挫 | 8 | 1869 | crush; break; sprain | растяжение | ['сломить', 'вывих'] | 
+挟 | 8 | 1870 | pinch; between | зажать | ['между'] | 
+窃 | 8 | 1871 | stealth; steal; secret | кража | ['красть', 'тайком'] | 
+泡 | 8 | 1872 | bubbles; foam; suds | пена | ['пузыри'] | 
+又 | 8 | 1874 | or again; furthermore; on the other hand | опять | ['ещё'] | табурет
+慨 | 8 | 1875 | rue; be sad; sigh | сожаление | ['сокрушаться'] | 
+紡 | 8 | 1876 | spinning | прясть | ['прядение'] | 
+恨 | 8 | 1877 | regret; bear a grudge; resentment | обида | ['злоба'] | 
+肪 | 8 | 1878 | obese; fat | сало |  | 
+扶 | 8 | 1879 | aid; help; assist | подмога |  | 
+戯 | 8 | 1880 | frolic; play; sport | шалость | ['игра', 'забава'] | 
+忌 | 8 | 1882 | mourning; abhor; detestable | поминки | ['отвращение'] | 
+濁 | 8 | 1883 | voiced; uncleanness; wrong | муть | ['мутный', 'звонкий звук'] | 
+奔 | 8 | 1884 | run; bustle | мчаться |  | 
+斗 | 8 | 1885 | Big Dipper; ten sho (vol); sake dipper | черпак | ['ковшик', 'Большая Медведица'] | 
+迅 | 8 | 1888 | swift; fast | стремительный | ['быстрый'] | 
+肖 | 8 | 1889 | resemblance | сходство | ['подобие'] | портрет
+鉢 | 8 | 1890 | bowl; rice tub; pot | чаша | ['горшок для цветов'] | 
+朽 | 8 | 1891 | decay; rot; remain in seclusion | тлеть |  | 
+殻 | 8 | 1892 | husk; nut shell | скорлупа | ['шелуха'] | 
+享 | 8 | 1893 | enjoy; receive; undergo | наслаждаться |  | терем
+藩 | 8 | 1896 | clan; enclosure | княжество | ['удел'] | 
+沙 | 8 | 1897 | sand | наносы |  | 
+曇 | 8 | 1899 | cloudy weather; cloud up | пасмурно | ['облачность'] | 
+媒 | 8 | 1900 | mediator; go-between | сваха |  | 
+鶏 | 8 | 1901 | chicken | курица |  | 
+禅 | 8 | 1902 | Zen; silent meditation | дзэн | ['медитация'] | 
+嘱 | 8 | 1903 | entrust; request; send a message | наказ |  | 
+胴 | 8 | 1904 | trunk; torso; hull (ship) | туловище | ['корпус'] | 
+迭 | 8 | 1907 | transfer; alternation | смена | ['чередование'] | 
+挿 | 8 | 1908 | insert; put in; graft | вставлять | ['втыкать'] | 
+嵐 | 8 | 1910 | storm; tempest | буря | ['шторм'] | 
+椎 | 8 | 1911 | chinquapin; mallet; spine | позвонок | ['каштановик'] | 
+絹 | 6 | 1916 | silk | шёлк | ['шелковая ткань'] | 
+陪 | 8 | 1917 | obeisance; follow; accompany | прислуживать |  | 
+剖 | 8 | 1918 | divide | вскрытие | ['рассекать'] | 
+譜 | 8 | 1919 | musical score; music; note | ноты | ['партитура'] | 
+悠 | 8 | 1921 | permanence; distant; long time | неспешность | ['далёкий', 'спокойный'] | 
+淑 | 8 | 1922 | graceful; gentle; pure | благонравие |  | 
+帆 | 8 | 1923 | sail | парус |  | 
+暁 | 8 | 1924 | daybreak; dawn; in the event | заря | ['утренняя заря'] | 
+傑 | 8 | 1926 | greatness; excellence | богатырь | ['превосходство'] | 
+笛 | 3 | 1928 | flute; clarinet; pipe | флейта | ['свисток', 'дудка'] | 
+奴 | 8 | 1932 | guy; slave; manservant | раб | ['малый'] | 
+誰 | 8 | 1933 | who; someone; somebody | кто |  | 
+錠 | 8 | 1934 | lock; fetters; shackles | пилюля | ['таблетка'] | 
+拳 | 8 | 1935 | fist | кулак |  | 
+遷 | 8 | 1937 | transition; move; change | переселение | ['перемещение'] | 
+拙 | 8 | 1938 | bungling; clumsy; unskillful | неуклюжий | ['неумелый'] | 
+侍 | 8 | 1939 | waiter; samurai; wait upon | самурай |  | 
+尺 | 6 | 1940 | shaku; Japanese foot; measure | аршин | ['сяку'] | 
+峠 | 8 | 1941 | mountain peak; mountain pass; climax | перевал | ['кульминация'] | 
+篤 | 8 | 1942 | fervent; kind; cordial | радушие | ['сердечность', 'тяжкий'] | 
+渇 | 8 | 1944 | thirst; dry up; parch | жажда | ['пересыхать'] | 
+俺 | 8 | 1946 | I; myself | грубое я |  | 
+叔 | 8 | 1950 | uncle; youth | дядя | ['младший брат отца'] | 
+雌 | 8 | 1951 | feminine; female | самка | ['женский'] | 
+堪 | 8 | 1953 | withstand; endure; support | выносить | ['терпеть'] | 
+叙 | 8 | 1954 | confer; relate; narrate | повествовать | ['жаловать'] | 
+酢 | 8 | 1955 | vinegar; sour; acid | уксус | ['кислый'] | 
+吟 | 8 | 1956 | versify; singing; recital | декламация | ['напевать'] | 
+逓 | 8 | 1957 | relay; in turn; sending | эстафета | ['пересылка', 'поочерёдно'] | 
+痕 | 8 | 1958 | mark; foot print | шрам |  | 
+袖 | 8 | 1960 | sleeve; wing (building); extension | рукав |  | 
+甚 | 8 | 1961 | tremendously; very; great | чрезвычайно | ['очень'] | сундук
+妖 | 8 | 1964 | attractive; bewitching; calamity | чары | ['колдовство'] | 
+闇 | 8 | 1969 | get dark; gloom; disorder | тьма |  | 
+崇 | 8 | 1970 | adore; respect; revere | благоговение |  | 
+漆 | 8 | 1971 | lacquer; varnish; seven | лак | ['лакировать'] | 
+岬 | 8 | 1972 | headland; cape; spit | коса |  | 
+癖 | 8 | 1973 | mannerism; habit; vice | привычка | ['причуда'] | 
+愉 | 8 | 1974 | pleasure; happy; rejoice | удовольствие |  | 
+捉 | 8 | 1976 | catch; capture | уловить | ['схватить'] | 
+礁 | 8 | 1977 | reef; sunken rock | риф | ['подводная скала'] | 
+屯 | 8 | 1980 | barracks; police station; camp | гарнизон | ['казарма'] | 
+姻 | 8 | 1985 | matrimony; marry | бракосочетание | ['женитьба'] | 
+賭 | 8 | 1989 | gamble; wager; bet | азарт | ['ставка', 'пари'] | 
+擬 | 8 | 1990 | mimic; aim (a gun) at; nominate | имитировать |  | 
+塀 | 8 | 1991 | fence; wall; (kokuji) | ограда |  | 
+唇 | 8 | 1992 | lips | губы |  | 
+睦 | 8 | 1993 | intimate; friendly; harmonious | дружба |  | 
+閑 | 8 | 1994 | leisure | праздность |  | 
+幽 | 8 | 1996 | seclude; confine to a room; deep | потусторонний | ['уединение'] | 
+曹 | 8 | 1998 | office; official; comrade | канцелярия | ['товарищ'] | 
+詠 | 8 | 2000 | recitation; poem; song | стихосложение | ['петь', 'декламировать'] | 
+卑 | 8 | 2003 | lowly; base; vile | подлый |  | холоп
+侮 | 8 | 2004 | scorn; despise; make light of | презрение | ['пренебрегать'] | 
+鋳 | 8 | 2005 | casting; mint | литьё | ['отливать', 'чеканить'] | 
+抹 | 8 | 2006 | rub; paint; erase | стирать | ['растирать', 'мазок'] | 
+尉 | 8 | 2007 | military officer; jailer; old man | офицер |  | 
+隷 | 8 | 2009 | slave; servant; prisoner | рабство | ['невольничество'] | 
+禍 | 8 | 2010 | calamity; misfortune; evil | напасть | ['несчастье'] | 
+酪 | 8 | 2012 | dairy products; whey; broth | творог | ['сыворотка'] | 
+茎 | 8 | 2013 | stalk; stem | стебель |  | 
+汎 | 8 | 2014 | pan- | вселенский | ['пан-'] | 
+頃 | 8 | 2015 | time; about; toward | пора | ['около'] | песочные часы
+帥 | 8 | 2016 | commander; leading troops; governor | маршал | ['командующий'] | 
+逝 | 8 | 2018 | departed; die | кончина | ['скончаться'] | 
+滴 | 8 | 2019 | drip; drop | капать |  | 
+汽 | 2 | 2020 | vapor; steam | пар | ['паровоз'] | 
+謎 | 8 | 2021 | riddle; puzzle; enigma | загадка |  | 
+匿 | 8 | 2024 | hide; shelter; shield | укрывать |  | 
+爪 | 8 | 2025 | claw; nail; talon | ноготь | ['коготь'] | 
+鍵 | 8 | 2029 | key | ключ |  | 
+襟 | 8 | 2030 | collar; neck; lapel | воротник | ['ворот'] | 
+蛍 | 8 | 2031 | lightning-bug; firefly | светлячок |  | 
+寡 | 8 | 2035 | widow; minority; few | вдова | ['малочисленный'] | 
+痢 | 8 | 2037 | diarrhea | понос |  | 
+庸 | 8 | 2038 | commonplace; ordinary; employment | посредственность | ['обыденный'] | 
+坑 | 8 | 2040 | pit; hole | шахта |  | 
+藍 | 8 | 2043 | indigo | индиго | ['синяя краска'] | 
+賊 | 8 | 2045 | burglar; rebel; traitor | разбойник | ['мятежник'] | 
+搾 | 8 | 2046 | squeeze | выжимать | ['доить'] | 
+臼 | 8 | 2048 | mortar | жернов |  | 
+畔 | 8 | 2049 | paddy ridge; levee | межа |  | 
+唄 | 8 | 2051 | song; ballad | напев | ['баллада'] | 
+孔 | 8 | 2052 | cavity; hole; slit | отверстие | ['Конфуций'] | 
+呂 | 8 | 2055 | spine; backbone | позвоночник |  | 
+拷 | 8 | 2057 | torture; beat | пытка | ['истязать'] | 
+嬢 | 8 | 2059 | lass; girl; Miss | барышня | ['девушка'] | 
+渓 | 8 | 2063 | mountain stream; valley | ручей |  | 
+翁 | 8 | 2064 | venerable old man | старец | ['почтенный старик'] | 
+廉 | 8 | 2066 | bargain; reason; charge | дешевизна | ['честность'] | 
+牙 | 8 | 2067 | tusk; fang; tusk radical (no. 92) | клык | ['бивень'] | 
+謹 | 8 | 2068 | discreet; reverently; humbly | почтительно | ['почтение'] | 
+瞳 | 8 | 2069 | pupil (of eye) | зрачок |  | 
+湧 | 8 | 2070 | boil; ferment; seethe | бить ключом | ['бурлить'] | 
+窯 | 8 | 2072 | kiln; oven; furnace | горн |  | 
+褒 | 8 | 2073 | praise; extol | похвала | ['хвалить'] | 
+醜 | 8 | 2074 | ugly; unclean; shame | уродство | ['безобразный'] | 
+升 | 8 | 2077 | measuring box; 1.8 liter | мерка |  | 
+殉 | 8 | 2080 | martyrdom; follow by resigning | мученичество | ['жертвовать собой'] | 
+煩 | 8 | 2081 | anxiety; trouble; worry | хлопоты | ['беспокойство'] | 
+枕 | 8 | 2084 | pillow | подушка | ['изголовье'] | 
+劾 | 8 | 2085 | censure; criminal investigation | обвинение | ['импичмент'] | 
+堕 | 8 | 2087 | degenerate; descend to; lapse into | падение | ['скатиться'] | 
+丼 | 8 | 2088 | bowl; bowl of food | миска | ['донбури'] | 
+租 | 8 | 2089 | tariff; crop tax; borrowing | оброк |  | 
+桟 | 8 | 2093 | scaffold; cleat; frame | мостки | ['настил', 'леса'] | 
+惧 | 8 | 2097 | fear; be afraid of; dread | боязнь | ['бояться'] | 
+婿 | 8 | 2099 | bridegroom; son-in-law | жених | ['зять'] | 
+慕 | 8 | 2100 | pining; yearn for; love dearly | тоска | ['скучать'] | 
+罷 | 8 | 2104 | quit; stop; leave | увольнение | ['прекращать'] | 
+矯 | 8 | 2105 | rectify; straighten; correct | выпрямлять |  | 
+某 | 8 | 2106 | so-and-so; one; a certain | такой-то | ['некий'] | аноним
+囚 | 8 | 2107 | captured; criminal; arrest | узник | ['арестант'] | 
+虹 | 8 | 2110 | rainbow | радуга |  | 
+泌 | 8 | 2112 | ooze; flow; soak in | выделение | ['сочиться'] | 
+漸 | 8 | 2115 | steadily; gradually advancing; finally | понемногу | ['наконец'] | 
+膳 | 8 | 2120 | small low table; tray | поднос | ['обеденный столик'] | 
+蚊 | 8 | 2121 | mosquito | комар |  | 
+厄 | 8 | 2123 | unlucky; misfortune; bad luck | беда | ['невезение'] | чёрная кошка
+藻 | 8 | 2124 | seaweed; duckweed | водоросли | ['ряска'] | 
+嫡 | 8 | 2130 | legitimate wife; direct descent (non-bastard) | первородство | ['законная жена'] | 
+呪 | 8 | 2131 | spell; curse; charm | проклятие | ['заклятие'] | 
+斬 | 8 | 2132 | beheading; kill; murder | рубить | ['обезглавить'] | палач
+怨 | 8 | 2137 | grudge; show resentment; be jealous | злопамятство |  | 
+串 | 8 | 2139 | spit; skewer | шампур | ['вертел'] | 
+嚇 | 8 | 2141 | menacing; dignity; majesty | запугивание | ['грозить'] | 
+凸 | 8 | 2143 | convex; beetle brow; uneven | выпуклость | ['выпуклый'] | 
+腫 | 8 | 2145 | tumor; swelling | опухоль | ['вздутие'] | 
+韻 | 8 | 2148 | rhyme; elegance; tone | рифма | ['созвучие'] | 
+霜 | 8 | 2151 | frost | иней |  | 
+餅 | 8 | 2152 | mochi rice cake | моти | ['рисовая лепёшка'] | 
+硝 | 8 | 2154 | nitrate; saltpeter | селитра | ['нитрат'] | 
+箸 | 8 | 2156 | chopsticks | палочки | ['палочки для еды'] | 
+勅 | 8 | 2157 | imperial order | указ | ['высочайшее повеление'] | 
+棺 | 8 | 2161 | coffin; casket | гроб |  | 
+儒 | 8 | 2162 | Confucian | конфуцианство |  | 
+斑 | 8 | 2165 | spot; blemish; speck | пятно | ['крапинка'] | 
+摯 | 8 | 2170 | gift; seriousness | серьёзность |  | 
+愁 | 8 | 2171 | distress; grieve; lament | грусть |  | 
+楼 | 8 | 2173 | watchtower; lookout; high building | вышка | ['башенка', 'многоэтажный дом'] | 
+眉 | 8 | 2177 | eyebrow | бровь |  | 
+薪 | 8 | 2182 | fuel; firewood; kindling | хворост | ['дрова'] | 
+堆 | 8 | 2184 | piled high | груда | ['громоздиться'] | 
+褐 | 8 | 2186 | brown; woollen kimono | коричневый | ['бурый'] | 
+賜 | 8 | 2190 | grant; gift; boon | пожалование | ['дарить свыше'] | 
+繕 | 8 | 2195 | darning; repair; mend | штопать | ['чинить'] | 
+栓 | 8 | 2199 | plug; bolt; cork | пробка | ['затычка', 'кран'] | 
+芯 | 8 | 2202 | wick | фитиль |  | 
+蜜 | 8 | 2203 | honey; nectar; molasses | мёд | ['нектар'] | 
+凹 | 8 | 2206 | concave; hollow; sunken | впадина | ['вогнутый'] | 
+艶 | 8 | 2207 | glossy; luster; glaze | глянец |  | 
+伺 | 8 | 2209 | pay respects; visit; ask | справляться | ['спрашивать'] | 
+股 | 8 | 2212 | thigh; crotch | бедро | ['пах'] | 
+匂 | 8 | 2213 | fragrant; stink; glow | запах |  | духи
+玩 | 8 | 2216 | play; take pleasure in; trifle with | забавляться | ['игрушка'] | 
+錬 | 8 | 2221 | tempering; refine; drill | закалка | ['оттачивать'] | 
+蜂 | 8 | 2223 | bee; wasp; hornet | пчела | ['оса'] | 
+衷 | 8 | 2229 | inmost; heart; mind | сокровенное |  | 
+逐 | 8 | 2230 | pursue; drive away; chase | гнать | ['преследовать', 'по порядку'] | 
+斥 | 8 | 2231 | reject; retreat; recede | отвергать |  | вышибала
+詔 | 8 | 2239 | imperial edict | рескрипт | ['императорский эдикт'] | 
+椅 | 8 | 2245 | chair | стул | ['кресло'] | 
+挨 | 8 | 2258 | approach; draw near; push open | приветствие | ['приблизиться'] | 
+憧 | 8 | 2259 | yearn after; long for; aspire to | грёзы | ['стремиться'] | 
+宵 | 8 | 2262 | wee hours; evening; early night | канун |  | 
+妄 | 8 | 2264 | delusion; unnecessarily; without authority | бред | ['заблуждение'] | 
+酌 | 8 | 2271 | bar-tending; serving sake; the host | разливать | ['учитывать'] | 
+蚕 | 6 | 2272 | silkworm | шелкопряд | ['шелковичный червь'] | 
+餌 | 8 | 2277 | food; bait; prey | приманка | ['корм'] | 
+頒 | 8 | 2287 | distribute; disseminate; partition | распространять |  | 
+肢 | 8 | 2289 | limb; arms & legs | конечность |  | 
+謄 | 8 | 2295 | mimeograph; copy | оттиск | ['переписывать'] | 
+脊 | 8 | 2299 | stature; height; spine | хребет |  | 
+嗣 | 8 | 2310 | heir; succeed | наследник | ['наследовать'] | 
+凄 | 8 | 2313 | uncanny; weird; threatening | жуткий | ['ужасный'] | 
+嫉 | 8 | 2317 | jealous; envy | зависть |  | 
+膝 | 8 | 2320 | knee; lap | колено | ['колени'] | 
+恣 | 8 | 2325 | selfish; arbitrary | своеволие | ['произвол'] | 
+畝 | 8 | 2327 | furrow; thirty tsubo; ridge | борозда |  | 
+抄 | 8 | 2328 | extract; selection; summary | выписка | ['выдержка'] | 
+麺 | 8 | 2331 | noodles; wheat flour | лапша |  | 
+戴 | 8 | 2332 | be crowned with; live under (a ruler); receive | венчаться |  | 
+爽 | 8 | 2333 | refreshing; bracing; resonant | бодрость |  | 
+裾 | 8 | 2334 | cuff; hem; foot of mountain | подол |  | 
+惰 | 8 | 2336 | lazy; laziness | лень |  | 
+蛮 | 8 | 2339 | barbarian | дикарь | ['варварство'] | 
+旺 | 8 | 2342 | flourishing; successful; beautiful | расцвет |  | 
+冥 | 8 | 2349 | dark | загробный мир | ['темнота'] | 
+壱 | 8 | 2351 | one (in documents) | единица |  | 
+瑠 | 8 | 2352 | lapis lazuli | лазурит |  | 
+侯 | 8 | 2363 | marquis; lord; daimyo | князь | ['феодал'] | 
+麓 | 8 | 2366 | foot of a mountain | подножие |  | 
+弧 | 8 | 2371 | arc; arch; bow | арка |  | 
+稽 | 8 | 2372 | think; consider | размышлять | ['упражняться'] | 
+蹴 | 8 | 2377 | kick | пинок | ['пнуть'] | 
+訃 | 8 | 2379 | obituary | некролог | ['весть о смерти'] | 
+蓋 | 8 | 2388 | cover; lid; flap | крышка | ['колпак'] | 
+畏 | 8 | 2389 | fear; majestic; graciously | трепет | ['благоговеть'] | 
+喉 | 8 | 2390 | throat; voice | глотка |  | 
+附 | 8 | 2396 | affixed; attach; refer to | примыкать | ['прикрепить'] | 
+但 | 8 | 2404 | however; but | однако | ['но'] | 
+芋 | 8 | 2418 | taro; yam; tuber | картофель | ['клубень', 'батат'] | 
+拭 | 8 | 2421 | wipe; mop; swab | вытирать | ['утирать'] | 
+婆 | 8 | 2435 | old woman; grandma; wet nurse | бабка | ['старуха'] | 
+貼 | 8 | 2444 | stick; paste; apply | клеить | ['наклеивать'] | 
+倣 | 8 | 2454 | emulate; imitate | перенимать | ['следовать примеру'] | 
+諦 | 8 | 2457 | truth; clarity; abandon | отказываться |  | 
+煎 | 8 | 2458 | broil; parch; roast | обжаривать | ['заваривать'] | 
+緻 | 8 | 2460 | fine (i.e. not coarse) | тонкость | ['изощрённость'] | 
+哺 | 8 | 2461 | nurse; suckle | вскармливать | ['кормить грудью'] | 
+罵 | 8 | 2467 | abuse; insult | ругань | ['поносить'] | 
+乞 | 8 | 2478 | beg; invite; ask | попрошайничать | ['выпрашивать'] | 
+倹 | 8 | 2479 | frugal; economy; thrifty | бережливость | ['экономия'] | 
+嗅 | 8 | 2480 | smell; sniff; scent | нюхать | ['обнюхивать'] | 
+蔑 | 8 | 2483 | ignore; despise; neglect | пренебрежение | ['презирать'] | 
+繭 | 8 | 2495 | cocoon | куколка |  | 
+伎 | 8 | - | deed; skill | артист | ['умение'] | 
+毀 | 8 | - | break; destroy; censure | разрушать | ['порочить'] | 
+彙 | 8 | - | same kind; collect; classify | собрание | ['классифицировать'] | 
+丙 | 8 | - | third class; 3rd; 3rd calendar sign | третий | ['третий класс'] | ларёк
+頰 | 8 | - | cheeks; jaw | щека |  | 
+辣 | 8 | - | pungent; spicy; harsh | жгучий | ['едкий'] | 
+拶 | 8 | - | be imminent; draw close | вплотную |  | 
+汰 | 8 | - | washing; sieving; filtering | просеивать | ['отбор'] | 
+慄 | 8 | - | fear | содрогание | ['дрожать'] | 
+舷 | 8 | - | gunwale | борт |  | 
+昧 | 8 | - | dark; foolish | невежество |  | 
+蔽 | 8 | - | cover; shade; mantle | покрывать |  | 
+痘 | 8 | - | pox; smallpox | оспа |  | 
+憬 | 8 | - | yearn for; aspire to; admire | восхищение | ['тосковать'] | 
+桁 | 8 | - | beam; girder; spar | балка | ['разряд'] | 
+侶 | 8 | - | companion; follower | спутник | ['компаньон'] | 
+唾 | 8 | - | saliva; sputum | слюна |  | 
+柵 | 8 | - | stockade; fence; weir | частокол | ['ограждение'] | 
+喩 | 8 | - | metaphor; compare | метафора | ['сравнение'] | 
+氾 | 8 | - | spread out; wide | разливаться | ['растекаться'] | 
+臆 | 8 | - | timidity; heart; mind | робость | ['мысли'] | 
+耗 | 8 | - | decrease | износ | ['убыль'] | 
+捻 | 8 | - | twirl; twist; play with | закрутка | ['крутить'] | 
+弐 | 8 | - | II; two; second | двойка |  | 
+采 | 8 | - | dice; form; appearance | сбор | ['игральная кость'] | сборщик
+璧 | 8 | - | sphere; ball | нефритовый диск |  | 
+妬 | 8 | - | jealous; envy | ревность | ['злоба'] | 
+梗 | 8 | - | for the most part; close up; flower stem | черенок | ['стебель цветка'] | 
+瞭 | 8 | - | clear | ясный | ['очевидный'] | 
+詣 | 8 | - | visit a temple; arrive; attain | паломничество | ['посещать храм'] | 
+潰 | 8 | - | crush; smash; break | раздавить | ['разбить'] | 
+朕 | 8 | - | majestic plural; imperial we | царское мы |  | скипетр
+沃 | 8 | - | fertility | плодородие |  | 
+璃 | 8 | - | glassy; lapis lazuli | стекло | ['лазурь'] | 
+冶 | 8 | - | melting; smelting | плавка | ['выплавлять'] | 
+旦 | 8 | - | daybreak; dawn; morning | рассвет |  | 
+骸 | 8 | - | bone; body; corpse | останки | ['кости'] | 
+爵 | 8 | - | baron; peerage; court rank | титул | ['пэрство'] | 
+賂 | 8 | - | bribe | подкуп |  | 
+萎 | 8 | - | wither; droop; lame | никнуть | ['вянуть'] | 
+頓 | 8 | - | suddenly; immediately; in a hurry | внезапно | ['сразу'] | 
+賦 | 8 | - | levy; ode; prose | подать | ['ода'] | 
+剝 | 8 | - | come off; peel; fade | сдирать | ['облупиться'] | 
+曖 | 8 | - | dark; not clear | неясный | ['туманный'] | 
+箇 | 8 | - | counter for articles | экземпляр | ['счётное слово'] | 
+隙 | 8 | - | crevice; fissure; discord | зазор | ['разлад'] | 
+宛 | 8 | - | address; just like; fortunately | адрес | ['как будто'] | конверт
+墾 | 8 | - | ground-breaking; open up farmland | целина | ['распахивать'] | 
+璽 | 8 | - | emperor's seal | регалия |  | 
+窟 | 8 | - | cavern | логово |  | 
+楷 | 8 | - | square character style; correctness | устав |  | 
+虞 | 8 | - | fear; uneasiness; anxiety | опасение |  | 
+羞 | 8 | - | feel ashamed | смущение | ['стыдиться'] | 
+箋 | 8 | - | paper; label; letter | записка |  | 
+崖 | 8 | - | cliff; bluff; precipice | круча |  | 
+塑 | 8 | - | model; molding | лепка | ['модель'] | 
+捗 | 8 | - | make progress | спориться | ['успехи'] | 
+弄 | 8 | - | play with; tamper; trifle with | вертеть | ['теребить'] | 
+瘍 | 8 | - | swelling; boil; tumor | нарыв | ['язва'] | 
+巾 | 8 | - | towel; hanging scroll; width | полотенце |  | 
+且 | 8 | - | moreover; also; furthermore | кроме того | ['к тому же'] | стопка
+僅 | 8 | - | a wee bit | едва |  | 
+咽 | 8 | - | throat; choked; smothered | горло | ['давиться'] | 
+戚 | 8 | - | grieve; relatives | родня |  | 
+斤 | 8 | - | axe; 1.32 lb; catty | топор | ['фунт'] | 
+遡 | 8 | - | go upstream; retrace the past | против течения | ['восходить к прошлому'] | 
+𠮟 | 8 | - | scold; reprove | отчитывать | ['бранить'] | 
+刹 | 8 | - | temple | монастырь | ['миг'] | 
+苛 | 8 | - | torment; scold; chastise | мучить |  | 
+拉 | 8 | - | Latin; kidnap; crush | тащить | ['латынь'] | 
+籠 | 8 | - | basket; devote oneself; seclude oneself | лукошко | ['затвориться'] | 
+吏 | 8 | - | officer; an official | клерк | ['служащий'] | 
+遵 | 8 | - | abide by; follow; obey | соблюдать |  | 
+塡 | 8 | - | fill in; fill up; make good | заполнять | ['набивать'] | 
+踪 | 8 | - | remains; clue; footprint | пропажа |  | 
+傲 | 8 | - | be proud | гордыня | ['высокомерие'] | 
+遜 | 8 | - | humble; modest | уступчивость | ['смирение'] | 
+勃 | 8 | - | suddenness; rise | вспышка |  | 
+錮 | 8 | - | confinement; to tie | заключение | ['заточение'] | 
+痩 | 8 | - | get thin | худеть | ['тощий'] | 
+貌 | 8 | - | form; appearance; countenance | наружность |  | 
+塞 | 8 | - | close; shut; cover | затыкать |  | 
+腺 | 8 | - | gland; (kokuji) | железа |  | 
+肘 | 8 | - | elbow; arm | локоть |  | 
+羨 | 8 | - | envious; be jealous; covet | завидовать |  | 
+顎 | 8 | - | jaw; chin; gill | челюсть | ['подбородок'] | 
+嘲 | 8 | - | ridicule; insult | насмешка | ['издеваться'] | 
+詮 | 8 | - | discussion; methods called for; selection | доискиваться | ['в конечном счёте'] | 
+酎 | 8 | - | sake | сётю | ['крепкое сакэ'] | 
+淫 | 8 | - | lewdness; licentiousness | распутство | ['похоть'] | 
+鬱 | 8 | - | gloom; depression; melancholy | уныние | ['депрессия'] | 
+貪 | 8 | - | covet; indulge in | жадность | ['алчность'] | 
+醒 | 8 | - | awake; be disillusioned; sober up | протрезветь | ['очнуться'] | 
+諧 | 8 | - | harmony | лад | ['шутка'] | 
+溺 | 8 | - | drown; indulge | захлебнуться | ['предаваться'] | 
+濫 | 8 | - | excessive; overflow; spread out | злоупотребление | ['разлив'] | 
+綻 | 8 | - | be rent; ripped; unravel | распороться | ['расползаться'] | 
+勾 | 8 | - | be bent; slope; capture | загиб |  | 
+謁 | 8 | - | audience; audience (with king) | аудиенция | ['приём у государя'] | 
+# PARTS (non-kanji components): c | uses | en | name | why
+丿 | 510 | katakana no radical (no. 4) | горка | косая черта скатывается вниз, как детская горка
+亠 | 190 | kettle lid radical (no. 8) | темечко | точка над чертой — темечко
+亻 | 185 | radical number 9 | путник | вариант 人 «человек»: человек сбоку, идущий по делам
+丶 | 146 | dot; tick or dot radical (no. 3) | капля | одна точка — капля
+冖 | 129 | wa-shaped crown radical (no. 14) | покрывало | гладкий колпак без точки — наброшенное покрывало
+氵 | 122 | water; water radical (no. 85) | брызги | вариант 水 «вода»: три капли — брызги
+丨 | 115 | number one; line | шест | одна вертикальная палка — шест
+扌 | 93 | hand; hand radical (no. 64) | лапа | вариант 手 «рука»: звериная лапа, которая хватает
+儿 | 92 | legs radical (no. 10) | циркуль | две расставленные ножки — циркуль
+厂 | 91 | wild goose; trailing cliff radical (no. 27) | утёс | отвесная стена с навесом — утёс
+冂 | 86 | upside-down box radical (no. 13) | рамка | три стороны без низа — рамка
+艹 | 82 | grass; radical number 140 | клумба | пучок ростков сверху — как клумба
+宀 | 77 | shaped crown; katakana u radical (no. 40) | крыша | колпак с трубой-точкой — крыша дома
+乂 | 76 | mow; cut grass | ножницы | скрещённые лезвия — ножницы
+厶 | 74 | I; myself | клин | острый треугольник — клин
+𠂉 | 70 |  | бумеранг | косой уголок с хвостом — летящий бумеранг
+卜 | 65 | divining; fortune-telling | антенна | палка с отростком — антенна
+亅 | 60 | feathered stick; barb radical (no. 6) | крючок | палка с загнутым концом — рыболовный крючок
+弋 | 57 | piling; ceremony radical (no. 56) | колышек | кол с зарубкой и точкой — колышек
+⻌ | 54 |  | дрезина | волнистая черта с подставкой, как дрезина на рельсах, катится по низу кандзи
+匕 | 49 | spoon; spoon or katakana hi radical (no. 21) | ложка | «ложка» — половник
+廾 | 49 | twenty; twenty or letter H radical (no. 55) | носилки | две ручки снизу — носилки
+戈 | 48 | halberd; arms | алебарда | оружие на длинном древке
+灬 | 47 | fire; fire radical (no. 86) | костёр | вариант 火 «огонь»: четыре язычка костра внизу
+勹 | 46 | wrapping enclosure; wrapping radical (no. 20) | объятия | изгиб, обнимающий что-то внутри
+刂 | 44 | knife; standing sword radical (no. 18) | кинжал | вариант 刀 «нож»: кинжал стоит сбоку
+⺕ | 43 |  | метла | три зубца — прутья метлы
+尸 | 43 | corpse; remains | флаг | навес на древке — флаг
+夂 | 41 | late; delayed | коньки | «зима»: ноги скользят — коньки
+攵 | 41 | strike; hit | кнут | «ударять» — кнут
+隹 | 40 | bird; old bird radical (no. 172) | воробей | «старая птица» — воробей
+广 | 36 | dotted cliff radical (no. 53) | сарай | скат крыши с точкой-трубой — сарай без стены
+禾 | 35 | two-branch tree radical (no. 115) | злак | колос со склонённой верхушкой — злак
+几 | 34 | table; table enclosure | верстак | столешница на двух ножках — верстак
+𠂊 | 33 |  | крюк | изогнутый крюк без перекладины
+冫 | 32 | two-stroke water radical or ice radical (no. 15) | изморозь | урезанный 氵 «брызги»/水 «вода»: всего две капли застыли — изморозь
+⻖ | 32 |  | уступ | сокращённый 阜 «холм» слева: уступы холма
+忄 | 31 | heart; standing heart radical variant (no. 61) | пульс | вариант 心 «сердце»: стоящее сердце бьёт пульсом
+彳 | 30 | stop; linger | переулок | двойной путник — узкий переулок
+⺤ | 27 |  | когти | вариант 爪: когти тянутся сверху
+卩 | 27 | seal radical (no. 26) | скоба | угловатый крюк с хвостиком — скоба
+廿 | 27 | twenty | стойка | две стойки с перекладиной
+凵 | 25 | open box enclosure; open box radical (no. 17) | лоток | открытая сверху чаша — лоток
+䒑 | 25 |  | рога | две точки и черта — рога барашка
+頁 | 25 | page; leaf | страница | прямоугольник с ножками — раскрытая страница
+罒 | 23 | net radical variant (no. 122) | гамак | лежащая сетка между опорами — гамак
+艮 | 23 | northeast (Oriental zodiac); stopping | упрямец | «стоять на своём» — упрямец
+龶 | 21 |  | росток | три черты на стебле — молодой росток
+⺍ | 20 |  | искры | три чёрточки летят — искры
+囗 | 20 | box; box or enclosure radical (no. 31) | коробка | квадрат-ограда — коробка
+龰 | 19 |  | сапог | нижняя часть 足 «нога» — сапог
+マ | 19 |  | мачете | похоже на катакану «ма» — загнутый клинок
+殳 | 18 | pike; windy-again radical (no. 79) | копьё | рука с древком — копьё
+酉 | 17 | west; bird | кувшин | «сосуд для вина» — кувшин
+氺 | 16 | water radical variant (no. 85) | поток | вариант 水 «вода» снизу: струи воды — поток
+耂 | 16 | variant of radical 125 | старик | вариант 老 «старый» — старик сверху
+彡 | 16 | three; hair ornament | чёлка | три косые черты — прядки чёлки
+幺 | 16 | short thread radical (no. 52) | кокон | скрученная тонкая нить — кокон
+疒 | 16 | trailing sickness; sick radical (no. 104) | койка | больничный навес с каплями — койка
+⺌ | 16 |  | светлячки | вариант 小 «маленький» сверху: три огонька — светлячки
+疋 | 16 | head; counter for animals | костыль | палка с перекладиной и опорой — костыль
+豕 | 14 | pig; hog | хряк | туловище с ножками и щетиной — хряк
+⻏ | 14 |  | серьга | сокращённый 邑 «селение» справа: изогнутая черта, как ушко с подвеской — серьга
+匸 | 13 | hiding enclosure radical (no. 23) | тайник | ящик с прикрытым боком — тайник
+⺨ | 13 |  | волк | вариант 犬 «собака» слева: дикий родич собаки — волк
+一一 | 13 |  | лесенка | две перекладины — лесенка
+礻 | 12 | cult; showing radical (no. 113) | алтарь | вариант 示 «показывать» слева: алтарь, где показывают дары богам
+业 | 12 |  | грядка | черточки над землёй — грядка
+匚 | 11 | box-on-side enclosure radical (no. 22) | шкаф | ящик, открытый справа — шкаф
+覀 | 11 |  | сито | ящик с решёткой — сито
+毋 | 11 | do not; must not | пелёнка | вариант 母 «мать»: пелёнки
+衤 | 10 | clothes; clothing radical (no. 145 | халат | вариант 衣 «одежда»: халат сбоку
+甫 | 10 | for the first time; not until | рассада | поле с ростками — рассада
+勿 | 10 | not; must not | флажки | ленточки на палке — флажки
+歹 | 10 | bare bone; bad | скелет | «голая кость» — скелет
+云 | 9 | say | завиток | закрученная черта под двумя — завиток дыма
+虍 | 9 | tiger spots; mottled | ягуар | пятнистая голова хищника — ягуар
+从 | 8 | two people | толпа | два человека рядом — толпа
+禸 | 8 | rump; footprint radical (no. 114) | отпечаток | «отпечаток лапы»
+聿 | 8 | brush; finally | стило | рука держит палочку с перекладинами — стило для письма
+飠 | 8 | eat; food | каша | вариант 食 «есть»: еда сбоку
+莫 | 8 | must not; do not | закат | солнце садится в траву
+廴 | 8 | long stride or stretching radical (no. 54) | посох | длинный шаг — посох странника
+口小 | 8 |  | маяк | рот-фонарь над малым — огонёк маяка
+日大 | 8 |  | кашалот | огромное тело с солнцем на макушке — кашалот
+口口 | 8 |  | бусы | два рта рядом — бусы
+𡗗 | 7 |  | забой | яма в глубине — забой
+屮 | 7 | left hand; old grass radical (no. 45) | кустик | «старая трава» — кустик
+昜 | 7 | open; sun | флюгер | солнце над флажками — флюгер
+戍 | 7 | protection | крепость | «охрана» — крепость с алебардой
+辰 | 7 | sign of the dragon; 7-9AM | устрица | знак дракона, древняя раковина — устрица
+壬 | 7 | 9th calendar sign | весло | черта над землёй — весло
+⺦ | 7 |  | кровать | вариант 爿 «доска»: кровать сбоку
+兌 | 6 | exchange | усач | рот с усами над ногами — усач
+甶 | 6 |  | бука | голова с рожком — страшная бука
+曷 | 6 | why; how | кружка | солнце над объятиями — кружка, из которой пьют
+圭 | 6 | square jewel; corner | сугроб | две земли — сугроб
+亦 | 6 | also; again | фонтан | крышка и струи по бокам — фонтан
+夭 | 6 | early death; calamity | танцор | человек с вскинутой головой — танцор
+其 | 6 | that | корзина | плетёная корзина на ножках
+卉 | 6 | grass | венок | три ростка вместе — венок
+𠦝 | 6 |  | тростник | стебель с метёлками — тростник
+允 | 6 | license; sincerity | ящерка | локоть на ногах — ящерка
+𧘇 | 6 |  | заплатка | лоскут одежды — заплатка
+咅 | 6 |  | пузырь | «стоять» над ртом — пузырь изо рта
+儿厶 | 6 |  | призрак | ноги и локоть — призрак
+乍 | 5 | though; notwithstanding | пила | зубья — пила
+开 | 5 |  | калитка | два столба с перекладинами — калитка
+㑒 | 5 |  | зонтик | крыша-зонт над двумя ртами и людьми
+尗 | 5 |  | фасоль | «бобы» с усиками
+冋 | 5 |  | амбразура | рамка с проёмом — амбразура
+冉 | 5 | red; tan | корона | рамка с зубцами — корона
+釆 | 5 | separate; divide | пшено | зёрна во все стороны — пшено
+丰 | 5 |  | этажерка | стойка с поперечинами — этажерка
+巴 | 5 | comma-design | питон | свёрнутое кольцами тело — питон
+圣 | 5 | holy; sacred | лопата | рука над землёй — лопата
+啇 | 5 |  | шишка | крышка и ветки над коробкой — еловая шишка
+亥 | 5 | sign of the hog; 9-11PM | кабан | знак кабана
+复 | 5 | return; repeat | сапожник | «возвращаться»: ходок снова и снова — сапожник
+戋 | 5 |  | кастет | две острые полосы — кастет
+兀 | 5 | high & level; lofty | пень | срезанный ствол на корнях — пень
+卯 | 5 | sign of the hare or rabbit; fourth sign of Chinese zodiac | кролик | знак кролика: два уха
+韋 | 5 | tanned leather radical (no. 178) | обмотка | черты, обвивающие середину — обмотка из кожи
+㐄 | 5 |  | ступеньки | зигзаг — ступеньки
+一大 | 5 |  | бочонок | черта над большим — крышка на пузатом бочонке
+人一 | 5 |  | шалаш | крыша над чертой — шалаш
+一口人 | 5 |  | светильник | черта, рот и человек — светильник
+儿冫 | 5 |  | кораблик | ноги и льдинки — кораблик во льдах
+冂口 | 5 |  | колонна | рамка с ртом — колонна
+亠厶 | 5 |  | младенец | перевёрнутый ребёнок 子 — младенец
+䏍 | 4 |  | росомаха | зверь с лапами и толстым брюхом — росомаха
+彑 | 4 | pig's head radical variant (no. 58) | рыло | «свиное рыло»
+关 | 4 | frontier pass; close | засов | рога над засовом
+并 | 4 | put together | веер | сложенные пластины — веер
+尃 | 4 | to state to; to announce | мостик | рассада и рука — мостик
+冓 | 4 | put together; inner palace | клеть | перекрещённые брёвна — клеть
+勺 | 4 | ladle; one tenth of a go | ковш | «ковш» с каплей
+𢆉 | 4 |  | наручники | «оковы» — наручники
+𠔉 | 4 |  | свёрток | рис в ладонях — свёрток
+咼 | 4 | crooked mouth; evil | горшок | «кривой рот» — кривой горшок
+乃 | 4 | from; possessive particle | плащ | складка плаща
+卆 | 4 | soldier; private | солдат | «рядовой»
+𢦏 | 4 |  | жнейка | лезвие на древке — жнейка
+禺 | 4 | long-tailed monkey | мартышка | голова и длинный хвост — мартышка
+也 | 4 | to be (classical) | скорпион | загнутый хвост — скорпион
+而 | 4 | and yet; and then | борода | «борода» свисает
+辟 | 4 | false; punish | кандалы | «наказание» — кандалы
+𡰪 | 4 |  | плаха | флаг над ртом — плаха
+俞 | 4 |  | каноэ | лодка под навесом — каноэ
+爰 | 4 | lead on to; therefore | лиана | когти тянут вниз — лиана
+尞 | 4 |  | пансион | огни под общей крышей — пансион
+㐮 | 4 |  | погремушка | два рта в одежде — погремушка
+癶 | 4 | dotted tent radical (no. 105) | палатка | шатёр с двумя опорами
+丂 | 4 |  | кочерга | изогнутая кочерга
+氐 | 4 |  | подвал | «низ» — подвал
+雚 | 4 |  | аист | воробей с хохлом и рогами — аист
+畐 | 4 | to fill; roll of cloth | сосуд | «наполненный» — пузатый сосуд
+喿 | 4 |  | улей | три рта на дереве — улей
+舛 | 4 | dancing radical (no. 136) | каблуки | «танцующие» ноги — каблуки
+口衣 | 4 |  | карман | рот в одежде — карман
+匕匕 | 4 |  | половники | две ложки рядом — половники
+丿口 | 4 |  | факел | горка над ртом — факел
+一月刂 | 4 |  | ножик | черта, луна и нож — складной ножик
+冖巾 | 4 |  | фартук | покрывало над тканью — фартук
+田灬 | 4 |  | жаровня | поле над костром — жаровня
+口子 | 4 |  | улитка | рот над ребёнком — улитка
+一マ | 4 |  | мачта | черта над мачете — мачта
+袁 | 3 | long kimono | кимоно | «длинное кимоно»
+屰 | 3 |  | вешка | перевёрнутый росток — вешка
+侖 | 3 | think; be methodical | картотека | дощечки под крышей, в ряд — картотека
+亢 | 3 | high spirits | гребень | «высокий дух» — петушиный гребень
+扁 | 3 | level; small | табличка | «плоский» — табличка над дверью
+尹 | 3 | an official rank | жезл | «чиновник» — рука с жезлом
+隶 | 3 | extend; give | ошейник | «подчинённый» — рабский ошейник
+壴 | 3 |  | тамтам | барабан на подставке — тамтам
+巛 | 3 | curving river radical (no.47) | каскад | три изогнутых струи — каскад
+酋 | 3 | chieftain | вождь | «вождь» — кувшин с рогами
+夆 | 3 |  | жало | острый кончик над хвостом — жало
+亘 | 3 | span; range | перекладина | черта между двумя линиями — перекладина
+尤 | 3 | reasonable; just | бородавка | «крайне» — точка-бородавка сбоку
+尢 | 3 | crooked-big radical (no. 43) | хромой | «кривой большой» — хромой
+敝 | 3 | be worn-out; be dilapidated | лохмотья | «изношенный» — лохмотья
+苟 | 3 | any; at all | поклон | трава над объятиями — поклон
+臤 | 3 |  | доспех | «твёрдый» — доспех
+兹 | 3 |  | мох | «расти» — мох
+龷 | 3 |  | шляпа | широкие поля — шляпа
+翟 | 3 |  | фазан | перья над воробьём — фазан
+乡 | 3 |  | пружина | скрученная — пружина
+耒 | 3 | come; plough | плуг | «плуг»
+蒦 | 3 |  | клетка | трава, птица и рука — птичья клетка
+电 | 3 |  | молния | «молния» с хвостом
+夋 | 3 |  | юла | локоть на ногах и ходок — крутящаяся юла
+甬 | 3 | road with walls on both sides | бадья | ведро с ручкой сверху — бадья
+夹 | 3 |  | прищепка | человек зажат — прищепка
+帚 | 3 | broom | веник | «метла» — веник
+⺗ | 3 |  | лепестки | вариант 心: лепестки внизу
+㕣 | 3 |  | трясина | рот, тонущий в изгибах — трясина
+旡 | 3 | sob; choke | икота | «давиться» — икота
+戠 | 3 | sword; potter's clay | ткацкий станок | «ткать» — станок
+賁 | 3 | decorate | бочка | «украшать» — расписная бочка
+戌 | 3 | sign of the dog; 7-9PM | собачий хвост | знак собаки: алебарда с хвостом
+夗 | 3 |  | полумесяц | вечер на коленях — полумесяц
+豸 | 3 | snake; legless insect | барсук | безногий зверь — барсук
+丗 | 3 | thirty | грабли | три зубца — грабли
+卅 | 3 | thirty | расчёска | «тридцать» зубьев — расчёска
+劦 | 3 |  | бицепсы | три силы вместе — напряжённые бицепсы
+𤇾 | 3 |  | фонарь | огни над крышей — фонарь
+辶 | 3 | walk; walking | самокат | извилистая подставка с колёсиком — самокат
+咸 | 3 | all; same | рыбак | «все» — рыбак с сетью
+一冊 | 3 |  | пюпитр | книга на подставке — пюпитр
+⺕冖又 | 3 |  | одеяло | метла, покрывало, рука — одеяло
+冖又 | 3 |  | люлька | покрывало и рука — качают люльку
+小冂小 | 3 |  | ширма | мелочь по бокам рамки — ширма
+夫夫 | 3 |  | близнецы | два мужчины — близнецы
+龶口 | 3 |  | гонг | висящая пластина над ртом-отверстием — гонг
+玄玄 | 3 |  | ожерелье | две нити бусин рядом — ожерелье
+立木 | 3 |  | дровосек | стоит над деревом — дровосек
+マ疋 | 3 |  | недотёпа | мачете и колено — растерянный недотёпа
+⺕亅 | 3 |  | сосулька | метла и крючок — сосулька
+白小 | 3 |  | гейзер | белая струя бьёт из малого — гейзер
+力力 | 3 |  | тачка | две силы — тачка
+亠允 | 3 |  | лилия | крышка над ящеркой — лилия
+⺤冖 | 3 |  | пригоршня | когти над покрывалом — пригоршня
+荅 | 2 | adzuki beans; thick | горох | «бобы адзуки» — горох
+丩 | 2 |  | щупальце | изогнутое щупальце
+䍃 | 2 |  | тесто | когти над кувшином — тесто
+曼 | 2 | wide; beautiful | вуаль | «прекрасный» — вуаль
+厓 | 2 |  | обрыв | утёс над землёй — обрыв
+陏 | 2 | melon; wrap | дыня | «дыня»
+溥 | 2 | far and wide | пойма | вода, разлившаяся по рассаде — пойма
+喬 | 2 | high; boasting | башня | «высокий» — башня
+呑 | 2 | drink | глоток | «глотать»
+夬 | 2 | decide; determine | лучник | «стрельба из лука» — лучник
+或 | 2 | some; one | часовой | «некто» с алебардой — часовой
+此 | 2 | this; current | ступня | нога и ложка — ступня
+尓 | 2 | you; that | качели | «ты» — похоже на подвешенные качели
+つ+凶 | 2 |  | извилины | сгибы над ямой — извилины мозга
+禹 | 2 | name of a Chinese emperor | кобра | «император» — кобра с капюшоном
+人+彡 | 2 |  | бархат | человек и пряди — бархат
+㥯 | 2 |  | маятник | качающееся сердце — маятник
+菐 | 2 |  | кустарник | кусты
+攸 | 2 | relaxed; at ease | бродяга | «на покое» — бродяга с посохом
+劵 | 2 | become fatigued; stop | свиток | «устать» — свиток
+佰 | 2 | hundred; leader of 100 men | центурион | человек над сотней — центурион
+㓁+木 | 2 |  | грот | сеть над деревом — грот
+㓁 | 2 | a net; net-like | невод | сеть над ногами — невод
+呆 | 2 | be amazed; disgusted | пугало | «ошеломлённый» — пугало
+⻞ | 2 |  | плошка | миска с крышкой — плошка
+朮 | 2 | a type of millet; a type of herb | просо | «просо»
+尭 | 2 | high; far | пагода | «высокий» — пагода
+㳟 | 2 |  | кирпичи | ряды — кирпичи
+卬 | 2 |  | звездочёт | «смотреть вверх» — звездочёт
+耑 | 2 |  | бамбучина | побег с корнями — бамбучина
+辛+木 | 2 |  | хвоя | горечь над деревом — хвоя
+竟 | 2 | end; finally | финиш | «конец» — финиш
+矣 | 2 | sentence particle | кисет | ложка над стрелой — кисет
+𠂢 | 2 |  | ручейки | разветвлённые струи — ручейки
+奐 | 2 | clear; bright | раструб | «яркий» — раструб
+奞 | 2 |  | орлан | большая птица — орлан
+乇 | 2 |  | трость | «вешать» — трость
+娄 | 2 |  | веретено | рис над женщиной — веретено
+离 | 2 | rare beast; strange | лемур | «странный зверь» — лемур
+奚 | 2 | servant; what | слуга | «слуга»
+寉 | 2 | crane (bird) | цапля | птица под навесом — цапля
+埶 | 2 | art | садовник | «искусство» — садовник
+宓 | 2 |  | шкатулка | сердце под крышей — шкатулка
+孚 | 2 | sincere; nourish | наседка | «насиживать» — наседка
+瓜 | 2 | melon | тыква | «дыня» — тыква
+帛 | 2 | cloth | полотнище | белая ткань на шесте — полотнище
+育+攵 | 2 |  | воспитатель | растить и кнут — воспитатель
+朿 | 2 | thorn | шип | «шип»
+𠂤 | 2 | to store up; to pile up | поклажа | «копить» — поклажа
+豸+艮 | 2 |  | нора | барсук-упрямец — нора
+鬲 | 2 | tripod | треножник | сосуд на трёх ножках — треножник
+爻 | 2 | to mix with; to associate with | решётка | скрещения — решётка
+坐 | 2 | sit | скамья | «сидеть» — скамья
+吾 | 2 | I; my | пятачок | пять над ртом — пятачок
+1+4+豕 | 2 |  | стадо | свиньи — стадо
+弗 | 2 | dollar | доллар | похоже на знак доллара
+十+あみがしら+衣 | 2 |  | рубище | сеть и одежда — рубище
+朔 | 2 | conjunction (astronomy); first day of month | новолуние | «новолуние»
+忩 | 2 |  | форточка | сердце под окном — форточка
+孰 | 2 | which; how | мусор | «который» — мусор
+丿+2+一+3+3+3+3+ | 2 |  | пепелище | верх 無 «нет» — пепелище, где ничего не осталось
+戊 | 2 | 5th calendar sign | колун | оружие с широким лезвием — колун
+𦥯 | 2 |  | учебник | искры над покрывалом — учебник
+朋 | 2 | companion; friend | приятели | две луны рядом — приятели
+于 | 2 | going; from | кронштейн | перекладина с крюком — кронштейн
+龍 | 2 | dragon; imperial | виверна | крылатое чудище с гребнем — виверна
+彔 | 2 |  | резец | «резать» — резец
+睘 | 2 |  | глазница | глаз над кимоно — глазница
+冘 | 2 |  | омут | «тонуть» — омут
+气 | 2 | spirit; steam radical (no. 84) | дымка | расходящиеся струи — дымка
+㐬 | 2 | a cup with pendants; a pennant | косы | младенец с распущенными волосами — косы
+叟 | 2 | old person | дед | «старик» — дед
+之 | 2 | of; this | зигзаг | «этот» — зигзаг
+比土 | 1 |  | крыльцо | сравнение над землёй — крыльцо
+菫 | 1 | the violet | фиалка | «фиалка»
+㝵 | 1 |  | пирожок | солнце над рукой — пирожок
+亚 | 1 |  | жертвенник | «второй» — жертвенник
+屏 | 1 | wall; fence | забор | «ограда» — забор
+戎 | 1 | warrior; arms | варвар | «варвар»
+つ+2+八 | 1 |  | лавр | искры над рогами — лавр
+弯 | 1 | curve; stretching a bow | изгиб | «изгиб лука»
+厷 | 1 |  | кулачище | рука с острым кулаком — кулачище
+けいがしら+冖+又 | 1 |  | мокрая тряпка | метла, покрывало, рука — тряпка
+卦 | 1 | a divination sign | триграмма | столбики гадательных знаков — триграмма
+夾 | 1 | insert between | тиски | «зажимать» — тиски
+勹+けいがしら | 1 |  | бегун | объятия и метла — бегун
+11+2+矢 | 1 |  | маркиз | стрела под навесом — маркиз
+韱V/韯 | 1 |  | лук-порей | «тонкий» — лук-порей
+彦 | 1 | lad; boy | принц | изящный юноша с узором — принц
+逢 | 1 | meeting; tryst | свидание | «встреча» — свидание
+鼡 | 1 | rat; mouse | мышь | «крыса» — мышь
+栗 | 1 | chestnut | каштан | «каштан»
+罔 | 1 | net | трал | «сеть» — трал
+滕 | 1 | rising water | паводок | «поднимающаяся вода» — паводок
+畀 | 1 |  | сюрприз | поле над подставкой — сюрприз
+巽 | 1 | southeast | ниша | «юго-восток» — ниша
+肋 | 1 | rib | ребро | «ребро»
+矦 | 1 |  | мишень | «цель» — мишень
+窄 | 1 | narrow; fold | щель | «узкий» — щель
+巷 | 1 | fork in road; scene | закоулок | улица, свёрнутая вбок — закоулок
+涂 | 1 |  | штукатурка | «мазать» — штукатурка
+中+2+3+11+2+11+ | 1 |  | гонец | «посылать» — гонец
+駦 | 1 |  | рысак | лошадь под ношей — рысак
+龹 | 1 |  | скатка | скрученное в ладонях — скатка
+廿+両 | 1 |  | весы | «полный» — весы
+兪 | 1 | affirmative response; relaxed | плот | дощечки под навесом — плот
+巜 | 1 |  | желоб | две изогнутые черты — желоб
+厤 | 1 |  | опушка | два дерева под утёсом — опушка
+庄 | 1 | level; in the country | усадьба | «поместье» — усадьба
+卿 | 1 | you; lord | министр | «министр»
+旉 | 1 |  | ковёр | «расстилать» — ковёр
+耤 | 1 |  | оратай | плуг и старые времена — оратай
+匊 | 1 |  | горсть | «горсть»
+习 | 1 |  | ласточка | изогнутое крыло с точками — ласточка
+寅 | 1 | sign of the tiger; 3-5AM | рысь | знак тигра — рысь
+西+大+己 | 1 |  | новоселье | большое с сундуком и верёвкой — новоселье
+匃 | 1 |  | нищий | «просить» — нищий
+土+豆+寸 | 1 |  | саженец | «сажать» — саженец
+愈 | 1 | be superior; heal | бальзам | сердце под лодкой — бальзам
+隽 | 1 |  | огузок | птица с хвостом — огузок
+旁 | 1 | RHS of character; at same time | обочина | «сбоку» — обочина
+堇 | 1 |  | глина | «глина»
+妾 | 1 | concubine | наложница | «наложница»
+亩 | 1 |  | надел | поле под крышкой — земельный надел
+敫 | 1 |  | всплеск | «яркий» — всплеск
+隼 | 1 | falcon | сокол | «сокол»
+冏 | 1 | light; clear | чердак | рамка с окошками — чердак
+尸+共 | 1 |  | дворец | «дворец»
+夸 | 1 | boast | хвастун | «хвастаться»
+豦 | 1 |  | вепрь | тигр над свиньёй — вепрь
+匈 | 1 | turmoil; Hungary | торс | обхват с крестом внутри — торс
+絜 | 1 |  | кодекс | «чистый» — кодекс
+垔 | 1 |  | дымоход | «задымлённый» — дымоход
+畾 | 1 |  | насыпь | три поля — насыпь
+躬 | 1 | body; self | реверанс | тело склоняется над луком — реверанс
+莧 | 1 |  | шпинат | «амарант» — шпинат
+楚 | 1 | whip; cane | розга | «розга»
+匋 | 1 |  | гончар | «гончар»
+⺷ | 1 |  | барашек | вариант 羊 «овца»: барашек
+匀 | 1 | equal | ватерпас | «равный, ровный»: пузырёк ватерпаса показывает ровно
+左+月 | 1 |  | тюфяк | левое тело развалилось — тюфяк
+丆 | 1 |  | навес | черта с хвостом — навес
+𦥑 | 1 |  | ступка | вариант 臼: ступка
+又+虫 | 1 |  | блоха | рука и насекомое — блоха
+吊 | 1 | suspend; hang | висельник | «вешать» — висельник
+叚 | 1 |  | маскарад | «ложный» — маскарад
+寍 | 1 |  | колыбель | под крышей сердце и чаша — колыбель
+它 | 1 | other | гадюка | «змея» — гадюка
+夌 | 1 |  | пригорок | земля, горбом поднятая над ногами — пригорок
+筑 | 1 | an ancient musical instrument | цитра | «древний инструмент» — цитра
+囷 | 1 |  | закром | зерно в загородке — закром
+洛 | 1 | Kyoto; the capital | Лоян | река и город при ней — древний Лоян
+爾 | 1 | you; thou | сударь | решётка с важной фигурой — сударь
+臧 | 1 |  | схрон | спрятанное за алебардой — схрон
+⺌+貝 | 1 |  | звенья | искры над ракушкой — звенья
+厂敢 | 1 |  | альпинист | смельчак под утёсом — альпинист
+烝 | 1 | many; offer | пароварка | «пар» — пароварка
+丞 | 1 | help | подручный | человек, которого поддерживают снизу — подручный
+耳甘 | 1 |  | смельчак | «смелый»
+丑 | 1 | sign of the ox or cow; 1-3AM | ярмо | знак быка — ярмо
+赫 | 1 | suddenly; brighten | зарево | «сиять» — зарево
+蜀 | 1 | green caterpillar; Szechwan | гусеница | «гусеница»
+戔 | 1 | damage; remain | осколки | «остатки» — осколки
+桼 | 1 |  | смола | дерево, из которого капает сок — смола
+車+殳 | 1 |  | таран | колесница и копьё — таран
+工凡 | 1 |  | наковальня | рельс над парусом — наковальня
+斿 | 1 | to swim; to move freely | знаменосец | флаг и ребёнок — знаменосец
+聶 | 1 | whisper | шёпот | «шептать»
+𠬝 | 1 |  | невольник | коленопреклонённый с рукой — невольник
+胡 | 1 | barbarian; foreign | кочевник | «чужеземец» — кочевник
+つ+女 | 1 |  | вишня | искры над женщиной — вишня
+昷 | 1 |  | грелка | солнце над блюдом — грелка
+千+日 | 1 |  | совок | тысяча над солнцем — совок
+戉 | 1 | warrior; arms | секира | «секира»
+昏 | 1 | dark; evening | затмение | солнце под чужой тенью — затмение
+有+⻌ | 1 |  | костный мозг | «иметь» на дороге — костный мозг
+坴 | 1 |  | бугор | земля, ноги, земля — бугор
+乎 | 1 | question mark; ? | мегафон | «возглас»: крик через мегафон
+止+冫+4+ | 1 |  | айва | «терпкий»: сырая айва вяжет рот
+襄 | 1 | rise; raise | ладан | одежда с дымящими ртами — ладан
+亶 | 1 | truly; wholly | помост | «искренний» — помост
+㐭 | 1 |  | житница | «житница»
+闌 | 1 | rise high; be well along | перила | «ограда» — перила
+柬 | 1 | select; pick out | письмо | «выбирать» — письмо
+䩗 | 1 |  | кожаный ремень | «кожа» — ремень
+敕 | 1 | an imperial order or decree | грамота | связка с ударом печати — грамота
+𬀷 | 1 |  | порез | черта, рассекающая форму — порез
+悳 | 1 |  | праведник | прямое сердце — праведник
+潘 | 1 | water in which rice has been washed | рисовая вода | «вода из-под риса»
+妟 | 1 |  | застолье | солнце над женщиной — застолье
+勹+旧 | 1 |  | яма | объятия и старое — яма
+㔾 | 1 |  | лягушка | вариант 卩: присевшая на корточки лягушка
+舜 | 1 | type of morning glory; rose of Sharon | вьюнок | «вьюнок»
+彭 | 1 | swelling; sound of drum | литавры | «барабанный гром» — литавры
+咨 | 1 | investigate | круглый стол | «советоваться»: все сели за круглый стол
+彖 | 1 | divination | поросёнок | «гадание» — поросёнок
+亟 | 1 | fast; quick | марафонец | человек мечется между двумя чертами — марафонец между стартом и финишем
+乕 | 1 | tiger; brave | пантера | «тигр» в другой форме — пантера
+崔 | 1 | cliff; bluff | гряда | гора над птицей — горная гряда
+侵right/帚T＋又 | 1 |  | швабра | метла и рука — швабра
+宀+2+3+2+2+罒 | 1 |  | скрижали | под крышей сеть знаков — скрижали
+奄 | 1 | cover; suffocate | удавка | «душить» — удавка
+冢 | 1 | mound; hillock | могильный холм | «холм» — могила
+夅 | 1 |  | спуск | «спускаться» — спуск
+眞 | 1 | truth; reality | полиграф | старая форма «истины» — полиграф
+2+由 | 1 |  | шпулька | черты над 由 — намотанная шпулька
+八+疋 | 1 |  | шлейф | «следовать за»: длинный шлейф платья тянется следом
+䚯 | 1 |  | скандалист | «ругать»: скандалист орёт и машет руками
+敖 | 1 | play; be proud | гуляка | «гулять» — гуляка
+戌+火 | 1 |  | пожарище | собачий хвост и огонь — пожарище
+孛 | 1 | comet; dark | комета | «комета»
+しょうへん+けいがしら+冖+又 | 1 |  | спальник | кровать, метла и рука — спальник
+雍 | 1 | softening; mitigation | шлюз | «смягчение» — шлюз
+胥 | 1 | together; mutual | писарь | «подчинённый» — писарь
+皃 | 1 | countenance; appearance | силуэт | «облик»: чёрный силуэт лица на бумаге
+閏 | 1 | intercalation; illegitimate throne | високос | «вставной» — високосный год
+羔 | 1 | lamb | ягнёнок | «ягнёнок» над огнём
+卂 | 1 |  | стремнина | «быстрый» — стремнина
+舄 | 1 |  | сорока | «сорока»
+澡 | 1 | wash | ванна | вода и улей пены — ванна
+宁 | 1 |  | кладовка | крыша над крюком — кладовка
+亡+川 | 1 |  | пустошь | гибель и река — пустошь
+髟 | 1 | hair hanging long; mane | грива | «длинные волосы» — грива
+昌 | 1 | prosperous; bright | солнцепёк | два солнца друг над другом — солнцепёк
+2+3+2+6+刀 | 1 |  | ярлык | черты с ножом — ярлык
+盍 | 1 | come together; congregate | кастрюля | «сходиться»: крышка сходится с котлом — кастрюля
+哥 | 1 | big brother | певец | рот над ртом — поющий певец
+枼 | 1 |  | крона | ветки над деревом — крона
+縣 | 1 | county; district | уезд | «уезд»
+亏 | 1 |  | загогулина | черта с изогнутым хвостом — загогулина
+粦 | 1 |  | гнилушка | рис над танцем — светящаяся гнилушка
+宀+少 | 1 |  | квартирант | немного места под крышей — квартирант
+咢 | 1 | outspokenly | крикун | «резко» — крикун
+显 | 1 |  | проявитель | «явный» — проявитель
+𠂇 | 1 |  | нарвал | похоже на ナ — нарвал
+肙 | 1 |  | опарыш | рот над телом — опарыш
+厂+万 | 1 |  | погонщик | под утёсом погонщик с кнутом гонит десять тысяч голов скота
+鬯 | 1 | fragrant herbs; spiced liqueur | настойка | «пряный напиток» — настойка
+忝 | 1 | grateful; indebted | лампадка | небо над сердцем — лампадка
+沓 | 1 | shoes; boots | калоши | «обувь» — калоши
+桀 | 1 | measuring box | громила | ноги над деревом — громила
+與 | 1 |  | бант | «давать»: подарок, перевязанный бантом, передают из рук в руки
+尸+雨 | 1 |  | протечка | флаг под дождём — протечка
+歬 | 1 |  | корма | «перед» лодки — корма с веслом
+𩵋 | 1 |  | чешуя | вариант 魚 «рыба»: чешуя
+3+6+ | 1 |  | рукоять | «при помощи» — рукоять
+壳 | 1 |  | панцирь | «скорлупа» — панцирь
+厂干 | 1 |  | пляж | пологий утёс над сушей — пляж
+孟 | 1 | chief; beginning | первенец | «старший» — первенец
+𦰩 | 1 |  | китаец | трава, рот и мужчина — китаец (как у WaniKani)

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбор кандзи</title>
+<meta name="claude:search" content="Разбор японских кандзи на крупные устойчивые части с русскими названиями и подсветкой частей прямо на иероглифе. Можно копать глубже в каждую часть, смотреть похожие кандзи и где ещё встречается часть, и придумать мнемонику на русском. Похоже на WaniKani и RTK для русскоязычных.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Onest:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f1,#12131a);--card:light-dark(#ffffff,#1b1d27);--ink:light-dark(#1b1f3b,#e8e9f1);--muted:light-dark(#646a85,#9aa0b8);
+--line:light-dark(#e3e2dc,#2b2e3c);--seal:#d9412b;--seal-soft:light-dark(#fbe4df,#3a1e1a);--deep:light-dark(#1b1f3b,#0c0d13);
+--p0:#d9412b;--p1:#1a8a8a;--p2:#c98a12;--p3:#7a4fc4;--p4:#3a6fd8;--ghost:light-dark(#d6d5cf,#3a3d4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+.jp{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+header{background:var(--deep);color:#f3f2ee;padding:18px 16px 22px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font:800 clamp(26px,4vw,40px)/1.05 Onest,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:#b9bdd3;margin:0 0 14px;max-width:70ch}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{flex:1 1 260px;min-height:48px;border-radius:12px;border:0;padding:0 16px;font:500 18px "Noto Sans JP",Onest,sans-serif;background:#f3f2ee;color:#1b1f3b}
+.search button{min-height:48px;border:0;border-radius:12px;padding:0 20px;background:var(--seal);color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);border-radius:999px;padding:4px 12px;min-height:34px;font-size:18px}
+.chip.on{background:var(--seal);border-color:var(--seal)}
+main.wrap{padding-top:18px;padding-bottom:48px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:10px}
+.hero svg{width:min(100%,380px);aspect-ratio:1;display:block}
+.hero svg path{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s,opacity .2s}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:14px;justify-content:center}
+.kw{font:800 clamp(30px,4vw,46px)/1.05 Onest,sans-serif;margin:0}
+.en{color:var(--muted);margin:4px 0 12px}
+.reads{display:grid;gap:8px;margin:10px 0 4px}
+.rrow{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.rlab{width:3.2em;color:var(--muted);font-size:13px}
+.read{border:1px solid var(--line);border-radius:10px;padding:3px 9px;font-size:16px;background:transparent}
+.read b{font-weight:500}.read small{color:var(--muted);font-family:Onest,sans-serif;font-size:13px;margin-left:6px}
+h2{font:700 13px/1.2 Onest,sans-serif;color:var(--muted);margin:18px 0 8px}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:15px;margin-bottom:8px}
+.crumbs button{border:0;background:none;padding:4px 6px;border-radius:8px;color:var(--muted)}
+.crumbs button:last-child{color:var(--ink);font-weight:600}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.part{border:2px solid var(--line);border-radius:14px;padding:10px;background:transparent;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:44px}
+.part.sel{border-color:var(--c)}
+.part .top{display:flex;align-items:center;gap:8px}
+.part svg{width:44px;height:44px;flex:none}
+.part svg path{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.part .ch{font-size:26px;line-height:1}
+.part .nm{font-weight:600;line-height:1.2}
+.part .why{font-size:13px;color:var(--muted);line-height:1.35}
+.part .row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;font-size:13px;color:var(--muted)}
+.deeper{border:1px solid var(--line);background:none;border-radius:8px;padding:4px 8px;font-size:13px;min-height:32px}
+.list{display:flex;flex-wrap:wrap;gap:6px}
+.kchip{border:1px solid var(--line);background:none;border-radius:10px;padding:4px 8px;display:flex;align-items:baseline;gap:6px;min-height:40px}
+.kchip .k{font-size:22px}.kchip small{color:var(--muted);font-size:13px}
+.note{font-size:13px;color:var(--muted)}
+.mn{margin-top:16px}
+.mn-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;background:var(--seal);color:#fff;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.opts input,.opts select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:16px Onest,sans-serif}
+.opts input{flex:1 1 240px}
+.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.var{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.var h3{margin:0;font:700 12px Onest,sans-serif;color:var(--muted)}
+.var p{margin:0}
+.var mark{background:var(--seal-soft);color:inherit;padding:0 3px;border-radius:4px;font-weight:600}
+.saved{border:2px solid var(--seal);border-radius:14px;padding:12px;margin-top:10px}
+.saved textarea{width:100%;min-height:150px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;font:15px/1.5 Onest,sans-serif;resize:vertical}
+.status{font-size:13px;color:var(--muted);min-height:1.4em}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+footer{color:var(--muted);font-size:13px;padding:0 16px 32px;max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Разбор кандзи</h1>
+  <p class="sub">Иероглиф раскладывается на крупные устойчивые части с постоянными русскими названиями. Любую часть можно открыть глубже, а из частей — собрать мнемонику.</p>
+  <form class="search" id="f">
+    <input id="q" class="jp" placeholder="Кандзи или слово, например 難しい" autocomplete="off" aria-label="Кандзи или слово">
+    <button>Разобрать</button>
+  </form>
+  <div class="chips jp" id="word"></div>
+</div></header>
+
+<main class="wrap">
+  <div id="loading" class="empty">Загружаю данные кандзи…</div>
+  <div class="grid" id="view" hidden>
+    <section class="card hero">
+      <svg id="big" viewBox="0 0 109 109" role="img" aria-label="Начертание кандзи"></svg>
+      <div class="meta" id="meta"></div>
+    </section>
+    <section class="card">
+      <p class="kw" id="kw"></p>
+      <p class="en" id="en"></p>
+      <div class="reads jp" id="reads"></div>
+      <h2>Из чего состоит</h2>
+      <div class="crumbs jp" id="crumbs"></div>
+      <div class="parts" id="parts"></div>
+      <div id="where"></div>
+      <h2>Похожие кандзи — не путать</h2>
+      <div class="list jp" id="similar"></div>
+    </section>
+  </div>
+
+  <section class="card mn" id="mn" hidden>
+    <div class="mn-head">
+      <div><strong>Мнемоника</strong> <span class="note">— сцена из частей, ведущая к значению, и продолжение для чтения</span></div>
+      <button class="btn" id="gen">Придумать мнемонику</button>
+    </div>
+    <div class="opts">
+      <input id="wish" placeholder="Пожелание: например, пусть героем будет кот">
+      <select id="tone" aria-label="Тон"><option>Смешно и абсурдно</option><option>Спокойно</option><option>Мрачно и драматично</option></select>
+    </div>
+    <div class="status" id="st"></div>
+    <div class="vars" id="vars"></div>
+    <div id="saved"></div>
+  </section>
+</main>
+<footer>Данные: KanjiVG (CC BY-SA 3.0), KANJIDIC2 (EDRDG, CC BY-SA 4.0). Названия частей и якоря чтений — собственный русский словарь. Мнемоники придумывает Claude.</footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['var(--p0)','var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+const KANJI_RE = /[㐀-鿿豈-﫿]/u;
+let K = {}, N = { parts: {}, kanji: {}, readings: {} }, USED = {}, JOYO = [];
+let cur = null, path = [], selPart = -1;
+let db = null, saved = {};
+
+const hira = (t) => t.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const sub = (n) => n.c.filter((c) => typeof c === 'object');
+const strokes = (n) => n.c.flatMap((c) => typeof c === 'string' ? [c] : strokes(c));
+
+/** Крупные части узла: единицы (u) целиком, безымянные группы — раскрываются, голые черты — одной частью. */
+function partsOf(node) {
+  const out = [];
+  for (const c of node.c) {
+    if (typeof c === 'string') {
+      const last = out[out.length - 1];
+      if (last && last.loose) last.paths.push(c); else out.push({ id: '·', loose: true, paths: [c], node: null });
+    } else if (c.u) out.push({ id: c.u, node: c, paths: strokes(c) });
+    else if (sub(c).length) out.push(...partsOf(c));
+    else out.push({ id: c.e || '·', node: c, paths: strokes(c), loose: !c.e });
+  }
+  // KanjiVG режет некоторые части на куски (囗 в 国, 干 в 年): склеиваем одинаковые.
+  const merged = [];
+  for (const p of out) {
+    const same = !p.loose && merged.find((m) => !m.loose && m.id === p.id);
+    if (same) same.paths.push(...p.paths); else merged.push(p);
+  }
+  return merged;
+}
+
+function info(id) {
+  const k = N.kanji[id], p = N.parts[id], d = K[id];
+  const name = k?.part || k?.keyword || p?.name || (d?.m?.[0]) || (id === '·' ? 'черты' : id);
+  return { name, why: p?.why || (k?.part ? `кандзи «${k.keyword}» в роли части` : ''), confusable: p?.confusable || [], kanjiKw: k?.keyword };
+}
+
+function buildIndex() {
+  JOYO = Object.keys(K).filter((k) => [1,2,3,4,5,6,8].includes(K[k].g)).sort((a, b) => (K[a].f || 9999) - (K[b].f || 9999));
+  for (const k of JOYO) {
+    const seen = new Set();
+    const walk = (n) => { for (const c of sub(n)) { const id = c.u || c.e; if (id && id !== k && !seen.has(id)) { seen.add(id); (USED[id] ||= []).push(k); } walk(c); } };
+    walk(K[k].v);
+  }
+}
+
+function svgPaths(paths, attrs = '') { return paths.map((d) => `<path d="${esc(d)}" ${attrs}/>`).join(''); }
+
+function drawBig() {
+  const top = partsOf(path[path.length - 1].node);
+  const all = strokes(K[cur].v);
+  const focus = path.length > 1 ? new Set(strokes(path[path.length - 1].node)) : null;
+  const colorOf = new Map();
+  top.forEach((p, i) => p.paths.forEach((d) => colorOf.set(d, COLORS[i % COLORS.length])));
+  $('big').innerHTML = all.map((d) => {
+    const c = colorOf.get(d);
+    const dim = (focus && !focus.has(d)) || (selPart >= 0 && c && !top[selPart].paths.includes(d));
+    return `<path d="${esc(d)}" stroke="${c && !dim ? c : 'var(--ghost)'}"/>`;
+  }).join('');
+}
+
+function render() {
+  const d = K[cur], k = N.kanji[cur];
+  $('kw').textContent = k?.keyword || d.m?.[0] || cur;
+  $('en').textContent = [k?.alt?.length ? 'ещё: ' + k.alt.join(', ') : '', d.m?.length ? 'англ.: ' + d.m.slice(0, 4).join(', ') : ''].filter(Boolean).join(' · ');
+  $('meta').innerHTML = [d.s && `${d.s} черт`, d.j && `JLPT N${d.j}`, d.f && `${d.f}-й по частоте`, d.g ? (d.g === 8 ? 'дзёё, старшая школа' : d.g <= 6 ? `дзёё, ${d.g} класс` : 'вне дзёё') : 'вне дзёё', (USED[cur]?.length) && `часть ${USED[cur].length} кандзи`].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('');
+  const on = (d.on || []).map((r) => { const a = N.readings[hira(r)]; return `<span class="read" title="${esc(a?.why || '')}"><b>${esc(r)}</b>${a ? `<small>${esc(a.anchor)}</small>` : ''}</span>`; }).join('');
+  const kun = (d.kun || []).slice(0, 6).map((r) => `<span class="read"><b>${esc(r)}</b></span>`).join('');
+  $('reads').innerHTML = (on ? `<div class="rrow"><span class="rlab">он</span>${on}</div>` : '') + (kun ? `<div class="rrow"><span class="rlab">кун</span>${kun}</div>` : '');
+  renderParts();
+  renderSimilar();
+  renderMn();
+}
+
+function renderParts() {
+  const node = path[path.length - 1].node;
+  const top = partsOf(node);
+  $('crumbs').innerHTML = path.map((p, i) => `<button data-i="${i}">${esc(p.label)}</button>`).join('<span aria-hidden="true">›</span>');
+  if (top.length <= 1 && path.length === 1 && !sub(node).length) {
+    $('parts').innerHTML = `<p class="note">Это простейшая часть — дальше не делится.</p>`;
+  } else {
+    $('parts').innerHTML = top.map((p, i) => {
+      const f = info(p.id), deeper = p.node && (sub(p.node).length || (K[p.id] && sub(K[p.id].v).length));
+      const n = USED[p.id]?.length || 0;
+      return `<button class="part${i === selPart ? ' sel' : ''}" style="--c:${COLORS[i % COLORS.length]}" data-p="${i}">
+        <span class="top"><svg viewBox="0 0 109 109" aria-hidden="true">${svgPaths(p.paths)}</svg><span class="ch jp">${esc(p.id === '·' ? '' : p.id)}</span></span>
+        <span class="nm">${esc(f.name)}</span>
+        ${f.why ? `<span class="why">${esc(f.why)}</span>` : ''}
+        ${f.confusable.length ? `<span class="why">не путать с <span class="jp">${esc(f.confusable.join(' '))}</span></span>` : ''}
+        <span class="row"><span>${n ? `в ${n} кандзи` : ''}</span>${deeper ? `<span class="deeper" data-deep="${i}">глубже ›</span>` : ''}</span>
+      </button>`;
+    }).join('');
+  }
+  const p = top[selPart];
+  if (p && USED[p.id]?.length) {
+    const list = USED[p.id].filter((k) => k !== cur).slice(0, 40);
+    $('where').innerHTML = `<h2>Где ещё встречается «${esc(info(p.id).name)}»</h2><div class="list jp">${list.map(chip).join('')}</div>`;
+  } else $('where').innerHTML = '';
+  drawBig();
+}
+
+function chip(k) { return `<button class="kchip" data-k="${esc(k)}"><span class="k">${esc(k)}</span><small>${esc(N.kanji[k]?.keyword || K[k]?.m?.[0] || '')}</small></button>`; }
+
+/** Похожие: делят крупные части и близки по числу черт — то, что путают глазами. */
+function renderSimilar() {
+  const mine = new Map(partsOf(K[cur].v).filter((p) => p.id !== '·').map((p) => [p.id, p.paths.length]));
+  const total = strokes(K[cur].v).length;
+  const scored = [];
+  for (const k of JOYO) {
+    if (k === cur) continue;
+    const ps = partsOf(K[k].v); let shared = 0;
+    for (const p of ps) if (mine.has(p.id)) shared += Math.min(p.paths.length, mine.get(p.id));
+    if (!shared) continue;
+    const other = strokes(K[k].v).length;
+    const score = shared / Math.max(total, other) - Math.abs(total - other) * 0.01;
+    if (score >= 0.45) scored.push([score, k]);
+  }
+  scored.sort((a, b) => b[0] - a[0]);
+  $('similar').innerHTML = scored.slice(0, 8).map(([, k]) => chip(k)).join('') || '<span class="note">Явных двойников нет.</span>';
+}
+
+function open(k, word) {
+  if (!K[k]) { $('st').textContent = ''; return; }
+  cur = k; selPart = -1;
+  path = [{ label: k, node: K[k].v }];
+  $('view').hidden = false; $('mn').hidden = false; $('loading').hidden = true;
+  $('vars').innerHTML = ''; $('st').textContent = '';
+  if (word !== undefined) renderWord(word);
+  document.querySelectorAll('#word .chip').forEach((c) => c.classList.toggle('on', c.dataset.k === k));
+  try { localStorage.setItem('kanji:last', k); } catch {}
+  render();
+}
+
+let word = '';
+function renderWord(w) {
+  word = w;
+  const ks = [...w].filter((c) => K[c]);
+  $('word').innerHTML = ks.length > 1 ? ks.map((c) => `<button class="chip" data-k="${esc(c)}">${esc(c)}</button>`).join('') : '';
+}
+
+$('f').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const w = $('q').value.trim();
+  const first = [...w].find((c) => K[c]);
+  if (first) open(first, w);
+  else { $('loading').hidden = false; $('loading').textContent = KANJI_RE.test(w) ? 'Этого кандзи нет в базе (в ней дзёё и их части).' : 'Введите кандзи или слово с кандзи.'; }
+});
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.k && t.closest('#word')) return open(t.dataset.k);
+  if (t.dataset.k) { $('q').value = t.dataset.k; return open(t.dataset.k, t.dataset.k); }
+  if (t.dataset.i !== undefined && t.closest('#crumbs')) { path = path.slice(0, +t.dataset.i + 1); selPart = -1; return renderParts(); }
+  if (t.dataset.p !== undefined) {
+    const i = +t.dataset.p, top = partsOf(path[path.length - 1].node), p = top[i];
+    if (e.target.closest('[data-deep]')) {
+      const node = sub(p.node).length ? p.node : K[p.id].v;
+      path.push({ label: p.id, node }); selPart = -1; return renderParts();
+    }
+    selPart = selPart === i ? -1 : i; return renderParts();
+  }
+});
+
+/* ------------------------------ мнемоники ------------------------------ */
+
+const PROMPT = `Ты придумываешь мнемоники для японских кандзи на русском языке — в духе WaniKani, для русскоязычного ученика.
+
+Принципы:
+1. Мнемоника значения — короткая яркая сцена (2–4 предложения), где ДЕЙСТВУЮТ части кандзи под их постоянными русскими названиями (как они даны — не переименовывай и не заменяй синонимами) и которая неизбежно приводит к ключевому слову. Ключевое слово должно прозвучать в сцене.
+2. Используй расположение частей, если оно помогает (сверху, слева, внутри).
+3. Мнемоника чтения — ПРОДОЛЖЕНИЕ той же сцены, где появляется постоянный звуковой якорь основного онного чтения (дан во входных данных). Якорь — один и тот же во всей системе, его не меняй. Если якоря нет, подбери русское слово, звучащее как чтение, и укажи это.
+4. Если даны похожие кандзи, в сцене или в отдельной фразе contrast укажи, чем этот отличается (какой части не хватает или какая лишняя).
+5. Подсказка hint — как это визуализировать: что почувствовать, что увидеть.
+6. Никаких английских слов. Названия частей, ключевое слово и якорь в тексте оберни в [[двойные скобки]].
+7. Три варианта должны отличаться подходом (разные сюжеты), а не перефразировать один.
+
+Верни СТРОГО JSON: {"variants":[{"meaning":"...","reading":"...","hint":"...","contrast":"..."}]}`;
+
+function mnInput() {
+  const d = K[cur], k = N.kanji[cur];
+  const parts = partsOf(d.v).map((p) => { const f = info(p.id); return { char: p.id, name: f.name, why: f.why }; });
+  const on = (d.on || []).map((r) => ({ reading: hira(r), anchor: N.readings[hira(r)]?.anchor || null }));
+  const sim = [...document.querySelectorAll('#similar .kchip')].slice(0, 3).map((c) => {
+    const s = c.dataset.k; return { char: s, keyword: N.kanji[s]?.keyword || K[s]?.m?.[0], parts: partsOf(K[s].v).map((p) => info(p.id).name) };
+  });
+  return {
+    kanji: cur, keyword: k?.keyword || d.m?.[0], also_means: k?.alt || d.m?.slice(1, 4),
+    parts, onyomi: on, kunyomi: (d.kun || []).slice(0, 4), similar_kanji: sim,
+    word_context: word && word !== cur ? word : undefined,
+    tone: $('tone').value, wish: $('wish').value.trim() || undefined,
+  };
+}
+
+const marked = (s) => esc(s).replace(/\[\[(.+?)\]\]/g, '<mark>$1</mark>');
+const plain = (s) => String(s || '').replace(/\[\[(.+?)\]\]/g, '$1');
+
+let sample = null;
+$('gen').addEventListener('click', async () => {
+  if (!sample) { $('st').textContent = 'Claude недоступен на этой странице.'; return; }
+  $('gen').disabled = true; $('st').textContent = 'Claude придумывает три варианта…'; $('vars').innerHTML = '';
+  try {
+    const data = await sample.json(`${PROMPT}\n\nВходные данные:\n${JSON.stringify(mnInput(), null, 1)}`);
+    const vs = Array.isArray(data?.variants) ? data.variants.slice(0, 3) : [];
+    if (!vs.length) throw new Error('пустой ответ');
+    $('st').textContent = 'Выберите вариант — его можно поправить и сохранить.';
+    $('vars').innerHTML = vs.map((v, i) => `<div class="var">
+      <h3>Значение</h3><p>${marked(v.meaning)}</p>
+      <h3>Чтение</h3><p>${marked(v.reading)}</p>
+      ${v.contrast ? `<h3>Не путать</h3><p>${marked(v.contrast)}</p>` : ''}
+      ${v.hint ? `<h3>Представьте</h3><p>${marked(v.hint)}</p>` : ''}
+      <button class="btn ghost" data-pick="${i}">Выбрать этот</button></div>`).join('');
+    $('vars').onclick = (e) => { const b = e.target.closest('[data-pick]'); if (b) pick(vs[+b.dataset.pick]); };
+  } catch (err) {
+    $('st').textContent = err?.code === 'rate_limited' ? 'Слишком часто — подождите минуту.' : err?.code === 'not_granted' ? 'Нет доступа к Claude.' : 'Не получилось: ' + (err?.message || 'ошибка');
+  } finally { $('gen').disabled = false; }
+});
+
+function pick(v) {
+  const text = [`Значение: ${plain(v.meaning)}`, `Чтение: ${plain(v.reading)}`, v.contrast && `Не путать: ${plain(v.contrast)}`, v.hint && `Представьте: ${plain(v.hint)}`].filter(Boolean).join('\n\n');
+  store(cur, text); renderMn();
+}
+
+function renderMn() {
+  const text = saved[cur];
+  $('saved').innerHTML = text === undefined ? '' : `<div class="saved"><strong>Ваша мнемоника для <span class="jp">${esc(cur)}</span></strong>
+    <textarea id="mt" aria-label="Мнемоника">${esc(text)}</textarea>
+    <div class="opts"><button class="btn" id="msave">Сохранить правку</button><button class="btn ghost" id="mcopy">Скопировать</button><button class="btn ghost" id="mdel">Удалить</button></div></div>`;
+  if (text === undefined) return;
+  $('msave').onclick = () => { store(cur, $('mt').value); $('st').textContent = 'Сохранено.'; };
+  $('mcopy').onclick = () => navigator.clipboard.writeText($('mt').value).then(() => { $('st').textContent = 'Скопировано.'; }, () => { $('st').textContent = 'Не удалось скопировать — выделите текст вручную.'; });
+  $('mdel').onclick = () => { store(cur, undefined); renderMn(); };
+}
+
+async function store(k, text) {
+  if (text === undefined) delete saved[k]; else saved[k] = text;
+  try { localStorage.setItem('kanji:mn', JSON.stringify(saved)); } catch {}
+  if (!db || !uid) return;
+  const doc = db.doc(`data/users/${uid}/${k.codePointAt(0).toString(16)}`);
+  try { text === undefined ? await doc.delete() : await doc.set({ k, text, at: Date.now() }); } catch {}
+}
+
+let uid = null;
+async function connect() {
+  try { saved = JSON.parse(localStorage.getItem('kanji:mn') || '{}'); } catch {}
+  const [s, d, u] = await Promise.all([claude.use('sample'), claude.use('db'), claude.use('user')]);
+  sample = s; db = d;
+  try { uid = u ? await u.id() : null; } catch {}
+  if (db && uid) {
+    try {
+      const snap = await db.collection(`data/users/${uid}`).get();
+      for (const doc of snap.docs) { const v = doc.data(); if (v?.k) saved[v.k] = v.text; }
+      if (cur) renderMn();
+    } catch {}
+  }
+}
+
+/* ------------------------------ загрузка ------------------------------ */
+
+(async () => {
+  try {
+    const [k, n] = await Promise.all([fetch('kanji.json').then((r) => r.json()), fetch('names.json').then((r) => r.ok ? r.json() : null).catch(() => null)]);
+    K = k; if (n) N = n;
+    buildIndex();
+    let last = '難'; try { last = localStorage.getItem('kanji:last') || last; } catch {}
+    $('q').value = last; open(K[last] ? last : '難', last);
+  } catch (err) {
+    $('loading').textContent = 'Не удалось загрузить данные: ' + err.message;
+  }
+  if (window.claude?.use) connect();
+})();
+}
+</script>
+</body>
+</html>

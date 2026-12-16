@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренировка кандзи</title>
+<style>
+:root{color-scheme:dark;--page:#0b0d12;--card:#141824;--soft:#1a1e2d;--border:#2a3040;--text:#e8ebf2;--text2:#c3cad9;--muted:#98a0b4;--accent:#fcd750;--ok:#6fd39a;--bad:#ff9a8b;--blue:#8ab4ff;}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;padding:20px 12px 40px}
+main{max-width:620px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}p{margin:0 0 12px}.mut{color:var(--muted);font-size:14px}
+.jp{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:14px 0}
+button{font:inherit;color:var(--text);background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:10px 16px;min-height:46px;cursor:pointer}
+button:hover{border-color:var(--muted)}button.main{border-color:var(--accent);color:var(--accent);font-weight:600}
+button[aria-pressed=true]{border-color:var(--bad);color:var(--bad)}button.known[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>.main{flex:1 1 180px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.top button{min-height:36px;padding:4px 12px}
+.bar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--accent)}
+.big{display:block;width:150px;height:150px;margin:0 auto 2px}svg{fill:none;stroke-linecap:round;stroke-linejoin:round}path{stroke:var(--c,var(--text));stroke-width:5;transition:opacity .15s}
+.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 4px}.parts button{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;color:var(--c);font-weight:600}.parts svg{width:44px;height:44px;flex:none}.parts .dim{stroke:#465068}
+.on-part path.off{opacity:.15}.parts button[aria-pressed=true]{border-color:var(--c);color:var(--c)}
+@media (prefers-reduced-motion:reduce){path{transition:none}}.word{font-size:30px;text-align:center;margin:4px 0 8px}.word b{color:var(--accent);font-weight:500}
+.key{font-size:24px;font-weight:700;text-align:center}.alt{text-align:center}
+.card section{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}.card h3{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 4px}.kana{font-size:26px;line-height:1.35;color:var(--accent);margin:0}section .story{margin-top:4px}
+.ex{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0}.segs{margin-top:10px}.ex .w{font-size:26px}.ex b{color:var(--accent);font-weight:500}
+.segs{display:flex;flex-wrap:wrap;gap:8px}.segs>span{display:flex;align-items:center;gap:10px;padding:6px 12px;border:1px solid var(--border);border-radius:10px;color:var(--muted)}.segs i{font-style:normal;font-size:24px}.segs span span{display:grid;line-height:1.3}.segs b{font-weight:500;font-size:15px}.segs small{font-size:13px}.segs .me{border-color:var(--accent);color:var(--text)}.segs .me i,.segs .me b{color:var(--accent)}
+.story{margin:12px 0 0}mark{background:none;color:inherit;font-weight:600}mark.p{color:var(--c);cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}mark.k{color:var(--accent)}mark.r{color:var(--blue)}
+.shape{display:block;width:150px;height:150px;margin:0 auto}.shape path{stroke-width:9;vector-effect:non-scaling-stroke}
+.look{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:12px}.look .shape{margin:0}.look img{width:150px;height:150px;border-radius:12px}
+.peek mark.p,.pcard mark.p{cursor:auto;text-decoration:none}.peek mark.p.go,.pcard mark.p.go{cursor:pointer;text-decoration:underline dotted}.pcard{--c:var(--accent)}.pcard .key{color:var(--accent)}
+.peek{display:flex;gap:14px;align-items:center;border:1px solid var(--c);border-radius:12px;padding:12px 14px;margin:12px 0 0}.peek b{color:var(--c)}.peek p{margin:2px 0 0}.peek .shape{width:72px;height:72px;margin:0;flex:none;--c:var(--text)}.peek .shape path{stroke-width:4.5}.peek img{width:72px;height:72px;border-radius:10px;flex:none}@media(max-width:480px){.peek img{display:none}}.peek button{min-height:36px;padding:4px 12px;margin-top:8px}
+.shape path.off{opacity:.15}
+.where{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:1px solid var(--border);margin-top:16px;padding-top:12px}.where span{display:inline-flex;align-items:center;gap:8px}.where button{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 6px}.where svg{width:52px;height:52px}.where .dim{stroke:#465068}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:14px}.grid button{display:grid;justify-items:center;gap:6px;padding:12px 6px;font-size:14px;line-height:1.3}.grid svg{width:48px;height:48px}.grid .shape path{stroke-width:3.5}
+h2{font-size:15px;margin:18px 0 8px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--border)}th{color:var(--muted);font-weight:500}
+.miss{font-size:26px;letter-spacing:.15em}a{color:var(--blue)}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"><p>Загружаю карточки…</p></main>
+<script>
+const KEY = 'recall:v1', app = document.getElementById('app'), DAY = 864e5;
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const COLORS = ['#5eead4', '#fb923c', '#c79bff', '#f472b6', '#86efac'];
+const color = (x, name) => { const i = x.parts.findIndex((p) => p.name === name); return i < 0 ? 'inherit' : COLORS[i % COLORS.length]; };
+/** Знак по чертам: each(номер части, -1 вне частей) → атрибуты черты. */
+const glyph = (x, cls, each) => `<svg class="${cls}" viewBox="0 0 109 109" ${cls ? `role="img" aria-label="${x.c}"` : 'aria-hidden="true"'}>${x.strokes.map((d, i) => `<path d="${esc(d)}" ${each(x.parts.findIndex((p) => p.s.includes(i)))}/>`).join('')}</svg>`;
+const bigGlyph = (x, open) => glyph(x, 'big', (p) => open && p >= 0 ? `data-p="${p}" style="--c:${COLORS[p % COLORS.length]}"` : '');
+const legend = (x) => `<div class="parts" role="group" aria-label="Части знака">${x.parts.map((p, i) => `<button data-part="${i}" aria-pressed="false" style="--c:${COLORS[i % COLORS.length]}">${glyph(x, '', (j) => j === i ? '' : 'class="dim"')}${up(esc(p.name))}</button>`).join('')}</div>`;
+/** Нажатие на часть или её слово в истории: в большом знаке остаётся яркой только она. */
+function pick(i) {
+  const box = app.querySelector('.card'), b = box.querySelector(`[data-part="${i}"]`), on = b.getAttribute('aria-pressed') !== 'true';
+  box.querySelectorAll('[data-part]').forEach((q) => q.setAttribute('aria-pressed', String(on && q === b)));
+  box.classList.toggle('on-part', on);
+  const p = run.list[run.i].parts[i], note = box.querySelector('.peek');
+  note.hidden = true;
+  if (on) peek(parts[p.id], COLORS[i % COLORS.length], []);
+  box.querySelectorAll('.big path').forEach((q) => q.classList.toggle('off', on && q.dataset.p !== String(i)));
+}
+/** Из чего сложена часть: справка по нажатию. Глубже открывается в этом же окошке, заучивать её не нужно. */
+function peekable(box, owner, trail = []) {
+  box.querySelectorAll('mark.p[data-name]').forEach((m) => {
+    const p = owner.parts.find((y) => y.name === m.dataset.name), q = p && parts[p.id];
+    if (p && !q) m.onclick = () => lit(m, owner.parts.indexOf(p)); // слово-подсказка: показать его линии
+    if (!p) return;
+    m.classList.add('go'); m.tabIndex = 0; m.setAttribute('role', 'button');
+    if (q) m.onclick = () => peek(q, m.style.getPropertyValue('--c'), trail);
+    m.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); m.click(); } };
+  });
+}
+/** Подсветить в фигуре только линии нажатого слова; повторное нажатие возвращает всё. */
+function lit(m, i) {
+  const g = (m.closest('.peek') || m.closest('.pcard')).querySelector('.shape'), on = g.dataset.on !== String(i);
+  g.dataset.on = on ? i : '';
+  g.querySelectorAll('path').forEach((d) => d.classList.toggle('off', on && d.dataset.p !== String(i)));
+}
+function peek(q, c, trail) {
+  const box = app.querySelector('.peek'), back = trail.at(-1);
+  if (!box.hidden && box.dataset.id === q.id) { box.hidden = true; return; }
+  box.hidden = false; box.dataset.id = q.id; box.style.setProperty('--c', c);
+  const real = q.real && q.real.toLowerCase() !== q.name.toLowerCase() ? ` <span class="mut">настоящее значение: ${esc(q.real)}</span>` : '';
+  box.innerHTML = `${shape(q, true)}${q.img ? `<img src="${esc(q.img)}" alt="">` : ''}<div><b>${up(esc(q.name))}</b>${real}<p>${up(mark(q.story, q))}</p>${back ? `<button>Назад: ${esc(back[0].name)}</button>` : ''}</div>`;
+  fit();
+  peekable(box, q, [...trail, [q, c]]);
+  if (back) box.querySelector('button').onclick = () => peek(back[0], back[1], trail.slice(0, -1));
+}
+/** Часть крупно: рамка подгоняется под черты в fit(). */
+const shape = (q, colored) => `<svg class="shape" viewBox="0 0 109 109" aria-hidden="true">${q.strokes.map((d, i) => { const p = colored ? q.parts.findIndex((y) => y.s.includes(i)) : -1; return `<path d="${esc(d)}"${p >= 0 ? ` data-p="${p}" style="--c:${COLORS[p]}"` : ''}/>`; }).join('')}</svg>`;
+function fit() {
+  app.querySelectorAll('.shape').forEach((v) => {
+    const b = v.getBBox(), n = Math.max(b.width, b.height, 45) * 1.2;
+    v.setAttribute('viewBox', `${b.x + b.width / 2 - n / 2} ${b.y + b.height / 2 - n / 2} ${n} ${n}`);
+  });
+}
+const mark = (t, x) => esc(t)
+  .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, f) => `<mark class="p" data-name="${a}" style="--c:${color(x, a)}">${f || a}</mark>`)
+  .replace(/\{\{([^}|]+)(?:\|([^}]+))?\}\}/g, (_, a, f) => `<mark class="k">${f || a}</mark>`)
+  .replace(/&lt;&lt;(.+?)(?:\|(.+?))?&gt;&gt;/g, (_, a, f) => `<mark class="r">${f || a}</mark>`);
+const up = (h) => h.replace(/^((?:<[^>]+>)*)(.)/, (_, t, c) => t + c.toUpperCase());
+const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let cards = [], parts = {}, db = { cards: {}, sessions: [] }, run = null, note = '';
+try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch {}
+db.parts ||= {}; db.partSessions ||= [];
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch { return false; } };
+const st = (c) => db.cards[c] ||= {};
+const pct = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+const date = (t) => new Date(t).toLocaleString('ru', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+async function upload() {
+  const d = new Date(), z = (n) => String(n).padStart(2, '0');
+  const name = `recall-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;
+  try { const r = await fetch('/save/' + name, { method: 'POST', body: JSON.stringify(db) }); if (!r.ok) throw 0; return 'Ответы сохранены в файл ' + name + '.'; }
+  catch { return 'Ответы сохранены только в этом браузере: сервер не записал файл.'; }
+}
+
+function home() {
+  run = null;
+  const learned = cards.filter((x) => st(x.c).learned), left = cards.length - learned.length;
+  const all = Object.keys(parts).filter((i) => !parts[i].inner), met = all.filter((i) => db.parts[i]);
+  const last = db.sessions.at(-1), soon = last && Date.now() - last.at < DAY * .75;
+  app.innerHTML = `<h1>Тренировка кандзи</h1>
+  <p class="mut">${cards.length} знаков. Перед каждым знаком знакомишься с его новыми частями, потом читаешь историю. После этого вспоминай без подсказок: сегодня и ещё раз завтра.</p>
+  ${note ? `<p role="status">${esc(note)}</p>` : ''}
+  <div class="card"><p>Прочитано: <b>${learned.length}</b> из ${cards.length}.${last ? ` Последняя проверка: ${date(last.at)}.${soon ? ' Следующую лучше сделать завтра.' : ''}` : ''}</p>
+  <div class="row">${left ? `<button class="${learned.length < 10 ? 'main' : ''}" id="learn">Учить${learned.length ? `, осталось ${left}` : ''}</button>` : `<button id="learn">Перечитать истории</button>`}
+  <button class="${learned.length >= 10 || !left ? 'main' : ''}" id="check" ${learned.length ? '' : 'disabled'}>Проверить${learned.length ? `: ${learned.length}` : ''}</button><button id="klist">Все знаки</button></div>
+  ${learned.length ? '' : '<p class="mut" style="margin:12px 0 0">Проверка откроется после первой прочитанной истории.</p>'}</div>
+  <div class="card"><p>Знакомых частей: <b>${met.length}</b> из ${all.length}. Из них собраны все знаки этого набора.</p>
+  <div class="row"><button id="plearn">${met.length < all.length ? 'Учить только части' : 'Перечитать части'}</button><button id="pcheck" ${met.length ? '' : 'disabled'}>Проверить части${met.length ? `: ${met.length}` : ''}</button><button id="plist">Все части</button></div></div>
+  ${db.sessions.length ? `<h2>Результаты</h2><table><tr><th>Когда</th><th>Значение</th><th>Чтение</th><th>Спутана форма</th></tr>${[...db.sessions].reverse().map((s) => {
+    const a = s.answers.filter((x) => !x.known), n = a.length;
+    return `<tr><td>${date(s.at)}</td><td>${pct(a.filter((x) => !x.meaning && !x.form).length, n)}</td><td>${pct(a.filter((x) => !x.reading).length, n)}</td><td>${a.filter((x) => x.form).length} из ${n}</td></tr>`;
+  }).join('')}</table><p class="mut" style="margin-top:8px">Знаки с отметкой «знакомый» в проценты не входят.</p>` : ''}`;
+  app.querySelector('#learn').onclick = () => start('learn');
+  app.querySelector('#check').onclick = () => start('check');
+  app.querySelector('#plearn').onclick = () => startParts('plearn', met.length < all.length ? all.filter((i) => !db.parts[i]) : all);
+  app.querySelector('#pcheck').onclick = () => startParts('pcheck', shuffle(met));
+  app.querySelector('#plist').onclick = list;
+  app.querySelector('#klist').onclick = signs;
+}
+
+/** Все части сеткой; нажатие открывает объяснение. */
+function list() {
+  run = null;
+  app.innerHTML = `<div class="top"><h1>Все части</h1><button id="stop">На главную</button></div><p class="mut">Нажми на часть, чтобы увидеть, на что она похожа.</p>
+  <div class="grid">${Object.values(parts).filter((q) => !q.inner).map((q) => `<button data-id="${q.id}">${shape(q)}${up(esc(q.name))}</button>`).join('')}</div>`;
+  fit();
+  app.querySelector('#stop').onclick = home;
+  app.querySelectorAll('[data-id]').forEach((b) => b.onclick = () => { startParts('one', [b.dataset.id]); scrollTo(0, 0); });
+}
+
+/** Все знаки сеткой; нажатие открывает карточку целиком. Прогресс просмотр не меняет. */
+function signs() {
+  run = null;
+  app.innerHTML = `<div class="top"><h1>Все знаки</h1><button id="stop">На главную</button></div><p class="mut">Нажми на знак, чтобы открыть его карточку. Это просто просмотр: в прочитанное он не попадёт.</p>
+  <div class="grid">${cards.map((x, i) => `<button data-i="${i}">${glyph(x, '', () => '')}${up(esc(x.key))}</button>`).join('')}</div>`;
+  app.querySelector('#stop').onclick = home;
+  app.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => look(+b.dataset.i));
+}
+function look(i) {
+  note = '';
+  run = { mode: 'look', list: cards, i, open: true, answers: [], miss: {}, t: Date.now() };
+  draw(); scrollTo(0, 0);
+}
+
+function startParts(mode, ids) {
+  note = '';
+  run = { mode, list: ids, i: 0, open: mode !== 'pcheck', answers: [], t: Date.now() };
+  drawPart(parts[ids[0]]);
+}
+
+/** Карточка части. c — знак, перед которым она показана (в чтении историй). */
+function drawPart(q, c) {
+  const { mode, open, i } = run, n = run.list.length, ask = mode === 'pcheck';
+  const title = c ? `Новая часть для знака <span class="jp">${c}</span>` : mode === 'one' ? 'Часть знака' : `${ask ? 'Проверка частей' : 'Части'}: ${i + 1} из ${n}`;
+  const where = (c ? [c] : q.in).map((y) => cards.find((x) => x.c === y));
+  app.innerHTML = `<div class="top"><span class="mut">${title}</span><button id="stop">${mode === 'one' ? 'Все части' : 'Закончить'}</button></div>
+  <div class="bar"><i style="width:${mode === 'one' ? 100 : i / n * 100}%"></i></div>
+  <div class="card pcard"><div class="look">${shape(q, open)}${open && q.img ? `<img src="${esc(q.img)}" alt="">` : ''}</div>
+  ${open ? `<div class="key">${up(esc(q.name))}</div>${q.real === undefined ? '' : `<p class="mut" style="text-align:center;margin:4px 0 0">${q.real.toLowerCase().includes(q.name.toLowerCase()) ? '' : 'Это наше прозвище для фигуры, а не перевод.'}${q.real ? ` Настоящее значение: ${esc(q.real)}.` : ''}</p>`}<p class="story">${up(mark(q.story, q))}</p>${q.parts.some((p) => parts[p.id]) ? `<div class="peek" hidden></div><p class="mut" style="margin:10px 0 0">Запомнить нужно только слово «${esc(q.name)}». Подчёркнутые слова объясняют форму: нажми, если непонятно, откуда они.</p>` : ''}
+  <div class="where"><span class="mut">Здесь она в знаке:</span>${where.map((x) => { const t = mode === 'one' ? 'button' : 'span'; return `<${t}${mode === 'one' ? ` data-c="${x.c}"` : ''}>${glyph(x, '', (j) => x.parts[j]?.id === q.id ? '' : 'class="dim"')}${esc(x.key)}</${t}>`; }).join('')}</div>`
+    : '<p class="mut" style="text-align:center;margin:0">Как называется эта часть?</p>'}</div>
+  ${!open ? '<button class="main" id="show" style="width:100%">Показать ответ</button>'
+    : ask ? '<div class="row"><button id="miss">Не вспомнилась</button><button class="main" id="next">Помню</button></div>'
+    : mode === 'one' ? '' : '<button class="main" id="next" style="width:100%">Дальше</button>'}`;
+  fit();
+  if (open) peekable(app.querySelector('.pcard .story'), q);
+  const $ = (s) => app.querySelector(s);
+  $('#stop').onclick = mode === 'one' ? list : finish;
+  app.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => look(cards.findIndex((x) => x.c === b.dataset.c)));
+  const step = (miss) => {
+    if (!run) return;
+    if (ask) { run.answers.push({ id: q.id, miss, ms: run.ms }); if (miss) run.list.push(q.id); }
+    else { db.parts[q.id] ||= Date.now(); store(); }
+    scrollTo(0, 0);
+    if (c) return draw();
+    if (++run.i >= run.list.length) return finish();
+    run.open = !ask; run.t = Date.now(); drawPart(parts[run.list[run.i]]);
+  };
+  if ($('#show')) $('#show').onclick = () => { run.open = true; run.ms = Date.now() - run.t; drawPart(q); };
+  if ($('#miss')) $('#miss').onclick = () => step(true);
+  if ($('#next')) $('#next').onclick = () => step(false);
+  ($('#show') || $('#next') || $('#stop')).focus({ preventScroll: true });
+}
+
+function start(mode) {
+  note = '';
+  const fresh = cards.filter((x) => !st(x.c).learned);
+  const list = mode === 'learn' ? (fresh.length ? fresh : cards) : shuffle(cards.filter((x) => st(x.c).learned));
+  run = { mode, list, i: 0, open: mode === 'learn', answers: [], miss: {}, t: Date.now() };
+  draw();
+}
+
+const answer = (x) => `<div class="key">${up(esc(x.key))}</div>${x.alt.length ? `<div class="alt mut">Ещё бывает: ${esc(x.alt.join(', '))}. Заучивать не нужно</div>` : ''}
+  ${legend(x)}<div class="peek" hidden></div><p class="story">${up(mark(x.story, x))}</p>
+  ${reading(x)}`;
+/** Чтение самого знака отдельно от слова-примера: подсказка относится только к знаку. */
+const reading = (x) => {
+  const whole = x.kana === x.r, word = `<p class="ex"><span class="jp w">${wordOf(x)}</span><span class="jp">${x.segs.map(([c, r]) => c === x.c ? `<b>${esc(r)}</b>` : esc(r)).join('')}</span><span>${esc(x.tr)}</span></p>`;
+  return `<section><h3>Как читается ${whole && x.w !== x.c ? `<span class="jp">${esc(x.w)}</span>` : `знак <span class="jp">${x.c}</span>`}</h3><p class="ex"><span class="jp kana">${esc(x.r)}</span>${whole && x.tr.toLowerCase() !== x.key ? `<span>${esc(x.tr)}</span>` : ''}</p><p class="story">${up(mark(x.hint, x))}</p></section>
+  ${whole ? '' : `<section><h3>Слово, где он так читается</h3>${word}<div class="segs">${x.segs.map(([c, r, k]) => `<span class="${c === x.c ? 'me' : ''}"><i class="jp">${esc(c)}</i><span><b class="jp">${esc(r)}</b>${k ? `<small>${esc(k)}</small>` : ''}</span></span>`).join('')}</div></section>`}`;
+};
+const wordOf = (x) => [...x.w].map((c) => c === x.c ? `<b>${c}</b>` : esc(c)).join('');
+
+function draw() {
+  const { mode, list, i, open, miss } = run, x = list[i], seen = st(x.c);
+  const fresh = mode === 'learn' && x.parts.find((p) => !db.parts[p.id]);
+  if (fresh) return drawPart(parts[fresh.id], x.c);
+  const tog = (id, t, cls = '') => `<button class="${cls}" data-t="${id}" aria-pressed="${!!miss[id]}">${t}</button>`;
+  app.innerHTML = `<div class="top"><span class="mut">${mode === 'learn' ? 'Чтение историй' : mode === 'look' ? 'Просмотр' : 'Проверка'}: ${i + 1} из ${list.length}</span><button id="stop">${mode === 'look' ? 'Все знаки' : 'Закончить'}</button></div>
+  <div class="bar"><i style="width:${i / list.length * 100}%"></i></div>
+  <div class="card">${bigGlyph(x, open)}${open || x.w === x.c ? '' : `<div class="word jp">${wordOf(x)}</div>`}
+  ${open ? answer(x) : `<p class="mut" style="text-align:center;margin:0">Что значит этот знак${x.w === x.c ? ' и как он читается' : `${x.kana === x.r ? ' и как читается слово' : ' и как он читается в этом слове'}`}?</p>`}</div>
+  ${!open ? '<button class="main" id="show" style="width:100%">Показать ответ</button>'
+    : mode === 'look' ? `<div class="row"><button id="prev" ${i ? '' : 'disabled'}>Предыдущий</button><button class="main" id="next">${i + 1 < list.length ? 'Следующий' : 'К списку'}</button></div>`
+    : mode === 'learn' ? `<div class="row"><button class="known" data-t="known" aria-pressed="${!!seen.known}">Знакомый знак</button><button class="main" id="next">Дальше</button></div>`
+    : `<p class="mut" style="margin-bottom:8px">Отметь, что не вспомнилось. Если вспомнилось всё, просто иди дальше.</p>
+       <div class="row" style="margin-bottom:8px">${tog('form', 'Спутан с другим знаком')}${tog('meaning', 'Значение')}${tog('reading', 'Чтение')}</div>
+       <button class="main" id="next" style="width:100%">${Object.values(miss).some(Boolean) ? 'Записать и дальше' : 'Всё вспомнилось'}</button>`}
+  ${open ? `<p class="mut" style="margin-top:14px"><a href="index.html#k-${x.c.codePointAt(0).toString(16)}" target="_blank">Открыть полный разбор</a></p>` : ''}`;
+  app.querySelector('#stop').onclick = mode === 'look' ? signs : finish;
+  const show = app.querySelector('#show'), next = app.querySelector('#next');
+  if (show) show.onclick = () => { run.open = true; run.ms = Date.now() - run.t; draw(); };
+  if (next) next.onclick = mode !== 'look' ? go : () => i + 1 < list.length ? look(i + 1) : signs();
+  if (mode === 'look') app.querySelector('#prev').onclick = () => look(i - 1);
+  app.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
+    const id = b.dataset.t;
+    if (id === 'known') { seen.known = !seen.known; store(); } else miss[id] = !miss[id];
+    draw(); app.querySelector(`[data-t=${id}]`).focus();
+  });
+  app.querySelectorAll('[data-part]').forEach((b) => b.onclick = () => pick(b.dataset.part));
+  app.querySelectorAll('mark[data-name]').forEach((m) => m.onclick = () => { const i = x.parts.findIndex((p) => p.name === m.dataset.name); if (i >= 0) pick(i); });
+  (show || next).focus({ preventScroll: true });
+}
+
+function go() {
+  if (!run) return;
+  const x = run.list[run.i];
+  if (run.mode === 'learn') { st(x.c).learned ||= Date.now(); store(); }
+  else run.answers.push({ c: x.c, form: !!run.miss.form, meaning: !!run.miss.meaning, reading: !!run.miss.reading, known: !!st(x.c).known, ms: run.ms, sinceLearned: Date.now() - st(x.c).learned });
+  if (++run.i >= run.list.length) return finish();
+  run.open = run.mode === 'learn'; run.miss = {}; run.t = Date.now(); draw(); scrollTo(0, 0);
+}
+
+async function finish() {
+  const r = run; run = null;
+  if (r.mode === 'check' && r.answers.length) {
+    db.sessions.push({ at: Date.now(), answers: r.answers });
+    const ok = store(); note = await upload(); if (!ok) note += ' Память браузера недоступна.';
+    const bad = r.answers.filter((x) => x.form || x.meaning || x.reading);
+    if (bad.length) note += ` Не вспомнилось: ${bad.map((x) => x.c).join(' ')}.`;
+  }
+  if (r.mode === 'pcheck' && r.answers.length) {
+    db.partSessions.push({ at: Date.now(), answers: r.answers });
+    const ok = store(); note = await upload(); if (!ok) note += ' Память браузера недоступна.';
+    const bad = [...new Set(r.answers.filter((x) => x.miss).map((x) => parts[x.id].name))];
+    note += bad.length ? ` Стоит повторить: ${bad.join(', ')}.` : ' Все части вспомнились.';
+  }
+  home();
+}
+
+addEventListener('keydown', (e) => {
+  if (!run || e.ctrlKey || e.altKey || e.metaKey || !run.open || run.mode !== 'check') return;
+  const id = { 1: 'form', 2: 'meaning', 3: 'reading' }[e.key];
+  if (id) app.querySelector(`[data-t=${id}]`).click();
+});
+const load = (f) => fetch(f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw Error(r.status); return r.json(); });
+Promise.all([load('recall-cards.json'), load('recall-parts.json')]).then(([a, b]) => { cards = a; parts = b; home(); })
+  .catch((e) => { app.innerHTML = `<p>Не удалось загрузить карточки (${esc(e.message)}). Открой страницу через локальный сервер.</p>`; });
+</script>
+</body>
+</html>

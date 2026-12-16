@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>recv</title><body style="background:#111;color:#ddd;font:14px sans-serif">ready
+<script>
+addEventListener('message', async e => {
+  if (!e.data || !e.data.name || !e.data.blob) return;
+  const r = await fetch('/save/' + encodeURIComponent(e.data.name), {method:'POST', body:e.data.blob});
+  document.body.append('\nsaved ' + e.data.name + ' ' + r.status);
+  e.source && e.source.postMessage({ok:e.data.name}, '*');
+});
+if (opener) opener.postMessage({ready:1}, '*');
+</script>

@@ -1,0 +1,7209 @@
+[
+{
+"c": "拠",
+"en": [
+"foothold",
+"based on",
+"follow",
+"therefore"
+],
+"on": [
+"キョ",
+"コ"
+],
+"kun": [
+"よ.る"
+],
+"parts": "扌 + 処",
+"used_in": 0
+},
+{
+"c": "香",
+"en": [
+"incense",
+"smell",
+"perfume"
+],
+"on": [
+"コウ",
+"キョウ"
+],
+"kun": [
+"か",
+"かお.り",
+"かお.る"
+],
+"parts": "禾 + 日",
+"used_in": 0
+},
+{
+"c": "欠",
+"en": [
+"lack",
+"gap",
+"fail",
+"yawning radical (no. 76)"
+],
+"on": [
+"ケツ",
+"ケン"
+],
+"kun": [
+"か.ける",
+"か.く"
+],
+"parts": "· + ·",
+"used_in": 18
+},
+{
+"c": "更",
+"en": [
+"grow late",
+"night watch",
+"sit up late",
+"of course"
+],
+"on": [
+"コウ"
+],
+"kun": [
+"さら",
+"さら.に",
+"ふ.ける"
+],
+"parts": "一 + 日 + 乂",
+"used_in": 3
+},
+{
+"c": "秘",
+"en": [
+"secret",
+"conceal"
+],
+"on": [
+"ヒ"
+],
+"kun": [
+"ひ.める",
+"ひそ.か",
+"かく.す"
+],
+"parts": "禾 + 必",
+"used_in": 0
+},
+{
+"c": "拒",
+"en": [
+"repel",
+"refuse",
+"reject",
+"decline"
+],
+"on": [
+"キョ",
+"ゴ"
+],
+"kun": [
+"こば.む"
+],
+"parts": "扌 + 巨",
+"used_in": 0
+},
+{
+"c": "刑",
+"en": [
+"punish",
+"penalty",
+"sentence",
+"punishment"
+],
+"on": [
+"ケイ"
+],
+"kun": [],
+"parts": "开 + 刂",
+"used_in": 1
+},
+{
+"c": "坂",
+"en": [
+"slope",
+"incline",
+"hill"
+],
+"on": [
+"ハン"
+],
+"kun": [
+"さか"
+],
+"parts": "土 + 反",
+"used_in": 0
+},
+{
+"c": "刻",
+"en": [
+"engrave",
+"cut fine",
+"chop",
+"hash"
+],
+"on": [
+"コク"
+],
+"kun": [
+"きざ.む",
+"きざ.み"
+],
+"parts": "亥 + 刂",
+"used_in": 0
+},
+{
+"c": "底",
+"en": [
+"bottom",
+"sole",
+"depth",
+"bottom price"
+],
+"on": [
+"テイ"
+],
+"kun": [
+"そこ"
+],
+"parts": "广 + 氐",
+"used_in": 0
+},
+{
+"c": "賛",
+"en": [
+"approve",
+"praise",
+"title or inscription on picture",
+"assist"
+],
+"on": [
+"サン"
+],
+"kun": [
+"たす.ける",
+"たた.える"
+],
+"parts": "夫夫 + 貝",
+"used_in": 0
+},
+{
+"c": "塚",
+"en": [
+"hillock",
+"mound"
+],
+"on": [
+"チョウ"
+],
+"kun": [
+"つか",
+"-づか"
+],
+"parts": "土 + 冖 + 豕",
+"used_in": 0
+},
+{
+"c": "致",
+"en": [
+"doth",
+"do",
+"send",
+"forward"
+],
+"on": [
+"チ"
+],
+"kun": [
+"いた.す"
+],
+"parts": "至 + 攵",
+"used_in": 1
+},
+{
+"c": "抱",
+"en": [
+"embrace",
+"hug",
+"hold in arms"
+],
+"on": [
+"ホウ"
+],
+"kun": [
+"だ.く",
+"いだ.く",
+"かか.える"
+],
+"parts": "扌 + 包",
+"used_in": 0
+},
+{
+"c": "繰",
+"en": [
+"winding",
+"reel",
+"spin",
+"turn (pages)"
+],
+"on": [
+"ソウ"
+],
+"kun": [
+"く.る"
+],
+"parts": "糸 + 喿",
+"used_in": 0
+},
+{
+"c": "服",
+"en": [
+"clothing",
+"admit",
+"obey",
+"discharge"
+],
+"on": [
+"フク"
+],
+"kun": [],
+"parts": "月 + 卩 + 又",
+"used_in": 0
+},
+{
+"c": "犯",
+"en": [
+"crime",
+"sin",
+"offense"
+],
+"on": [
+"ハン",
+"ボン"
+],
+"kun": [
+"おか.す"
+],
+"parts": "⺨ + 㔾",
+"used_in": 0
+},
+{
+"c": "尾",
+"en": [
+"tail",
+"end",
+"counter for fish",
+"lower slope of mountain"
+],
+"on": [
+"ビ"
+],
+"kun": [
+"お"
+],
+"parts": "尸 + 毛",
+"used_in": 0
+},
+{
+"c": "描",
+"en": [
+"sketch",
+"compose",
+"write",
+"draw"
+],
+"on": [
+"ビョウ"
+],
+"kun": [
+"えが.く",
+"か.く"
+],
+"parts": "扌 + 苗",
+"used_in": 0
+},
+{
+"c": "布",
+"en": [
+"linen",
+"cloth",
+"spread",
+"distribute"
+],
+"on": [
+"フ",
+"ホ"
+],
+"kun": [
+"ぬの",
+"し.く",
+"きれ"
+],
+"parts": "父 + 巾",
+"used_in": 2
+},
+{
+"c": "恐",
+"en": [
+"fear",
+"dread",
+"awe"
+],
+"on": [
+"キョウ"
+],
+"kun": [
+"おそ.れる",
+"おそ.る",
+"おそ.ろしい"
+],
+"parts": "工 + 凡 + 心",
+"used_in": 0
+},
+{
+"c": "寺",
+"en": [
+"Buddhist temple"
+],
+"on": [
+"ジ"
+],
+"kun": [
+"てら"
+],
+"parts": "土 + 寸",
+"used_in": 7
+},
+{
+"c": "鈴",
+"en": [
+"small bell",
+"buzzer"
+],
+"on": [
+"レイ",
+"リン"
+],
+"kun": [
+"すず"
+],
+"parts": "金 + 令",
+"used_in": 0
+},
+{
+"c": "盤",
+"en": [
+"tray",
+"shallow bowl",
+"platter",
+"tub"
+],
+"on": [
+"バン"
+],
+"kun": [],
+"parts": "般 + 皿",
+"used_in": 0
+},
+{
+"c": "息",
+"en": [
+"breath",
+"respiration",
+"son",
+"interest (on money)"
+],
+"on": [
+"ソク"
+],
+"kun": [
+"いき"
+],
+"parts": "自 + 心",
+"used_in": 1
+},
+{
+"c": "宇",
+"en": [
+"eaves",
+"roof",
+"house",
+"heaven"
+],
+"on": [
+"ウ"
+],
+"kun": [],
+"parts": "宀 + 二 + 亅",
+"used_in": 0
+},
+{
+"c": "項",
+"en": [
+"paragraph",
+"nape of neck",
+"clause",
+"item"
+],
+"on": [
+"コウ"
+],
+"kun": [
+"うなじ"
+],
+"parts": "工 + 頁",
+"used_in": 0
+},
+{
+"c": "喪",
+"en": [
+"miss",
+"mourning"
+],
+"on": [
+"ソウ"
+],
+"kun": [
+"も"
+],
+"parts": "十 + 口 + 口 + 衣",
+"used_in": 0
+},
+{
+"c": "伴",
+"en": [
+"consort",
+"accompany",
+"bring with",
+"companion"
+],
+"on": [
+"ハン",
+"バン"
+],
+"kun": [
+"ともな.う"
+],
+"parts": "亻 + 半",
+"used_in": 0
+},
+{
+"c": "遠",
+"en": [
+"distant",
+"far"
+],
+"on": [
+"エン",
+"オン"
+],
+"kun": [
+"とお.い"
+],
+"parts": "袁 + ⻌",
+"used_in": 0
+},
+{
+"c": "養",
+"en": [
+"foster",
+"bring up",
+"rear",
+"develop"
+],
+"on": [
+"ヨウ",
+"リョウ"
+],
+"kun": [
+"やしな.う"
+],
+"parts": "羊 + 食",
+"used_in": 0
+},
+{
+"c": "懸",
+"en": [
+"state of suspension",
+"hang",
+"depend",
+"consult"
+],
+"on": [
+"ケン",
+"ケ"
+],
+"kun": [
+"か.ける",
+"か.かる"
+],
+"parts": "県 + 系 + 心",
+"used_in": 0
+},
+{
+"c": "戻",
+"en": [
+"re-",
+"return",
+"revert",
+"resume"
+],
+"on": [
+"レイ"
+],
+"kun": [
+"もど.す",
+"もど.る"
+],
+"parts": "戸 + 大",
+"used_in": 1
+},
+{
+"c": "街",
+"en": [
+"boulevard",
+"street",
+"town"
+],
+"on": [
+"ガイ",
+"カイ"
+],
+"kun": [
+"まち"
+],
+"parts": "行 + 圭 + 行",
+"used_in": 0
+},
+{
+"c": "巨",
+"en": [
+"gigantic",
+"big",
+"large",
+"great"
+],
+"on": [
+"キョ"
+],
+"kun": [],
+"parts": "匚 + 匚 + · + 匚",
+"used_in": 2
+},
+{
+"c": "震",
+"en": [
+"quake",
+"shake",
+"tremble",
+"quiver"
+],
+"on": [
+"シン"
+],
+"kun": [
+"ふる.う",
+"ふる.える",
+"ふる.わせる"
+],
+"parts": "雨 + 辰",
+"used_in": 0
+},
+{
+"c": "願",
+"en": [
+"petition",
+"request",
+"vow",
+"wish"
+],
+"on": [
+"ガン"
+],
+"kun": [
+"ねが.う",
+"-ねがい"
+],
+"parts": "原 + 頁",
+"used_in": 0
+},
+{
+"c": "絵",
+"en": [
+"picture",
+"drawing",
+"painting",
+"sketch"
+],
+"on": [
+"カイ",
+"エ"
+],
+"kun": [],
+"parts": "糸 + 会",
+"used_in": 0
+},
+{
+"c": "希",
+"en": [
+"hope",
+"beg",
+"request",
+"pray"
+],
+"on": [
+"キ",
+"ケ"
+],
+"kun": [
+"まれ",
+"こいねが.う"
+],
+"parts": "乂 + 布",
+"used_in": 0
+},
+{
+"c": "越",
+"en": [
+"surpass",
+"cross over",
+"move to",
+"exceed"
+],
+"on": [
+"エツ",
+"オツ"
+],
+"kun": [
+"こ.す",
+"-こ.す",
+"-ご.し"
+],
+"parts": "走 + 厂 + 戈",
+"used_in": 0
+},
+{
+"c": "契",
+"en": [
+"pledge",
+"promise",
+"vow"
+],
+"on": [
+"ケイ"
+],
+"kun": [
+"ちぎ.る"
+],
+"parts": "龶 + 刀 + 大",
+"used_in": 1
+},
+{
+"c": "掲",
+"en": [
+"put up (a notice)",
+"put up",
+"hoist",
+"display"
+],
+"on": [
+"ケイ"
+],
+"kun": [
+"かか.げる"
+],
+"parts": "扌 + 曷",
+"used_in": 0
+},
+{
+"c": "躍",
+"en": [
+"leap",
+"dance",
+"skip"
+],
+"on": [
+"ヤク"
+],
+"kun": [
+"おど.る"
+],
+"parts": "足 + 翟",
+"used_in": 0
+},
+{
+"c": "棄",
+"en": [
+"abandon",
+"throw away",
+"discard",
+"resign"
+],
+"on": [
+"キ"
+],
+"kun": [
+"す.てる"
+],
+"parts": "亠 + 厶 + 丗 + 木",
+"used_in": 0
+},
+{
+"c": "欲",
+"en": [
+"longing",
+"covetousness",
+"greed",
+"passion"
+],
+"on": [
+"ヨク"
+],
+"kun": [
+"ほっ.する",
+"ほ.しい"
+],
+"parts": "谷 + 欠",
+"used_in": 0
+},
+{
+"c": "痛",
+"en": [
+"pain",
+"hurt",
+"damage",
+"bruise"
+],
+"on": [
+"ツウ"
+],
+"kun": [
+"いた.い",
+"いた.む",
+"いた.ましい"
+],
+"parts": "疒 + 甬",
+"used_in": 0
+},
+{
+"c": "触",
+"en": [
+"contact",
+"touch",
+"feel",
+"hit"
+],
+"on": [
+"ショク"
+],
+"kun": [
+"ふ.れる",
+"さわ.る",
+"さわ"
+],
+"parts": "角 + 虫",
+"used_in": 0
+},
+{
+"c": "邸",
+"en": [
+"residence",
+"mansion"
+],
+"on": [
+"テイ"
+],
+"kun": [
+"やしき"
+],
+"parts": "氐 + ⻏",
+"used_in": 0
+},
+{
+"c": "依",
+"en": [
+"reliant",
+"depend on",
+"consequently",
+"therefore"
+],
+"on": [
+"イ",
+"エ"
+],
+"kun": [
+"よ.る"
+],
+"parts": "亻 + 衣",
+"used_in": 0
+},
+{
+"c": "籍",
+"en": [
+"enroll",
+"domiciliary register",
+"membership"
+],
+"on": [
+"セキ"
+],
+"kun": [],
+"parts": "竹 + 耒 + 昔",
+"used_in": 0
+},
+{
+"c": "汚",
+"en": [
+"dirty",
+"pollute",
+"disgrace",
+"rape"
+],
+"on": [
+"オ"
+],
+"kun": [
+"けが.す",
+"けが.れる",
+"けが.らわしい"
+],
+"parts": "氵 + 二 + ·",
+"used_in": 0
+},
+{
+"c": "縮",
+"en": [
+"shrink",
+"contract",
+"shrivel",
+"wrinkle"
+],
+"on": [
+"シュク"
+],
+"kun": [
+"ちぢ.む",
+"ちぢ.まる",
+"ちぢ.める"
+],
+"parts": "糸 + 宿",
+"used_in": 0
+},
+{
+"c": "還",
+"en": [
+"send back",
+"return"
+],
+"on": [
+"カン"
+],
+"kun": [
+"かえ.る"
+],
+"parts": "罒 + · + 口 + 𧘇 + ⻌",
+"used_in": 0
+},
+{
+"c": "枚",
+"en": [
+"sheet of...",
+"counter for flat thin objects or sheets"
+],
+"on": [
+"マイ",
+"バイ"
+],
+"kun": [],
+"parts": "木 + 攵",
+"used_in": 0
+},
+{
+"c": "属",
+"en": [
+"belong",
+"genus",
+"subordinate official",
+"affiliated"
+],
+"on": [
+"ゾク",
+"ショク"
+],
+"kun": [
+"さかん",
+"つく",
+"やから"
+],
+"parts": "尸 + 丿 + 虫 + 禸",
+"used_in": 1
+},
+{
+"c": "笑",
+"en": [
+"laugh"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"わら.う",
+"え.む"
+],
+"parts": "竹 + 夭",
+"used_in": 0
+},
+{
+"c": "互",
+"en": [
+"mutually",
+"reciprocally",
+"together"
+],
+"on": [
+"ゴ"
+],
+"kun": [
+"たが.い",
+"かたみ.に"
+],
+"parts": "二 + 彑",
+"used_in": 0
+},
+{
+"c": "複",
+"en": [
+"duplicate",
+"double",
+"compound",
+"multiple"
+],
+"on": [
+"フク"
+],
+"kun": [],
+"parts": "衤 + 复",
+"used_in": 0
+},
+{
+"c": "慮",
+"en": [
+"prudence",
+"thought",
+"concern",
+"consider"
+],
+"on": [
+"リョ"
+],
+"kun": [
+"おもんぱく.る",
+"おもんぱか.る"
+],
+"parts": "虍 + 思",
+"used_in": 0
+},
+{
+"c": "郵",
+"en": [
+"mail",
+"stagecoach stop"
+],
+"on": [
+"ユウ"
+],
+"kun": [],
+"parts": "垂 + ⻏",
+"used_in": 0
+},
+{
+"c": "束",
+"en": [
+"bundle",
+"sheaf",
+"ream",
+"tie in bundles"
+],
+"on": [
+"ソク"
+],
+"kun": [
+"たば",
+"たば.ねる",
+"つか"
+],
+"parts": "木 + 口 + 木",
+"used_in": 8
+},
+{
+"c": "仲",
+"en": [
+"go-between",
+"relationship"
+],
+"on": [
+"チュウ"
+],
+"kun": [
+"なか"
+],
+"parts": "亻 + 中",
+"used_in": 0
+},
+{
+"c": "栄",
+"en": [
+"flourish",
+"prosperity",
+"honor",
+"glory"
+],
+"on": [
+"エイ",
+"ヨウ"
+],
+"kun": [
+"さか.える",
+"は.え",
+"-ば.え"
+],
+"parts": "𤇾 + 木",
+"used_in": 0
+},
+{
+"c": "札",
+"en": [
+"tag",
+"paper money",
+"counter for bonds",
+"placard"
+],
+"on": [
+"サツ"
+],
+"kun": [
+"ふだ"
+],
+"parts": "木 + 乙",
+"used_in": 0
+},
+{
+"c": "枠",
+"en": [
+"frame",
+"framework",
+"spindle",
+"spool"
+],
+"on": [],
+"kun": [
+"わく"
+],
+"parts": "木 + 卆",
+"used_in": 0
+},
+{
+"c": "似",
+"en": [
+"becoming",
+"resemble",
+"counterfeit",
+"imitate"
+],
+"on": [
+"ジ"
+],
+"kun": [
+"に.る",
+"ひ.る"
+],
+"parts": "亻 + 以",
+"used_in": 0
+},
+{
+"c": "夕",
+"en": [
+"evening"
+],
+"on": [
+"セキ"
+],
+"kun": [
+"ゆう"
+],
+"parts": "·",
+"used_in": 26
+},
+{
+"c": "恵",
+"en": [
+"favor",
+"blessing",
+"grace",
+"kindness"
+],
+"on": [
+"ケイ",
+"エ"
+],
+"kun": [
+"めぐ.む",
+"めぐ.み"
+],
+"parts": "· + 由 + 心",
+"used_in": 1
+},
+{
+"c": "板",
+"en": [
+"plank",
+"board",
+"plate",
+"stage"
+],
+"on": [
+"ハン",
+"バン"
+],
+"kun": [
+"いた"
+],
+"parts": "木 + 反",
+"used_in": 0
+},
+{
+"c": "列",
+"en": [
+"file",
+"row",
+"rank",
+"tier"
+],
+"on": [
+"レツ",
+"レ"
+],
+"kun": [],
+"parts": "歹 + 刂",
+"used_in": 3
+},
+{
+"c": "露",
+"en": [
+"dew",
+"tears",
+"expose",
+"Russia"
+],
+"on": [
+"ロ",
+"ロウ"
+],
+"kun": [
+"つゆ"
+],
+"parts": "雨 + 路",
+"used_in": 0
+},
+{
+"c": "沖",
+"en": [
+"open sea",
+"offing",
+"rise high into sky"
+],
+"on": [
+"チュウ"
+],
+"kun": [
+"おき",
+"おきつ",
+"ちゅう.する"
+],
+"parts": "氵 + 中",
+"used_in": 0
+},
+{
+"c": "探",
+"en": [
+"grope",
+"search",
+"look for"
+],
+"on": [
+"タン"
+],
+"kun": [
+"さぐ.る",
+"さが.す"
+],
+"parts": "扌 + 㓁 + 木",
+"used_in": 0
+},
+{
+"c": "逃",
+"en": [
+"escape",
+"flee",
+"shirk",
+"evade"
+],
+"on": [
+"トウ"
+],
+"kun": [
+"に.げる",
+"に.がす",
+"のが.す"
+],
+"parts": "兆 + ⻌",
+"used_in": 0
+},
+{
+"c": "借",
+"en": [
+"borrow",
+"rent"
+],
+"on": [
+"シャク"
+],
+"kun": [
+"か.りる"
+],
+"parts": "亻 + 昔",
+"used_in": 0
+},
+{
+"c": "緩",
+"en": [
+"slacken",
+"loosen",
+"relax",
+"lessen"
+],
+"on": [
+"カン"
+],
+"kun": [
+"ゆる.い",
+"ゆる.やか",
+"ゆる.む"
+],
+"parts": "糸 + 爰",
+"used_in": 0
+},
+{
+"c": "節",
+"en": [
+"node",
+"season",
+"period",
+"occasion"
+],
+"on": [
+"セツ",
+"セチ"
+],
+"kun": [
+"ふし",
+"-ぶし",
+"のっと"
+],
+"parts": "竹 + 即",
+"used_in": 0
+},
+{
+"c": "需",
+"en": [
+"demand",
+"request",
+"need"
+],
+"on": [
+"ジュ"
+],
+"kun": [],
+"parts": "雨 + 而",
+"used_in": 1
+},
+{
+"c": "骨",
+"en": [
+"skeleton",
+"bone",
+"remains",
+"frame"
+],
+"on": [
+"コツ"
+],
+"kun": [
+"ほね"
+],
+"parts": "· + 月",
+"used_in": 3
+},
+{
+"c": "射",
+"en": [
+"shoot",
+"shine into",
+"onto",
+"archery"
+],
+"on": [
+"シャ"
+],
+"kun": [
+"い.る",
+"さ.す",
+"う.つ"
+],
+"parts": "身 + 寸",
+"used_in": 1
+},
+{
+"c": "傾",
+"en": [
+"lean",
+"incline",
+"tilt",
+"trend"
+],
+"on": [
+"ケイ"
+],
+"kun": [
+"かたむ.く",
+"かたむ.ける",
+"かたぶ.く"
+],
+"parts": "亻 + 頃",
+"used_in": 0
+},
+{
+"c": "届",
+"en": [
+"deliver",
+"reach",
+"arrive",
+"report"
+],
+"on": [
+"カイ"
+],
+"kun": [
+"とど.ける",
+"-とど.け",
+"とど.く"
+],
+"parts": "尸 + 由",
+"used_in": 0
+},
+{
+"c": "曜",
+"en": [
+"weekday"
+],
+"on": [
+"ヨウ"
+],
+"kun": [],
+"parts": "日 + 翟",
+"used_in": 0
+},
+{
+"c": "遊",
+"en": [
+"play"
+],
+"on": [
+"ユウ",
+"ユ"
+],
+"kun": [
+"あそ.ぶ",
+"あそ.ばす"
+],
+"parts": "方 + 𠂉 + 子 + ⻌",
+"used_in": 0
+},
+{
+"c": "迷",
+"en": [
+"astray",
+"be perplexed",
+"in doubt",
+"lost"
+],
+"on": [
+"メイ"
+],
+"kun": [
+"まよ.う"
+],
+"parts": "米 + ⻌",
+"used_in": 1
+},
+{
+"c": "夢",
+"en": [
+"dream",
+"vision",
+"illusion"
+],
+"on": [
+"ム",
+"ボウ"
+],
+"kun": [
+"ゆめ",
+"ゆめ.みる",
+"くら.い"
+],
+"parts": "艹 + 罒 + 冖 + 夕",
+"used_in": 0
+},
+{
+"c": "巻",
+"en": [
+"scroll",
+"volume",
+"book",
+"part"
+],
+"on": [
+"カン",
+"ケン"
+],
+"kun": [
+"ま.く",
+"まき",
+"ま.き"
+],
+"parts": "𠔉 + 己",
+"used_in": 1
+},
+{
+"c": "購",
+"en": [
+"subscription",
+"buy"
+],
+"on": [
+"コウ"
+],
+"kun": [],
+"parts": "貝 + 冓",
+"used_in": 0
+},
+{
+"c": "揮",
+"en": [
+"brandish",
+"wave",
+"wag",
+"swing"
+],
+"on": [
+"キ"
+],
+"kun": [
+"ふる.う"
+],
+"parts": "扌 + 軍",
+"used_in": 0
+},
+{
+"c": "君",
+"en": [
+"mister",
+"you",
+"ruler",
+"male name suffix"
+],
+"on": [
+"クン"
+],
+"kun": [
+"きみ",
+"-ぎみ"
+],
+"parts": "尹 + 口",
+"used_in": 2
+},
+{
+"c": "燃",
+"en": [
+"burn",
+"blaze",
+"glow"
+],
+"on": [
+"ネン"
+],
+"kun": [
+"も.える",
+"も.やす",
+"も.す"
+],
+"parts": "火 + 然",
+"used_in": 0
+},
+{
+"c": "充",
+"en": [
+"allot",
+"fill"
+],
+"on": [
+"ジュウ"
+],
+"kun": [
+"あ.てる",
+"み.たす"
+],
+"parts": "亠允 + 允",
+"used_in": 2
+},
+{
+"c": "雨",
+"en": [
+"rain"
+],
+"on": [
+"ウ"
+],
+"kun": [
+"あめ",
+"あま-",
+"-さめ"
+],
+"parts": "·",
+"used_in": 15
+},
+{
+"c": "閉",
+"en": [
+"closed",
+"shut"
+],
+"on": [
+"ヘイ"
+],
+"kun": [
+"と.じる",
+"と.ざす",
+"し.める"
+],
+"parts": "門 + 才",
+"used_in": 0
+},
+{
+"c": "緒",
+"en": [
+"thong",
+"beginning",
+"inception",
+"end"
+],
+"on": [
+"ショ",
+"チョ"
+],
+"kun": [
+"お",
+"いとぐち"
+],
+"parts": "糸 + 者",
+"used_in": 0
+},
+{
+"c": "跡",
+"en": [
+"tracks",
+"mark",
+"print",
+"impression"
+],
+"on": [
+"セキ"
+],
+"kun": [
+"あと"
+],
+"parts": "足 + 亦",
+"used_in": 0
+},
+{
+"c": "包",
+"en": [
+"wrap",
+"pack up",
+"cover",
+"conceal"
+],
+"on": [
+"ホウ"
+],
+"kun": [
+"つつ.む",
+"くる.む"
+],
+"parts": "勹 + 己",
+"used_in": 5
+},
+{
+"c": "駐",
+"en": [
+"stop-over",
+"reside in",
+"resident"
+],
+"on": [
+"チュウ"
+],
+"kun": [],
+"parts": "馬 + 主",
+"used_in": 0
+},
+{
+"c": "貢",
+"en": [
+"tribute",
+"support",
+"finance"
+],
+"on": [
+"コウ",
+"ク"
+],
+"kun": [
+"みつ.ぐ"
+],
+"parts": "工 + 貝",
+"used_in": 0
+},
+{
+"c": "鹿",
+"en": [
+"deer"
+],
+"on": [
+"ロク"
+],
+"kun": [
+"しか",
+"か"
+],
+"parts": "广 + · + 比",
+"used_in": 2
+},
+{
+"c": "弱",
+"en": [
+"weak",
+"frail"
+],
+"on": [
+"ジャク"
+],
+"kun": [
+"よわ.い",
+"よわ.る",
+"よわ.まる"
+],
+"parts": "弓 + 冫 + 弓 + 冫",
+"used_in": 1
+},
+{
+"c": "却",
+"en": [
+"instead",
+"on the contrary",
+"rather",
+"step back"
+],
+"on": [
+"キャク"
+],
+"kun": [
+"かえ.って",
+"しりぞ.く",
+"しりぞ.ける"
+],
+"parts": "去 + 卩",
+"used_in": 1
+},
+{
+"c": "端",
+"en": [
+"edge",
+"origin",
+"end",
+"point"
+],
+"on": [
+"タン"
+],
+"kun": [
+"はし",
+"は",
+"はた"
+],
+"parts": "立 + 山 + 而",
+"used_in": 0
+},
+{
+"c": "賃",
+"en": [
+"fare",
+"fee",
+"hire",
+"rent"
+],
+"on": [
+"チン"
+],
+"kun": [],
+"parts": "任 + 貝",
+"used_in": 0
+},
+{
+"c": "折",
+"en": [
+"fold",
+"break",
+"fracture",
+"bend"
+],
+"on": [
+"セツ",
+"シャク"
+],
+"kun": [
+"お.る",
+"おり",
+"お.り"
+],
+"parts": "扌 + 斤",
+"used_in": 3
+},
+{
+"c": "紹",
+"en": [
+"introduce",
+"inherit",
+"help"
+],
+"on": [
+"ショウ"
+],
+"kun": [],
+"parts": "糸 + 召",
+"used_in": 0
+},
+{
+"c": "獲",
+"en": [
+"seize",
+"get",
+"find",
+"earn"
+],
+"on": [
+"カク"
+],
+"kun": [
+"え.る"
+],
+"parts": "⺨ + 蒦",
+"used_in": 0
+},
+{
+"c": "郡",
+"en": [
+"county",
+"district"
+],
+"on": [
+"グン"
+],
+"kun": [
+"こおり"
+],
+"parts": "君 + ⻏",
+"used_in": 0
+},
+{
+"c": "併",
+"en": [
+"join",
+"get together",
+"unite",
+"collective"
+],
+"on": [
+"ヘイ"
+],
+"kun": [
+"あわ.せる"
+],
+"parts": "亻 + 并",
+"used_in": 0
+},
+{
+"c": "草",
+"en": [
+"grass",
+"weeds",
+"herbs",
+"pasture"
+],
+"on": [
+"ソウ"
+],
+"kun": [
+"くさ",
+"くさ-",
+"-ぐさ"
+],
+"parts": "艹 + 早",
+"used_in": 0
+},
+{
+"c": "徹",
+"en": [
+"penetrate",
+"clear",
+"pierce",
+"strike home"
+],
+"on": [
+"テツ"
+],
+"kun": [],
+"parts": "彳 + 育 + 攵",
+"used_in": 0
+},
+{
+"c": "飲",
+"en": [
+"drink",
+"smoke",
+"take"
+],
+"on": [
+"イン",
+"オン"
+],
+"kun": [
+"の.む",
+"-の.み"
+],
+"parts": "飠 + 欠",
+"used_in": 0
+},
+{
+"c": "貴",
+"en": [
+"precious",
+"value",
+"prize",
+"esteem"
+],
+"on": [
+"キ"
+],
+"kun": [
+"たっと.い",
+"とうと.い",
+"たっと.ぶ"
+],
+"parts": "中 + · + 貝",
+"used_in": 2
+},
+{
+"c": "埼",
+"en": [
+"cape",
+"spit",
+"promontory"
+],
+"on": [
+"キ"
+],
+"kun": [
+"さき",
+"さい",
+"みさき"
+],
+"parts": "土 + 奇",
+"used_in": 0
+},
+{
+"c": "衝",
+"en": [
+"collide",
+"brunt",
+"highway",
+"opposition (astronomy)"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"つ.く"
+],
+"parts": "行 + 重 + 行",
+"used_in": 0
+},
+{
+"c": "焦",
+"en": [
+"char",
+"hurry",
+"impatient",
+"irritate"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"こ.げる",
+"こ.がす",
+"こ.がれる"
+],
+"parts": "隹 + 灬",
+"used_in": 1
+},
+{
+"c": "奪",
+"en": [
+"rob",
+"take by force",
+"snatch away",
+"dispossess"
+],
+"on": [
+"ダツ"
+],
+"kun": [
+"うば.う"
+],
+"parts": "大 + 隹 + 寸",
+"used_in": 0
+},
+{
+"c": "雇",
+"en": [
+"employ",
+"hire"
+],
+"on": [
+"コ"
+],
+"kun": [
+"やと.う"
+],
+"parts": "戸 + 隹",
+"used_in": 1
+},
+{
+"c": "災",
+"en": [
+"disaster",
+"calamity",
+"woe",
+"curse"
+],
+"on": [
+"サイ"
+],
+"kun": [
+"わざわ.い"
+],
+"parts": "巛 + 火",
+"used_in": 0
+},
+{
+"c": "浦",
+"en": [
+"bay",
+"creek",
+"inlet",
+"gulf"
+],
+"on": [
+"ホ"
+],
+"kun": [
+"うら"
+],
+"parts": "氵 + 甫",
+"used_in": 0
+},
+{
+"c": "暮",
+"en": [
+"evening",
+"twilight",
+"season's end",
+"livelihood"
+],
+"on": [
+"ボ"
+],
+"kun": [
+"く.れる",
+"く.らす"
+],
+"parts": "莫 + 日",
+"used_in": 0
+},
+{
+"c": "替",
+"en": [
+"exchange",
+"spare",
+"substitute",
+"per-"
+],
+"on": [
+"タイ"
+],
+"kun": [
+"か.える",
+"か.え-",
+"か.わる"
+],
+"parts": "夫夫 + 日",
+"used_in": 1
+},
+{
+"c": "析",
+"en": [
+"chop",
+"divide",
+"tear",
+"analyze"
+],
+"on": [
+"セキ"
+],
+"kun": [],
+"parts": "木 + 斤",
+"used_in": 0
+},
+{
+"c": "預",
+"en": [
+"deposit",
+"custody",
+"leave with",
+"entrust to"
+],
+"on": [
+"ヨ"
+],
+"kun": [
+"あず.ける",
+"あず.かる"
+],
+"parts": "予 + 頁",
+"used_in": 0
+},
+{
+"c": "焼",
+"en": [
+"bake",
+"burning"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"や.く",
+"や.き",
+"や.き-"
+],
+"parts": "火 + 卉 + 兀 + 儿",
+"used_in": 0
+},
+{
+"c": "簡",
+"en": [
+"simplicity",
+"brevity"
+],
+"on": [
+"カン",
+"ケン"
+],
+"kun": [
+"えら.ぶ",
+"ふだ"
+],
+"parts": "竹 + 間",
+"used_in": 0
+},
+{
+"c": "譲",
+"en": [
+"defer",
+"turnover",
+"transfer",
+"convey"
+],
+"on": [
+"ジョウ"
+],
+"kun": [
+"ゆず.る"
+],
+"parts": "言 + 㐮",
+"used_in": 0
+},
+{
+"c": "称",
+"en": [
+"appellation",
+"praise",
+"admire",
+"name"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"たた.える",
+"とな.える",
+"あ.げる"
+],
+"parts": "禾 + 丿 + · + 小",
+"used_in": 0
+},
+{
+"c": "肉",
+"en": [
+"meat"
+],
+"on": [
+"ニク"
+],
+"kun": [
+"しし"
+],
+"parts": "·",
+"used_in": 1
+},
+{
+"c": "納",
+"en": [
+"settlement",
+"obtain",
+"reap",
+"pay"
+],
+"on": [
+"ノウ",
+"ナッ",
+"ナ"
+],
+"kun": [
+"おさ.める",
+"-おさ.める",
+"おさ.まる"
+],
+"parts": "糸 + 内",
+"used_in": 0
+},
+{
+"c": "樹",
+"en": [
+"timber",
+"trees",
+"wood",
+"establish"
+],
+"on": [
+"ジュ"
+],
+"kun": [
+"き"
+],
+"parts": "木 + 壴 + 寸",
+"used_in": 0
+},
+{
+"c": "挑",
+"en": [
+"challenge",
+"contend for",
+"make love to"
+],
+"on": [
+"チョウ"
+],
+"kun": [
+"いど.む"
+],
+"parts": "扌 + 兆",
+"used_in": 0
+},
+{
+"c": "章",
+"en": [
+"badge",
+"chapter",
+"composition",
+"poem"
+],
+"on": [
+"ショウ"
+],
+"kun": [],
+"parts": "音 + 早",
+"used_in": 2
+},
+{
+"c": "臓",
+"en": [
+"entrails",
+"viscera",
+"bowels"
+],
+"on": [
+"ゾウ"
+],
+"kun": [
+"はらわた"
+],
+"parts": "月 + 蔵",
+"used_in": 0
+},
+{
+"c": "律",
+"en": [
+"rhythm",
+"law",
+"regulation",
+"gauge"
+],
+"on": [
+"リツ",
+"リチ",
+"レツ"
+],
+"kun": [],
+"parts": "彳 + 聿",
+"used_in": 0
+},
+{
+"c": "誘",
+"en": [
+"entice",
+"lead",
+"tempt",
+"invite"
+],
+"on": [
+"ユウ"
+],
+"kun": [
+"さそ.う",
+"いざな.う"
+],
+"parts": "言 + 秀",
+"used_in": 0
+},
+{
+"c": "紛",
+"en": [
+"distract",
+"be mistaken for",
+"go astray",
+"divert"
+],
+"on": [
+"フン"
+],
+"kun": [
+"まぎ.れる",
+"-まぎ.れ",
+"まぎ.らす"
+],
+"parts": "糸 + 分",
+"used_in": 0
+},
+{
+"c": "貸",
+"en": [
+"lend"
+],
+"on": [
+"タイ"
+],
+"kun": [
+"か.す",
+"か.し-",
+"かし-"
+],
+"parts": "代 + 貝",
+"used_in": 0
+},
+{
+"c": "至",
+"en": [
+"climax",
+"arrive",
+"proceed",
+"reach"
+],
+"on": [
+"シ"
+],
+"kun": [
+"いた.る"
+],
+"parts": "· + 厶 + 土",
+"used_in": 8
+},
+{
+"c": "宗",
+"en": [
+"religion",
+"sect",
+"denomination",
+"main point"
+],
+"on": [
+"シュウ",
+"ソウ"
+],
+"kun": [
+"むね"
+],
+"parts": "宀 + 示",
+"used_in": 2
+},
+{
+"c": "促",
+"en": [
+"stimulate",
+"urge",
+"press",
+"demand"
+],
+"on": [
+"ソク"
+],
+"kun": [
+"うなが.す"
+],
+"parts": "亻 + 足",
+"used_in": 0
+},
+{
+"c": "慎",
+"en": [
+"humility",
+"be careful",
+"discreet",
+"prudent"
+],
+"on": [
+"シン"
+],
+"kun": [
+"つつし.む",
+"つつ.ましい",
+"つつし"
+],
+"parts": "忄 + 真",
+"used_in": 0
+},
+{
+"c": "控",
+"en": [
+"withdraw",
+"draw in",
+"hold back",
+"refrain from"
+],
+"on": [
+"コウ"
+],
+"kun": [
+"ひか.える",
+"ひか.え"
+],
+"parts": "扌 + 空",
+"used_in": 0
+},
+{
+"c": "贈",
+"en": [
+"presents",
+"send",
+"give to",
+"award to"
+],
+"on": [
+"ゾウ",
+"ソウ"
+],
+"kun": [
+"おく.る"
+],
+"parts": "貝 + 曽",
+"used_in": 0
+},
+{
+"c": "握",
+"en": [
+"grip",
+"hold",
+"mould sushi",
+"bribe"
+],
+"on": [
+"アク"
+],
+"kun": [
+"にぎ.る"
+],
+"parts": "扌 + 屋",
+"used_in": 0
+},
+{
+"c": "照",
+"en": [
+"illuminate",
+"shine",
+"compare",
+"bashful"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"て.る",
+"て.らす",
+"て.れる"
+],
+"parts": "昭 + 灬",
+"used_in": 0
+},
+{
+"c": "宙",
+"en": [
+"mid-air",
+"air",
+"space",
+"sky"
+],
+"on": [
+"チュウ"
+],
+"kun": [],
+"parts": "宀 + 由",
+"used_in": 0
+},
+{
+"c": "酒",
+"en": [
+"sake",
+"alcohol"
+],
+"on": [
+"シュ"
+],
+"kun": [
+"さけ",
+"さか-"
+],
+"parts": "氵 + 酉",
+"used_in": 0
+},
+{
+"c": "俊",
+"en": [
+"sagacious",
+"genius",
+"excellence"
+],
+"on": [
+"シュン"
+],
+"kun": [],
+"parts": "亻 + 夋",
+"used_in": 0
+},
+{
+"c": "銭",
+"en": [
+"coin",
+".01 yen",
+"money"
+],
+"on": [
+"セン",
+"ゼン"
+],
+"kun": [
+"ぜに",
+"すき"
+],
+"parts": "金 + 戋",
+"used_in": 0
+},
+{
+"c": "薄",
+"en": [
+"dilute",
+"thin",
+"weak (tea)",
+"pampas grass"
+],
+"on": [
+"ハク"
+],
+"kun": [
+"うす.い",
+"うす-",
+"-うす"
+],
+"parts": "艹 + 氵 + 尃",
+"used_in": 0
+},
+{
+"c": "堂",
+"en": [
+"public chamber",
+"hall"
+],
+"on": [
+"ドウ"
+],
+"kun": [],
+"parts": "尚 + 土",
+"used_in": 0
+},
+{
+"c": "渋",
+"en": [
+"astringent",
+"hesitate",
+"reluctant",
+"have diarrhea"
+],
+"on": [
+"ジュウ",
+"シュウ"
+],
+"kun": [
+"しぶ",
+"しぶ.い",
+"しぶ.る"
+],
+"parts": "氵 + 止 + 冫 + ·",
+"used_in": 0
+},
+{
+"c": "群",
+"en": [
+"flock",
+"group",
+"crowd",
+"herd"
+],
+"on": [
+"グン"
+],
+"kun": [
+"む.れる",
+"む.れ",
+"むら"
+],
+"parts": "君 + 羊",
+"used_in": 0
+},
+{
+"c": "銃",
+"en": [
+"gun",
+"arms"
+],
+"on": [
+"ジュウ"
+],
+"kun": [
+"つつ"
+],
+"parts": "金 + 充",
+"used_in": 0
+},
+{
+"c": "悲",
+"en": [
+"grieve",
+"sad",
+"deplore",
+"regret"
+],
+"on": [
+"ヒ"
+],
+"kun": [
+"かな.しい",
+"かな.しむ"
+],
+"parts": "非 + 心",
+"used_in": 0
+},
+{
+"c": "秒",
+"en": [
+"second (1/60 minute)"
+],
+"on": [
+"ビョウ"
+],
+"kun": [],
+"parts": "禾 + 少",
+"used_in": 0
+},
+{
+"c": "操",
+"en": [
+"maneuver",
+"manipulate",
+"operate",
+"steer"
+],
+"on": [
+"ソウ",
+"サン"
+],
+"kun": [
+"みさお",
+"あやつ.る"
+],
+"parts": "扌 + 喿",
+"used_in": 0
+},
+{
+"c": "携",
+"en": [
+"portable",
+"carry (in hand)",
+"armed with",
+"bring along"
+],
+"on": [
+"ケイ"
+],
+"kun": [
+"たずさ.える",
+"たずさ.わる"
+],
+"parts": "扌 + 隹 + 乃",
+"used_in": 0
+},
+{
+"c": "奥",
+"en": [
+"heart",
+"interior"
+],
+"on": [
+"オウ"
+],
+"kun": [
+"おく",
+"おく.まる",
+"くま"
+],
+"parts": "丿 + 冂 + 米 + 大",
+"used_in": 0
+},
+{
+"c": "診",
+"en": [
+"checkup",
+"seeing",
+"diagnose",
+"examine"
+],
+"on": [
+"シン"
+],
+"kun": [
+"み.る"
+],
+"parts": "言 + 人 + 彡",
+"used_in": 0
+},
+{
+"c": "詰",
+"en": [
+"packed",
+"close",
+"pressed",
+"reprove"
+],
+"on": [
+"キツ",
+"キチ"
+],
+"kun": [
+"つ.める",
+"つ.め",
+"-づ.め"
+],
+"parts": "言 + 吉",
+"used_in": 0
+},
+{
+"c": "託",
+"en": [
+"consign",
+"requesting",
+"entrusting with",
+"pretend"
+],
+"on": [
+"タク"
+],
+"kun": [
+"かこつ.ける",
+"かこ.つ",
+"かこ.つける"
+],
+"parts": "言 + 丿 + 七",
+"used_in": 0
+},
+{
+"c": "晴",
+"en": [
+"clear up"
+],
+"on": [
+"セイ"
+],
+"kun": [
+"は.れる",
+"は.れ",
+"は.れ-"
+],
+"parts": "日 + 青",
+"used_in": 0
+},
+{
+"c": "撮",
+"en": [
+"snapshot",
+"take pictures"
+],
+"on": [
+"サツ"
+],
+"kun": [
+"と.る",
+"つま.む",
+"-ど.り"
+],
+"parts": "扌 + 最",
+"used_in": 0
+},
+{
+"c": "誕",
+"en": [
+"nativity",
+"be born",
+"declension",
+"lie"
+],
+"on": [
+"タン"
+],
+"kun": [],
+"parts": "言 + 延",
+"used_in": 0
+},
+{
+"c": "侵",
+"en": [
+"encroach",
+"invade",
+"raid",
+"trespass"
+],
+"on": [
+"シン"
+],
+"kun": [
+"おか.す"
+],
+"parts": "亻 + ⺕冖又",
+"used_in": 0
+},
+{
+"c": "括",
+"en": [
+"fasten",
+"tie up",
+"arrest",
+"constrict"
+],
+"on": [
+"カツ"
+],
+"kun": [
+"くく.る"
+],
+"parts": "扌 + 舌",
+"used_in": 0
+},
+{
+"c": "掛",
+"en": [
+"hang",
+"suspend",
+"depend",
+"arrive at"
+],
+"on": [
+"カイ",
+"ケイ"
+],
+"kun": [
+"か.ける",
+"-か.ける",
+"か.け"
+],
+"parts": "扌 + 圭 + 卜",
+"used_in": 0
+},
+{
+"c": "謝",
+"en": [
+"apologize",
+"thank",
+"refuse"
+],
+"on": [
+"シャ"
+],
+"kun": [
+"あやま.る"
+],
+"parts": "言 + 射",
+"used_in": 0
+},
+{
+"c": "双",
+"en": [
+"pair",
+"set",
+"comparison",
+"counter for pairs"
+],
+"on": [
+"ソウ"
+],
+"kun": [
+"ふた",
+"たぐい",
+"ならぶ"
+],
+"parts": "又 + 又",
+"used_in": 0
+},
+{
+"c": "孝",
+"en": [
+"filial piety",
+"child's respect"
+],
+"on": [
+"コウ",
+"キョウ"
+],
+"kun": [],
+"parts": "耂 + 子",
+"used_in": 2
+},
+{
+"c": "刺",
+"en": [
+"thorn",
+"pierce",
+"stab",
+"prick"
+],
+"on": [
+"シ"
+],
+"kun": [
+"さ.す",
+"さ.さる",
+"さ.し"
+],
+"parts": "木 + 冂 + 木 + 刂",
+"used_in": 0
+},
+{
+"c": "到",
+"en": [
+"arrival",
+"proceed",
+"reach",
+"attain"
+],
+"on": [
+"トウ"
+],
+"kun": [
+"いた.る"
+],
+"parts": "至 + 刂",
+"used_in": 1
+},
+{
+"c": "駆",
+"en": [
+"drive",
+"run",
+"gallop",
+"advance"
+],
+"on": [
+"ク"
+],
+"kun": [
+"か.ける",
+"か.る"
+],
+"parts": "馬 + 区",
+"used_in": 0
+},
+{
+"c": "寝",
+"en": [
+"lie down",
+"sleep",
+"rest",
+"bed"
+],
+"on": [
+"シン"
+],
+"kun": [
+"ね.る",
+"ね.かす",
+"い.ぬ"
+],
+"parts": "宀 + ⺦ + ⺕冖又",
+"used_in": 0
+},
+{
+"c": "透",
+"en": [
+"transparent",
+"permeate",
+"filter",
+"penetrate"
+],
+"on": [
+"トウ"
+],
+"kun": [
+"す.く",
+"す.かす",
+"す.ける"
+],
+"parts": "秀 + ⻌",
+"used_in": 0
+},
+{
+"c": "津",
+"en": [
+"haven",
+"port",
+"harbor",
+"ferry"
+],
+"on": [
+"シン"
+],
+"kun": [
+"つ"
+],
+"parts": "氵 + 聿",
+"used_in": 0
+},
+{
+"c": "壁",
+"en": [
+"wall",
+"lining (stomach)",
+"fence"
+],
+"on": [
+"ヘキ"
+],
+"kun": [
+"かべ"
+],
+"parts": "辟 + 土",
+"used_in": 0
+},
+{
+"c": "稲",
+"en": [
+"rice plant"
+],
+"on": [
+"トウ",
+"テ"
+],
+"kun": [
+"いね",
+"いな-"
+],
+"parts": "禾 + 稲",
+"used_in": 0
+},
+{
+"c": "仮",
+"en": [
+"sham",
+"temporary",
+"interim",
+"assumed (name)"
+],
+"on": [
+"カ",
+"ケ"
+],
+"kun": [
+"かり",
+"かり-"
+],
+"parts": "亻 + 反",
+"used_in": 0
+},
+{
+"c": "暗",
+"en": [
+"darkness",
+"disappear",
+"shade",
+"informal"
+],
+"on": [
+"アン"
+],
+"kun": [
+"くら.い",
+"くら.む",
+"くれ.る"
+],
+"parts": "日 + 音",
+"used_in": 0
+},
+{
+"c": "裂",
+"en": [
+"split",
+"rend",
+"tear"
+],
+"on": [
+"レツ"
+],
+"kun": [
+"さ.く",
+"さ.ける",
+"-ぎ.れ"
+],
+"parts": "列 + 衣",
+"used_in": 0
+},
+{
+"c": "敏",
+"en": [
+"cleverness",
+"agile",
+"alert"
+],
+"on": [
+"ビン"
+],
+"kun": [
+"さとい"
+],
+"parts": "毎 + 攵",
+"used_in": 1
+},
+{
+"c": "鳥",
+"en": [
+"bird",
+"chicken"
+],
+"on": [
+"チョウ"
+],
+"kun": [
+"とり"
+],
+"parts": "· + 灬",
+"used_in": 4
+},
+{
+"c": "純",
+"en": [
+"genuine",
+"purity",
+"innocence",
+"net (profit)"
+],
+"on": [
+"ジュン"
+],
+"kun": [],
+"parts": "糸 + 屯",
+"used_in": 0
+},
+{
+"c": "是",
+"en": [
+"just so",
+"this",
+"right",
+"justice"
+],
+"on": [
+"ゼ",
+"シ"
+],
+"kun": [
+"これ",
+"この",
+"ここ"
+],
+"parts": "日 + 疋",
+"used_in": 3
+},
+{
+"c": "飯",
+"en": [
+"meal",
+"boiled rice"
+],
+"on": [
+"ハン"
+],
+"kun": [
+"めし"
+],
+"parts": "飠 + 反",
+"used_in": 0
+},
+{
+"c": "排",
+"en": [
+"repudiate",
+"exclude",
+"expel",
+"reject"
+],
+"on": [
+"ハイ"
+],
+"kun": [],
+"parts": "扌 + 非",
+"used_in": 0
+},
+{
+"c": "裕",
+"en": [
+"abundant",
+"rich",
+"fertile"
+],
+"on": [
+"ユウ"
+],
+"kun": [],
+"parts": "衤 + 谷",
+"used_in": 0
+},
+{
+"c": "堅",
+"en": [
+"strict",
+"hard",
+"solid",
+"tough"
+],
+"on": [
+"ケン"
+],
+"kun": [
+"かた.い",
+"-がた.い"
+],
+"parts": "臤 + 土",
+"used_in": 0
+},
+{
+"c": "訳",
+"en": [
+"translate",
+"reason",
+"circumstance",
+"case"
+],
+"on": [
+"ヤク"
+],
+"kun": [
+"わけ"
+],
+"parts": "言 + 尺",
+"used_in": 0
+},
+{
+"c": "盗",
+"en": [
+"steal",
+"rob",
+"pilfer"
+],
+"on": [
+"トウ"
+],
+"kun": [
+"ぬす.む",
+"ぬす.み"
+],
+"parts": "次 + 皿",
+"used_in": 0
+},
+{
+"c": "芝",
+"en": [
+"turf",
+"lawn"
+],
+"on": [
+"シ"
+],
+"kun": [
+"しば"
+],
+"parts": "艹 + 丶 + ·",
+"used_in": 0
+},
+{
+"c": "綱",
+"en": [
+"hawser",
+"class (genus)",
+"rope",
+"cord"
+],
+"on": [
+"コウ"
+],
+"kun": [
+"つな"
+],
+"parts": "糸 + 岡",
+"used_in": 0
+},
+{
+"c": "吸",
+"en": [
+"suck",
+"imbibe",
+"inhale",
+"sip"
+],
+"on": [
+"キュウ"
+],
+"kun": [
+"す.う"
+],
+"parts": "口 + 及",
+"used_in": 0
+},
+{
+"c": "典",
+"en": [
+"code",
+"ceremony",
+"law",
+"rule"
+],
+"on": [
+"テン",
+"デン"
+],
+"kun": [
+"ふみ",
+"のり"
+],
+"parts": "曲 + 八",
+"used_in": 0
+},
+{
+"c": "賀",
+"en": [
+"congratulations",
+"joy"
+],
+"on": [
+"ガ"
+],
+"kun": [],
+"parts": "加 + 貝",
+"used_in": 0
+},
+{
+"c": "扱",
+"en": [
+"handle",
+"entertain",
+"thresh",
+"strip"
+],
+"on": [
+"ソウ",
+"キュウ"
+],
+"kun": [
+"あつか.い",
+"あつか.う",
+"あつか.る"
+],
+"parts": "扌 + 及",
+"used_in": 0
+},
+{
+"c": "顧",
+"en": [
+"look back",
+"review",
+"examine oneself",
+"turn around"
+],
+"on": [
+"コ"
+],
+"kun": [
+"かえり.みる"
+],
+"parts": "雇 + 頁",
+"used_in": 0
+},
+{
+"c": "看",
+"en": [
+"watch over",
+"see"
+],
+"on": [
+"カン"
+],
+"kun": [
+"み.る"
+],
+"parts": "手 + 目",
+"used_in": 0
+},
+{
+"c": "訟",
+"en": [
+"sue",
+"accuse"
+],
+"on": [
+"ショウ"
+],
+"kun": [],
+"parts": "言 + 公",
+"used_in": 0
+},
+{
+"c": "戒",
+"en": [
+"commandment"
+],
+"on": [
+"カイ"
+],
+"kun": [
+"いまし.める"
+],
+"parts": "戈 + 廾 + 戈",
+"used_in": 1
+},
+{
+"c": "祉",
+"en": [
+"welfare",
+"happiness"
+],
+"on": [
+"シ"
+],
+"kun": [],
+"parts": "礻 + 止",
+"used_in": 0
+},
+{
+"c": "誉",
+"en": [
+"reputation",
+"praise",
+"honor",
+"glory"
+],
+"on": [
+"ヨ"
+],
+"kun": [
+"ほま.れ",
+"ほ.める"
+],
+"parts": "⺍ + · + 八 + 言",
+"used_in": 0
+},
+{
+"c": "歓",
+"en": [
+"delight",
+"joy"
+],
+"on": [
+"カン"
+],
+"kun": [
+"よろこ.ぶ"
+],
+"parts": "雚 + 欠",
+"used_in": 0
+},
+{
+"c": "勉",
+"en": [
+"exertion",
+"endeavour",
+"encourage",
+"strive"
+],
+"on": [
+"ベン"
+],
+"kun": [
+"つと.める"
+],
+"parts": "免 + 力",
+"used_in": 0
+},
+{
+"c": "奏",
+"en": [
+"play music",
+"speak to a ruler",
+"complete"
+],
+"on": [
+"ソウ"
+],
+"kun": [
+"かな.でる"
+],
+"parts": "𡗗 + 天",
+"used_in": 0
+},
+{
+"c": "勧",
+"en": [
+"persuade",
+"recommend",
+"advise",
+"encourage"
+],
+"on": [
+"カン",
+"ケン"
+],
+"kun": [
+"すす.める"
+],
+"parts": "雚 + 力",
+"used_in": 0
+},
+{
+"c": "騒",
+"en": [
+"boisterous",
+"make noise",
+"clamor",
+"disturb"
+],
+"on": [
+"ソウ"
+],
+"kun": [
+"さわ.ぐ",
+"うれい",
+"さわ.がしい"
+],
+"parts": "馬 + 又 + 虫",
+"used_in": 0
+},
+{
+"c": "翌",
+"en": [
+"the following",
+"next"
+],
+"on": [
+"ヨク"
+],
+"kun": [],
+"parts": "羽 + 立",
+"used_in": 0
+},
+{
+"c": "陽",
+"en": [
+"sunshine",
+"yang principle",
+"positive",
+"male"
+],
+"on": [
+"ヨウ"
+],
+"kun": [
+"ひ"
+],
+"parts": "⻖ + 昜",
+"used_in": 0
+},
+{
+"c": "閥",
+"en": [
+"clique",
+"lineage",
+"pedigree",
+"faction"
+],
+"on": [
+"バツ"
+],
+"kun": [],
+"parts": "門 + 伐",
+"used_in": 0
+},
+{
+"c": "甲",
+"en": [
+"armor",
+"high (voice)",
+"A grade",
+"first class"
+],
+"on": [
+"コウ",
+"カン"
+],
+"kun": [
+"きのえ"
+],
+"parts": "日 + 丨",
+"used_in": 6
+},
+{
+"c": "快",
+"en": [
+"cheerful",
+"pleasant",
+"agreeable",
+"comfortable"
+],
+"on": [
+"カイ"
+],
+"kun": [
+"こころよ.い"
+],
+"parts": "忄 + · + 大",
+"used_in": 0
+},
+{
+"c": "縄",
+"en": [
+"straw rope",
+"cord"
+],
+"on": [
+"ジョウ"
+],
+"kun": [
+"なわ",
+"ただ.す"
+],
+"parts": "糸 + 电",
+"used_in": 0
+},
+{
+"c": "片",
+"en": [
+"one-sided",
+"leaf",
+"sheet",
+"right-side kata radical (no. 91)"
+],
+"on": [
+"ヘン"
+],
+"kun": [
+"かた-",
+"かた"
+],
+"parts": "·",
+"used_in": 1
+},
+{
+"c": "郷",
+"en": [
+"home town",
+"village",
+"native place",
+"district"
+],
+"on": [
+"キョウ",
+"ゴウ"
+],
+"kun": [
+"さと"
+],
+"parts": "乡 + 艮 + ⻏",
+"used_in": 1
+},
+{
+"c": "敬",
+"en": [
+"awe",
+"respect",
+"honor",
+"revere"
+],
+"on": [
+"ケイ",
+"キョウ"
+],
+"kun": [
+"うやま.う"
+],
+"parts": "苟 + 攵",
+"used_in": 2
+},
+{
+"c": "揺",
+"en": [
+"swing",
+"shake",
+"sway",
+"rock"
+],
+"on": [
+"ヨウ"
+],
+"kun": [
+"ゆ.れる",
+"ゆ.る",
+"ゆ.らぐ"
+],
+"parts": "扌 + ⺤ + 缶",
+"used_in": 0
+},
+{
+"c": "免",
+"en": [
+"excuse",
+"dismissal"
+],
+"on": [
+"メン"
+],
+"kun": [
+"まぬか.れる",
+"まぬが.れる"
+],
+"parts": "𠂊 + · + 儿",
+"used_in": 3
+},
+{
+"c": "既",
+"en": [
+"previously",
+"already",
+"long ago"
+],
+"on": [
+"キ"
+],
+"kun": [
+"すで.に"
+],
+"parts": "艮 + 旡",
+"used_in": 2
+},
+{
+"c": "薦",
+"en": [
+"recommend",
+"mat",
+"advise",
+"encourage"
+],
+"on": [
+"セン"
+],
+"kun": [
+"すす.める"
+],
+"parts": "艹 + 广 + · + 灬",
+"used_in": 0
+},
+{
+"c": "隣",
+"en": [
+"neighboring"
+],
+"on": [
+"リン"
+],
+"kun": [
+"とな.る",
+"となり"
+],
+"parts": "⻖ + 米 + 舛",
+"used_in": 0
+},
+{
+"c": "悩",
+"en": [
+"trouble",
+"worry",
+"in pain",
+"distress"
+],
+"on": [
+"ノウ"
+],
+"kun": [
+"なや.む",
+"なや.ます",
+"なや.ましい"
+],
+"parts": "忄 + ⺍ + 凶",
+"used_in": 0
+},
+{
+"c": "華",
+"en": [
+"splendor",
+"flower",
+"petal",
+"shine"
+],
+"on": [
+"カ",
+"ケ"
+],
+"kun": [
+"はな"
+],
+"parts": "艹 + 垂",
+"used_in": 0
+},
+{
+"c": "泉",
+"en": [
+"spring",
+"fountain"
+],
+"on": [
+"セン"
+],
+"kun": [
+"いずみ"
+],
+"parts": "白 + 水",
+"used_in": 2
+},
+{
+"c": "御",
+"en": [
+"honorable",
+"manipulate",
+"govern"
+],
+"on": [
+"ギョ",
+"ゴ"
+],
+"kun": [
+"おん-",
+"お-",
+"み-"
+],
+"parts": "彳 + 卸",
+"used_in": 0
+},
+{
+"c": "範",
+"en": [
+"pattern",
+"example",
+"model"
+],
+"on": [
+"ハン"
+],
+"kun": [],
+"parts": "竹 + 車 + 卩",
+"used_in": 0
+},
+{
+"c": "隠",
+"en": [
+"conceal",
+"hide",
+"cover"
+],
+"on": [
+"イン",
+"オン"
+],
+"kun": [
+"かく.す",
+"かく.し",
+"かく.れる"
+],
+"parts": "⻖ + ⺤ + ⺕ + 心",
+"used_in": 0
+},
+{
+"c": "冬",
+"en": [
+"winter"
+],
+"on": [
+"トウ"
+],
+"kun": [
+"ふゆ"
+],
+"parts": "夂 + 冫",
+"used_in": 1
+},
+{
+"c": "徳",
+"en": [
+"benevolence",
+"virtue",
+"goodness",
+"commanding respect"
+],
+"on": [
+"トク"
+],
+"kun": [],
+"parts": "彳 + 直 + 心",
+"used_in": 0
+},
+{
+"c": "皮",
+"en": [
+"pelt",
+"skin",
+"hide",
+"leather"
+],
+"on": [
+"ヒ"
+],
+"kun": [
+"かわ"
+],
+"parts": "·",
+"used_in": 7
+},
+{
+"c": "哲",
+"en": [
+"philosophy",
+"clear"
+],
+"on": [
+"テツ"
+],
+"kun": [
+"さとい",
+"あきらか"
+],
+"parts": "折 + 口",
+"used_in": 0
+},
+{
+"c": "漁",
+"en": [
+"fishing",
+"fishery"
+],
+"on": [
+"ギョ",
+"リョウ"
+],
+"kun": [
+"あさ.る"
+],
+"parts": "氵 + 魚",
+"used_in": 0
+},
+{
+"c": "杉",
+"en": [
+"cedar",
+"cryptomeria"
+],
+"on": [
+"サン"
+],
+"kun": [
+"すぎ"
+],
+"parts": "木 + 彡",
+"used_in": 0
+},
+{
+"c": "里",
+"en": [
+"ri",
+"village",
+"parent's home",
+"league"
+],
+"on": [
+"リ"
+],
+"kun": [
+"さと"
+],
+"parts": "日 + ·",
+"used_in": 22
+},
+{
+"c": "釈",
+"en": [
+"explanation"
+],
+"on": [
+"シャク",
+"セキ"
+],
+"kun": [
+"とく",
+"す.てる",
+"ゆる.す"
+],
+"parts": "釆 + 尺",
+"used_in": 0
+},
+{
+"c": "己",
+"en": [
+"self"
+],
+"on": [
+"コ",
+"キ"
+],
+"kun": [
+"おのれ",
+"つちのと",
+"な"
+],
+"parts": "·",
+"used_in": 23
+},
+{
+"c": "荒",
+"en": [
+"laid waste",
+"rough",
+"rude",
+"wild"
+],
+"on": [
+"コウ"
+],
+"kun": [
+"あ.らす",
+"あ.れる",
+"あら.い"
+],
+"parts": "艹 + 亡 + 川",
+"used_in": 1
+},
+{
+"c": "貯",
+"en": [
+"savings",
+"store",
+"lay in",
+"keep"
+],
+"on": [
+"チョ"
+],
+"kun": [
+"た.める",
+"たくわ.える"
+],
+"parts": "貝 + 宀 + 丁",
+"used_in": 0
+},
+{
+"c": "硬",
+"en": [
+"stiff",
+"hard"
+],
+"on": [
+"コウ"
+],
+"kun": [
+"かた.い"
+],
+"parts": "石 + 更",
+"used_in": 0
+},
+{
+"c": "妥",
+"en": [
+"gentle",
+"peace",
+"satisfactory",
+"appropriate"
+],
+"on": [
+"ダ"
+],
+"kun": [],
+"parts": "⺤ + 女",
+"used_in": 0
+},
+{
+"c": "威",
+"en": [
+"intimidate",
+"dignity",
+"majesty",
+"menace"
+],
+"on": [
+"イ"
+],
+"kun": [
+"おど.す",
+"おど.し",
+"おど.かす"
+],
+"parts": "戍 + 女 + 戍",
+"used_in": 0
+},
+{
+"c": "豪",
+"en": [
+"overpowering",
+"great",
+"powerful",
+"excelling"
+],
+"on": [
+"ゴウ"
+],
+"kun": [
+"えら.い"
+],
+"parts": "高 + 豕",
+"used_in": 0
+},
+{
+"c": "熊",
+"en": [
+"bear"
+],
+"on": [
+"ユウ"
+],
+"kun": [
+"くま"
+],
+"parts": "能 + 灬",
+"used_in": 0
+},
+{
+"c": "歯",
+"en": [
+"tooth",
+"cog"
+],
+"on": [
+"シ"
+],
+"kun": [
+"よわい",
+"は",
+"よわ.い"
+],
+"parts": "止 + 米 + 凵",
+"used_in": 1
+},
+{
+"c": "滞",
+"en": [
+"stagnate",
+"be delayed",
+"overdue",
+"arrears"
+],
+"on": [
+"タイ",
+"テイ"
+],
+"kun": [
+"とどこお.る"
+],
+"parts": "氵 + 帯",
+"used_in": 0
+},
+{
+"c": "微",
+"en": [
+"delicate",
+"minuteness",
+"insignificance"
+],
+"on": [
+"ビ"
+],
+"kun": [
+"かす.か"
+],
+"parts": "彳 + 山 + 兀 + 攵",
+"used_in": 0
+},
+{
+"c": "隆",
+"en": [
+"hump",
+"high",
+"noble",
+"prosperity"
+],
+"on": [
+"リュウ"
+],
+"kun": [],
+"parts": "⻖ + 夂 + 生",
+"used_in": 0
+},
+{
+"c": "埋",
+"en": [
+"bury",
+"be filled up",
+"embedded"
+],
+"on": [
+"マイ"
+],
+"kun": [
+"う.める",
+"う.まる",
+"う.もれる"
+],
+"parts": "土 + 里",
+"used_in": 0
+},
+{
+"c": "症",
+"en": [
+"symptoms",
+"illness"
+],
+"on": [
+"ショウ"
+],
+"kun": [],
+"parts": "疒 + 正",
+"used_in": 0
+},
+{
+"c": "暫",
+"en": [
+"temporarily",
+"a while",
+"moment",
+"long time"
+],
+"on": [
+"ザン"
+],
+"kun": [
+"しばら.く"
+],
+"parts": "斬 + 日",
+"used_in": 0
+},
+{
+"c": "忠",
+"en": [
+"loyalty",
+"fidelity",
+"faithfulness"
+],
+"on": [
+"チュウ"
+],
+"kun": [],
+"parts": "中 + 心",
+"used_in": 0
+},
+{
+"c": "倉",
+"en": [
+"godown",
+"warehouse",
+"storehouse",
+"cellar"
+],
+"on": [
+"ソウ"
+],
+"kun": [
+"くら"
+],
+"parts": "人 + · + 口",
+"used_in": 1
+},
+{
+"c": "昼",
+"en": [
+"daytime",
+"noon"
+],
+"on": [
+"チュウ"
+],
+"kun": [
+"ひる"
+],
+"parts": "尺 + 旦",
+"used_in": 0
+},
+{
+"c": "茶",
+"en": [
+"tea"
+],
+"on": [
+"チャ",
+"サ"
+],
+"kun": [],
+"parts": "艹 + 余",
+"used_in": 0
+},
+{
+"c": "肝",
+"en": [
+"liver",
+"pluck",
+"nerve",
+"chutzpah"
+],
+"on": [
+"カン"
+],
+"kun": [
+"きも"
+],
+"parts": "月 + 干",
+"used_in": 0
+},
+{
+"c": "柱",
+"en": [
+"pillar",
+"post",
+"cylinder",
+"support"
+],
+"on": [
+"チュウ"
+],
+"kun": [
+"はしら"
+],
+"parts": "木 + 主",
+"used_in": 0
+},
+{
+"c": "喚",
+"en": [
+"yell",
+"cry",
+"call",
+"scream"
+],
+"on": [
+"カン"
+],
+"kun": [
+"わめ.く"
+],
+"parts": "口 + 𠂊 + 冂 + 儿 + 大",
+"used_in": 0
+},
+{
+"c": "沿",
+"en": [
+"run alongside",
+"follow along",
+"run along",
+"lie along"
+],
+"on": [
+"エン"
+],
+"kun": [
+"そ.う",
+"-ぞ.い"
+],
+"parts": "氵 + 㕣",
+"used_in": 0
+},
+{
+"c": "妙",
+"en": [
+"exquisite",
+"strange",
+"queer",
+"mystery"
+],
+"on": [
+"ミョウ",
+"ビョウ"
+],
+"kun": [
+"たえ"
+],
+"parts": "女 + 少",
+"used_in": 0
+},
+{
+"c": "唱",
+"en": [
+"chant",
+"recite",
+"call upon",
+"yell"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"とな.える"
+],
+"parts": "口 + 日 + 日",
+"used_in": 0
+},
+{
+"c": "祭",
+"en": [
+"ritual",
+"offer prayers",
+"celebrate",
+"deify"
+],
+"on": [
+"サイ"
+],
+"kun": [
+"まつ.る",
+"まつ.り",
+"まつり"
+],
+"parts": "月 + · + 示",
+"used_in": 3
+},
+{
+"c": "袋",
+"en": [
+"sack",
+"bag",
+"pouch"
+],
+"on": [
+"タイ",
+"ダイ"
+],
+"kun": [
+"ふくろ"
+],
+"parts": "代 + 衣",
+"used_in": 0
+},
+{
+"c": "索",
+"en": [
+"cord",
+"rope",
+"searching",
+"inquiring"
+],
+"on": [
+"サク"
+],
+"kun": [],
+"parts": "十 + 冖 + 糸",
+"used_in": 0
+},
+{
+"c": "誠",
+"en": [
+"sincerity",
+"admonish",
+"warn",
+"prohibit"
+],
+"on": [
+"セイ"
+],
+"kun": [
+"まこと"
+],
+"parts": "言 + 成",
+"used_in": 0
+},
+{
+"c": "忘",
+"en": [
+"forget"
+],
+"on": [
+"ボウ"
+],
+"kun": [
+"わす.れる"
+],
+"parts": "亡 + 心",
+"used_in": 0
+},
+{
+"c": "襲",
+"en": [
+"attack",
+"advance on",
+"succeed to",
+"pile"
+],
+"on": [
+"シュウ"
+],
+"kun": [
+"おそ.う",
+"かさ.ね"
+],
+"parts": "立 + 月 + · + 衣",
+"used_in": 0
+},
+{
+"c": "雪",
+"en": [
+"snow"
+],
+"on": [
+"セツ"
+],
+"kun": [
+"ゆき"
+],
+"parts": "雨 + ⺕",
+"used_in": 0
+},
+{
+"c": "筆",
+"en": [
+"writing brush",
+"writing",
+"painting brush",
+"handwriting"
+],
+"on": [
+"ヒツ"
+],
+"kun": [
+"ふで"
+],
+"parts": "竹 + 聿",
+"used_in": 0
+},
+{
+"c": "吹",
+"en": [
+"blow",
+"breathe",
+"puff",
+"emit"
+],
+"on": [
+"スイ"
+],
+"kun": [
+"ふ.く"
+],
+"parts": "口 + 欠",
+"used_in": 0
+},
+{
+"c": "訓",
+"en": [
+"instruction",
+"Japanese character reading",
+"explanation",
+"read"
+],
+"on": [
+"クン",
+"キン"
+],
+"kun": [
+"おし.える",
+"よ.む",
+"くん.ずる"
+],
+"parts": "言 + 川",
+"used_in": 0
+},
+{
+"c": "懇",
+"en": [
+"sociable",
+"kind",
+"courteous",
+"hospitable"
+],
+"on": [
+"コン"
+],
+"kun": [
+"ねんご.ろ"
+],
+"parts": "豸 + 艮 + 心",
+"used_in": 0
+},
+{
+"c": "浴",
+"en": [
+"bathe",
+"be favored with",
+"bask in"
+],
+"on": [
+"ヨク"
+],
+"kun": [
+"あ.びる",
+"あ.びせる"
+],
+"parts": "氵 + 谷",
+"used_in": 0
+},
+{
+"c": "俳",
+"en": [
+"haiku",
+"actor"
+],
+"on": [
+"ハイ"
+],
+"kun": [],
+"parts": "亻 + 非",
+"used_in": 0
+},
+{
+"c": "童",
+"en": [
+"juvenile",
+"child"
+],
+"on": [
+"ドウ"
+],
+"kun": [
+"わらべ"
+],
+"parts": "立 + 里",
+"used_in": 3
+},
+{
+"c": "宝",
+"en": [
+"treasure",
+"wealth",
+"valuables"
+],
+"on": [
+"ホウ"
+],
+"kun": [
+"たから"
+],
+"parts": "宀 + 玉",
+"used_in": 0
+},
+{
+"c": "柄",
+"en": [
+"design",
+"pattern",
+"build",
+"nature"
+],
+"on": [
+"ヘイ"
+],
+"kun": [
+"がら",
+"え",
+"つか"
+],
+"parts": "木 + 丙",
+"used_in": 0
+},
+{
+"c": "驚",
+"en": [
+"wonder",
+"be surprised",
+"frightened",
+"amazed"
+],
+"on": [
+"キョウ"
+],
+"kun": [
+"おどろ.く",
+"おどろ.かす"
+],
+"parts": "敬 + 馬",
+"used_in": 0
+},
+{
+"c": "麻",
+"en": [
+"hemp",
+"flax",
+"numb"
+],
+"on": [
+"マ",
+"マア"
+],
+"kun": [
+"あさ"
+],
+"parts": "广 + 林",
+"used_in": 3
+},
+{
+"c": "封",
+"en": [
+"seal",
+"closing"
+],
+"on": [
+"フウ",
+"ホウ"
+],
+"kun": [],
+"parts": "圭 + 寸",
+"used_in": 0
+},
+{
+"c": "胸",
+"en": [
+"bosom",
+"breast",
+"chest",
+"heart"
+],
+"on": [
+"キョウ"
+],
+"kun": [
+"むね",
+"むな-"
+],
+"parts": "月 + 勹 + 凶",
+"used_in": 0
+},
+{
+"c": "娘",
+"en": [
+"daughter",
+"girl"
+],
+"on": [
+"ジョウ"
+],
+"kun": [
+"むすめ",
+"こ"
+],
+"parts": "女 + 良",
+"used_in": 0
+},
+{
+"c": "砂",
+"en": [
+"sand"
+],
+"on": [
+"サ",
+"シャ"
+],
+"kun": [
+"すな"
+],
+"parts": "石 + 少",
+"used_in": 0
+},
+{
+"c": "塩",
+"en": [
+"salt"
+],
+"on": [
+"エン"
+],
+"kun": [
+"しお"
+],
+"parts": "土 + 監",
+"used_in": 0
+},
+{
+"c": "誤",
+"en": [
+"mistake",
+"err",
+"do wrong",
+"mislead"
+],
+"on": [
+"ゴ"
+],
+"kun": [
+"あやま.る",
+"-あやま.る"
+],
+"parts": "言 + 呉",
+"used_in": 0
+},
+{
+"c": "剤",
+"en": [
+"dose",
+"medicine",
+"drug"
+],
+"on": [
+"ザイ",
+"スイ",
+"セイ"
+],
+"kun": [
+"かる",
+"けず.る"
+],
+"parts": "斉 + 刂",
+"used_in": 0
+},
+{
+"c": "瀬",
+"en": [
+"rapids",
+"current",
+"torrent",
+"shallows"
+],
+"on": [
+"ライ"
+],
+"kun": [
+"せ"
+],
+"parts": "氵 + 頼",
+"used_in": 0
+},
+{
+"c": "趣",
+"en": [
+"purport",
+"gist",
+"elegance",
+"interest"
+],
+"on": [
+"シュ"
+],
+"kun": [
+"おもむき",
+"おもむ.く"
+],
+"parts": "走 + 取",
+"used_in": 0
+},
+{
+"c": "陥",
+"en": [
+"collapse",
+"fall into",
+"cave in",
+"fall (castle)"
+],
+"on": [
+"カン"
+],
+"kun": [
+"おちい.る",
+"おとしい.れる"
+],
+"parts": "⻖ + 𠂊 + 旧",
+"used_in": 0
+},
+{
+"c": "斎",
+"en": [
+"purification",
+"Buddhist food",
+"room",
+"worship"
+],
+"on": [
+"サイ"
+],
+"kun": [
+"とき",
+"つつし.む",
+"ものいみ"
+],
+"parts": "斉 + 斉 + 示 + 斉",
+"used_in": 0
+},
+{
+"c": "貫",
+"en": [
+"pierce",
+"8 1/3lbs",
+"penetrate",
+"brace"
+],
+"on": [
+"カン"
+],
+"kun": [
+"つらぬ.く",
+"ぬ.く",
+"ぬき"
+],
+"parts": "毋 + 貝",
+"used_in": 1
+},
+{
+"c": "仙",
+"en": [
+"hermit",
+"wizard",
+"cent"
+],
+"on": [
+"セン",
+"セント"
+],
+"kun": [],
+"parts": "亻 + 山",
+"used_in": 0
+},
+{
+"c": "慰",
+"en": [
+"consolation",
+"amusement",
+"seduce",
+"cheer"
+],
+"on": [
+"イ"
+],
+"kun": [
+"なぐさ.める",
+"なぐさ.む"
+],
+"parts": "尉 + 心",
+"used_in": 0
+},
+{
+"c": "賢",
+"en": [
+"intelligent",
+"wise",
+"wisdom",
+"cleverness"
+],
+"on": [
+"ケン"
+],
+"kun": [
+"かしこ.い"
+],
+"parts": "臤 + 貝",
+"used_in": 0
+},
+{
+"c": "序",
+"en": [
+"preface",
+"beginning",
+"order",
+"precedence"
+],
+"on": [
+"ジョ"
+],
+"kun": [
+"つい.で",
+"ついで"
+],
+"parts": "广 + 予",
+"used_in": 0
+},
+{
+"c": "弟",
+"en": [
+"younger brother",
+"faithful service to elders"
+],
+"on": [
+"テイ",
+"ダイ",
+"デ"
+],
+"kun": [
+"おとうと"
+],
+"parts": "八 + 弔 + 丿",
+"used_in": 1
+},
+{
+"c": "旬",
+"en": [
+"decameron",
+"ten-day period",
+"season (for specific products)"
+],
+"on": [
+"ジュン",
+"シュン"
+],
+"kun": [],
+"parts": "勹 + 日",
+"used_in": 1
+},
+{
+"c": "腕",
+"en": [
+"arm",
+"ability",
+"talent"
+],
+"on": [
+"ワン"
+],
+"kun": [
+"うで"
+],
+"parts": "月 + 宛",
+"used_in": 0
+},
+{
+"c": "兼",
+"en": [
+"concurrently",
+"and",
+"beforehand",
+"in advance"
+],
+"on": [
+"ケン"
+],
+"kun": [
+"か.ねる",
+"-か.ねる"
+],
+"parts": "八 + · + ⺕ + 丨 + 丨 + ·",
+"used_in": 4
+},
+{
+"c": "聖",
+"en": [
+"holy",
+"saint",
+"sage",
+"master"
+],
+"on": [
+"セイ",
+"ショウ"
+],
+"kun": [
+"ひじり"
+],
+"parts": "耳 + 口 + 王",
+"used_in": 0
+},
+{
+"c": "旨",
+"en": [
+"delicious",
+"relish",
+"show a liking for",
+"purport"
+],
+"on": [
+"シ"
+],
+"kun": [
+"むね",
+"うま.い"
+],
+"parts": "匕 + 日",
+"used_in": 4
+},
+{
+"c": "即",
+"en": [
+"instant",
+"namely",
+"as is",
+"conform"
+],
+"on": [
+"ソク"
+],
+"kun": [
+"つ.く",
+"つ.ける",
+"すなわ.ち"
+],
+"parts": "艮 + 卩",
+"used_in": 1
+},
+{
+"c": "洗",
+"en": [
+"wash",
+"inquire into",
+"probe"
+],
+"on": [
+"セン"
+],
+"kun": [
+"あら.う"
+],
+"parts": "氵 + 先",
+"used_in": 0
+},
+{
+"c": "柳",
+"en": [
+"willow"
+],
+"on": [
+"リュウ"
+],
+"kun": [
+"やなぎ"
+],
+"parts": "木 + 卯",
+"used_in": 0
+},
+{
+"c": "舎",
+"en": [
+"cottage",
+"inn",
+"hut",
+"house"
+],
+"on": [
+"シャ",
+"セキ"
+],
+"kun": [
+"やど.る"
+],
+"parts": "人 + 吉",
+"used_in": 1
+},
+{
+"c": "偽",
+"en": [
+"falsehood",
+"lie",
+"deceive",
+"pretend"
+],
+"on": [
+"ギ",
+"カ"
+],
+"kun": [
+"いつわ.る",
+"にせ",
+"いつわ.り"
+],
+"parts": "亻 + 為",
+"used_in": 0
+},
+{
+"c": "較",
+"en": [
+"contrast",
+"compare"
+],
+"on": [
+"カク",
+"コウ"
+],
+"kun": [
+"くら.べる"
+],
+"parts": "車 + 交",
+"used_in": 0
+},
+{
+"c": "覇",
+"en": [
+"hegemony",
+"supremacy",
+"leadership",
+"champion"
+],
+"on": [
+"ハ",
+"ハク"
+],
+"kun": [
+"はたがしら"
+],
+"parts": "覀 + 革 + 月",
+"used_in": 0
+},
+{
+"c": "兆",
+"en": [
+"portent",
+"10**12",
+"trillion",
+"sign"
+],
+"on": [
+"チョウ"
+],
+"kun": [
+"きざ.す",
+"きざ.し"
+],
+"parts": "儿 + 冫 + 儿 + ·",
+"used_in": 5
+},
+{
+"c": "床",
+"en": [
+"bed",
+"counter for beds",
+"floor",
+"padding"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"とこ",
+"ゆか"
+],
+"parts": "广 + 木",
+"used_in": 0
+},
+{
+"c": "畑",
+"en": [
+"farm",
+"field",
+"garden",
+"one's specialty"
+],
+"on": [],
+"kun": [
+"はた",
+"はたけ",
+"-ばたけ"
+],
+"parts": "火 + 田",
+"used_in": 0
+},
+{
+"c": "慣",
+"en": [
+"accustomed",
+"get used to",
+"become experienced"
+],
+"on": [
+"カン"
+],
+"kun": [
+"な.れる",
+"な.らす"
+],
+"parts": "忄 + 貫",
+"used_in": 0
+},
+{
+"c": "詳",
+"en": [
+"detailed",
+"full",
+"minute",
+"accurate"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"くわ.しい",
+"つまび.らか"
+],
+"parts": "言 + 羊",
+"used_in": 0
+},
+{
+"c": "毛",
+"en": [
+"fur",
+"hair",
+"feather",
+"down"
+],
+"on": [
+"モウ"
+],
+"kun": [
+"け"
+],
+"parts": "·",
+"used_in": 2
+},
+{
+"c": "緑",
+"en": [
+"green"
+],
+"on": [
+"リョク",
+"ロク"
+],
+"kun": [
+"みどり"
+],
+"parts": "糸 + ⺕ + 氺",
+"used_in": 0
+},
+{
+"c": "尊",
+"en": [
+"revered",
+"valuable",
+"precious",
+"noble"
+],
+"on": [
+"ソン"
+],
+"kun": [
+"たっと.い",
+"とうと.い",
+"たっと.ぶ"
+],
+"parts": "酋 + 寸",
+"used_in": 1
+},
+{
+"c": "抵",
+"en": [
+"resist",
+"reach",
+"touch"
+],
+"on": [
+"テイ"
+],
+"kun": [],
+"parts": "扌 + 氐",
+"used_in": 0
+},
+{
+"c": "脅",
+"en": [
+"threaten",
+"coerce"
+],
+"on": [
+"キョウ"
+],
+"kun": [
+"おびや.かす",
+"おど.す",
+"おど.かす"
+],
+"parts": "劦 + 月",
+"used_in": 0
+},
+{
+"c": "祝",
+"en": [
+"celebrate",
+"congratulate"
+],
+"on": [
+"シュク",
+"シュウ"
+],
+"kun": [
+"いわ.う"
+],
+"parts": "礻 + 兄",
+"used_in": 0
+},
+{
+"c": "礼",
+"en": [
+"salute",
+"bow",
+"ceremony",
+"thanks"
+],
+"on": [
+"レイ",
+"ライ"
+],
+"kun": [],
+"parts": "礻 + 乙",
+"used_in": 0
+},
+{
+"c": "窓",
+"en": [
+"window",
+"pane"
+],
+"on": [
+"ソウ",
+"ス"
+],
+"kun": [
+"まど",
+"てんまど",
+"けむだし"
+],
+"parts": "穴 + 厶 + 心",
+"used_in": 0
+},
+{
+"c": "柔",
+"en": [
+"tender",
+"weakness",
+"gentleness",
+"softness"
+],
+"on": [
+"ジュウ",
+"ニュウ"
+],
+"kun": [
+"やわ.らか",
+"やわ.らかい",
+"やわ"
+],
+"parts": "矛 + 木",
+"used_in": 0
+},
+{
+"c": "茂",
+"en": [
+"overgrown",
+"grow thick",
+"be luxuriant"
+],
+"on": [
+"モ"
+],
+"kun": [
+"しげ.る"
+],
+"parts": "艹 + 丿 + 戈",
+"used_in": 0
+},
+{
+"c": "犠",
+"en": [
+"sacrifice"
+],
+"on": [
+"ギ",
+"キ"
+],
+"kun": [
+"いけにえ"
+],
+"parts": "牛 + 義",
+"used_in": 0
+},
+{
+"c": "旗",
+"en": [
+"flag",
+"banner",
+"standard"
+],
+"on": [
+"キ"
+],
+"kun": [
+"はた"
+],
+"parts": "方 + 𠂉 + 其",
+"used_in": 0
+},
+{
+"c": "距",
+"en": [
+"long-distance",
+"spur",
+"fetlock"
+],
+"on": [
+"キョ"
+],
+"kun": [
+"へだ.たる",
+"けづめ"
+],
+"parts": "足 + 巨",
+"used_in": 0
+},
+{
+"c": "雅",
+"en": [
+"gracious",
+"elegant",
+"graceful",
+"refined"
+],
+"on": [
+"ガ"
+],
+"kun": [
+"みや.び"
+],
+"parts": "牙 + 隹",
+"used_in": 0
+},
+{
+"c": "飾",
+"en": [
+"decorate",
+"ornament",
+"adorn",
+"embellish"
+],
+"on": [
+"ショク"
+],
+"kun": [
+"かざ.る",
+"かざ.り"
+],
+"parts": "飠 + 𠂉 + 巾",
+"used_in": 0
+},
+{
+"c": "網",
+"en": [
+"netting",
+"network"
+],
+"on": [
+"モウ"
+],
+"kun": [
+"あみ"
+],
+"parts": "糸 + 罒 + 亡",
+"used_in": 0
+},
+{
+"c": "竜",
+"en": [
+"dragon",
+"imperial"
+],
+"on": [
+"リュウ",
+"リョウ",
+"ロウ"
+],
+"kun": [
+"たつ",
+"いせ"
+],
+"parts": "竜",
+"used_in": 1
+},
+{
+"c": "詩",
+"en": [
+"poem",
+"poetry"
+],
+"on": [
+"シ"
+],
+"kun": [
+"うた"
+],
+"parts": "言 + 寺",
+"used_in": 0
+},
+{
+"c": "昔",
+"en": [
+"once upon a time",
+"antiquity",
+"old times"
+],
+"on": [
+"セキ",
+"シャク"
+],
+"kun": [
+"むかし"
+],
+"parts": "廾 + · + 日",
+"used_in": 5
+},
+{
+"c": "繁",
+"en": [
+"luxuriant",
+"thick",
+"overgrown",
+"frequency"
+],
+"on": [
+"ハン"
+],
+"kun": [
+"しげ.る",
+"しげ.く"
+],
+"parts": "敏 + 糸",
+"used_in": 0
+},
+{
+"c": "殿",
+"en": [
+"Mr.",
+"hall",
+"mansion",
+"palace"
+],
+"on": [
+"デン",
+"テン"
+],
+"kun": [
+"との",
+"-どの"
+],
+"parts": "尸 + 共 + 殳",
+"used_in": 0
+},
+{
+"c": "濃",
+"en": [
+"concentrated",
+"thick",
+"dark",
+"undiluted"
+],
+"on": [
+"ノウ"
+],
+"kun": [
+"こ.い"
+],
+"parts": "氵 + 農",
+"used_in": 0
+},
+{
+"c": "翼",
+"en": [
+"wing",
+"plane",
+"flank"
+],
+"on": [
+"ヨク"
+],
+"kun": [
+"つばさ"
+],
+"parts": "羽 + 異",
+"used_in": 0
+},
+{
+"c": "牛",
+"en": [
+"cow"
+],
+"on": [
+"ギュウ"
+],
+"kun": [
+"うし"
+],
+"parts": "·",
+"used_in": 12
+},
+{
+"c": "茨",
+"en": [
+"briar",
+"thorn"
+],
+"on": [
+"シ",
+"ジ"
+],
+"kun": [
+"いばら",
+"かや",
+"くさぶき"
+],
+"parts": "艹 + 次",
+"used_in": 0
+},
+{
+"c": "潟",
+"en": [
+"lagoon"
+],
+"on": [
+"セキ"
+],
+"kun": [
+"かた",
+"-がた"
+],
+"parts": "氵 + 臼 + 勹 + 灬",
+"used_in": 0
+},
+{
+"c": "敵",
+"en": [
+"enemy",
+"foe",
+"opponent"
+],
+"on": [
+"テキ"
+],
+"kun": [
+"かたき",
+"あだ",
+"かな.う"
+],
+"parts": "啇 + 攵",
+"used_in": 0
+},
+{
+"c": "魅",
+"en": [
+"fascination",
+"charm",
+"bewitch"
+],
+"on": [
+"ミ"
+],
+"kun": [],
+"parts": "鬼 + 未",
+"used_in": 0
+},
+{
+"c": "嫌",
+"en": [
+"dislike",
+"detest",
+"hate"
+],
+"on": [
+"ケン",
+"ゲン"
+],
+"kun": [
+"きら.う",
+"きら.い",
+"いや"
+],
+"parts": "女 + 兼",
+"used_in": 0
+},
+{
+"c": "魚",
+"en": [
+"fish"
+],
+"on": [
+"ギョ"
+],
+"kun": [
+"うお",
+"さかな",
+"-ざかな"
+],
+"parts": "𠂊 + 田灬",
+"used_in": 3
+},
+{
+"c": "斉",
+"en": [
+"adjusted",
+"alike",
+"equal",
+"similar variety of"
+],
+"on": [
+"セイ",
+"サイ"
+],
+"kun": [
+"そろ.う",
+"ひと.しい",
+"ひと.しく"
+],
+"parts": "文 + · + 二 + ·",
+"used_in": 3
+},
+{
+"c": "液",
+"en": [
+"fluid",
+"liquid",
+"juice",
+"sap"
+],
+"on": [
+"エキ"
+],
+"kun": [],
+"parts": "氵 + 夜",
+"used_in": 0
+},
+{
+"c": "貧",
+"en": [
+"poverty",
+"poor"
+],
+"on": [
+"ヒン",
+"ビン"
+],
+"kun": [
+"まず.しい"
+],
+"parts": "分 + 貝",
+"used_in": 0
+},
+{
+"c": "敷",
+"en": [
+"spread",
+"pave",
+"sit",
+"promulgate"
+],
+"on": [
+"フ"
+],
+"kun": [
+"し.く",
+"-し.き"
+],
+"parts": "甫 + 方 + 攵",
+"used_in": 0
+},
+{
+"c": "擁",
+"en": [
+"hug",
+"embrace",
+"possess",
+"protect"
+],
+"on": [
+"ヨウ"
+],
+"kun": [],
+"parts": "扌 + 亠 + 乡 + 隹",
+"used_in": 0
+},
+{
+"c": "衣",
+"en": [
+"garment",
+"clothes",
+"dressing"
+],
+"on": [
+"イ",
+"エ"
+],
+"kun": [
+"ころも",
+"きぬ",
+"-ぎ"
+],
+"parts": "亠 + ·",
+"used_in": 20
+},
+{
+"c": "肩",
+"en": [
+"shoulder"
+],
+"on": [
+"ケン"
+],
+"kun": [
+"かた"
+],
+"parts": "戸 + 月",
+"used_in": 0
+},
+{
+"c": "圏",
+"en": [
+"sphere",
+"circle",
+"radius",
+"range"
+],
+"on": [
+"ケン"
+],
+"kun": [
+"かこ.い"
+],
+"parts": "囗 + 巻 + 囗",
+"used_in": 0
+},
+{
+"c": "零",
+"en": [
+"zero",
+"spill",
+"overflow",
+"nothing"
+],
+"on": [
+"レイ"
+],
+"kun": [
+"ぜろ",
+"こぼ.す",
+"こぼ.れる"
+],
+"parts": "雨 + 令",
+"used_in": 0
+},
+{
+"c": "酸",
+"en": [
+"acid",
+"bitterness",
+"sour",
+"tart"
+],
+"on": [
+"サン"
+],
+"kun": [
+"す.い"
+],
+"parts": "酉 + 夋",
+"used_in": 0
+},
+{
+"c": "兄",
+"en": [
+"elder brother",
+"big brother"
+],
+"on": [
+"ケイ",
+"キョウ"
+],
+"kun": [
+"あに"
+],
+"parts": "口 + 儿",
+"used_in": 12
+},
+{
+"c": "罰",
+"en": [
+"penalty",
+"punishment"
+],
+"on": [
+"バツ",
+"バチ",
+"ハツ"
+],
+"kun": [
+"ばっ.する"
+],
+"parts": "罒 + 言 + 刂",
+"used_in": 0
+},
+{
+"c": "怒",
+"en": [
+"angry",
+"be offended"
+],
+"on": [
+"ド",
+"ヌ"
+],
+"kun": [
+"いか.る",
+"おこ.る"
+],
+"parts": "奴 + 心",
+"used_in": 0
+},
+{
+"c": "滅",
+"en": [
+"destroy",
+"ruin",
+"overthrow",
+"perish"
+],
+"on": [
+"メツ"
+],
+"kun": [
+"ほろ.びる",
+"ほろ.ぶ",
+"ほろ.ぼす"
+],
+"parts": "氵 + 戌 + 火 + 戌",
+"used_in": 0
+},
+{
+"c": "泳",
+"en": [
+"swim"
+],
+"on": [
+"エイ"
+],
+"kun": [
+"およ.ぐ"
+],
+"parts": "氵 + 永",
+"used_in": 0
+},
+{
+"c": "礎",
+"en": [
+"cornerstone",
+"foundation stone"
+],
+"on": [
+"ソ"
+],
+"kun": [
+"いしずえ"
+],
+"parts": "石 + 林 + 疋",
+"used_in": 0
+},
+{
+"c": "腐",
+"en": [
+"rot",
+"decay",
+"sour"
+],
+"on": [
+"フ"
+],
+"kun": [
+"くさ.る",
+"-くさ.る",
+"くさ.れる"
+],
+"parts": "府 + 肉",
+"used_in": 0
+},
+{
+"c": "祖",
+"en": [
+"ancestor",
+"pioneer",
+"founder"
+],
+"on": [
+"ソ"
+],
+"kun": [],
+"parts": "礻 + 且",
+"used_in": 0
+},
+{
+"c": "幼",
+"en": [
+"infancy",
+"childhood"
+],
+"on": [
+"ヨウ"
+],
+"kun": [
+"おさな.い"
+],
+"parts": "幺 + 力",
+"used_in": 0
+},
+{
+"c": "脚",
+"en": [
+"skids",
+"leg",
+"undercarriage",
+"lower part"
+],
+"on": [
+"キャク",
+"キャ",
+"カク"
+],
+"kun": [
+"あし"
+],
+"parts": "月 + 却",
+"used_in": 0
+},
+{
+"c": "荷",
+"en": [
+"baggage",
+"shoulder-pole load",
+"bear (a burden)",
+"shoulder (a gun)"
+],
+"on": [
+"カ"
+],
+"kun": [
+"に"
+],
+"parts": "艹 + 何",
+"used_in": 0
+},
+{
+"c": "潮",
+"en": [
+"tide",
+"salt water",
+"opportunity"
+],
+"on": [
+"チョウ"
+],
+"kun": [
+"しお",
+"うしお"
+],
+"parts": "氵 + 朝",
+"used_in": 0
+},
+{
+"c": "梅",
+"en": [
+"plum"
+],
+"on": [
+"バイ"
+],
+"kun": [
+"うめ"
+],
+"parts": "木 + 毎",
+"used_in": 0
+},
+{
+"c": "泊",
+"en": [
+"overnight stay",
+"put up at",
+"ride at anchor"
+],
+"on": [
+"ハク"
+],
+"kun": [
+"と.まる",
+"と.める"
+],
+"parts": "氵 + 白",
+"used_in": 0
+},
+{
+"c": "尽",
+"en": [
+"exhaust",
+"use up",
+"run out of",
+"deplete"
+],
+"on": [
+"ジン",
+"サン"
+],
+"kun": [
+"つ.きる",
+"つ.くす",
+"つ.かす"
+],
+"parts": "尺 + 冫",
+"used_in": 0
+},
+{
+"c": "杯",
+"en": [
+"counter for cupfuls",
+"wine glass",
+"glass",
+"toast"
+],
+"on": [
+"ハイ"
+],
+"kun": [
+"さかずき"
+],
+"parts": "木 + 不",
+"used_in": 0
+},
+{
+"c": "僕",
+"en": [
+"me",
+"I (male)",
+"servant",
+"manservant"
+],
+"on": [
+"ボク"
+],
+"kun": [
+"しもべ"
+],
+"parts": "亻 + 业 + · + 三 + 人",
+"used_in": 0
+},
+{
+"c": "桜",
+"en": [
+"cherry"
+],
+"on": [
+"オウ",
+"ヨウ"
+],
+"kun": [
+"さくら"
+],
+"parts": "木 + ⺍ + 女",
+"used_in": 0
+},
+{
+"c": "滑",
+"en": [
+"slippery",
+"slide",
+"slip",
+"fail exam"
+],
+"on": [
+"カツ",
+"コツ"
+],
+"kun": [
+"すべ.る",
+"なめ.らか"
+],
+"parts": "氵 + 骨",
+"used_in": 0
+},
+{
+"c": "孤",
+"en": [
+"orphan",
+"alone"
+],
+"on": [
+"コ"
+],
+"kun": [],
+"parts": "子 + 丿 + · + 厶 + ·",
+"used_in": 0
+},
+{
+"c": "黄",
+"en": [
+"yellow"
+],
+"on": [
+"コウ",
+"オウ"
+],
+"kun": [
+"き",
+"こ-"
+],
+"parts": "龷 + 由 + 八",
+"used_in": 1
+},
+{
+"c": "炎",
+"en": [
+"inflammation",
+"flame",
+"blaze"
+],
+"on": [
+"エン"
+],
+"kun": [
+"ほのお"
+],
+"parts": "火 + 火",
+"used_in": 2
+},
+{
+"c": "賠",
+"en": [
+"compensation",
+"indemnify"
+],
+"on": [
+"バイ"
+],
+"kun": [],
+"parts": "貝 + 咅",
+"used_in": 0
+},
+{
+"c": "句",
+"en": [
+"phrase",
+"clause",
+"sentence",
+"passage"
+],
+"on": [
+"ク"
+],
+"kun": [],
+"parts": "勹 + 口",
+"used_in": 6
+},
+{
+"c": "寿",
+"en": [
+"longevity",
+"congratulations",
+"one's natural life"
+],
+"on": [
+"ジュ",
+"ス",
+"シュウ"
+],
+"kun": [
+"ことぶき",
+"ことぶ.く",
+"ことほ.ぐ"
+],
+"parts": "三 + 丿 + 寸",
+"used_in": 1
+},
+{
+"c": "鋼",
+"en": [
+"steel"
+],
+"on": [
+"コウ"
+],
+"kun": [
+"はがね"
+],
+"parts": "金 + 岡",
+"used_in": 0
+},
+{
+"c": "頑",
+"en": [
+"stubborn",
+"foolish",
+"firmly"
+],
+"on": [
+"ガン"
+],
+"kun": [
+"かたく.な"
+],
+"parts": "元 + 頁",
+"used_in": 0
+},
+{
+"c": "甘",
+"en": [
+"sweet",
+"coax",
+"pamper",
+"be content"
+],
+"on": [
+"カン"
+],
+"kun": [
+"あま.い",
+"あま.える",
+"あま.やかす"
+],
+"parts": "廿 + · + 廿",
+"used_in": 13
+},
+{
+"c": "臣",
+"en": [
+"retainer",
+"subject"
+],
+"on": [
+"シン",
+"ジン"
+],
+"kun": [],
+"parts": "·",
+"used_in": 14
+},
+{
+"c": "鎖",
+"en": [
+"chain",
+"irons",
+"connection"
+],
+"on": [
+"サ"
+],
+"kun": [
+"くさり",
+"とざ.す"
+],
+"parts": "金 + ⺌ + 貝",
+"used_in": 0
+},
+{
+"c": "彩",
+"en": [
+"coloring",
+"paint",
+"makeup"
+],
+"on": [
+"サイ"
+],
+"kun": [
+"いろど.る"
+],
+"parts": "采 + 彡",
+"used_in": 0
+},
+{
+"c": "摩",
+"en": [
+"chafe",
+"rub",
+"polish",
+"grind"
+],
+"on": [
+"マ"
+],
+"kun": [
+"ま.する",
+"さす.る",
+"す.る"
+],
+"parts": "麻 + 手",
+"used_in": 0
+},
+{
+"c": "浅",
+"en": [
+"shallow",
+"superficial",
+"frivolous",
+"wretched"
+],
+"on": [
+"セン"
+],
+"kun": [
+"あさ.い"
+],
+"parts": "氵 + 戋",
+"used_in": 0
+},
+{
+"c": "励",
+"en": [
+"encourage",
+"be diligent",
+"inspire"
+],
+"on": [
+"レイ"
+],
+"kun": [
+"はげ.む",
+"はげ.ます"
+],
+"parts": "厂 + 万 + 力",
+"used_in": 0
+},
+{
+"c": "掃",
+"en": [
+"sweep",
+"brush"
+],
+"on": [
+"ソウ",
+"シュ"
+],
+"kun": [
+"は.く"
+],
+"parts": "扌 + 帚",
+"used_in": 0
+},
+{
+"c": "雲",
+"en": [
+"cloud"
+],
+"on": [
+"ウン"
+],
+"kun": [
+"くも",
+"-ぐも"
+],
+"parts": "雨 + 云",
+"used_in": 1
+},
+{
+"c": "掘",
+"en": [
+"dig",
+"delve",
+"excavate"
+],
+"on": [
+"クツ"
+],
+"kun": [
+"ほ.る"
+],
+"parts": "扌 + 屈",
+"used_in": 0
+},
+{
+"c": "縦",
+"en": [
+"vertical",
+"length",
+"height",
+"self-indulgent"
+],
+"on": [
+"ジュウ"
+],
+"kun": [
+"たて"
+],
+"parts": "糸 + 従",
+"used_in": 0
+},
+{
+"c": "輝",
+"en": [
+"radiance",
+"shine",
+"sparkle",
+"gleam"
+],
+"on": [
+"キ"
+],
+"kun": [
+"かがや.く"
+],
+"parts": "光 + 軍",
+"used_in": 0
+},
+{
+"c": "蓄",
+"en": [
+"amass",
+"raise",
+"hoard",
+"store"
+],
+"on": [
+"チク"
+],
+"kun": [
+"たくわ.える"
+],
+"parts": "艹 + 畜",
+"used_in": 0
+},
+{
+"c": "軸",
+"en": [
+"axis",
+"pivot",
+"stem",
+"stalk"
+],
+"on": [
+"ジク"
+],
+"kun": [],
+"parts": "車 + 由",
+"used_in": 0
+},
+{
+"c": "巡",
+"en": [
+"patrol",
+"go around",
+"circumference"
+],
+"on": [
+"ジュン"
+],
+"kun": [
+"めぐ.る",
+"めぐ.り"
+],
+"parts": "巛 + ⻌",
+"used_in": 0
+},
+{
+"c": "疲",
+"en": [
+"exhausted",
+"tire",
+"weary"
+],
+"on": [
+"ヒ"
+],
+"kun": [
+"つか.れる",
+"-づか.れ",
+"つか.らす"
+],
+"parts": "疒 + 皮",
+"used_in": 0
+},
+{
+"c": "稼",
+"en": [
+"earnings",
+"work",
+"earn money"
+],
+"on": [
+"カ"
+],
+"kun": [
+"かせ.ぐ"
+],
+"parts": "禾 + 家",
+"used_in": 0
+},
+{
+"c": "瞬",
+"en": [
+"wink",
+"blink",
+"twinkle"
+],
+"on": [
+"シュン"
+],
+"kun": [
+"またた.く",
+"まじろ.ぐ"
+],
+"parts": "目 + ⺤冖 + 舛",
+"used_in": 0
+},
+{
+"c": "捨",
+"en": [
+"discard",
+"throw away",
+"abandon",
+"resign"
+],
+"on": [
+"シャ"
+],
+"kun": [
+"す.てる"
+],
+"parts": "扌 + 舎",
+"used_in": 0
+},
+{
+"c": "皆",
+"en": [
+"all",
+"everything"
+],
+"on": [
+"カイ"
+],
+"kun": [
+"みな",
+"みんな"
+],
+"parts": "比 + 白",
+"used_in": 3
+},
+{
+"c": "砲",
+"en": [
+"cannon",
+"gun"
+],
+"on": [
+"ホウ"
+],
+"kun": [],
+"parts": "石 + 包",
+"used_in": 0
+},
+{
+"c": "軟",
+"en": [
+"soft"
+],
+"on": [
+"ナン"
+],
+"kun": [
+"やわ.らか",
+"やわ.らかい"
+],
+"parts": "車 + 欠",
+"used_in": 0
+},
+{
+"c": "噴",
+"en": [
+"erupt",
+"spout",
+"emit",
+"flush out"
+],
+"on": [
+"フン"
+],
+"kun": [
+"ふ.く"
+],
+"parts": "口 + 賁",
+"used_in": 0
+},
+{
+"c": "沈",
+"en": [
+"sink",
+"be submerged",
+"subside",
+"be depressed"
+],
+"on": [
+"チン",
+"ジン"
+],
+"kun": [
+"しず.む",
+"しず.める"
+],
+"parts": "氵 + 㓁",
+"used_in": 0
+},
+{
+"c": "誇",
+"en": [
+"boast",
+"be proud",
+"pride",
+"triumphantly"
+],
+"on": [
+"コ"
+],
+"kun": [
+"ほこ.る"
+],
+"parts": "言 + 大 + 二 + ·",
+"used_in": 0
+},
+{
+"c": "祥",
+"en": [
+"auspicious",
+"happiness",
+"blessedness",
+"good omen"
+],
+"on": [
+"ショウ"
+],
+"kun": [
+"さいわ.い",
+"きざ.し",
+"よ.い"
+],
+"parts": "礻 + 羊",
+"used_in": 0
+},
+{
+"c": "牲",
+"en": [
+"animal sacrifice",
+"offering"
+],
+"on": [
+"セイ"
+],
+"kun": [],
+"parts": "牛 + 生",
+"used_in": 0
+},
+{
+"c": "秩",
+"en": [
+"regularity",
+"salary",
+"order"
+],
+"on": [
+"チツ"
+],
+"kun": [],
+"parts": "禾 + 失",
+"used_in": 0
+},
+{
+"c": "帝",
+"en": [
+"sovereign",
+"the emperor",
+"god",
+"creator"
+],
+"on": [
+"テイ"
+],
+"kun": [
+"みかど"
+],
+"parts": "亠 + · + 冖 + 巾",
+"used_in": 2
+},
+{
+"c": "唆",
+"en": [
+"tempt",
+"seduce",
+"instigate",
+"promote"
+],
+"on": [
+"サ"
+],
+"kun": [
+"そそ.る",
+"そそのか.す"
+],
+"parts": "口 + 夋",
+"used_in": 0
+},
+{
+"c": "鳴",
+"en": [
+"chirp",
+"cry",
+"bark",
+"sound"
+],
+"on": [
+"メイ"
+],
+"kun": [
+"な.く",
+"な.る",
+"な.らす"
+],
+"parts": "口 + 鳥",
+"used_in": 0
+},
+{
+"c": "阻",
+"en": [
+"thwart",
+"separate from",
+"prevent",
+"obstruct"
+],
+"on": [
+"ソ"
+],
+"kun": [
+"はば.む"
+],
+"parts": "⻖ + 且",
+"used_in": 0
+},
+{
+"c": "泰",
+"en": [
+"peaceful",
+"calm",
+"peace",
+"easy"
+],
+"on": [
+"タイ"
+],
+"kun": [],
+"parts": "𡗗 + 氺",
+"used_in": 0
+},
+{
+"c": "賄",
+"en": [
+"bribe",
+"board",
+"supply",
+"finance"
+],
+"on": [
+"ワイ"
+],
+"kun": [
+"まかな.う"
+],
+"parts": "貝 + 有",
+"used_in": 0
+},
+{
+"c": "撲",
+"en": [
+"slap",
+"strike",
+"hit",
+"beat"
+],
+"on": [
+"ボク"
+],
+"kun": [],
+"parts": "扌 + 业 + · + 三 + 人",
+"used_in": 0
+},
+{
+"c": "凍",
+"en": [
+"frozen",
+"congeal",
+"refrigerate"
+],
+"on": [
+"トウ"
+],
+"kun": [
+"こお.る",
+"こご.える",
+"こご.る"
+],
+"parts": "冫 + 東",
+"used_in": 0
+},
+{
+"c": "堀",
+"en": [
+"ditch",
+"moat",
+"canal"
+],
+"on": [
+"クツ"
+],
+"kun": [
+"ほり"
+],
+"parts": "土 + 屈",
+"used_in": 0
+},
+{
+"c": "腹",
+"en": [
+"abdomen",
+"belly",
+"stomach"
+],
+"on": [
+"フク"
+],
+"kun": [
+"はら"
+],
+"parts": "月 + 复",
+"used_in": 0
+},
+{
+"c": "菊",
+"en": [
+"chrysanthemum"
+],
+"on": [
+"キク"
+],
+"kun": [],
+"parts": "艹 + 勹 + 米",
+"used_in": 0
+},
+{
+"c": "絞",
+"en": [
+"strangle",
+"constrict",
+"wring"
+],
+"on": [
+"コウ"
+],
+"kun": [
+"しぼ.る",
+"し.める",
+"し.まる"
+],
+"parts": "糸 + 交",
+"used_in": 0
+},
+{
+"c": "乳",
+"en": [
+"milk",
+"breasts"
+],
+"on": [
+"ニュウ"
+],
+"kun": [
+"ちち",
+"ち"
+],
+"parts": "⺤ + 子 + 乙",
+"used_in": 0
+},
+{
+"c": "煙",
+"en": [
+"smoke"
+],
+"on": [
+"エン"
+],
+"kun": [
+"けむ.る",
+"けむり",
+"けむ.い"
+],
+"parts": "火 + 覀 + 土",
+"used_in": 0
+},
+{
+"c": "縁",
+"en": [
+"affinity",
+"relation",
+"connection",
+"edge"
+],
+"on": [
+"エン",
+"-ネン"
+],
+"kun": [
+"ふち",
+"ふち.どる",
+"ゆかり"
+],
+"parts": "糸 + 彑 + 豕",
+"used_in": 0
+},
+{
+"c": "唯",
+"en": [
+"solely",
+"only",
+"merely",
+"simply"
+],
+"on": [
+"ユイ",
+"イ"
+],
+"kun": [
+"ただ"
+],
+"parts": "口 + 隹",
+"used_in": 0
+},
+{
+"c": "膨",
+"en": [
+"swell",
+"get fat",
+"thick"
+],
+"on": [
+"ボウ"
+],
+"kun": [
+"ふく.らむ",
+"ふく.れる"
+],
+"parts": "月 + 壴 + 彡",
+"used_in": 0
+},
+{
+"c": "矢",
+"en": [
+"dart",
+"arrow"
+],
+"on": [
+"シ"
+],
+"kun": [
+"や"
+],
+"parts": "· + 天",
+"used_in": 15
+}
+]

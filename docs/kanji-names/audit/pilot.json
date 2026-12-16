@@ -1,0 +1,247 @@
+{
+  "安": {
+    "word": "安全",
+    "reading": "あんぜん",
+    "translation": "безопасность",
+    "cue": "В убежище под крышей безопасно.",
+    "source": "https://www.kanjipedia.jp/kanji/0000097800"
+  },
+  "案": {
+    "word": "提案",
+    "reading": "ていあん",
+    "translation": "предложение",
+    "cue": "Прежде чем построить убежище, предложи план.",
+    "source": "https://www.kanjipedia.jp/kanji/0000105300"
+  },
+  "中": {
+    "word": "中心",
+    "reading": "ちゅうしん",
+    "translation": "центр",
+    "cue": "Щель копилки проходит ровно посередине.",
+    "source": "https://www.kanjipedia.jp/kanji/0004721700"
+  },
+  "央": {
+    "word": "中央",
+    "reading": "ちゅうおう",
+    "translation": "центр",
+    "cue": "Яблочко находится в самом центре мишени.",
+    "source": "https://www.kanjipedia.jp/kanji/0000507900"
+  },
+  "自": {
+    "word": "自分",
+    "reading": "じぶん",
+    "translation": "сам, я",
+    "cue": "Покажи на свой нос — кто это? Я сам.",
+    "source": "https://www.kanjipedia.jp/kanji/0002850500"
+  },
+  "見": {
+    "word": "見る",
+    "reading": "みる",
+    "translation": "видеть",
+    "cue": "Зритель привстаёт, чтобы лучше видеть.",
+    "source": "https://www.kanjipedia.jp/kanji/0001896200"
+  },
+  "行": {
+    "word": "行く",
+    "reading": "いく",
+    "translation": "идти",
+    "cue": "На перекрёстке решаешь, куда идти.",
+    "source": "https://www.kanjipedia.jp/kanji/0002172500"
+  },
+  "長": {
+    "word": "長い",
+    "reading": "ながい",
+    "translation": "длинный",
+    "cue": "Пряди тянутся до пола. Волосы длинные.",
+    "source": "https://www.kanjipedia.jp/kanji/0004783800"
+  },
+  "英": {
+    "word": "英語",
+    "reading": "えいご",
+    "translation": "английский язык",
+    "cue": "В центре клумбы флаг Англии. На каком языке написана табличка?",
+    "source": "https://www.kanjipedia.jp/kanji/0000384700"
+  },
+  "映": {
+    "word": "映る",
+    "reading": "うつる",
+    "translation": "отражаться",
+    "cue": "В зеркальном центре мишени отражается солнце.",
+    "source": "https://www.kanjipedia.jp/kanji/0000387400"
+  },
+  "又": {
+    "word": "又",
+    "reading": "また",
+    "translation": "опять",
+    "cue": "Табурет сложился снова.",
+    "source": "https://www.kanjipedia.jp/kanji/0006554000"
+  },
+  "八": {
+    "word": "八",
+    "reading": "はち",
+    "translation": "восемь",
+    "cue": "Четыре пары плавников — сколько всего?",
+    "source": "https://www.kanjipedia.jp/kanji/0005677700"
+  },
+  "工": {
+    "word": "工場",
+    "reading": "こうじょう",
+    "translation": "завод",
+    "cue": "Рельс выковал мастер на заводе.",
+    "source": "https://www.kanjipedia.jp/kanji/0002125500"
+  },
+  "己": {
+    "word": "自己",
+    "reading": "じこ",
+    "translation": "сам",
+    "cue": "Тянешь за верёвочку и подтягиваешь себя.",
+    "source": "https://www.kanjipedia.jp/kanji/0002020800"
+  },
+  "欠": {
+    "word": "欠点",
+    "reading": "けってん",
+    "translation": "недостаток",
+    "cue": "Зеваке не хватает сна.",
+    "source": "https://www.kanjipedia.jp/kanji/0001854000"
+  },
+  "小": {
+    "word": "小さい",
+    "reading": "ちいさい",
+    "translation": "маленький",
+    "cue": "Какого размера душ? В 小 три черты. Струя и две капли помещаются над головой мышонка.",
+    "source": "https://www.kanjipedia.jp/kanji/0003331300"
+  },
+  "少": {
+    "word": "少ない",
+    "reading": "すくない",
+    "translation": "мало, немногочисленный",
+    "cue": "Сколько душей на весь аквапарк? В 少 под тремя струями добавляется длинная косая черта — горка.",
+    "source": "https://www.kanjipedia.jp/kanji/0003346200"
+  },
+  "寸": {
+    "word": "寸法",
+    "reading": "すんぽう",
+    "translation": "размеры, мерки",
+    "cue": "Вспомни линейку у полоски клея. Один сун — примерно 3,03 см. В слове 寸法 речь о размерах.",
+    "source": "https://www.kanjipedia.jp/kanji/0003811900"
+  },
+  "付": {
+    "word": "付ける",
+    "reading": "つける",
+    "translation": "прикреплять",
+    "cue": "Путник крепит билет к карте. Что он делает, даже если вместо клея у него скрепка?",
+    "source": "https://www.kanjipedia.jp/kanji/0006019700"
+  },
+  "乙": {
+    "word": "乙",
+    "reading": "おつ",
+    "translation": "второй в последовательности 甲, 乙",
+    "cue": "За первым лебедем идёт второй. В названии 乙女 (おとめ, девушка) чтение другое.",
+    "source": "https://www.kanjipedia.jp/kanji/0000578500"
+  },
+  "訃": {
+    "word": "訃報",
+    "reading": "ふほう",
+    "translation": "известие о смерти",
+    "cue": "Антенна поймала слова сообщения. Оно может прийти и по радио.",
+    "source": "https://www.kanjipedia.jp/kanji/0006038200"
+  },
+  "偵": {
+    "word": "探偵",
+    "reading": "たんてい",
+    "translation": "сыщик, детектив",
+    "cue": "Кто выведывает сведения? Вспомни путника, который расспрашивает оракула.",
+    "source": "https://www.kanjipedia.jp/kanji/0004967500"
+  },
+  "埼": {
+    "word": "埼玉",
+    "reading": "さいたま",
+    "translation": "Сайтама",
+    "cue": "Мыс помогает вспомнить форму. Здесь 埼 — первый знак географического названия.",
+    "source": "https://www.kanjipedia.jp/kanji/0002545000"
+  },
+  "尺": {
+    "word": "尺度",
+    "reading": "しゃくど",
+    "translation": "мерка, шкала",
+    "cue": "У подпорки десять делений по одному суну. Это один сяку, примерно 30,3 см.",
+    "source": "https://www.kanjipedia.jp/kanji/0002999700"
+  },
+  "戸": {
+    "word": "戸",
+    "reading": "と",
+    "translation": "дверь",
+    "cue": "Убери перекладину над дверью и сравни с 尸.",
+    "source": "https://www.kanjipedia.jp/kanji/0002022000"
+  },
+  "楷": {
+    "word": "楷書",
+    "reading": "かいしょ",
+    "translation": "уставное письмо, кайсё",
+    "cue": "Каллиграф пишет каждую черту отдельно. Здесь речь о стиле письма.",
+    "source": "https://www.kanjipedia.jp/kanji/0000814400"
+  },
+  "裏": {
+    "word": "裏側",
+    "reading": "うらがわ",
+    "translation": "обратная сторона",
+    "cue": "Поверни фотографию задней стороной к себе. На обороте стоит дата. У одежды та же идея передаётся словом «изнанка».",
+    "source": "https://www.kanjipedia.jp/kanji/0007089000"
+  },
+  "表": {
+    "word": "表",
+    "reading": "おもて",
+    "translation": "лицевая сторона",
+    "cue": "На лицевой стороне фотографии виден снимок. Переверни её, и увидишь 裏. В этом значении 表 читается おもて.",
+    "source": "https://www.kanjipedia.jp/kanji/0005932900"
+  },
+  "眠": {
+    "word": "眠る",
+    "reading": "ねむる",
+    "translation": "спать",
+    "cue": "На площади уже слышен храп.",
+    "source": "https://www.kanjipedia.jp/kanji/0006633100/"
+  },
+  "預": {
+    "word": "預ける",
+    "reading": "あずける",
+    "translation": "отдавать на хранение",
+    "cue": "Контейнер останется на складе до твоего возвращения.",
+    "source": "https://www.kanjipedia.jp/kanji/0006918300/"
+  },
+  "粘": {
+    "word": "粘る",
+    "reading": "ねばる",
+    "translation": "липнуть",
+    "cue": "Рис никак не стряхнуть с пальцев.",
+    "source": "https://www.kanjipedia.jp/kanji/0005490200/"
+  },
+  "狭": {
+    "word": "狭い",
+    "reading": "せまい",
+    "translation": "узкий",
+    "cue": "Волк с трудом протискивается между скалами.",
+    "source": "https://www.kanjipedia.jp/kanji/0001502100/"
+  },
+  "珍": {
+    "word": "珍しい",
+    "reading": "めずらしい",
+    "translation": "редкий",
+    "cue": "Второй такой радужной чёлки король ещё не видел.",
+    "source": "https://www.kanjipedia.jp/kanji/0004864800/"
+  },
+  "娠": {
+    "word": "妊娠",
+    "reading": "にんしん",
+    "translation": "беременность",
+    "cue": "Сначала вспомни женщину с веслом, потом женщину с устрицей. Соедини 妊 にん и 娠 しん.",
+    "source": "https://www.kanjipedia.jp/kanji/0003614400"
+  },
+  "朱": {
+    "word": "朱色",
+    "reading": "しゅいろ",
+    "translation": "оранжево-красный цвет",
+    "cue": "Вспомни, как в осеннем листе клёна смешались красный и оранжевый.",
+    "source": "https://www.kanjipedia.jp/kotoba/0003051400"
+  }
+}

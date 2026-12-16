@@ -1,0 +1,7 @@
+# Здесь токен: только локально
+HANDOFF.md
+# Локальные копии и черновики
+backup/
+__pycache__/
+work/img-raw/
+work/img-parts/

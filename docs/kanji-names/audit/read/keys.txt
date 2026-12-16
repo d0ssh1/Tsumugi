@@ -1,0 +1,2136 @@
+日 солнце,Япония: day; sun; Japan; counter for days
+一 один: one; one radical (no.1)
+国 страна,государство: country
+会 встреча: meeting; meet; party; association
+人 человек,люди: person
+年 год: year; counter for years
+大 большой: large; big
+十 десять: ten
+二 два: two; two radical (no. 7)
+本 книга,главный: book; present; main; origin
+中 середина: in; inside; middle; mean
+長 длинный,долгий: long; leader; superior; senior
+出 выход: exit; leave; go out; come out
+三 три: three
+同 одинаковый,тот же,такой же: same; agree; equal
+時 время,час: time; hour
+政 политика,правление: politics; government
+事 дело,факт: matter; thing; fact; business
+自 сам: oneself
+行 идти,поход: going; journey; carry out; conduct
+社 компания,фирма: company; firm; office; association
+見 видеть,смотреть: see; hopes; chances; idea
+月 луна,месяц: month; moon
+分 часть,минута: part; minute of time; segment; share
+議 обсуждение,дебаты: deliberation; consultation; debate; consideration
+後 после,сзади,позже: behind; back; later
+前 перед,раньше: in front; before
+民 народ,подданные: people; nation; subjects
+生 жизнь,сырой: life; genuine; birth
+連 соединять: take along; lead; join; connect
+五 пять: five
+発 отправление,выпускать,возникать: departure; discharge; publish; emit
+間 промежуток,интервал,между: interval; space
+対 напротив: vis-a-vis; opposite; even; equal
+上 верх,над,подниматься: above; up
+部 отдел,бюро: section; bureau; dept; class
+東 восток: east
+者 некто,тот кто: someone; person
+党 партия: party; faction; clique
+地 местность,земной шар: ground; earth
+合 совпадать: fit; suit; join; 0.1
+市 рынок,город: market; city; town
+業 ремесло,бизнес: business; vocation; arts; performance
+内 внутри: inside; within; between; among
+相 взаимный: inter-; mutual; together; each other
+方 сторона,способ,направление: direction; person; alternative
+四 четыре: four
+定 определить,установить: determine; fix; establish; decide
+今 сейчас,ныне: now
+回 раз,оборот: -times; round; game; revolve
+新 новый: new
+場 место,площадка: location; place
+金 золото,деньги,металл: gold
+員 сотрудник,член,служащий: employee; member; number; the one in charge
+九 девять: nine
+入 входить: enter; insert
+選 выбирать: elect; select; choose; prefer
+立 стоять,вставать: stand up; rise; set up; erect
+開 открывать: open; unfold; unseal
+手 рука: hand
+米 рис,Америка,метр: rice; USA; metre
+力 сила: power; strength; strong; strain
+学 учёба,наука: study; learning; science
+問 вопрос,спрашивать: question; ask; problem
+高 высокий,дорогой: tall; high; expensive
+代 замена,эпоха: substitute; change; convert; replace
+明 яркий,светлый: bright; light
+実 реальность,правда: reality; truth; seed; fruit
+円 круг,иена: circle; yen; round
+関 связь: connection; barrier; gateway; involve
+決 решить,постановить: decide; fix; agree upon; appoint
+子 ребёнок,дитя: child; sign of the rat; 11PM-1AM; first sign of Chinese zodiac
+動 двигаться: move; motion; change; confusion
+京 столица,миллион миллиардов: capital; 10**16
+全 целый,весь: whole; entire; all; complete
+目 глаз,взгляд: eye; class; look; insight
+表 поверхность,лицевая сторона,внешняя сторона,таблица,выражать: surface; table; chart; diagram
+戦 война: war; battle; match
+経 пройти через,долгота: sutra; longitude; pass thru; expire
+通 проходить,сообщение: traffic; pass through; avenue; commute
+外 снаружи,внешний: outside
+最 самый,крайний: utmost; most; extreme
+言 слово,сказать: say; word
+氏 фамилия: family name; surname; clan
+現 нынешний: present; existing; actual
+理 логика,резон: logic; arrangement; reason; justice
+調 выяснять,расследовать,настраивать: tune; tone; meter; key (music)
+体 тело,корпус: body; substance; object; reality
+化 превращение: change; take the form of; influence; enchant
+田 поле,рисовое поле: rice field; rice paddy
+当 попадать,этот: hit; right; appropriate; himself
+八 восемь: eight; eight radical (no. 12)
+六 шесть: six
+約 обещание,примерно: promise; approximately; shrink
+主 хозяин,главный: lord; chief; master; main thing
+題 тема,заголовок: topic; subject
+下 низ,под,вниз: below; down; descend; give
+首 шея: neck; counter for songs and poems
+意 смысл,намерение: idea; mind; heart; taste
+法 закон,метод: method; law; rule; principle
+不 не,без: negative; non-; bad; ugly
+来 приходить: come; due; next; cause
+作 делать,изготовлять: make; production; prepare; build
+性 природа,пол: sex; gender; nature
+的 цель,-овый: bull's eye; mark; target; object
+要 нужно: need; main point; essence; pivot
+用 использовать: utilize; business; service; use
+制 система,ограничение: system; law; rule
+治 править,лечить: reign; be at peace; calm down; subdue
+度 градус: degrees; occurrence; time; counter for occurrences
+務 обязанность: task; duties
+強 сильный,крепкий: strong
+気 дух,воздух,настроение: spirit; mind; air; atmosphere
+小 маленький,небольшой: little; small
+七 семь: seven
+成 стать,осуществиться: turn into; become; get; grow
+期 период,срок: period; time; date; term
+公 общественный,публичный: public; prince; official; governmental
+持 держать: hold; have
+野 равнина: plains; field; rustic; civilian life
+協 сотрудничество,сообща: co-; cooperation
+取 брать,достать,взять,держать: take; fetch; take up
+都 мегаполис,столица,большой город: metropolis; capital; all; everything
+和 гармония,японский: harmony; Japanese style; peace; soften
+統 объединять,управлять: overall; relationship; ruling; governing
+以 посредством,с помощью: by means of; because; in view of; compared with
+機 механизм: loom; mechanism; machine; airplane
+平 ровный: even; flat; peace
+総 общий,целиком: general; whole; all; full
+加 добавлять: add; addition; increase; join
+山 гора: mountain
+思 думать,мыслить: think
+家 дом,семья: house; home; family; professional
+話 разговор,рассказ: tale; talk
+世 поколение,мир,общество: generation; world; society; public
+受 принимать: accept; undergo; answer (phone); take
+区 район,участок: ward; district
+領 владение,территория: jurisdiction; dominion; territory; fief
+多 много,частый: many; frequent; much
+県 префектура: prefecture
+続 продолжать: continue; series; sequel
+進 продвигаться,вперёд: advance; proceed; progress; promote
+正 правильный,справедливый: correct; justice; righteous; 10**40
+安 безопасный,спокойный,дешёвый: relax; cheap; low; quiet
+設 учреждать,основать,создать: establishment; provision; prepare
+保 охранять,сохранять: protect; guarantee; keep; preserve
+改 исправлять,менять: reformation; change; modify; mend
+数 число,считать: number; strength; fate; law
+記 записывать: scribe; account; narrative
+院 институт,учреждение: Inst.; institution; temple; mansion
+女 женщина: woman; female
+初 впервые: first time; beginning
+北 север: north
+午 полдень: noon; sign of the horse; 11AM-1PM; seventh sign of Chinese zodiac
+指 палец,указывать: finger; point to; indicate; put into
+権 права,власть: authority; power; rights
+心 сердце: heart; mind; spirit; heart radical (no. 61)
+界 мир: world; boundary
+支 поддержка,ветвь: branch; support; sustain; branch radical (no. 65)
+第 по счёту: No.; residence
+産 производить,рожать: products; bear; give birth; yield
+結 завязывать: tie; bind; contract; join
+百 сто: hundred
+派 фракция,группировка: faction; group; party; clique
+点 точка,балл: spot; point; mark; speck
+教 учить: teach; faith; doctrine
+報 доклад,весть: report; news; reward; retribution
+済 уладить: settle (debt, etc.); relieve (burden); finish; come to an end
+書 писать: write
+府 власти,управление,префектура: borough; urban prefecture; govt office; representative body
+活 оживление: lively; resuscitation; being helped; living
+原 луг,исходный: meadow; original; primitive; field
+先 впереди,ранее,первый: before; ahead; previous; future
+共 вместе: together; both; neither; all
+得 получать: gain; get; find; earn
+解 разгадка,развязать: unravel; notes; key; explanation
+名 имя,известный: name; noted; distinguished; reputation
+交 смешение,общение: mingle; mixing; association; coming & going
+資 ресурсы,капитал: assets; resources; capital; funds
+予 заранее: beforehand; previous; myself; I
+川 река: stream; river; river or three-stroke river radical (no. 47)
+向 направляться: yonder; facing; beyond; confront
+際 случай: occasion; side; edge; verge
+査 проверка,расследовать: investigate
+勝 победа: victory; win; prevail; excel
+面 маска: mask; face; features; surface
+委 доверять,поручать,комитет: committee; entrust to; leave to; devote
+告 сообщать,объявлять: revelation; tell; inform; announce
+軍 армия,войско: army; force; troops; war
+文 текст,литература: sentence; literature; style; art
+反 против,анти: anti-
+元 начало,прежний: beginning; former time; origin
+重 тяжёлый,важный: heavy; important; esteem; respect
+近 близко,недавно: near; early; akin; tantamount
+千 тысяча: thousand
+考 обдумывать: consider; think over
+判 суждение,решение: judgement; judgment; signature; stamp
+認 признавать,одобрять: acknowledge; witness; discern; recognize
+画 картина,черта: brush-stroke; picture
+海 море: sea; ocean
+参 участвовать,посещать: nonplussed; three (in documents); going; coming
+売 продавать: sell
+利 выгода: profit; advantage; benefit
+組 группа,плести: association; braid; plait; construct
+知 знать,мудрость: know; wisdom
+案 план,проект: plan; suggestion; draft; ponder
+道 путь: road-way; street; district; journey
+信 вера: faith; truth; fidelity; trust
+策 стратегия,мера,план,замысел: scheme; plan; policy; step
+集 собирать: gather; meet; congregate; swarm
+在 находиться: exist; outskirts; suburbs; located in
+件 происшествие: affair; case; matter; item
+団 коллектив: group; association
+別 отдельный: separate; branch off; diverge; fork
+物 вещь,предмет: thing; object; matter
+側 бок: side; lean; oppose; regret
+任 ответственность: responsibility; duty; term; entrust to
+引 тянуть: pull; tug; jerk; admit
+使 применять,посланник: use; send on a mission; order; messenger
+求 требовать: request; want; wish for; require
+所 пункт,контора,место: place; extent
+次 следующий,очередной: next; order; sequence
+水 вода: water
+半 половина: half; middle; odd number; semi-
+品 товар,изделие,достоинство: goods; refinement; dignity; article
+昨 вчера,прошлый: yesterday; previous
+論 рассуждение,теория: argument; discourse
+計 расчёт,измерять,подсчёт,план: plot; plan; scheme; measure
+死 смерть,умирать: death; die
+官 чиновник,государственный: bureaucrat; the government; organ
+増 увеличиваться,прирост: increase; add; augment; gain
+係 ответственный: person in charge; connection; duty; concern oneself
+感 чувство,ощущение: emotion; feeling; sensation
+特 особый: special
+情 эмоции,страсть: feelings; emotion; passion; sympathy
+投 бросать,кидать: throw; discard; abandon; launch into
+示 показ,указывать: show; indicate; point out; express
+変 перемена,изменение: unusual; change; strange
+打 ударить,бить: strike; hit; knock; pound
+男 мужчина: male
+基 основание: fundamentals; radical (chem); counter for machines; foundation
+私 я,частный: private; I; me
+各 каждый: each; every; either
+始 начинать: commence; begin
+島 остров: island
+直 прямо,честный: straightaway; honesty; frankness; fix
+両 оба: both; old Japanese coin; counter for carriages (e.g., in a train); two
+朝 утро,династия: morning; dynasty; regime; epoch
+革 реформа,кожа: leather; skin; reform; become serious
+価 цена,ценность: value; price
+式 церемония,стиль,формула: style; ceremony; rite; function
+確 достоверный: assurance; firm; tight; hard
+村 деревня: village; town
+提 предлагать,нести в руке: propose; take along; carry in hand
+運 везти: carry; luck; destiny; fate
+終 конец: end; finish
+挙 поднимать,совершать: raise; plan; project; behavior
+果 плод,результат: fruit; reward; carry out; achieve
+西 запад: west; Spain
+勢 напор,сила: forces; energy; military strength
+減 уменьшаться,сокращать: dwindle; decrease; reduce; decline
+台 подставка,счётное слово машин: pedestal; a stand; counter for machines and vehicles
+広 широкий,просторный: wide; broad; spacious
+容 вмещать: contain; form; looks
+必 непременно,обязательно: invariably; certain; inevitable
+応 отклик: apply; answer; yes; OK
+演 выступление,играть роль,представление: performance; act; play; render
+電 электричество: electricity
+歳 возраст: year-end; age; occasion; opportunity
+住 жить,проживать: dwell; reside; live; inhabit
+争 спор,бороться: contend; dispute; argue
+談 беседа: discuss; talk
+能 способность: ability; talent; skill; capacity
+無 нет,ничто,без: nothingness; none; ain't; nothing
+再 снова,повторно: again; twice; second time
+位 ранг: rank; grade; throne; crown
+置 класть,ставить: placement; put; set; deposit
+企 затевать,замысел,замышлять: undertake; scheme; design; attempt
+真 истина,подлинный: true; reality; Buddhist sect
+流 течение: current; a sink; flow; forfeit
+格 статус,разряд: status; rank; capacity; character
+有 иметь: possess; have; exist; happen
+疑 сомнение,подозрение: doubt; distrust; be suspicious; question
+口 рот: mouth
+過 превышать,проходить мимо,чрезмерный: overdo; exceed; go beyond; error
+局 управление,бюро: bureau; board; office; affair
+少 мало,немного: few; little
+放 отпускать,освобождать: set free; release; fire; shoot
+税 налог,пошлина: tax; duty
+検 осмотр: examination; investigate
+藤 глициния: wisteria
+町 городок: town; village; block; street
+常 обычный,постоянный: usual; ordinary; normal; common
+校 школа: exam; school; printing; proof
+料 плата,материал: fee; materials
+沢 топь,болотце,болото: swamp; marsh; brilliance; grace
+裁 кроить,судить: tailor; judge; decision; cut out (pattern)
+状 состояние,обстоятельства: status quo; conditions; circumstances; form
+工 мастерство: craft; construction; katakana e radical (no. 48)
+建 строить: build
+語 речь: word; speech; language
+球 мяч: ball; sphere
+営 предприятие: camp; perform; build; conduct (business)
+空 пустой,воздух,небо: empty; sky; void; vacant
+職 должность,работа: post; employment; work
+証 доказательство,свидетельство: evidence; proof; certificate
+土 почва: soil; earth; ground; Turkey
+与 давать: bestow; participate in; give; award
+急 спешка,внезапный: hurry; emergency; sudden; steep
+止 стоп,останавливать: stop; halt
+送 отправлять,провожать: escort; send
+援 помощь: abet; help; save
+供 подношение,снабжать: submit; offer; present; serve (meal)
+可 можно,допустимо: can; passable; approval
+役 роль: duty; war; campaign; drafted labor
+構 строение,позиция: posture; stance; appearance; build
+木 дерево: tree; wood
+割 делить: proportion; comparatively; divide; cut
+聞 слышать,спрашивать: hear; ask; listen
+身 плоть,тело: somebody; person; one's station in life
+費 расход,трата: expense; cost; spend; consume
+付 прикреплять,присоединять: adhere; attach; refer to; append
+施 осуществлять,подавать: give; bestow; perform; alms
+切 резать: cut; cutoff; be sharp
+由 причина: wherefore; a reason
+説 объяснение,теория: opinion; theory; explanation; rumor
+転 вертеться,катиться: revolve; turn around; change
+食 еда,есть: eat; food
+比 сравнивать,соотношение: compare; race; ratio; Philippines
+難 трудный: difficult; impossible; trouble; accident
+防 защищать: ward off; defend; protect; resist
+補 дополнять,восполнять: supplement; supply; make good; offset
+車 машина,повозка: car
+優 превосходный,нежный,добрый,лучший: tenderness; excel; surpass; actor
+夫 муж: husband; man
+研 шлифовать,исследовать: polish; study of; sharpen
+収 доход: income; obtain; reap; pay
+断 пресекать,отрезать: severance; decline; refuse; apologize
+井 колодец: well; well crib; town; community
+何 что: what
+南 юг: south
+石 камень: stone
+足 нога: leg; foot; be sufficient; counter for pairs of footwear
+違 отличаться: difference; differ
+消 гасить,исчезать: extinguish; blow out; turn off; neutralize
+境 граница,рубеж: boundary; border; region
+神 бог: gods; mind; soul
+番 дежурство,номер: turn; number in a series
+規 норма: standard; measure
+術 приём,техника: art; technique; skill; means
+護 оберегать,защита,защищать,охранять: safeguard; protect
+展 развернуть,выставка: unfold; expand
+態 положение,поза,вид: attitude; condition; figure; appearance
+導 вести: guidance; leading; conduct; usher
+鮮 свежий: fresh; vivid; clear; brilliant
+備 снаряжать,готовить: equip; provision; preparation
+宅 жилище: home; house; residence; our house
+害 вред: harm; injury
+配 раздавать,супруг: distribute; spouse; exile; rationing
+副 заместитель,вице-: vice-; assistant; aide; duplicate
+算 вычислять,считать: calculate; divining; number; abacus
+視 взирать,считать кем-то: inspection; regard as; see; look at
+条 статья: article; clause; counter for articles, clauses, paragraphs, etc.; twig
+幹 ствол,главная часть: tree trunk; main part; talent; capability
+独 одиночка,Германия: single; alone; spontaneously; Germany
+警 предостерегать,полиция,предупреждать,охранять: admonish; commandment
+宮 святилище: Shinto shrine; constellations; palace; princess
+究 исследование,изучать: research; study
+育 растить,воспитывать: bring up; grow up; raise; rear
+席 сиденье: seat; mat; occasion; place
+輸 перевозка,транспорт: transport; send; be inferior
+訪 навещать,посещать: call on; visit; look up; offer sympathy
+楽 весёлый,музыка,лёгкий: music; comfort; ease
+起 просыпаться,вставать: rouse; wake up; get up
+万 десять тысяч,множество: ten thousand; 10,000
+着 надевать,прибывать,носить: don; arrive; wear; counter for suits of clothing
+乗 садиться,ехать,сесть: ride; power; multiplication; record
+店 магазин: store; shop
+述 излагать,говорить: mention; state; speak; relate
+残 остаток: remainder; leftover; balance
+想 мысль,представлять: idea; thought; conception; think
+線 линия: line; track
+率 доля,коэффициент: ratio; rate; proportion; %
+病 болезнь: ill; sick
+農 земледелие,сельское хозяйство: agriculture; farmers
+州 штат,провинция: state; province
+武 воинский,военный: warrior; military; chivalry; arms
+声 голос: voice
+質 качество,вещество: substance; quality; matter; temperament
+念 помысел,ощущение,мысль,внимание: wish; sense; idea; thought
+待 ждать: wait; depend on
+試 пробовать,испытание: test; try; attempt; experiment
+族 племя: tribe; family
+象 слон,образ,явление: elephant; pattern after; imitate; image
+銀 серебро: silver
+域 область,зона: range; region; limits; stage
+助 помогать,спасать: help; rescue; assist
+労 труд,благодарность: labor; thank for; reward for; toil
+例 пример,обычай: example; custom; usage; precedent
+衛 оборона,охрана: defense; protection
+然 так,в таком случае: sort of thing; so; if so; in that case
+早 рано,быстро: early; fast
+張 натягивать,растягивать: counter for bows & stringed instruments; stretch; spread; put up (tent)
+映 отражать,кино: reflect; reflection; projection
+限 предел,ограничивать: limit; restrict; to best of ability
+親 родитель,близкий: parent; intimacy; relative; familiarity
+額 лоб,сумма: forehead; tablet; plaque; framed picture
+監 надзор: oversee; official; govt office; rule
+環 кольцо,окружение: ring; circle; loop
+験 опыт: verification; effect; testing
+追 гнаться,преследовать: chase; drive away; follow; pursue
+審 разбирательство,судить: hearing; judge; trial
+商 торговля: make a deal; selling; dealing in; merchant
+葉 лист: leaf; plane; lobe; needle
+義 долг чести,справедливость: righteousness; justice; morality; honor
+伝 передавать: transmit; go along; walk along; follow
+働 работать,трудиться: work; (kokuji)
+形 форма,фигура,очертание: shape; form; style
+景 пейзаж,вид: scenery; view
+落 падать,ронять: fall; drop; come down; village
+欧 Европа: Europe
+担 взвалить,брать на себя,нести: shouldering; carry; raise; bear
+好 любить,нравиться: fond; pleasing; like something
+退 отступать: retreat; withdraw; retire; resign
+準 стандарт,соответствовать: semi-; correspond to; proportionate to; conform
+賞 приз,награда: prize; reward; praise
+訴 жаловаться,судиться: accusation; sue; complain of pain; appeal to
+辺 окрестности: environs; boundary; border; vicinity
+造 создать,изготовить: create; make; structure; physique
+英 Англия: England; English; hero; outstanding
+被 претерпеть,покрыть,подвергнуться: incur; cover; veil; brood over
+株 акция: stocks; stump; shares; stock
+頭 голова,штука скота: head; counter for large animals
+技 навык,техника: skill; art; craft; ability
+低 низкий,скромный: lower; short; humble
+毎 всякий раз,каждый: every
+医 врач,медицина,лечить: doctor; medicine
+復 возврат,восстановить,повторить: restore; return to; revert; resume
+仕 служить: attend; doing; official; serve
+去 уходить,покинуть: gone; past; quit; leave
+姿 осанка,фигура,поза: figure; form; shape
+味 вкус: flavor; taste
+負 поражение,проиграть,минус: defeat; negative; -; minus
+閣 павильон,кабинет министров,палаты: tower; tall building; palace
+韓 Корея: Korea
+渡 переправа,пересечь,передать: transit; ford; ferry; cross
+失 потерять,упущение: lose; error; fault; disadvantage
+移 переехать,перенести,сдвинуть: shift; move; change; drift
+差 разница,различие,отличие: distinction; difference; variation; discrepancy
+衆 массы,толпа: masses; great numbers; multitude; populace
+個 штука,особь: individual; counter for articles
+門 ворота,врата: gate; counter for cannons
+写 копия,снимок,описать: copy; be photographed; describe
+評 оценка,отзыв: evaluate; criticism; comment
+課 урок,раздел: chapter; lesson; section; department
+末 кончик,окончание: end; close; tip; powder
+守 стеречь: guard; protect; defend; obey
+若 молодой,юный,если: young; if; perhaps; possibly
+脳 мозги,ум,память: brain; memory
+極 крайность,предел: extreme; pole; extremely; very
+種 семя,вид: species; kind; class; variety
+美 красота: beauty; beautiful
+岡 возвышенность: mount; hill; knoll
+影 тень,отражение: shadow; silhouette; phantom
+命 судьба,жизнь,приказ: fate; command; decree; destiny
+含 содержать,включать,держать во рту: contain; include; hold in the mouth; bear in mind
+福 удача,благо,счастье,благополучие: blessing; fortune; luck; wealth
+蔵 кладовая,хранить: storehouse; hide; own; have
+量 количество,мера,вес: quantity; measure; weight; amount
+望 надежда,полнолуние: ambition; full moon; hope; desire
+松 сосна: pine tree
+非 неверный,неправда: un-; mistake; negative; injustice
+撃 разить,атаковать,ударить,стрелять: beat; attack; defeat; conquer
+佐 ассистент,помощник: assistant; help
+核 ядро: nucleus; core; kernel
+観 наблюдать,взгляд,зрелище: outlook; look; appearance; condition
+察 вникать,понимать,осматривать: guess; presume; surmise; judge
+整 упорядочить,привести в порядок,наладить,приводить в порядок: organize; arranging; tune; tone
+段 ступень,уровень: grade; steps; stairs
+横 поперёк,горизонталь: sideways; side; horizontal; width
+融 плавить: dissolve; melt
+型 шаблон,модель,тип: mould; type; model
+白 белый,светлый: white
+深 глубокий: deep; heighten; intensify; strengthen
+字 иероглиф,буква,знак: character; letter; word; section of village
+答 ответ,решение: solution; answer
+夜 ночь: night; evening
+製 производство,изготовление,сделано в: made in...; manufacture
+票 бюллетень: ballot; label; ticket; sign
+況 обстановка: condition; situation
+音 звук: sound; noise
+申 докладывать,говорить почтительно,говорить,заявить: have the honor to; sign of the monkey; 3-5PM; ninth sign of Chinese zodiac
+様 господин,способ,вид: Esq.; way; manner; situation
+財 богатство,имущество,капитал: property; money; wealth; assets
+港 гавань,порт: harbor
+識 распознавать,сознание: discriminating; know; write
+注 налить,вливать,внимание: pour; irrigate; shed (tears); flow into
+呼 звать,окликать,приглашать: call; call out to; invite
+渉 вмешиваться,переходить вброд: ford; go cross; transit; ferry
+達 достичь,добраться: accomplished; reach; arrive; attain
+良 хороший,добрый: good; pleasing; skilled
+響 эхо,отзвук,звучать: echo; sound; resound; ring
+阪 откос,склон,Осака (сокращение): heights; slope
+帰 возвращаться,вернуться: homecoming; arrive at; lead to; result in
+針 игла,булавка: needle; pin; staple; stinger
+専 специальность,исключительно,исключительный: specialty; exclusive; mainly; solely
+推 предполагать,выдвигать,толкать,догадываться: conjecture; infer; guess; suppose
+谷 долина: valley
+古 старый,древний: old
+候 погода,время года: climate; season; weather; wait for
+史 история: history; chronicle
+天 небо: heavens; sky; imperial
+階 этаж,ярус: storey; stair; counter for storeys of a building
+程 степень,мера,пределы: extent; degree; law; formula
+満 полный,удовлетворить: full; fullness; enough; satisfy
+敗 провал,неудача,разгром: failure; defeat; reversal
+管 труба: pipe; tube; wind instrument; drunken talk
+値 стоимость,цена,ценность: price; cost; value
+歌 песня: song; sing
+買 покупать: buy
+突 проткнуть,выпирать: stab; protruding; thrust; pierce
+兵 воин,войско: soldier; private; troops; army
+接 соприкоснуться: touch; contact; adjoin; piece together
+請 просить,приглашать: solicit; invite; ask
+器 посуда,прибор: utensil; vessel; receptacle; implement
+士 специалист,самурай,учёный: gentleman; scholar; samurai; samurai radical (no. 33)
+光 свет,луч: ray; light
+討 покарать,обсуждать: chastise; attack; defeat; destroy
+路 тропинка: path; route; road; distance
+悪 плохой,злой: bad; vice; rascal; false
+科 факультет,курс,отрасль: department; course; section
+攻 нападать,штурмовать: aggression; attack; criticize; polish
+崎 мыс: promontory; cape; spit
+督 руководить,надзирать: coach; command; urge; lead
+授 даровать,передать знание,обучать,вручать,преподавать: impart; instruct; grant; confer
+催 устраивать,проводить,побуждать: sponsor; hold (a meeting); give (a dinner)
+細 тонкий,узкий: dainty; get thin; taper; slender
+効 действие,эффект: merit; efficacy; efficiency; benefit
+図 чертёж,схема,карта: map; drawing; plan; extraordinary
+週 неделя: week
+積 накопить,объём: volume; product (x*y); acreage; contents
+丸 шар,круглый: round; full (month); perfection; -ship
+他 другой,прочие: other; another; the others
+及 дотянуться: reach out; exert; exercise; cause
+湾 залив: gulf; bay; inlet
+録 запись: record
+処 распоряжаться,разобраться,обрабатывать: dispose; manage; deal with; sentence
+省 министерство,сокращать,беречь: government ministry; conserve; omit
+旧 бывший,старинный,прежний: old times; old things; old friend; former
+室 комната,палата: room; apartment; chamber; greenhouse
+憲 конституция: constitution; law
+太 толстый,жирный: plump; thick; big around
+橋 мост: bridge
+歩 шаг,идти пешком: walk; counter for steps
+離 разлука,отделиться,покинуть: detach; separation; disjoin; digress
+岸 берег,прибрежье: beach
+客 гость,посетитель: guest; visitor; customer; client
+風 ветер,стиль,манера: wind; air; style; manner
+紙 бумага: paper
+激 бурный,яростный,волнение: violent; get excited; enraged; chafe
+否 отрицать,нет: negate; no; noes; refuse
+周 окружность,обход: circumference; circuit; lap
+師 учитель,наставник: expert; teacher; master; model
+摘 сорвать,щипнуть: pinch; pick; pluck; trim
+材 древесина,материал: lumber; log; timber; wood
+登 подъём,взбираться: ascend; climb up
+系 родословная: lineage; system
+批 критика: criticism; strike
+郎 парень,сын: son; counter for sons
+母 мать: mother
+易 несложно,простой,гадание по книге: easy; ready to; simple; fortune-telling
+健 здоровье,крепкий: healthy; health; strength; persistence
+黒 чёрный: black
+火 огонь: fire
+戸 дверь: door; counter for houses; door radical (no. 63)
+速 скорость,быстрый: quick; fast
+存 существовать,полагать: exist; suppose; be aware of; believe
+花 цветок: flower
+春 весна: springtime; spring (season)
+飛 летать,прыгать: fly; skip (pages); scatter
+殺 убить,умертвить: kill; murder; butcher; slice off
+央 центр: center; middle
+券 билет,талон: ticket
+赤 красный: red
+号 номер,знак,псевдоним: nickname; number; item; title
+単 одиночный,простой: simple; one; single; merely
+盟 союз: alliance; oath
+座 восседать,сидеть: squat; seat; cushion; gathering
+青 синий,голубой: blue; green
+破 порвать: rend; rip; tear; break
+編 вязать,составлять,редактировать: compilation; knit; plait; braid
+捜 искать: search; look for; locate
+竹 бамбук: bamboo
+除 исключить,удалять,деление: exclude; division (x/3); remove; abolish
+完 завершённый: perfect; completion; end
+降 спускаться,сдаваться: descend; precipitate; fall; surrender
+超 сверх,превосходить,пересекать: transcend; super-; ultra-
+責 нести ответственность,упрекать,винить,обязанность: blame; condemn; censure
+並 ряд,выстроиться,и: row; and; besides; as well as
+療 лечение,исцелить: heal; cure
+従 следовать,подчиняться: accompany; obey; submit to; comply
+右 правый: right
+修 совершенствовать,изучать,чинить: discipline; conduct oneself well; study; master
+捕 поймать,схватить: catch; capture
+隊 отряд,взвод,команда: regiment; party; company; squad
+危 опасный: dangerous; fear; uneasy
+採 добывать,собирать,принимать: pick; take; fetch; take up
+織 ткать: weave; fabric
+森 лес,чаща: forest; woods
+競 соревноваться,состязаться,торги: emulate; compete with; bid; sell at auction
+拡 расширить,увеличить: broaden; extend; expand; enlarge
+故 покойный,поэтому: happenstance; especially; intentionally; reason
+館 здание: building; mansion; large building; palace
+振 махать,трясти,взмахнуть: shake; wave; wag; swing
+給 жалованье,плата за службу,выдавать,снабжать: salary; wage; gift; allow
+屋 кров,дом,лавка: roof; house; shop; dealer
+介 посредник,между: jammed in; shellfish; mediate; concern oneself with
+読 читать: read
+弁 красноречие,клапан,лепесток: valve; petal; braid; speech
+根 корень: root; radical; head (pimple)
+色 цвет,краска: color
+友 друг,приятель: friend
+苦 горький,страдание: suffering; trial; worry; hardship
+就 приступить,занять,касательно: concerning; settle; take position; depart
+迎 встречать,приветствовать: welcome; meet; greet
+走 бежать: run
+販 торговать: marketing; sell; trade
+園 сад,парк: park; garden; yard; farm
+具 инструмент,средство,обладать: tool; utensil; means; possess
+左 левый: left
+異 иной,отличный: uncommon; different; queerness; strangeness
+歴 прошлое,история опыта: curriculum; continuation; passage of time
+辞 отставка,оставить пост: resign; word; term; expression
+将 полководец,генерал,в будущем: leader; commander; general; admiral
+秋 осень: autumn
+因 повод,из-за,причина: cause; factor; be associated with; depend on
+献 дар,преподнести,преподносить: offering; counter for drinks; present; offer
+厳 строгий,суровый: stern; strictness; severity; rigidity
+馬 лошадь,конь: horse
+愛 любовь,привязанность: love; affection; favourite
+幅 ширина: hanging scroll; width
+休 отдых,выходной: rest; day off; retire; sleep
+維 скреплять,поддерживать,связывать: fiber; tie; rope
+富 богатый: wealth; enrich; abundant
+浜 взморье,побережье: seacoast; beach; seashore
+父 отец,папа: father
+遺 наследие,завещать: bequeath; leave behind; reserve
+彼 он,тот: he; that; the
+般 сорт,всякий,обычный: carrier; carry; all; general
+未 ещё не,не-: un-; not yet; hitherto; still
+塁 база,укрепление: bases; fort; rampart; walls
+貿 обмен: trade; exchange
+講 лекция,братство: lecture; club; association
+邦 держава,Япония: home country; country; Japan
+舞 танец,кружиться: dance; flit; circle; wheel
+林 роща: grove; forest
+装 наряд,притворяться: attire; dress; pretend; disguise
+諸 многие,разные: various; many; several; together
+夏 лето: summer
+素 основа,стихия: elementary; principle; naked; uncovered
+亡 умерший,погибнуть: deceased; the late; dying; perish
+劇 драма,пьеса,театр: drama; play
+河 большая река: river
+遣 послать,отправить,направить: dispatch; despatch; send; give
+航 плавание,полёт: navigate; sail; cruise; fly
+抗 сопротивляться,противостоять: confront; resist; defy; oppose
+冷 холодный,прохладный,остыть: cool; cold (beer, person); chill
+模 модель,узор,подражание: imitation; copy; mock
+雄 самец,мужественный: masculine; male; hero; leader
+適 подходящий,годный: suitable; occasional; rare; qualified
+婦 дама: lady; woman; wife; bride
+鉄 железо: iron
+寄 заглянуть,приближаться: draw near; stop in; bring near; gather
+益 польза,прибыль: benefit; gain; profit; advantage
+込 набиться,втиснуть,включая,втиснуться: crowded; mixture; in bulk; included
+顔 лицо,выражение: face; expression
+緊 напряжённый,тугой: tense; solid; hard; reliable
+類 разновидность,вид: sort; kind; variety; class
+児 малыш,дитя,ребёнок: newborn babe; child; young of animals
+余 излишек,остаток: too much; myself; surplus; other
+禁 запрет: prohibition; ban; forbid
+印 печать,знак,отметка: stamp; seal; mark; imprint
+逆 обратный,наоборот,мятеж: inverted; reverse; opposite; wicked
+王 король,государь: king; rule; magnate
+返 вернуть,отвечать: return; answer; fade; repay
+標 указатель,знак,метка: signpost; seal; mark; stamp
+換 обменять: interchange; period; change; convert
+久 долго,давний: long time; old story
+短 короткий,недостаток: short; brevity; fault; defect
+油 масло: oil; fat
+妻 жена,супруга: wife; spouse
+暴 буйство,насилие,вскрыть: outburst; rave; fret; force
+輪 колесо: wheel; ring; circle; link
+占 гадать,занимать: fortune-telling; divining; forecasting; occupy
+宣 провозгласить,объявить: proclaim; say; announce
+背 спина,позади: stature; height; back; behind
+昭 сияющий: shining; bright
+廃 упразднить,отменить,заброшенный: abolish; obsolete; cessation; discarding
+植 сажать,растение: plant
+熱 жар: heat; temperature; fever; mania
+宿 ночлег: inn; lodging; relay station; dwell
+薬 лекарство,химикат: medicine; chemical; enamel; gunpowder
+江 бухта,залив-рукав: creek; inlet; bay
+清 чистый: pure; purify; cleanse; exorcise
+習 учиться,осваивать: learn
+険 крутизна,суровый: precipitous; inaccessible place; impregnable position; steep place
+頼 доверие,полагаться: trust; request
+僚 сослуживец,коллега: colleague; official; companion
+覚 запомнить,проснуться,осознать: memorize; learn; remember; awake
+吉 везение: good luck; joy; congratulations
+盛 процветать,насыпать горкой: boom; prosper; copulate
+船 корабль: ship; boat
+倍 вдвое,кратный: double; twice; times; fold
+均 поровну,средний: level; average
+億 сто миллионов: hundred million; 10**8
+途 маршрут,по пути: route; way; road
+圧 давление: pressure; push; overwhelm; oppress
+芸 искусство,представление: technique; art; craft; performance
+許 разрешить,позволить: permit; approve
+皇 император: emperor
+臨 предстать,присутствовать: look to; face; meet; confront
+踏 ступить,топтать,наступить: step; trample; carry through; appraise
+駅 станция,вокзал: station
+署 ведомство,участок,подпись: signature; govt office; police station
+抜 выдернуть,вытащить,пропустить: slip out; extract; pull out; pilfer
+壊 разрушить: demolition; break; destroy
+債 долг,заём: bond; loan; debt
+便 удобство,оказия: convenience; facility; excrement; feces
+伸 растянуть: expand; stretch; extend; lengthen
+留 задержать,остановить,оставаться: detain; fasten; halt; stop
+罪 преступление,грех: guilt; sin; crime; fault
+停 остановка: halt; stopping
+興 интерес,возродить: entertain; revive; retrieve; interest
+爆 взрыв,бомба: bomb; burst open; pop; split
+陸 суша,материк: land; six
+玉 драгоценный камень: jewel; ball
+源 источник: source; origin
+儀 обряд: ceremony; rule; affair; case
+波 волна: waves; billows; Poland
+創 творить,основать,рана: genesis; wound; injury; hurt
+障 помеха: hinder; hurt; harm
+継 наследовать,продолжить,латать: inherit; succeed; continue; patch
+筋 мышца,сюжет: muscle; sinew; tendon; fiber
+狙 целиться,высматривать: aim at; sight; shadow; stalk
+帯 пояс,зона,кушак: sash; belt; obi; zone
+延 продлить,растягивать: prolong; stretching
+羽 перо: feathers; counter for birds, rabbits
+努 стараться: toil; diligent; as much as possible
+固 твёрдый,затвердеть,упорный: harden; set; clot; curdle
+闘 битва,бороться: fight; war
+精 энергия,тщательный: refined; ghost; fairy; energy
+則 правило: rule; law; follow; based on
+葬 похороны: interment; bury; shelve
+乱 беспорядок,смута,бунт: riot; war; disorder; disturb
+避 избегать: evade; avoid; avert; ward off
+普 всеобщий: universal; wide(ly); generally; Prussia
+散 рассыпать,рассеять,тратить: scatter; disperse; spend; squander
+司 ведать,управляющий,управлять: director; official; govt office; rule
+康 спокойствие: ease; peace
+測 измерить: fathom; plan; scheme; measure
+豊 обильный,богатый урожай: bountiful; excellent; rich
+洋 океан,западный: ocean; sea; foreign; Western style
+静 тихий,спокойный: quiet
+善 добро,благой: virtuous; good; goodness
+逮 арестовать: apprehend; chase
+婚 брак,супружество,свадьба: marriage
+厚 плотный,щедрый,толстый: thick; heavy; rich; kind
+喜 радость: rejoice; take pleasure in
+齢 лета: age
+囲 окружить: surround; besiege; store; paling
+卒 выпуск,окончить,рядовой: graduate; soldier; private; die
+迫 настигать,давить,близкий,приближаться: urge; force; imminent; spur on
+略 сокращение,опустить: abbreviation; omission; outline; shorten
+承 согласиться,выслушать: acquiesce; hear; listen to; be informed
+浮 всплывать: floating; float; rise to surface
+惑 смятение,заблуждение: beguile; delusion; perplexity
+崩 обрушиться,рухнуть,рушиться: crumble; die; demolish; level
+順 очередь,послушный: obey; order; turn; right
+紀 хроника,летоисчисление: chronicle; account; narrative; history
+聴 слушать,внимать: listen; headstrong; naughty; careful inquiry
+脱 раздеться,сбросить,вырваться: undress; removing; escape from; get rid of
+旅 путешествие,поездка: trip; travel
+絶 прервать,оборвать,прекратить: discontinue; sever; cut off; abstain
+級 класс,разряд: class; rank; grade
+幸 счастье,благо: happiness; blessing; fortune
+岩 скала: boulder; rock; cliff
+練 тренировка,упражняться: practice; gloss; train; drill
+押 нажать,толкать: push; stop; check; subdue
+軽 лёгкий,пустячный: lightly; trifling; unimportant
+倒 свалить,упасть,опрокинуть: overthrow; fall; collapse; drop
+了 завершить,окончить: complete; finish
+庁 агентство,ведомство: government office
+博 эрудиция,обширный,выставка,учёность: Dr.; command; esteem; win acclaim
+城 замок: castle
+患 болеть: afflicted; disease; suffer from; be ill
+締 затянуть,завязать,запереть: tighten; tie; shut; lock
+等 и прочее,разряд,равный: etc.; and so forth; class (first); quality
+救 спасти,выручить: salvation; save; help; rescue
+執 цепкость,держать,исполнять: tenacious; take hold; grasp; take to heart
+層 слой,пласт: stratum; social class; layer; story
+版 тираж,издание: printing block; printing plate; edition; impression
+老 старость: old man; old age; grow old
+令 приказ: orders; laws; command; decree
+角 рог,угол: angle; corner; square; horn
+絡 переплетаться,обвиваться,опутывать: entwine; coil around; get caught in
+損 ущерб: damage; loss; disadvantage; hurt
+房 покои,комнатка: tassel; tuft; fringe; bunch
+募 набирать,вербовать: recruit; campaign; gather (contributions); enlist
+曲 мелодия,кривой: bend; music; melody; composition
+撤 отозвать,убрать,снять: remove; withdraw; disarm; dismantle
+裏 изнанка,задняя сторона,обратная сторона,оборотная сторона,позади: back; amidst; in; reverse
+払 платить,отмахнуть: pay; clear out; prune; banish
+削 строгать,точить,урезать: plane; sharpen; whittle; pare
+密 тайный: secrecy; density (pop); minuteness; carefulness
+庭 двор: courtyard; garden; yard
+徒 ученик,пешком,тщетно: on foot; junior; emptiness; vanity
+措 принять меры,отложить: set aside; give up; suspend; discontinue
+仏 Будда,Франция: Buddha; the dead; France
+績 заслуга,достижения: exploits; achievements; unreeling cocoons
+築 возводить: fabricate; build; construct
+貨 валюта: freight; goods; property
+志 стремление,намерение,воля: intention; plan; resolve; aspire
+混 смешать: mix; blend; confuse
+載 погрузить,поместить,печатать: ride; board; get on; place
+昇 взойти,подняться: rise up
+池 пруд,водоём: pond; cistern; pool; reservoir
+陣 лагерь,позиция,боевой порядок: camp; battle array; ranks; position
+我 эго,мы: ego; I; selfish; our
+勤 служба: diligence; become employed; serve
+為 ради: do; change; make; benefit
+血 кровь: blood
+遅 поздно,медленный: slow; late; back; later
+抑 подавить: repress; well; now; in the first place
+幕 занавес,завеса,акт пьесы: curtain; bunting; act of play
+居 пребывать,находиться: reside; to be; exist; live with
+染 красить: dye; color; paint; stain
+温 тёплый: warm
+雑 смесь,разное: miscellaneous
+招 пригласить,манить: beckon; invite; summon; engage
+奈 Нара: Nara; what?
+季 сезон,время года: seasons
+困 затруднение: quandary; become distressed; annoyed
+星 звезда: star; spot; dot; mark
+傷 ранение: wound; hurt; injure; impair
+永 вечность: eternity; long; lengthy
+択 выбрать: choose; select; elect; prefer
+秀 выдающийся,превосходить: excel; excellence; beauty; surpass
+著 видный,издать,известный,писать книгу: renowned; publish; write; remarkable
+徴 признак: indications; sign; omen; symptom
+誌 журнал,записи: document; records
+庫 склад,гараж: warehouse; storehouse
+弾 пуля,играть на струнах,пружинить: bullet; twang; flip; snap
+償 возмещение,искупить: reparation; make up for; recompense; redeem
+刊 издание,выпускать: publish; carve; engrave
+像 статуя,изображение: statue; picture; image; figure
+功 подвиг,успех: achievement; merits; success; honor
+拠 опора,оплот: foothold; based on; follow; therefore
+香 аромат: incense; smell; perfume
+欠 нехватка,недостаток: lack; gap; fail; yawning radical (no. 76)
+更 заново,вдобавок,ночная стража: grow late; night watch; sit up late; of course
+秘 скрывать,тайна,секрет: secret; conceal
+拒 отказ: repel; refuse; reject; decline
+刑 наказание,кара,приговор: punish; penalty; sentence; punishment
+坂 склон,косогор: slope; incline; hill
+刻 вырезать,гравировать,миг: engrave; cut fine; chop; hash
+底 дно,подошва,глубина: bottom; sole; depth; bottom price
+賛 одобрение: approve; praise; title or inscription on picture; assist
+塚 курган,холмик: hillock; mound
+致 добиться,причинить: doth; do; send; forward
+抱 обнимать,держать на руках: embrace; hug; hold in arms
+繰 наматывать,перебирать: winding; reel; spin; turn (pages)
+服 одежда,подчиняться: clothing; admit; obey; discharge
+犯 нарушать: crime; sin; offense
+尾 хвост: tail; end; counter for fish; lower slope of mountain
+描 рисовать,изображать: sketch; compose; write; draw
+布 ткань,полотно,расстилать: linen; cloth; spread; distribute
+恐 страх,бояться: fear; dread; awe
+寺 храм,буддийский храм: Buddhist temple
+鈴 бубенчик,звоночек: small bell; buzzer
+盤 диск: tray; shallow bowl; platter; tub
+息 дыхание,сын: breath; respiration; son; interest (on money)
+宇 вселенная,кровля: eaves; roof; house; heaven
+項 параграф,затылок: paragraph; nape of neck; clause; item
+喪 траур,утрата: miss; mourning
+伴 сопровождать: consort; accompany; bring with; companion
+遠 далеко: distant; far
+養 кормить,воспитывать: foster; bring up; rear; develop
+懸 подвесить,висеть,повесить: state of suspension; hang; depend; consult
+戻 вернуться: re-; return; revert; resume
+街 улица,город: boulevard; street; town
+巨 огромный,гигантский: gigantic; big; large; great
+震 землетрясение,дрожь,трясти: quake; shake; tremble; quiver
+願 просьба,мольба: petition; request; vow; wish
+絵 рисунок: picture; drawing; painting; sketch
+希 чаяние,редкий: hope; beg; request; pray
+越 перейти,превзойти: surpass; cross over; move to; exceed
+契 договор,обет: pledge; promise; vow
+掲 вывесить,поднять: put up (a notice); put up; hoist; display
+躍 прыжок: leap; dance; skip
+棄 выбросить,бросить: abandon; throw away; discard; resign
+欲 желание,хотеть: longing; covetousness; greed; passion
+痛 боль: pain; hurt; damage; bruise
+触 касаться,трогать: contact; touch; feel; hit
+邸 особняк,резиденция: residence; mansion
+依 зависеть,полагаться: reliant; depend on; consequently; therefore
+籍 реестр,список,членство,прописка: enroll; domiciliary register; membership
+汚 грязный,пачкать: dirty; pollute; disgrace; rape
+縮 сжаться,сокращать,уменьшиться: shrink; contract; shrivel; wrinkle
+還 возвращать,отсылать назад: send back; return
+枚 пластина,счётное для плоского: sheet of...; counter for flat thin objects or sheets
+属 принадлежать: belong; genus; subordinate official; affiliated
+笑 смех,улыбка: laugh
+互 обоюдный,друг друга: mutually; reciprocally; together
+複 двойной,сложный,повторный: duplicate; double; compound; multiple
+慮 забота,размышление: prudence; thought; concern; consider
+郵 почта: mail; stagecoach stop
+束 пучок,связка,сноп: bundle; sheaf; ream; tie in bundles
+仲 отношения: go-between; relationship
+栄 слава: flourish; prosperity; honor; glory
+札 бирка: tag; paper money; counter for bonds; placard
+枠 каркас,рамки: frame; framework; spindle; spool
+似 похожий: becoming; resemble; counterfeit; imitate
+夕 вечер: evening
+恵 милость,благодать: favor; blessing; grace; kindness
+板 доска,плита: plank; board; plate; stage
+列 вереница,шеренга: file; row; rank; tier
+露 роса,обнажить: dew; tears; expose; Russia
+沖 открытое море: open sea; offing; rise high into sky
+探 разведывать,искать: grope; search; look for
+逃 удирать,ускользать: escape; flee; shirk; evade
+借 занимать,брать взаймы,взять взаймы: borrow; rent
+緩 ослабить,медленный: slacken; loosen; relax; lessen
+節 сустав,период,коленце: node; season; period; occasion
+需 спрос,потребность: demand; request; need
+骨 кость,остов: skeleton; bone; remains; frame
+射 стрелять,выстрел: shoot; shine into; onto; archery
+傾 наклон: lean; incline; tilt; trend
+届 доставить: deliver; reach; arrive; report
+曜 день недели,светило: weekday
+遊 играть: play
+迷 заблудиться,растеряться: astray; be perplexed; in doubt; lost
+夢 сон,мечта,грёза: dream; vision; illusion
+巻 рулон,свернуть: scroll; volume; book; part
+購 приобретать,подписка: subscription; buy
+揮 размахивать: brandish; wave; wag; swing
+君 повелитель,ты,государь: mister; you; ruler; male name suffix
+燃 гореть,пылать: burn; blaze; glow
+充 наполнить,отвести: allot; fill
+雨 дождь,ливень: rain
+閉 закрыть,запереть: closed; shut
+緒 шнурок: thong; beginning; inception; end
+跡 след,отпечатки: tracks; mark; print; impression
+包 обёртка,завернуть: wrap; pack up; cover; conceal
+駐 стоянка: stop-over; reside in; resident
+貢 дань: tribute; support; finance
+鹿 олень: deer
+弱 слабый,хилый: weak; frail
+却 назад,отступить,наоборот: instead; on the contrary; rather; step back
+端 край,конец,кромка,окраина: edge; origin; end; point
+賃 аренда: fare; fee; hire; rent
+折 сломать,сложить: fold; break; fracture; bend
+紹 представить,знакомить: introduce; inherit; help
+獲 добыча,ловить: seize; get; find; earn
+郡 округ: county; district
+併 слияние,объединить,заодно: join; get together; unite; collective
+草 трава,сорняк,зелень: grass; weeds; herbs; pasture
+徹 насквозь,проникать: penetrate; clear; pierce; strike home
+飲 пить,напиток: drink; smoke; take
+貴 драгоценный,знатный: precious; value; prize; esteem
+埼 выступ суши,мыс: cape; spit; promontory
+衝 столкновение,удар: collide; brunt; highway; opposition (astronomy)
+焦 обуглить,торопиться,подгорать: char; hurry; impatient; irritate
+奪 отнять,похитить: rob; take by force; snatch away; dispossess
+雇 нанять: employ; hire
+災 бедствие,несчастье: disaster; calamity; woe; curse
+浦 морская бухта,залив,побережье: bay; creek; inlet; gulf
+暮 вечереть,закат года: evening; twilight; season's end; livelihood
+替 заменить,сменить: exchange; spare; substitute; per-
+析 расщепить,анализ: chop; divide; tear; analyze
+預 отдавать на хранение,оставлять на попечение: deposit; custody; leave with; entrust to
+焼 жарить,печь,сжигать: bake; burning
+簡 простота,краткость: simplicity; brevity
+譲 уступить,передать: defer; turnover; transfer; convey
+称 звание,хвалить,именовать: appellation; praise; admire; name
+肉 мясо: meat
+納 уплатить,убрать,принять,сдавать: settlement; obtain; reap; pay
+樹 древо,деревья,насаждать: timber; trees; wood; establish
+挑 вызов: challenge; contend for; make love to
+章 глава,значок: badge; chapter; composition; poem
+臓 внутренности,органы: entrails; viscera; bowels
+律 регламент,закон: rhythm; law; regulation; gauge
+誘 соблазн,приглашать: entice; lead; tempt; invite
+紛 запутаться,смешаться: distract; be mistaken for; go astray; divert
+貸 одолжить,давать взаймы: lend
+至 дойти: climax; arrive; proceed; reach
+宗 религия,секта: religion; sect; denomination; main point
+促 торопить,побуждать: stimulate; urge; press; demand
+慎 осторожность: humility; be careful; discreet; prudent
+控 сдерживать,воздерживаться: withdraw; draw in; hold back; refrain from
+贈 подарок: presents; send; give to; award to
+握 сжимать,хватка: grip; hold; mould sushi; bribe
+照 освещать,сиять: illuminate; shine; compare; bashful
+宙 космос,воздух: mid-air; air; space; sky
+酒 сакэ,алкоголь,вино: sake; alcohol
+俊 гений: sagacious; genius; excellence
+銭 монета,деньги: coin; .01 yen; money
+薄 негустой,жидкий: dilute; thin; weak (tea); pampas grass
+堂 зал,палата: public chamber; hall
+渋 терпкий,неохотно: astringent; hesitate; reluctant; have diarrhea
+群 стая,толпа: flock; group; crowd; herd
+銃 ружьё,оружие: gun; arms
+悲 печаль,грустный: grieve; sad; deplore; regret
+秒 секунда: second (1/60 minute)
+操 управлять,манипулировать: maneuver; manipulate; operate; steer
+携 прихватить,портативный,иметь при себе: portable; carry (in hand); armed with; bring along
+奥 глубь,недра: heart; interior
+診 диагноз: checkup; seeing; diagnose; examine
+詰 набить,упаковать,втиснуть: packed; close; pressed; reprove
+託 поручить,доверить: consign; requesting; entrusting with; pretend
+晴 ясное небо: clear up
+撮 снимать,фотографировать: snapshot; take pictures
+誕 рождение,родиться: nativity; be born; declension; lie
+侵 вторжение,захватывать: encroach; invade; raid; trespass
+括 связать,обобщить: fasten; tie up; arrest; constrict
+掛 повесить,вешать: hang; suspend; depend; arrive at
+謝 извиниться,благодарить: apologize; thank; refuse
+双 пара,двойня: pair; set; comparison; counter for pairs
+孝 сыновний долг: filial piety; child's respect
+刺 колоть,заноза: thorn; pierce; stab; prick
+到 прибытие,достигнуть: arrival; proceed; reach; attain
+駆 скакать: drive; run; gallop; advance
+寝 ложиться спать: lie down; sleep; rest; bed
+透 прозрачный,просвечивать: transparent; permeate; filter; penetrate
+津 пристань,порт: haven; port; harbor; ferry
+壁 стена,перегородка: wall; lining (stomach); fence
+稲 рисовый стебель: rice plant
+仮 временный,мнимый: sham; temporary; interim; assumed (name)
+暗 тёмный: darkness; disappear; shade; informal
+裂 разорвать: split; rend; tear
+敏 проворный,чуткий: cleverness; agile; alert
+鳥 птица: bird; chicken
+純 беспримесный,подлинный,чистый: genuine; purity; innocence; net (profit)
+是 верно,правильно: just so; this; right; justice
+飯 трапеза,варёный рис: meal; boiled rice
+排 вытеснять,изгнать: repudiate; exclude; expel; reject
+裕 изобилие: abundant; rich; fertile
+堅 прочный: strict; hard; solid; tough
+訳 перевод: translate; reason; circumstance; case
+盗 украсть,вор: steal; rob; pilfer
+芝 газон,лужайка: turf; lawn
+綱 канат,трос: hawser; class (genus); rope; cord
+吸 вдыхать,сосать: suck; imbibe; inhale; sip
+典 канон: code; ceremony; law; rule
+賀 поздравление: congratulations; joy
+扱 обращаться,обходиться: handle; entertain; thresh; strip
+顧 оглянуться,вспоминать: look back; review; examine oneself; turn around
+看 присматривать,смотреть: watch over; see
+訟 иск,судиться: sue; accuse
+戒 заповедь,остерегаться: commandment
+祉 благополучие: welfare; happiness
+誉 честь,репутация: reputation; praise; honor; glory
+歓 ликование: delight; joy
+勉 усердие: exertion; endeavour; encourage; strive
+奏 исполнять: play music; speak to a ruler; complete
+勧 советовать: persuade; recommend; advise; encourage
+騒 шум,галдеть: boisterous; make noise; clamor; disturb
+翌 назавтра,наступающий,следующий: the following; next
+陽 солнечный свет,ян: sunshine; yang principle; positive; male
+閥 клан,группировка: clique; lineage; pedigree; faction
+甲 броня,первый: armor; high (voice); A grade; first class
+快 приятный,бодрый: cheerful; pleasant; agreeable; comfortable
+縄 верёвка,шнур: straw rope; cord
+片 фрагмент,одна сторона,кусочек,часть,один из пары: one-sided; leaf; sheet; right-side kata radical (no. 91)
+郷 родина: home town; village; native place; district
+敬 уважение,почтение: awe; respect; honor; revere
+揺 качать,трястись: swing; shake; sway; rock
+免 освободить,избежать: excuse; dismissal
+既 уже,ранее: previously; already; long ago
+薦 рекомендовать: recommend; mat; advise; encourage
+隣 сосед: neighboring
+悩 мучиться: trouble; worry; in pain; distress
+華 великолепие: splendor; flower; petal; shine
+泉 родник: spring; fountain
+御 почтенный,почтительная приставка: honorable; manipulate; govern
+範 образец,рамки: pattern; example; model
+隠 прятать,скрывать: conceal; hide; cover
+冬 зима: winter
+徳 добродетель,нравственность: benevolence; virtue; goodness; commanding respect
+皮 шкура,кожура: pelt; skin; hide; leather
+哲 философия: philosophy; clear
+漁 рыбалка: fishing; fishery
+杉 криптомерия,кедр: cedar; cryptomeria
+里 селение,ри: ri; village; parent's home; league
+釈 толкование: explanation
+己 себя: self
+荒 дикий,опустошённый: laid waste; rough; rude; wild
+貯 копить,сбережения: savings; store; lay in; keep
+硬 жёсткий,твердеть: stiff; hard
+妥 компромисс,приемлемый: gentle; peace; satisfactory; appropriate
+威 величие,угроза: intimidate; dignity; majesty; menace
+豪 мощный,роскошный: overpowering; great; powerful; excelling
+熊 медведь,бурый: bear
+歯 зуб,шестерня: tooth; cog
+滞 застой,задержка: stagnate; be delayed; overdue; arrears
+微 мельчайший,крошечный: delicate; minuteness; insignificance
+隆 возвышение: hump; high; noble; prosperity
+埋 закопать,зарыть: bury; be filled up; embedded
+症 симптом: symptoms; illness
+暫 ненадолго,временно: temporarily; a while; moment; long time
+忠 верность,преданность: loyalty; fidelity; faithfulness
+倉 амбар: godown; warehouse; storehouse; cellar
+昼 день: daytime; noon
+茶 чай: tea
+肝 печень,выдержка: liver; pluck; nerve; chutzpah
+柱 столб,опора здания: pillar; post; cylinder; support
+喚 вызывать: yell; cry; call; scream
+沿 вдоль: run alongside; follow along; run along; lie along
+妙 диковинный,изысканный,странный: exquisite; strange; queer; mystery
+唱 петь хором,декламировать,провозглашать: chant; recite; call upon; yell
+祭 праздник,ритуал: ritual; offer prayers; celebrate; deify
+袋 мешок,сумка: sack; bag; pouch
+索 поиск,трос: cord; rope; searching; inquiring
+誠 искренность,честность: sincerity; admonish; warn; prohibit
+忘 забыть: forget
+襲 налёт,наследовать: attack; advance on; succeed to; pile
+雪 снег: snow
+筆 кисть,почерк: writing brush; writing; painting brush; handwriting
+吹 дуть: blow; breathe; puff; emit
+訓 наставление,кунное чтение: instruction; Japanese character reading; explanation; read
+懇 радушный,задушевный: sociable; kind; courteous; hospitable
+浴 купаться: bathe; be favored with; bask in
+俳 хайку,актёр: haiku; actor
+童 детвора,ребятня: juvenile; child
+宝 сокровище,клад: treasure; wealth; valuables
+柄 узор,рукоятка,сложение: design; pattern; build; nature
+驚 удивиться,испугаться: wonder; be surprised; frightened; amazed
+麻 конопля,лён,онемение: hemp; flax; numb
+封 пломба,запечатать: seal; closing
+胸 грудь: bosom; breast; chest; heart
+娘 дочь,девушка: daughter; girl
+砂 песок: sand
+塩 соль: salt
+誤 ошибка: mistake; err; do wrong; mislead
+剤 препарат,средство,доза: dose; medicine; drug
+瀬 быстрина,перекат: rapids; current; torrent; shallows
+趣 изящество,увлечение: purport; gist; elegance; interest
+陥 провалиться,пасть: collapse; fall into; cave in; fall (castle)
+斎 очищение,кабинет: purification; Buddhist food; room; worship
+貫 пронзить,пробить: pierce; 8 1/3lbs; penetrate; brace
+仙 отшельник,маг: hermit; wizard; cent
+慰 утешение,развлечь: consolation; amusement; seduce; cheer
+賢 мудрый,умный: intelligent; wise; wisdom; cleverness
+序 предисловие,порядок: preface; beginning; order; precedence
+弟 младший брат: younger brother; faithful service to elders
+旬 декада: decameron; ten-day period; season (for specific products)
+腕 предплечье,умение: arm; ability; talent
+兼 совмещать: concurrently; and; beforehand; in advance
+聖 святой: holy; saint; sage; master
+旨 суть: delicious; relish; show a liking for; purport
+即 немедленно,то есть: instant; namely; as is; conform
+洗 мыть: wash; inquire into; probe
+柳 ива: willow
+舎 домик,хижина: cottage; inn; hut; house
+偽 подделка,ложь: falsehood; lie; deceive; pretend
+較 сопоставлять,сравнивать: contrast; compare
+覇 господство,гегемония: hegemony; supremacy; leadership; champion
+兆 знамение,триллион: portent; 10**12; trillion; sign
+床 пол,ложе: bed; counter for beds; floor; padding
+畑 огород,пашня: farm; field; garden; one's specialty
+慣 привыкнуть: accustomed; get used to; become experienced
+詳 подробный,детальный: detailed; full; minute; accurate
+毛 шерсть,пух: fur; hair; feather; down
+緑 зелёный: green
+尊 почитать: revered; valuable; precious; noble
+抵 упираться,достигать,сопротивляться: resist; reach; touch
+脅 угрожать,запугивать: threaten; coerce
+祝 праздновать,поздравлять: celebrate; congratulate
+礼 этикет,благодарность: salute; bow; ceremony; thanks
+窓 окно: window; pane
+柔 мягкий,нежный: tender; weakness; gentleness; softness
+茂 разрастись: overgrown; grow thick; be luxuriant
+犠 жертва: sacrifice
+旗 знамя,стяг: flag; banner; standard
+距 расстояние,шпора: long-distance; spur; fetlock
+雅 изящный,элегантный: gracious; elegant; graceful; refined
+飾 украшать,убор: decorate; ornament; adorn; embellish
+網 сеть: netting; network
+竜 дракон: dragon; imperial
+詩 стихи,поэзия: poem; poetry
+昔 старина,давным-давно: once upon a time; antiquity; old times
+繁 пышный,частый: luxuriant; thick; overgrown; frequency
+殿 чертог,господин: Mr.; hall; mansion; palace
+濃 густой,насыщенный: concentrated; thick; dark; undiluted
+翼 крылья,фланг: wing; plane; flank
+牛 корова,бык: cow
+茨 колючки,терновник: briar; thorn
+潟 лагуна: lagoon
+敵 враг,противник: enemy; foe; opponent
+魅 очарование: fascination; charm; bewitch
+嫌 неприязнь,ненавидеть: dislike; detest; hate
+魚 рыба: fish
+斉 одновременно: adjusted; alike; equal; similar variety of
+液 жидкость,сок: fluid; liquid; juice; sap
+貧 бедность: poverty; poor
+敷 расстелить,мостить: spread; pave; sit; promulgate
+擁 обхватить,обладать: hug; embrace; possess; protect
+衣 одеяние,платье: garment; clothes; dressing
+肩 плечо: shoulder
+圏 сфера,зона: sphere; circle; radius; range
+零 ноль,пролить: zero; spill; overflow; nothing
+酸 кислота,кислый: acid; bitterness; sour; tart
+兄 старший брат: elder brother; big brother
+罰 штраф,кара: penalty; punishment
+怒 гнев,сердиться: angry; be offended
+滅 гибель,уничтожать: destroy; ruin; overthrow; perish
+泳 плавать: swim
+礎 фундамент: cornerstone; foundation stone
+腐 гнить,тухнуть: rot; decay; sour
+祖 предок,основатель: ancestor; pioneer; founder
+幼 детство: infancy; childhood
+脚 голень,ножка: skids; leg; undercarriage; lower part
+荷 груз,ноша: baggage; shoulder-pole load; bear (a burden); shoulder (a gun)
+潮 прилив,отлив: tide; salt water; opportunity
+梅 слива: plum
+泊 переночевать: overnight stay; put up at; ride at anchor
+尽 исчерпать,истощить,истратить: exhaust; use up; run out of; deplete
+杯 бокал,чарка: counter for cupfuls; wine glass; glass; toast
+僕 скромное я: me; I (male); servant; manservant
+桜 сакура: cherry
+滑 скользкий: slippery; slide; slip; fail exam
+孤 сирота,одинокий: orphan; alone
+黄 жёлтый: yellow
+炎 пламя,воспаление: inflammation; flame; blaze
+賠 компенсация: compensation; indemnify
+句 фраза,строфа: phrase; clause; sentence; passage
+寿 долголетие: longevity; congratulations; one's natural life
+鋼 сталь: steel
+頑 упрямый,упорный: stubborn; foolish; firmly
+甘 сладкий,баловать: sweet; coax; pamper; be content
+臣 вассал,подданный: retainer; subject
+鎖 цепь: chain; irons; connection
+彩 раскраска: coloring; paint; makeup
+摩 тереть: chafe; rub; polish; grind
+浅 мелкий,поверхностный: shallow; superficial; frivolous; wretched
+励 подбадривать,старание: encourage; be diligent; inspire
+掃 подметать,мести: sweep; brush
+雲 облако: cloud
+掘 копать,рыть: dig; delve; excavate
+縦 вертикаль,длина: vertical; length; height; self-indulgent
+輝 блеск,сиять: radiance; shine; sparkle; gleam
+蓄 запасать: amass; raise; hoard; store
+軸 ось,стержень: axis; pivot; stem; stalk
+巡 патруль,обходить: patrol; go around; circumference
+疲 усталость,утомиться: exhausted; tire; weary
+稼 заработок,трудиться: earnings; work; earn money
+瞬 мгновение,моргнуть: wink; blink; twinkle
+捨 выкинуть,бросить: discard; throw away; abandon; resign
+皆 все: all; everything
+砲 пушка,орудие: cannon; gun
+軟 мягкотелый,мягкий: soft
+噴 извергать,бить струёй: erupt; spout; emit; flush out
+沈 тонуть,погружаться: sink; be submerged; subside; be depressed
+誇 гордость,хвалиться: boast; be proud; pride; triumphantly
+祥 благой знак: auspicious; happiness; blessedness; good omen
+牲 жертвенное животное: animal sacrifice; offering
+秩 порядок: regularity; salary; order
+帝 монарх,император: sovereign; the emperor; god; creator
+唆 подстрекать,науськивать: tempt; seduce; instigate; promote
+鳴 подавать голос,щебетать,звучать: chirp; cry; bark; sound
+阻 препятствовать: thwart; separate from; prevent; obstruct
+泰 безмятежность: peaceful; calm; peace; easy
+賄 взятка,содержание: bribe; board; supply; finance
+撲 шлёпать,бить: slap; strike; hit; beat
+凍 замёрзнуть: frozen; congeal; refrigerate
+堀 ров,канал: ditch; moat; canal
+腹 живот,брюхо: abdomen; belly; stomach
+菊 хризантема: chrysanthemum
+絞 душить: strangle; constrict; wring
+乳 молоко,грудь матери: milk; breasts
+煙 дым,курить: smoke
+縁 узы,кромка: affinity; relation; connection; edge
+唯 только,лишь: solely; only; merely; simply
+膨 раздуваться,пухнуть: swell; get fat; thick
+矢 стрела: dart; arrow
+耐 стойкость,терпеть,выносливый: -proof; enduring
+恋 влюблённость,тосковать,любовь: romance; in love; yearn for; miss
+塾 репетиторская,частная школа: cram school; private school
+漏 утечка,просачиваться: leak; escape; time
+紅 алый,багровый,румяна: crimson; deep red
+慶 празднество,поздравлять: jubilation; congratulate; rejoice; be happy
+猛 свирепый,яростный: fierce; rave; rush; become furious
+芳 благоухание: perfume; balmy; favorable; fragrant
+懲 проучить,карать,наказать: penal; chastise; punish; discipline
+郊 пригород: outskirts; suburbs; rural area
+剣 клинок: sabre; sword; blade; clock hand
+腰 поясница,бёдра: loins; hips; waist; low wainscoting
+炭 уголь,древесный уголь: charcoal; coal
+踊 пляска: jump; dance; leap; skip
+彰 прославлять,явный: patent; clear
+棋 сёги,шахматы,фигура: chess piece; Japanese chess; shogi
+丁 квартал,чётный: street; ward; town; counter for guns, tools, leaves or cakes of something
+冊 том,книжка,счётное для книг: tome; counter for books; volume
+恒 постоянство,всегда: constancy; always
+眠 спать,дремать: sleep; die; sleepy
+揚 вздымать,жарить во фритюре,взмывать,поднимать: raise; elevate; hoist; praise
+冒 риск,бросать вызов,дерзать: risk; face; defy; dare
+勇 храбрость,отвага: courage; cheer up; be in high spirits; bravery
+曽 прежде,когда-то,некогда: formerly; once; before; ever
+械 аппарат: contraption; fetter; machine; instrument
+倫 этика,мораль,товарищ: ethics; companion
+陳 выставлять: exhibit; state; relate; explain
+憶 воспоминание,помнить: recollection; think; remember
+怖 ужас,бояться: dreadful; be frightened; fearful
+犬 собака: dog
+菜 овощи,зелень,закуска: vegetable; side dish; greens
+耳 ухо,уши: ear
+潜 нырять,прятаться,погружаться: submerge; conceal; hide; lower (voice)
+珍 редкий,необычный: rare; curious; strange
+梨 груша: pear tree
+仁 человечность: humanity; virtue; benevolence; charity
+克 преодолевать,одолеть: overcome; kindly; skillfully
+岳 вершина,горный хребет: point; peak; mountain
+概 приблизительно,обзор: outline; condition; approximation; generally
+拘 задержание,арест,придираться: arrest; seize; concerned; adhere to
+墓 могила: grave; tomb
+黙 молчание,безмолвие: silence; become silent; stop speaking; leave as is
+須 необходимо: ought; by all means; necessarily
+偏 однобокость,предвзятость,боковой ключ,наклон: partial; side; left-side radical; inclining
+雰 атмосфера: atmosphere; fog
+卵 яйцо,икра: egg; ovum; spawn; roe
+遇 участь,обращаться с,встретить: meet; encounter; interview; treat
+湖 озеро: lake
+諮 советоваться,консультация: consult with
+狭 узкий,тесный: cramped; narrow; contract; tight
+喫 вкушать,курить,есть,пить: consume; eat; drink; smoke
+卓 стол: eminent; table; desk; high
+干 сушить,отлив: dry; parch; ebb; recede
+頂 макушка: place on the head; receive; top of head; top
+虫 насекомое,жук: insect; bug; temper
+刷 печатание: printing; print; brush
+亀 черепаха: tortoise; turtle
+糧 провиант,пища,припасы: provisions; food; bread
+湯 кипяток,горячая вода,баня: hot water; bath; hot spring
+箱 ящик: box; chest; case; bin
+簿 ведомость,книга учёта,реестр: register; record book
+炉 очаг,печь: hearth; furnace; kiln; reactor
+牧 пастбище,скотоводство: breed; care for; shepherd; feed
+殊 особенно,исключительно: particularly; especially; exceptionally
+殖 размножаться,колония: augment; increase; multiply; raise
+艦 военный корабль: warship
+溶 растворять,таять: melt; dissolve; thaw
+輩 собратья,товарищи,ровесники: comrade; fellow; people; companions
+穴 дыра: hole; aperture; slit; cave
+奇 странный,чудной,нечётный: strange; strangeness; curiosity
+慢 зазнайство,затяжной: ridicule; laziness
+鶴 журавль: crane; stork
+謀 заговор,интрига,замышлять: conspire; cheat; impose on; plan
+暖 греть,тепло,тёплый: warmth
+拍 хлопок,бить в ладоши,такт: clap; beat (music)
+朗 звонкий,светлый: melodious; clear; bright; serene
+丈 рост,длина,крепкий: length; ten shaku; measure; Mr.
+鉱 руда,минерал: mineral; ore
+寛 снисходительность,терпимость: tolerant; leniency; generosity; relax
+覆 переворачивать,покрывать,опрокидывать: capsize; cover; shade; mantle
+胞 оболочка: placenta; sac; sheath
+泣 плакать,рыдать: cry; weep; moan
+涙 слёзы: tears; sympathy
+隔 разделять,отгораживать,через один: isolate; alternate; distance; separate
+浄 очищать: clean; purify; cleanse; exorcise
+匹 поголовье,счёт животных: equal; head; counter for small animals; roll of cloth
+没 кануть,погружаться,исчезать: drown; sink; hide; fall into
+暇 досуг,свободное время: spare time; rest; leisure; time
+肺 лёгкие: lungs
+孫 внук,потомки: grandchild; descendants
+貞 верность обету,целомудрие,нравственная стойкость: upright; chastity; constancy; righteousness
+鑑 эталон,образец,зеркало: specimen; take warning from; learn from
+飼 питомец,разводить,держать животное: domesticate; raise; keep; feed
+陰 сумрак,инь: shade; yin; negative; sex organs
+銘 гравировка,надпись,подпись мастера: inscription; signature (of artisan)
+鋭 острота,проницательный: pointed; sharpness; edge; weapon
+随 повиноваться: follow; though; notwithstanding; while
+烈 неистовый,пылкий,яростный: ardent; violent; vehement; furious
+尋 разыскивать,спрашивать: inquire; fathom; look for
+稿 рукопись,черновик: draft; copy; manuscript; straw
+枝 ветка,сук: bough; branch; twig; limb
+丹 красная краска,киноварь: rust-colored; red; red lead; pills
+啓 просвещать: disclose; open; say
+丘 холм: hill; knoll
+棟 конёк крыши,корпус здания: ridgepole; ridge
+壌 грунт: lot; earth; soil
+漫 комичный,беспорядочный,бесцельный,забавный: cartoon; involuntarily; unrestrained; in spite of oneself
+玄 мрак,сокровенный: mysterious; occultness; black; deep
+粘 липнуть,быть вязким: sticky; glutinous; greasy; persevere
+悟 прозрение,постигать,просветление: enlightenment; perceive; discern; realize
+舗 лавка,мостить: shop; store; pave
+妊 беременность,зачать: pregnancy
+塗 мазать,штукатурить: paint; plaster; daub; smear
+熟 спелый,зрелый,созревать: mellow; ripen; mature; acquire skill
+軒 карниз,счётное для домов: flats; counter for houses; eaves
+恩 признательность,благодеяние,доброта: grace; kindness; goodness; favor
+毒 яд,отрава,вирус: poison; virus; venom; germ
+騰 взлёт,подниматься,вздыматься: leaping up; jumping up; rising; advancing
+往 отправляться,туда,идти туда: journey; travel; chase away; let go
+豆 боб: beans; pea; midget
+遂 свершить,достигать,выполнить: consummate; accomplish; attain; commit (suicide)
+晩 сумерки: nightfall; night
+狂 безумие,сумасшедший: lunatic; insane; crazy; confuse
+叫 кричать,вопить: shout; exclaim; yell
+栃 конский каштан: horse chestnut; (kokuji)
+岐 развилка,ответвление: branch off; fork in road; scene; arena
+陛 величество,ступени трона: highness; steps (of throne)
+緯 широта,уток,поперечный: horizontal; woof; left & right; (parallels of) latitude
+培 выращивать,культивировать: cultivate; foster
+衰 угасать,слабеть,упадок: decline; wane; weaken
+艇 шлюпка,катер,лодка: rowboat; small boat
+屈 сгибаться,уступать: yield; bend; flinch; submit
+径 диаметр,тропа: diameter; path; method
+淡 бледный,нежный: thin; faint; pale; fleeting
+抽 вытягивать,извлекать: pluck; pull; extract; excel
+披 раскрывать,обнародовать: expose; open
+廷 придворные: courts; imperial court; government office
+錦 парча: brocade; fine dress; honors
+准 почти,полу-,приравнивать: quasi-; semi-; associate
+暑 жара,знойный: sultry; hot; summer heat
+拝 поклоняться: worship; adore; pray to
+奨 поощрять,побуждать: exhort; urge; encourage
+妹 младшая сестра: younger sister
+浸 замачивать,пропитывать,погружать: immersed; soak; dip; steep
+剰 избыток,излишек: surplus; besides
+胆 желчь,смелость: gall bladder; courage; pluck; nerve
+氷 лёд: icicle; ice; hail; freeze
+繊 волокно: slender; fine; thin kimono
+駒 жеребёнок,пони,фигура в сёги: pony; horse; colt
+乾 засуха,сухой: drought; dry; desiccate; drink up
+虚 мнимый,пустота,ложный: void; emptiness; unpreparedness; crack
+棒 палка,дубинка: rod; stick; cane; pole
+寒 холод: cold
+霊 привидение,дух: spirits; soul
+帳 тетрадь,полог: notebook; account book; album; curtain
+悔 раскаяние,сожалеть: repent; regret
+諭 наставлять,увещевать: rebuke; admonish; charge; warn
+祈 молиться,желать: pray; wish
+惨 трагедия,жалкий,жестокость: wretched; disaster; cruelty; harsh
+虐 мучить: tyrannize; oppress
+翻 листать,развеваться,переводить: flip; turn over; wave; flutter
+墜 крушение: crash; fall (down)
+沼 болото: marsh; lake; bog; swamp
+据 устанавливать,ставить: set; lay a foundation; install; equip
+肥 удобрение,толстеть,тучный: fertilizer; get fat; fertile; manure
+徐 постепенно,медленно: gradually; slowly; deliberately; gently
+糖 сахар: sugar
+搭 грузить,садиться в транспорт: board; load (a vehicle); ride
+姉 старшая сестра: elder sister
+髪 волосы,причёска: hair of the head
+忙 занятость,хлопотливый: busy; occupied; restless
+盾 щит,предлог: shield; escutcheon; pretext
+脈 жила,вена: vein; pulse; hope
+滝 водопад: waterfall; rapids; cascade
+拾 подбирать,находить: pick up; gather; find; go on foot
+軌 колея,след колеса: rut; wheel; track; model
+俵 мешок риса,тюк: bag; bale; sack; counter for bags
+妨 мешать: disturb; prevent; hamper; obstruct
+粉 мука,порошок,пыль: flour; powder; dust
+擦 ссадина,натирать: grate; rub; scratch; scrape
+鯨 кит: whale
+漢 Китай,ханьский: Sino-; China
+糸 нить: thread
+荘 поместье,вилла: villa; inn; cottage; feudal manor
+諾 согласие: consent; assent; agreement
+雷 гром: thunder; lightning bolt
+漂 дрейфовать,плыть по воде: drift; float (on liquid)
+懐 ностальгия,пазуха,лелеять: feelings; heart; yearn; miss someone
+勘 чутьё,интуиция,проверять: intuition; perception; check; compare
+綿 вата: cotton
+栽 насаждение: plantation; planting
+才 талант,лет от роду,способности: genius; years old; cubic shaku
+拐 похищение: kidnap; falsify
+駄 никчёмный,напрасный,вьюк: burdensome; pack horse; horse load; send by horse
+添 прилагать,добавить: annexed; accompany; marry; suit
+汗 пот: sweat; perspire
+冠 венец,лучший: crown; best; peerless
+斜 наискось,косой,диагональ: diagonal; slanting; oblique
+銅 медь: copper
+鏡 зеркало: mirror; speculum; barrel-head; round rice-cake offering
+浪 скитание: wandering; waves; billows; reckless
+亜 Азия,под-,следующий за: Asia; rank next; come after; -ous
+覧 обозрение,смотреть: perusal; see
+詐 обман,лгать: lie; falsehood; deceive; pretend
+壇 трибуна,кафедра,сцена: podium; stage; rostrum; terrace
+勲 орден: meritorious deed; merit
+魔 демон,колдовство,злой дух: witch; demon; evil spirit
+酬 вознаграждение,отплата: repay; reward; retribution
+紫 фиолетовый,лиловый: purple; violet
+湿 сырость,влажный: damp; wet; moist
+紋 герб: family crest; figures
+卸 оптом: wholesale
+奮 воодушевляться,взбодриться: stirred up; be invigorated; flourish
+欄 графа,колонка: column; handrail; blank; space
+逸 уклоняться,ускользнуть: deviate; idleness; leisure; miss the mark
+涯 горизонт,предел: horizon; shore; limit; bound
+拓 освоение,расчищать: clear (the land); open; break up (land)
+眼 глазное яблоко,взгляд: eyeball
+瓶 бутылка: bottle; vial; jar; jug
+獄 тюрьма,темница: prison; jail
+尚 тем более,ещё,уважать: esteem; furthermore; still; yet
+阜 вал: hill; mound; left village radical (no. 170)
+彫 резьба,гравировать,высекать: carve; engrave; chisel
+咲 цвести: blossom; bloom
+穏 покой,мирный: calm; quiet; moderation
+顕 проявляться,явный: appear; existing
+巧 ловкость,искусный,умелый: adroit; skilled; ingenuity
+矛 пика: halberd; arms; festival float
+垣 изгородь: hedge; fence; wall
+召 призывать: seduce; call; send for; wear
+欺 обманывать,надувать: deceit; cheat; delude
+釣 клёв,удить: angling; fish; catch; allure
+缶 жестянка,банка: tin can; container; jar radical (no. 121)
+粧 косметика,наряжаться: cosmetics; adorn (one's person)
+隻 непарный,один из пары,счёт кораблей: vessels; counter for ships; fish; birds
+葛 кудзу,маранта: arrowroot; kudzu
+脂 жир: fat; grease; tallow; lard
+粛 торжественный,тихо: solemn; quietly; softly
+愚 глупость: foolish; folly; absurdity; stupid
+蒸 испарение,парить,душный: steam; heat; sultry; foment
+遭 сталкиваться,попадать в беду,столкнуться: encounter; meet; party; association
+架 стеллаж,рама,перекидывать: erect; frame; mount; support
+鬼 чёрт,бес,демон: ghost; devil
+庶 простолюдин,всякий: commoner; all; bastard
+肌 кожа,текстура: texture; skin; body; grain
+稚 младенческий,незрелый,детский: immature; young
+靴 обувь,ботинки: shoes
+滋 питательный,всё больше: nourishing; more & more; be luxuriant; planting
+幻 мираж,видение,иллюзия: phantasm; vision; dream; illusion
+煮 варить,тушить: boil; cook
+姫 принцесса: princess
+誓 клятва: vow; swear; pledge
+耕 пахать,возделывать: till; plow; cultivate
+把 хватать: grasp; faggot; bunch; counter for bundles
+践 ступать,топтать: tread; step on; trample; practice
+呈 преподносить,вручать: display; offer; present; send
+疎 отчуждение,редкий,пренебрегать: alienate; rough; neglect; shun
+仰 смотреть вверх,полагаться: face-up; look up; depend; seek
+鈍 тупой,медлительный: dull; slow; foolish; blunt
+恥 стыд,позор: shame; dishonor
+剛 несгибаемость,стойкий,твёрдый,сильный: sturdy; strength
+疾 недуг,быстро: rapidly
+征 покорять,поход: subjugate; attack the rebellious; collect taxes
+砕 дробить,разбивать: smash; break; crush; familiar
+謡 песнопение,баллада: song; sing; ballad; noh chanting
+嫁 невеста,выйти замуж: marry into; bride
+謙 скромность,смирение: self-effacing; humble oneself; condescend; be modest
+后 императрица,королева: empress; queen; after; behind
+嘆 вздох,сетовать: sigh; lament; moan; grieve
+菌 бактерия,грибок,микроб: germ; fungus; bacteria
+鎌 серп: sickle; scythe; trick
+巣 гнездо: nest; rookery; hive; cobweb
+泥 грязь,слякоть: mud; mire; adhere to; be attached to
+頻 часто,повторяться: repeatedly; recur
+琴 кото,арфа: harp; koto
+班 бригада: squad; corps; unit; group
+棚 полка: shelf; ledge; rack; mount
+潔 безупречный,чистота,чистый: undefiled; pure; clean; righteous
+酷 жестокий,суровый: cruel; severe; atrocious; unjust
+宰 заведовать,распорядитель: superintend; manager; rule
+廊 коридор,галерея: corridor; hall; tower
+寂 одиночество,тишина: loneliness; quietly; mellow; mature
+隅 угол,закуток: corner; nook
+偶 случайно,чётный: accidentally; even number; couple; man & wife
+伏 пасть ниц,склоняться,лечь,скрываться: prostrated; bend down; bow; cover
+灯 лампа: lamp; a light; light; counter for lights
+辛 острый,мучительный: spicy; bitter; hot; acrid
+磨 полировать,точить: grind; polish; scour; improve
+碁 го,игра го: Go
+俗 обычаи,вульгарный,мирской: vulgar; customs; manners; worldliness
+漠 пустыня,смутный: vague; obscure; desert; wide
+邪 зло,порочный: wicked; injustice; wrong
+晶 кристалл,сверкать: sparkle; clear; crystal
+麦 пшеница,ячмень: barley; wheat
+墨 тушь,чернила: black ink; India ink; ink stick; Mexico
+鎮 усмирять,успокаивать: tranquilize; ancient peace-preservation centers
+洞 пещера: den; cave; excavation
+履 обувать: perform; complete; footgear; shoes
+劣 хуже,уступать: inferiority; be inferior to; be worse
+那 который: what?
+殴 избивать,бить: assault; hit; beat; thrash
+娠 вынашивать ребёнка,быть беременной: with child; pregnancy
+奉 подносить,почтительно служить: observance; offer; present; dedicate
+憂 тревога: melancholy; grieve; lament; be anxious
+朴 простодушие,бесхитростный: crude; simple; plain; docile
+亭 беседка,ресторанчик: pavilion; restaurant; mansion; arbor
+姓 род: surname
+筒 трубка,цилиндр: cylinder; pipe; tube; gun barrel
+鼻 нос: nose; snout
+怪 подозрительный,загадочный: suspicious; mystery; apparition
+粒 крупица,частица: grains; drop; counter for tiny particles
+詞 лексема,слова: part of speech; words; poetry
+偉 великий: admirable; greatness; remarkable; conceited
+酔 опьянение,укачать: drunk; feel sick; poisoned; elated
+惜 жалеть,скупиться: pity; be sparing of; frugal; stingy
+穫 жатва,собирать урожай: harvest; reap
+佳 прекрасный: excellent; beautiful; good; pleasing
+潤 увлажнять: wet; be watered; profit by; receive benefits
+悼 оплакивать,скорбеть: lament; grieve over
+乏 скудость: destitution; scarce; limited
+胃 желудок: stomach; paunch; crop; craw
+該 данный,упомянутый: above-stated; the said; that specific
+赴 выезжать,направляться: proceed; get; become; tend
+桑 шелковица: mulberry
+髄 сердцевина,костный мозг: marrow; pith; essence
+虎 тигр: tiger; drunkard
+盆 блюдо,обон: basin; lantern festival; tray
+穂 колос: ear; ear (grain); head; crest (wave)
+壮 мощь,бодрый,зрелые годы: robust; manhood; prosperity
+堤 дамба: dike; bank; embankment
+飢 голод: hungry; starve
+傍 посторонний,рядом: bystander; side; besides; while
+疫 эпидемия: epidemic
+累 накапливать,обуза: accumulate; involvement; trouble; tie up
+痴 слабоумие,глупый: stupid; foolish
+搬 таскать,переносить: conveyor; carry; transport
+畳 татами,складывать: tatami mat; counter for tatami mats; fold; shut up
+癒 исцеление,лечить: healing; cure; quench (thirst); wreak
+寸 сун: measurement; tenth of a shaku; a little; small
+郭 крепостная стена,ограда: enclosure; quarters; fortification; red-light district
+机 парта,письменный стол: desk; table
+尿 моча: urine
+凶 несчастье,дурной: villain; evil; bad luck; disaster
+吐 рвота,плевать,изрыгать: spit; vomit; belch; confess
+宴 пир,банкет: banquet; feast; party
+賓 почётный гость: V.I.P.; guest
+虜 пленник: captive; barbarian; low epithet for the enemy
+膚 кожный покров: skin; body; grain; texture
+陶 керамика,фарфор: pottery; porcelain
+鐘 колокол: bell; gong; chimes
+憾 досада: remorse; regret; be sorry
+畿 столичный округ: capital; suburbs of capital
+磁 магнит,фарфор: magnet; porcelain
+弥 всё более: all the more; increasingly
+昆 потомство,насекомое в слове 昆虫,старший брат: descendants; elder brother; insect
+粗 грубый,шероховатый: coarse; rough; rugged
+訂 правка,редактировать: revise; correct; decide
+芽 побег: bud; sprout; spear; germ
+尻 зад,ягодицы: buttocks; hips; butt; rear
+傘 зонт: umbrella
+騎 всадник: equestrian; riding on horses; counter for equestrians
+寧 вежливый,скорее,мирный: rather; preferably; peaceful; quiet
+濯 стирка,полоскать: laundry; wash; pour on; rinse
+循 циркуляция,обходить по кругу: sequential; follow
+忍 терпение: endure; bear; put up with; conceal
+猫 кот: cat
+怠 небрежность,лениться: neglect; laziness
+如 подобно,как: likeness; like; such as; as if
+寮 общежитие: dormitory; hostel; villa; tea pavillion
+塔 башня,буддийская ступа: pagoda; tower; steeple
+沸 кипеть,бурлить: seethe; boil; ferment; uproar
+鉛 свинец: lead
+珠 бисер,жемчужина: pearl; gem; jewel
+凝 застывать,сгущаться: congeal; freeze; stiff; be absorbed in
+苗 всходы: seedling; sapling; shoot
+獣 зверь: animal; beast
+哀 скорбь,жалость: pathetic; grief; sorrow; pathos
+跳 подпрыгнуть: hop; leap up; spring; jerk
+灰 пепел,зола: ashes; puckery juice; cremate
+匠 мастер,ремесленник: artisan; workman; carpenter
+菓 сладости,пирожное: candy; cakes; fruit
+垂 свисать: droop; suspend; hang; slouch
+蛇 змея: snake; serpent; hard drinker
+澄 кристальный,прозрачный: lucidity; be clear; clear; clarify
+縫 шить,стежок: sew; stitch; embroider
+僧 монах: Buddhist priest; monk
+幾 сколько,несколько: how many; how much; how far; how long
+眺 любоваться видом,глядеть: stare; watch; look at; see
+唐 древний Китай,заморский: T'ang; China; foreign
+呉 царство У,давать: give; do something for; kingdom of Wu
+凡 заурядный: commonplace; ordinary; mediocre
+憩 передышка: recess; rest; relax; repose
+媛 красавица: beautiful woman; princess
+溝 канава: gutter; ditch; sewer; drain
+恭 почтительность: respect; reverent
+刈 косить,стричь: reap; cut; clip; trim
+睡 дремота,сонливость: drowsy; sleep; die
+錯 путаница,смешивать: confused; mix; be in disorder
+伯 граф: chief; count; earl; uncle
+帽 шапка,головной убор: cap; headgear
+穀 зерно,злаки: cereals; grain
+柿 хурма: persimmon
+陵 мавзолей,императорская гробница: mausoleum; imperial tomb; mound; hill
+霧 туман,мгла: fog; mist
+魂 душа,дух: soul; spirit
+枯 увядать,засыхать: wither; die; dry up; be seasoned
+弊 изъян,вред: abuse; evil; vice; breakage
+妃 княгиня,королева: queen; princess
+舶 судно: liner; ship
+餓 голодать,истощение: starve; hungry; thirst
+腎 почка: kidney
+窮 нужда,бедствовать,бедность: hard up; destitute; suffer; perplexed
+掌 ладонь: palm of hand; rule; administer; conduct
+麗 прелестный: lovely; beautiful; graceful; resplendent
+臭 вонь: stinking; ill-smelling; suspicious looking; odor
+釜 котёл: kettle; cauldron; iron pot
+悦 восторг: ecstasy; joy; rapture
+刃 лезвие: blade; sword; edge
+縛 связывать,путы: truss; arrest; bind; tie
+暦 календарь: calendar; almanac
+宜 надлежащий,хорошо: best regards; good
+盲 слепой: blind; blind man; ignoramus
+粋 шик: chic; style; purity; essence
+辱 унижение,позорить: embarrass; humiliate; shame
+轄 юрисдикция,чека,управление: control; wedge
+猿 обезьяна: monkey
+弦 тетива,струна,хорда: bowstring; chord; hypotenuse
+窒 удушье,азот: plug up; obstruct
+炊 варить рис,стряпать: cook; boil
+洪 потоп,наводнение,обширный: deluge; flood; vast
+摂 замещать,усваивать,регент: vicarious; surrogate; act in addition to; take in
+飽 пресыщение,сытость,надоесть: sated; tired of; bored; satiate
+冗 лишнее,многословие: superfluous; uselessness
+涼 прохлада,свежесть: refreshing; nice and cool
+桃 персик: peach
+狩 охота,облава: hunt; raid; gather
+舟 лодка: boat; ship
+貝 ракушка,раковина,моллюск: shellfish
+朱 оранжево-красный: vermilion; cinnabar; scarlet; red
+渦 водоворот,вихрь,воронка: whirlpool; eddy; vortex
+紳 джентльмен: sire; good belt; gentleman
+枢 шарнир,стержень: hinge; pivot; door; center of things
+碑 памятник,стела: tombstone; monument
+鍛 ковать,закалять,тренировать: forge; discipline; train
+刀 меч,нож: sword; saber; knife
+鼓 барабан,воодушевлять: drum; beat; rouse; muster
+裸 голый,нагота: naked; nude; uncovered; partially clothed
+符 талисман,знак,метка: token; sign; mark; tally
+猶 отсрочка,всё ещё: furthermore; still; yet
+塊 ком,глыба,кусок: clod; lump; chunk; clot
+旋 вращение,кружение: rotation; go around
+弓 лук,дуга: bow; bow (archery, violin)
+幣 купюра,деньги: cash; bad habit; humble prefix; gift
+膜 плёнка,мембрана: membrane
+扇 опахало: fan; folding fan
+脇 подмышка: armpit; the other way; another place; flank
+腸 кишки: intestines; guts; bowels; viscera
+憎 ненависть: hate; detest
+槽 чан,бак,корыто: vat; tub; tank
+鍋 котелок,кастрюля: pot; pan; kettle
+慈 милосердие,сострадание,доброта: mercy
+皿 тарелка: dish; a helping; plate
+肯 кивок,соглашаться: agreement; consent; comply with
+伐 вырубка,карать: fell; strike; attack; punish
+漬 соленье,мариновать: pickling; soak; moisten; steep
+燥 сушь,сохнуть: parch; dry up
+糾 скручивать,расследовать: twist; ask; investigate; verify
+墳 гробница: tomb; mound
+坪 цубо,мера площади: two-mat area; approx. thirty-six sq ft
+畜 скот,домашние животные: livestock; domestic fowl and animals
+紺 тёмно-синий,индиго-синий: dark blue; navy
+慌 переполох,растерянность,суета,паника: disconcerted; be confused; lose one's head
+娯 развлечение,забава: recreation; pleasure
+舌 язык: tongue; reed; clapper
+羅 тонкая ткань,Рим: gauze; thin silk; Rome; arrange
+坊 монашек,мальчуган,келья: boy; priest's residence; priest
+峡 ущелье,теснина: gorge; ravine
+俸 оклад,жалованье: stipend; salary
+厘 рин,сотая доля: rin; 1/10 sen; 1/10 bu
+峰 пик: summit; peak
+醸 брожение,варить пиво,порождать: brew; cause
+弔 соболезнование: condolences; mourning; funeral
+乙 второй: the latter; duplicate; strange; witty
+汁 суп,сок,бульон: soup; juice; broth; sap
+尼 монахиня: nun
+遍 повсюду: everywhere; times; widely; generally
+衡 равновесие: equilibrium; measuring rod; scale
+薫 благовоние: send forth fragrance; fragrant; be scented; smoke (tobacco)
+瓦 черепица,грамм: tile; gram
+猟 промысел,дичь,стрельба: game-hunting; shooting; game; bag
+羊 овца: sheep
+款 пункт договора,искренность: goodwill; article; section; friendship
+閲 просмотр: review; inspection; revision
+偵 выведывать,разузнавать,собирать сведения: spy
+喝 окрик,бранить: hoarse; scold
+敢 дерзость,отвага: daring; brave; bold; sad
+胎 утроба,чрево: womb; uterus
+酵 закваска: fermentation
+憤 негодование,гнев: aroused; resent; be indignant; anger
+豚 свинья: pork; pig
+遮 заслонять,преграждать: intercept; interrupt; obstruct
+扉 створка,титульный лист,дверь: front door; title page; front page
+硫 сера: sulphur
+赦 помилование,прощение: pardon; forgiveness
+挫 растяжение,сломить,вывих: crush; break; sprain; discourage
+挟 зажать,между: pinch; between
+窃 кража,тайком: stealth; steal; secret; private
+泡 пена,пузыри: bubbles; foam; suds; froth
+又 опять,ещё: or again; furthermore; on the other hand
+慨 сожаление,сокрушаться: rue; be sad; sigh; lament
+紡 прясть: spinning
+恨 обида,злоба: regret; bear a grudge; resentment; malice
+肪 сало: obese; fat
+扶 подмога,помощь: aid; help; assist
+戯 шалость,игра,забава: frolic; play; sport
+忌 поминки,отвращение: mourning; abhor; detestable; death anniversary
+濁 муть,звонкий звук: voiced; uncleanness; wrong; nigori
+奔 мчаться: run; bustle
+斗 черпак,ковшик,Большая Медведица: Big Dipper; ten sho (vol); sake dipper; dots and cross radical (no. 68)
+迅 стремительный,быстрый: swift; fast
+肖 сходство,подобие: resemblance
+鉢 чаша,горшок для цветов: bowl; rice tub; pot; crown
+朽 ветшать,гнить,разрушаться от времени: decay; rot; remain in seclusion
+殻 скорлупа,шелуха: husk; nut shell
+享 наслаждаться: enjoy; receive; undergo; answer (phone)
+藩 княжество,удел: clan; enclosure
+沙 песчинка: sand
+曇 пасмурно,облачность: cloudy weather; cloud up
+媒 сваха: mediator; go-between
+鶏 курица: chicken
+禅 дзэн,медитация: Zen; silent meditation
+嘱 наказ: entrust; request; send a message
+胴 туловище,корпус: trunk; torso; hull (ship); hub of wheel
+迭 смена,чередование: transfer; alternation
+挿 вставлять,втыкать: insert; put in; graft; wear (sword)
+嵐 буря,шторм: storm; tempest
+椎 позвонок,каштановик: chinquapin; mallet; spine
+絹 шёлк,шелковая ткань: silk
+陪 прислуживать: obeisance; follow; accompany; attend on
+剖 вскрытие,рассекать: divide
+譜 ноты,партитура: musical score; music; note; staff
+悠 неспешность,далёкий,спокойный: permanence; distant; long time; leisure
+淑 благонравие: graceful; gentle; pure
+帆 парус: sail
+暁 заря,рассвет: daybreak; dawn; in the event
+傑 богатырь,превосходство: greatness; excellence
+笛 флейта,свисток,дудка: flute; clarinet; pipe; whistle
+奴 слуга,раб,тип,парень: guy; slave; manservant; fellow
+誰 кто: who; someone; somebody
+錠 пилюля,замок,таблетка: lock; fetters; shackles
+拳 кулак: fist
+遷 переселение,перемещение: transition; move; change
+拙 неуклюжий,неумелый: bungling; clumsy; unskillful
+侍 самурай: waiter; samurai; wait upon; serve
+尺 сяку: shaku; Japanese foot; measure; scale
+峠 перевал,кульминация: mountain peak; mountain pass; climax; crest
+篤 радушие,сердечность,тяжкий: fervent; kind; cordial; serious
+渇 жажда,пересыхать: thirst; dry up; parch
+俺 грубое я: I; myself
+叔 дядя,младший брат отца: uncle; youth
+雌 самка,женский: feminine; female
+堪 выносить,терпеть: withstand; endure; support; resist
+叙 повествовать,жаловать: confer; relate; narrate; describe
+酢 уксус,кислый: vinegar; sour; acid; tart
+吟 декламация,напевать: versify; singing; recital
+逓 эстафета,пересылка,поочерёдно: relay; in turn; sending
+痕 шрам,рубец: mark; foot print
+袖 рукав: sleeve; wing (building); extension; give cold shoulder
+甚 чрезвычайно,очень: tremendously; very; great; exceedingly
+妖 чары,колдовство: attractive; bewitching; calamity
+闇 тьма: get dark; gloom; disorder
+崇 благоговение,почитать: adore; respect; revere; worship
+漆 лак: lacquer; varnish; seven
+岬 коса: headland; cape; spit; promontory
+癖 привычка,причуда: mannerism; habit; vice; trait
+愉 удовольствие: pleasure; happy; rejoice
+捉 уловить,схватить: catch; capture
+礁 риф,подводная скала: reef; sunken rock
+屯 гарнизон,казарма: barracks; police station; camp; ton
+姻 бракосочетание,женитьба: matrimony; marry
+賭 азарт,ставка,пари: gamble; wager; bet
+擬 имитировать,подражать: mimic; aim (a gun) at; nominate; imitate
+塀 ограда: fence; wall; (kokuji)
+唇 губы: lips
+睦 дружба: intimate; friendly; harmonious
+閑 праздность,свободное время: leisure
+幽 потусторонний,уединение: seclude; confine to a room; deep; profound
+曹 сержант,товарищ: office; official; comrade; fellow
+詠 стихосложение,петь,декламировать: recitation; poem; song; composing
+卑 подлый: lowly; base; vile; vulgar
+侮 презрение,пренебрегать: scorn; despise; make light of; contempt
+鋳 литьё,отливать,чеканить: casting; mint
+抹 стирать,растирать,мазок: rub; paint; erase
+尉 офицер: military officer; jailer; old man; rank
+隷 рабство,невольничество: slave; servant; prisoner; criminal
+禍 напасть,несчастье,беда: calamity; misfortune; evil; curse
+酪 молочные продукты,молочная пища: dairy products; whey; broth; fruit juice
+茎 стебель: stalk; stem
+汎 вселенский,пан-,всеобщий: pan-
+頃 пора,около: time; about; toward
+帥 маршал,командующий: commander; leading troops; governor
+逝 кончина: departed; die
+滴 капать: drip; drop
+汽 пар,паровоз: vapor; steam
+謎 загадка: riddle; puzzle; enigma; hint
+匿 укрывать: hide; shelter; shield
+爪 ноготь,коготь: claw; nail; talon
+鍵 ключ: key
+襟 воротник: collar; neck; lapel; one's inner feelings
+蛍 светлячок: lightning-bug; firefly
+寡 вдова,малочисленный: widow; minority; few
+痢 понос: diarrhea
+庸 посредственность,обыденный: commonplace; ordinary; employment
+坑 шахта: pit; hole
+藍 индиго,синяя краска: indigo
+賊 разбойник,мятежник,вор: burglar; rebel; traitor; robber
+搾 выжимать,доить: squeeze
+臼 ступа,жернов для зерна: mortar
+畔 край поля,берег озера: paddy ridge; levee
+唄 напев,баллада: song; ballad
+孔 отверстие,Конфуций: cavity; hole; slit; very
+呂 позвоночник: spine; backbone
+拷 пытка,истязать: torture; beat
+嬢 барышня,девушка: lass; girl; Miss; daughter
+渓 ручей: mountain stream; valley
+翁 старец,почтенный старик: venerable old man
+廉 дешевизна,честность: bargain; reason; charge; suspicion
+牙 клык,бивень: tusk; fang; tusk radical (no. 92)
+謹 почтительно: discreet; reverently; humbly
+瞳 зрачок: pupil (of eye)
+湧 бить ключом,бурлить: boil; ferment; seethe; uproar
+窯 горн,печь: kiln; oven; furnace
+褒 похвала: praise; extol
+醜 уродство,безобразный: ugly; unclean; shame; bad looking
+升 мерка: measuring box; 1.8 liter
+殉 мученичество,жертвовать собой: martyrdom; follow by resigning
+煩 хлопоты,беспокойство: anxiety; trouble; worry; pain
+枕 подушка,изголовье: pillow
+劾 обвинение,импичмент: censure; criminal investigation
+堕 падение,скатиться: degenerate; descend to; lapse into
+丼 миска,донбури: bowl; bowl of food
+租 земельный налог,арендная плата: tariff; crop tax; borrowing
+桟 мостки,настил,леса: scaffold; cleat; frame; jetty
+惧 боязнь,страх: fear; be afraid of; dread
+婿 жених,зять: bridegroom; son-in-law
+慕 тоска,скучать: pining; yearn for; love dearly; adore
+罷 увольнение,прекращать: quit; stop; leave; withdraw
+矯 выпрямлять,исправлять: rectify; straighten; correct; reform
+某 такой-то,некий,некто: so-and-so; one; a certain; that person
+囚 узник,арестант: captured; criminal; arrest; catch
+虹 радуга: rainbow
+泌 выделение,сочиться: ooze; flow; soak in; penetrate
+漸 понемногу,наконец: steadily; gradually advancing; finally; barely
+膳 поднос,обеденный столик: small low table; tray
+蚊 комар: mosquito
+厄 беда,невезение: unlucky; misfortune; bad luck; disaster
+藻 водоросли,ряска: seaweed; duckweed
+嫡 первородство,законная жена,законный наследник: legitimate wife; direct descent (non-bastard)
+呪 проклятие,заклятие: spell; curse; charm; malediction
+斬 рубить,обезглавить: beheading; kill; murder
+怨 злопамятство,обида: grudge; show resentment; be jealous
+串 шампур,вертел: spit; skewer
+嚇 запугивание,грозить: menacing; dignity; majesty; threaten
+凸 выпуклость: convex; beetle brow; uneven
+腫 опухоль,вздутие: tumor; swelling
+韻 рифма,созвучие: rhyme; elegance; tone
+霜 иней: frost
+餅 моти,рисовая лепёшка: mochi rice cake
+硝 селитра,нитрат: nitrate; saltpeter
+箸 палочки: chopsticks
+勅 указ,высочайшее повеление: imperial order
+棺 гроб: coffin; casket
+儒 конфуцианство: Confucian
+斑 пятно,крапинка: spot; blemish; speck; patches
+摯 серьёзность: gift; seriousness
+愁 грусть: distress; grieve; lament; be anxious
+楼 вышка,башенка,многоэтажный дом: watchtower; lookout; high building
+眉 бровь: eyebrow
+薪 хворост,дрова: fuel; firewood; kindling
+堆 груда,громоздиться: piled high
+褐 коричневый,бурый: brown; woollen kimono
+賜 пожалование,дарить свыше: grant; gift; boon; results
+繕 штопать,чинить: darning; repair; mend; trim
+栓 пробка,затычка,кран: plug; bolt; cork; bung
+芯 фитиль: wick
+蜜 мёд,нектар: honey; nectar; molasses
+凹 впадина,вогнутый: concave; hollow; sunken
+艶 глянец: glossy; luster; glaze; polish
+伺 справляться,спрашивать: pay respects; visit; ask; inquire
+股 бедро,пах: thigh; crotch
+匂 запах: fragrant; stink; glow; insinuate
+玩 забавляться,игрушка,играть: play; take pleasure in; trifle with; make sport of
+錬 закалка,оттачивать: tempering; refine; drill; train
+蜂 пчела,оса: bee; wasp; hornet
+衷 сокровенное: inmost; heart; mind; inside
+逐 прогонять,преследовать,по порядку: pursue; drive away; chase; accomplish
+斥 отвергать: reject; retreat; recede; withdraw
+詔 императорский манифест,императорский указ: imperial edict
+椅 стул,кресло: chair
+挨 приветствие,приблизиться: approach; draw near; push open
+憧 грёзы,стремиться,мечта: yearn after; long for; aspire to; admire
+宵 канун: wee hours; evening; early night
+妄 бред,заблуждение: delusion; unnecessarily; without authority; reckless
+酌 разливать,учитывать: bar-tending; serving sake; the host; draw (water)
+蚕 шелкопряд,шелковичный червь: silkworm
+餌 приманка,корм: food; bait; prey; tempting profit
+頒 распространять: distribute; disseminate; partition; understand
+肢 конечность: limb; arms & legs
+謄 переписывать,делать копию: mimeograph; copy
+脊 хребет,позвоночник: stature; height; spine
+嗣 наследник: heir; succeed
+凄 жуткий,ужасный: uncanny; weird; threatening; horrible
+嫉 зависть: jealous; envy
+膝 колено: knee; lap
+恣 своеволие,произвол: selfish; arbitrary
+畝 борозда: furrow; thirty tsubo; ridge; rib
+抄 выписка,выдержка: extract; selection; summary; copy
+麺 лапша: noodles; wheat flour
+戴 удостоиться,венчать на царство: be crowned with; live under (a ruler); receive
+爽 бодрость: refreshing; bracing; resonant; sweet
+裾 подол: cuff; hem; foot of mountain
+惰 лень: lazy; laziness
+蛮 дикарь,варварство: barbarian
+旺 расцвет: flourishing; successful; beautiful; vigorous
+冥 загробный мир,темнота,тьма: dark
+壱 единица: one (in documents)
+瑠 лазурит: lapis lazuli
+侯 князь,феодал,маркиз: marquis; lord; daimyo
+麓 подножие: foot of a mountain
+弧 арка: arc; arch; bow
+稽 упражняться,размышлять: think; consider
+蹴 пинок,пнуть: kick
+訃 весть о смерти: obituary
+蓋 крышка,колпак: cover; lid; flap
+畏 трепет,благоговеть: fear; majestic; graciously; be apprehensive
+喉 глотка: throat; voice
+附 примыкать,прикрепить: affixed; attach; refer to; append
+但 однако,но: however; but
+芋 картофель,клубень,батат: taro; yam; tuber
+拭 вытирать: wipe; mop; swab
+婆 бабка,старуха: old woman; grandma; wet nurse
+貼 клеить: stick; paste; apply
+倣 перенимать,следовать примеру,подражать: emulate; imitate
+諦 отказываться,смириться: truth; clarity; abandon; give up
+煎 обжаривать,заваривать: broil; parch; roast; boil
+緻 тонкость,изощрённость: fine (i.e. not coarse)
+哺 вскармливать,кормить грудью,кормить: nurse; suckle
+罵 ругань,поносить: abuse; insult
+乞 попрошайничать,выпрашивать: beg; invite; ask
+倹 бережливость,экономия: frugal; economy; thrifty
+嗅 нюхать,обнюхивать: smell; sniff; scent
+蔑 пренебрежение,презирать,презрение: ignore; despise; neglect; ridicule
+繭 кокон шелкопряда: cocoon
+苛 суровый,жестокий,безжалостный: torment; scold; chastise
+詮 доискиваться,в конечном счёте: discussion; methods called for; selection; result
+貪 жадность,алчность: covet; indulge in
+刹 миг,монастырь: temple
+酎 сётю,крепкое сакэ: sake
+顎 челюсть,подбородок: jaw; chin; gill
+萎 никнуть,вянуть: wither; droop; lame
+羨 завидовать: envious; be jealous; covet
+舷 борт: gunwale
+沃 плодородие: fertility
+遵 соблюдать: abide by; follow; obey; learn
+吏 клерк,служащий: officer; an official
+崖 обрыв,круча,утёс: cliff; bluff; precipice
+𠮟 отчитывать,бранить: scold; reprove
+羞 смущение,стыдиться: feel ashamed
+隙 зазор,разлад: crevice; fissure; discord; opportunity
+彙 собрание,классифицировать: same kind; collect; classify; category
+勾 загиб,крючок: be bent; slope; capture
+痩 худеть,тощий: get thin
+勃 вспышка: suddenness; rise
+遜 уступчивость,смирение: humble; modest
+弄 вертеть,теребить: play with; tamper; trifle with
+伎 артист,умение: deed; skill
+喩 метафора,сравнение: metaphor; compare
+桁 разряд,цифра в числе,балка: beam; girder; spar; unit or column (accounting)
+踪 пропажа: remains; clue; footprint
+丙 третий: third class; 3rd; 3rd calendar sign
+綻 распороться,расползаться: be rent; ripped; unravel; run
+柵 частокол,ограждение: stockade; fence; weir; entwine around
+虞 опасение,страх: fear; uneasiness; anxiety; concern
+溺 захлебнуться,предаваться: drown; indulge
+錮 заключение,заточение: confinement; to tie
+旦 рассвет: daybreak; dawn; morning
+塞 затыкать: close; shut; cover; block
+傲 гордыня,высокомерие: be proud
+昧 невежество: dark; foolish
+濫 злоупотребление,разлив: excessive; overflow; spread out
+毀 портить,разрушать,порочить: break; destroy; censure; be chipped
+鬱 уныние,депрессия: gloom; depression; melancholy; luxuriant
+賂 подкуп: bribe
+墾 осваивать целину: ground-breaking; open up farmland
+冶 плавка: melting; smelting
+窟 логово,пещера: cavern
+捗 прогресс,успехи: make progress
+塑 лепка,модель: model; molding
+咽 горло,давиться: throat; choked; smothered; stuffy
+謁 аудиенция,приём у государя: audience; audience (with king)
+侶 спутник,компаньон: companion; follower
+臆 робость,мысли: timidity; heart; mind; fear
+且 кроме того,к тому же: moreover; also; furthermore
+曖 неясный,туманный: dark; not clear
+蔽 покрывать,скрывать: cover; shade; mantle; capsize
+瘍 нарыв,язва: swelling; boil; tumor
+醒 протрезветь,очнуться: awake; be disillusioned; sober up
+遡 против течения,восходить к прошлому: go upstream; retrace the past
+骸 останки,кости: bone; body; corpse
+痘 оспа: pox; smallpox
+采 сбор,игральная кость: dice; form; appearance; take
+璧 нефритовый диск: sphere; ball
+肘 локоть: elbow; arm
+拉 тащить,латынь: Latin; kidnap; crush
+剝 сдирать,облупиться,содрать: come off; peel; fade; discolor
+箋 записка: paper; label; letter; composition
+梗 закупорка,стебель цветка: for the most part; close up; flower stem
+汰 просеивать,отбор: washing; sieving; filtering; weeding out
+瞭 ясный,очевидный: clear
+璽 императорская печать: emperor's seal
+妬 ревность,злоба: jealous; envy
+籠 лукошко,затвориться: basket; devote oneself; seclude oneself; cage
+朕 царское мы: majestic plural; imperial we
+巾 полотенце: towel; hanging scroll; width; cloth radical (no. 50)
+諧 лад,шутка,гармония: harmony
+唾 слюна: saliva; sputum
+頓 внезапно,сразу: suddenly; immediately; in a hurry; arrange
+僅 едва: a wee bit
+宛 адрес,как будто: address; just like; fortunately
+詣 паломничество,посещать храм: visit a temple; arrive; attain
+貌 наружность: form; appearance; countenance
+弐 двойка: II; two; second
+拶 вплотную: be imminent; draw close
+憬 восхищение,тосковать,мечта: yearn for; aspire to; admire
+頰 щека: cheeks; jaw
+戚 родня: grieve; relatives
+斤 топор,фунт: axe; 1.32 lb; catty; counter for loaves of bread
+耗 износ,убыль: decrease
+賦 взнос,налог,ода: levy; ode; prose; poem
+辣 жгучий,едкий: pungent; spicy; harsh; cruel
+箇 экземпляр,счётное слово: counter for articles
+楷 уставное письмо,образец,каллиграфический стиль кайсё: square character style; correctness
+氾 разливаться,растекаться: spread out; wide
+潰 раздавить,разбить: crush; smash; break; dissipate
+塡 заполнять,набивать: fill in; fill up; make good
+爵 титул,пэрство: baron; peerage; court rank
+淫 распутство,похоть: lewdness; licentiousness
+璃 стекло,лазурь: glassy; lapis lazuli
+腺 железа: gland; (kokuji)
+慄 содрогание,дрожать: fear
+捻 закрутка: twirl; twist; play with
+嘲 насмешка,издеваться: ridicule; insult

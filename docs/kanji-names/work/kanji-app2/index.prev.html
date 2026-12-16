@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбор кандзи — панель слова</title>
+<meta name="claude:search" content="Прототип компактной панели разбора японского слова для расширения Chrome: выделяешь слово в субтитрах или тексте, и панель показывает его кандзи вкладками. Для каждого знака — цветные части прямо на иероглифе, формула из частей, слово с фуриганой, чтения по-честному — отдельным словом (кун) и в составных словах (он) с примерами частых слов и пометкой «в этом слове», история для значения и чтения на русском с выделением частей тем же цветом, похожие знаки и где ещё встречается часть. Любую часть можно открыть и провалиться глубже внутри панели; можно придумать свою историю с Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#11141bf2;--bg-page:#0b0d12;--bg-soft:#1a1e2a;--bg-card:#1a1e2d;--border:#2a3040;--text:#e8ebf2;--text-soft:#c3cad9;--muted:#8b93a7;
+--accent:#fcd750;--jp:#fcd750;--fill:#fcd750;--on-fill:#14171f;--ok:#6fd39a;--blue:#8ab4ff;
+--shadow:0 12px 40px -8px rgb(0 0 0/.65),0 0 0 1px rgb(255 255 255/.04);
+--r-sm:6px;--r-md:10px;--r-lg:14px;
+--p0:#5eead4;--p1:#fb923c;--p2:#a5b4fc;--p3:#f472b6;--p4:#86efac}
+:root[data-theme=light]{color-scheme:light;
+--bg:#fffffff7;--bg-page:#eef0f5;--bg-soft:#f3f5fa;--bg-card:#f7f8fc;--border:#d8dde9;--text:#171a21;--text-soft:#3c4453;--muted:#667085;
+--accent:#a35a00;--jp:#a35a00;--fill:#fcd750;--on-fill:#21160a;--ok:#1f8a4c;--blue:#2f62c9;
+--shadow:0 12px 32px -10px rgb(16 24 40/.35),0 0 0 1px rgb(16 24 40/.06);
+--p0:#0f9488;--p1:#d9620f;--p2:#7077e8;--p3:#e0428f;--p4:#2f9e55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg-page);color:var(--text);font:14.5px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding:16px 10px 32px}
+.jp{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.demo,#panel,footer{max-width:460px;margin:0 auto}
+.demo{color:var(--muted);font-size:13px;margin-bottom:12px}
+.demo form{display:flex;gap:6px;margin:4px 0 6px}
+.demo input{flex:1;min-height:40px;border-radius:var(--r-md);border:1px solid var(--border);padding:0 12px;font:500 16px "Noto Sans JP",Inter,sans-serif;background:var(--bg-soft);color:var(--text)}
+.demo form button{min-height:40px;border:0;border-radius:var(--r-md);padding:0 14px;background:var(--fill);color:var(--on-fill);font-weight:600}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+.chip,.ex button{padding:4px 9px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-soft);color:var(--muted);font-size:.84em;line-height:1.5;transition:color .16s,border-color .16s}
+.ex button{font-size:15px;min-height:36px}
+.chip:hover,.ex button:hover{color:var(--text);border-color:var(--muted)}
+#panel{min-width:340px;background:var(--bg);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+@media (max-width:360px){#panel{min-width:0}}
+.hdr{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgb(255 255 255/.04),transparent)}
+.dot{flex:none;width:7px;height:7px;border-radius:99px;background:var(--fill)}
+.src{flex:none;font-size:.84em;color:var(--muted);white-space:nowrap}
+.ibtn{flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid transparent;background:none;border-radius:var(--r-sm);color:var(--muted)}
+.ibtn:hover:not(:disabled){color:var(--text);border-color:var(--border);background:var(--bg-soft)}
+.ibtn:disabled{opacity:.35;cursor:default}
+.crumbs{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 1px;color:var(--muted);font-size:12px}
+.crumbs button{border:0;background:none;min-height:28px;min-width:22px;padding:0 3px;border-radius:var(--r-sm);color:var(--muted);font-size:12px}
+.crumbs button[aria-current]{color:var(--text);font-weight:700}
+.wordh{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
+.wline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:4px}
+.wtabs{display:flex;flex-wrap:wrap;gap:4px}
+.kchip{padding:2px 9px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-soft);color:var(--muted);font-size:15px;line-height:1.5;transition:color .16s,border-color .16s,background .16s}
+.kchip:hover{color:var(--text);border-color:var(--muted)}
+.kchip[aria-selected=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill);font-weight:700}
+#view{padding:0 12px 12px}
+.blk{padding:10px 0 2px}
+.sec{font-size:.88em;color:var(--muted);margin:0 2px 6px;font-weight:400}
+p{margin:0 0 8px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card);padding:9px 11px}
+.top{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;padding:12px 0 4px}
+.glyph{width:88px;height:88px;flex:none;display:block;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md)}
+.glyph path{fill:none;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s,opacity .2s}
+.glyph.hl path:not(.on){opacity:.15}
+.kw{font-size:20px;font-weight:700;line-height:1.25;margin:0 0 3px;color:var(--text);overflow-wrap:anywhere}
+.kw.c{color:var(--text)}
+.hr{font-size:.96em;color:var(--muted);margin:0 0 3px}
+.hr .jp{color:var(--accent);font-weight:500}
+.alt{color:var(--muted);font-size:.84em;margin:0 0 3px}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:1px 7px 1px 6px;border:1px solid color-mix(in srgb,var(--b) 45%,transparent);border-radius:999px;background:color-mix(in srgb,var(--b) 14%,transparent);color:var(--b);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:help;--b:var(--muted)}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--b)}
+.badge.jlpt{--b:#2dd4bf}.badge.freq{--b:#facc15}
+:root[data-theme=light] .badge.jlpt{--b:#0f766e}:root[data-theme=light] .badge.freq{--b:#a16207}
+.hero{display:flex;gap:12px;align-items:center;padding:12px 0 4px}
+.hero .imgslot{width:120px;height:120px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.tile{position:relative;border:1px solid var(--border);border-radius:var(--r-md);padding:6px 3px 4px;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;background:var(--bg-card);color:var(--text);transition:border-color .14s}
+.tile:hover{border-color:var(--muted)}
+.tile.mut{color:var(--muted);cursor:default;border-style:dashed}
+.tile[style*="--c"]{color:var(--c);border-color:color-mix(in srgb,var(--c) 45%,var(--border))}
+.tile[style*="--c"]:hover{border-color:var(--c)}
+.tile .g{font-size:22px;line-height:1.2}
+.tile>svg{width:32px;height:32px}
+.tile svg path{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.tile small{font-size:11px;line-height:1.2;color:var(--text-soft);overflow-wrap:anywhere}
+.tile .tdot{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--fill)}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.formula .tile{width:72px;height:84px;padding:5px 3px 4px;gap:3px;justify-content:flex-start;border:1px solid transparent;background:none}
+.formula .tile.split{border-color:var(--c)}
+.formula .tile .more2{position:absolute;top:2px;right:5px;font-size:12px;line-height:1;color:var(--c)}
+.formula .tile small{font-size:12px}
+.pimg{width:48px;height:48px;flex:none;aspect-ratio:1;border-radius:10px;background:var(--bg-soft);display:grid;place-items:center;overflow:hidden}
+.pimg img{width:100%;height:100%;object-fit:cover}
+.pimg svg{width:40px;height:40px}
+.formula .tile.res .pimg{font-size:30px;color:var(--text)}
+.formula b{font-size:16px;color:var(--muted);font-weight:400}
+.story{font-size:1em;line-height:1.6;color:var(--text-soft)}
+.story mark,mark.chipm{background:none;color:inherit;font-weight:700;padding:0 3px;border-radius:var(--r-sm)}
+mark.p{color:var(--c);font-weight:700;background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:4px;padding:0 3px;cursor:help}
+mark.p:focus-visible,mark.p:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}
+mark.k{color:var(--on-fill);background:var(--fill);border-radius:4px;padding:0 3px}
+mark.r{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.hint{color:var(--text-soft);font-size:.95em}
+.hint b{color:var(--text);font-weight:600}
+.none{color:var(--muted)}
+.rcards{display:grid;gap:8px}
+.rcard{border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-card);padding:9px 11px}
+.rcard.cur{border-left:3px solid var(--accent);padding-left:9px}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rk{font-size:18px;font-weight:700;color:var(--jp);line-height:1.3}
+.rkind{margin-left:auto;font-size:11px;color:var(--muted)}
+.anchor{padding:1px 8px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-soft);color:var(--text-soft);font-size:12.5px;font-weight:600;cursor:help}
+.rexs{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.95em;color:var(--text-soft);margin-top:4px}
+.rexs span small{color:var(--muted);margin-left:4px;font-size:.9em}
+.rform{font-size:.84em;color:var(--muted);margin-top:2px}
+.rcard .story{margin:6px 0 0}
+.okr{color:var(--muted);font-weight:400}
+.rkana{color:var(--muted);font-size:13px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rchip{display:inline-flex;align-items:baseline;gap:6px;padding:2px 9px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-soft);color:var(--text-soft);font-size:14px;cursor:help}
+.rchip small{color:var(--muted);font-size:11.5px}
+.rchip.mut{color:var(--muted);font-size:12.5px}
+#rgen{margin-top:4px}
+.hdr2{display:flex;align-items:baseline;gap:8px}.hdr2 .note{margin-left:auto}
+.more{font-size:.84em;color:var(--muted);margin-top:6px}
+details{border-top:1px solid var(--border);margin-top:8px}
+details>summary{list-style:none;cursor:pointer;min-height:42px;display:flex;align-items:center;gap:8px;font-size:.88em;color:var(--muted)}
+details>summary:hover{color:var(--text)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"›";margin-left:auto;font-size:18px;transition:transform .2s}
+details[open]>summary::after{transform:rotate(90deg)}
+details>div{padding-bottom:10px}
+.imgslot{width:90px;height:90px;flex:none;border-radius:var(--r-md);border:0;display:grid;place-items:center;color:var(--muted);font-size:11px;overflow:hidden;text-align:center;padding:6px}
+.imgslot img{width:100%;height:100%;object-fit:cover}
+.shape{display:flex;gap:10px;align-items:flex-start}.shape>div{flex:1}
+.actions{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 4px}
+.btn{border:0;border-radius:var(--r-md);padding:6px 12px;min-height:34px;background:var(--fill);color:var(--on-fill);font-weight:600;font-size:.92em}
+.btn.ghost{background:var(--bg-soft);color:var(--muted);border:1px solid var(--border);font-weight:400}
+.btn.ghost:hover:not(:disabled){color:var(--text);border-color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.opts input,.opts select{min-height:36px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--bg-soft);color:var(--text);padding:0 10px;font:14px Inter,sans-serif}
+.opts input{flex:1 1 200px}
+.vars{display:grid;gap:8px;margin-top:8px}
+.var{border:1px solid var(--border);background:var(--bg-card);border-radius:var(--r-md);padding:9px 11px;display:flex;flex-direction:column;gap:4px}
+.var h4{margin:0;font:400 .84em Inter,sans-serif;color:var(--muted)}
+.var p{margin:0;color:var(--text-soft)}
+.var mark{background:color-mix(in srgb,var(--fill) 14%,transparent);color:var(--accent);padding:0 3px;border-radius:4px;font-weight:600}
+.saved{border:1px solid var(--fill);border-radius:var(--r-md);padding:9px 11px;margin-top:8px}
+.saved textarea{width:100%;min-height:140px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg-soft);color:var(--text);padding:8px;font:14px/1.5 Inter,sans-serif;resize:vertical}
+.status{font-size:.84em;color:var(--muted);min-height:1.4em}
+.note{font-size:.84em;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:32px 10px}
+footer{color:var(--muted);font-size:12px;padding:14px 4px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo">
+  Демо: так панель откроется, когда в расширении выделят слово.
+  <form id="f" role="search">
+    <input id="q" class="jp" placeholder="Слово или кандзи" autocomplete="off" aria-label="Слово или кандзи">
+    <button>Разобрать</button>
+  </form>
+  <div class="ex jp" id="ex"></div>
+</div>
+<div id="panel" role="region" aria-label="Разбор слова">
+  <div class="hdr">
+    <span class="dot" aria-hidden="true"></span><span class="src">Разбор кандзи</span>
+    <nav class="crumbs jp" id="crumbs" aria-label="Путь"></nav>
+    <button class="ibtn" id="ankiBtn" aria-label="Добавить разбор в карточку Anki" title="Добавить разбор в карточку Anki" aria-expanded="false" aria-controls="ankiSheet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ibtn" id="back" aria-label="Назад (Esc)" title="Назад (Esc или Backspace)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  </div>
+  <div class="wordh" id="wordh" hidden><span class="wline jp" id="wr"></span><div class="wtabs jp" id="w" role="tablist" aria-label="Кандзи слова"></div></div>
+  <div id="ankiSheet" hidden style="padding:0 12px"></div>
+  <div id="view"><div class="empty">Загружаю данные кандзи…</div></div>
+</div>
+<div id="park" hidden>
+  <div id="mn">
+    <p class="note">Три сцены из частей этого знака в той же форме — выберите одну, поправьте и сохраните.</p>
+    <div class="opts">
+      <input id="wish" placeholder="Пожелание: пусть героем будет кот">
+      <select id="tone" aria-label="Тон"><option>Смешно, с логичным выводом</option><option>Спокойно</option><option>Мрачно и драматично</option></select>
+      <button class="btn" id="gen">Придумать</button>
+    </div>
+    <div class="status" id="st" aria-live="polite"></div>
+    <div class="vars" id="vars"></div>
+    <div id="saved"></div>
+  </div>
+</div>
+<footer>Данные: KanjiVG (CC BY-SA 3.0), KANJIDIC2 (EDRDG, CC BY-SA 4.0). Названия частей, истории и якоря чтений — собственный русский словарь. Свои истории помогает придумать Claude.</footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['var(--p0)','var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+/* Цвета частей: тёмная тема ['#5eead4','#fb923c','#a5b4fc','#f472b6','#86efac'], светлая — темнее (см. --p0…--p4). */
+const KANJI_RE = /[㐀-鿿豈-﫿]/u;
+/** Картинки к частям: { '囗': 'https://…/box.png' } — появятся в рамке на странице части. */
+const IMAGES = {"丿": "img/4e3f.webp", "亠": "img/4ea0.webp", "冖": "img/5196.webp", "宀": "img/5b80.webp", "广": "img/5e7f.webp", "心": "img/5fc3.webp", "忄": "img/5fc4.webp", "灬": "img/706c.webp"};
+let K = {}, N = { parts: {}, kanji: {}, readings: {} }, S = { components: {}, kanji: {} }, EX = {}, WD = {}, USED = {}, JOYO = [];
+let cur = null, word = '';
+let db = null, saved = {}, sample = null, uid = null;
+
+const hira = (t) => t.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const sub = (n) => n.c.filter((c) => typeof c === 'object');
+const strokes = (n) => n.c.flatMap((c) => typeof c === 'string' ? [c] : strokes(c));
+const enc = (id) => [...id].map((c) => c.codePointAt(0).toString(16)).join('_');
+const dec = (h) => { try { return h.split('_').map((x) => String.fromCodePoint(parseInt(x, 16))).join(''); } catch { return ''; } };
+
+/** Крупные части узла: единицы (u) целиком, безымянные группы — раскрываются, голые черты — одной частью. */
+function partsOf(node) {
+  const out = [];
+  for (const c of node.c) {
+    if (typeof c === 'string') {
+      const last = out[out.length - 1];
+      if (last && last.loose) last.paths.push(c); else out.push({ id: '·', loose: true, paths: [c], node: null });
+    } else if (c.u) out.push({ id: c.u, node: c, paths: strokes(c) });
+    else if (sub(c).length) out.push(...partsOf(c));
+    else out.push({ id: c.e || '·', node: c, paths: strokes(c), loose: !c.e });
+  }
+  const merged = [];
+  for (const p of out) {
+    const same = !p.loose && merged.find((m) => !m.loose && m.id === p.id);
+    if (same) same.paths.push(...p.paths); else merged.push(p);
+  }
+  return merged;
+}
+
+function info(id) {
+  const k = N.kanji[id], p = N.parts[id], d = K[id];
+  const name = k?.part || k?.keyword || p?.name || (d?.m?.[0]) || (id === '·' ? 'черты' : id);
+  return { name, why: p?.why || (k?.part ? `кандзи «${k.keyword}» в роли части` : ''), confusable: p?.confusable || [], kanjiKw: k?.keyword };
+}
+const kw = (k) => N.kanji[k]?.keyword || K[k]?.m?.[0] || k;
+const isComp = (id) => !!N.parts[id] || !!N.kanji[id]?.part;
+/** Куда ведёт часть: кандзи из базы — в кандзи, остальное — в страницу части. */
+const routeOf = (id) => (K[id] && !N.parts[id] ? 'k-' : 'c-') + enc(id);
+
+function buildIndex() {
+  JOYO = Object.keys(K).filter((k) => [1,2,3,4,5,6,8].includes(K[k].g)).sort((a, b) => (K[a].f || 9999) - (K[b].f || 9999));
+  for (const k of JOYO) {
+    const seen = new Set();
+    const walk = (n) => { for (const c of sub(n)) { const id = c.u || c.e; if (id && id !== k && !seen.has(id)) { seen.add(id); (USED[id] ||= []).push(k); } walk(c); } };
+    walk(K[k].v);
+  }
+}
+
+/** Текст истории → HTML: сначала экранируем, потом подсвечиваем [[часть]], {{ключ}}, <<якорь>>. */
+function renderStory(text, parts = []) {
+  const low = (s) => String(s).toLowerCase().replace(/ё/g, 'е');
+  const find = (name) => {
+    const n = low(name);
+    return parts.findIndex((p) => low(p.name) === n) + 1 || parts.findIndex((p) => { const m = low(p.name); return m.length > 3 && n.length > 3 && (m.startsWith(n.slice(0, 4)) || n.startsWith(m.slice(0, 4))); }) + 1;
+  };
+  return esc(text)
+    .replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g, (_, name, form) => {
+      const i = find(name) - 1, p = parts[i];
+      return p ? `<mark class="p" tabindex="0" data-hp="${p.i}" style="--c:${COLORS[p.i % COLORS.length]}" title="${name}">${form || name}</mark>` : `<mark class="p" style="--c:var(--blue)">${form || name}</mark>`;
+    })
+    .replace(/\{\{([^}|]+?)(?:\|([^}]+?))?\}\}/g, (_, k, form) => `<mark class="k">${form || k}</mark>`)
+    .replace(/&lt;&lt;(.+?)(?:\|(.+?))?&gt;&gt;/g, (_, a, form) => `<mark class="r">${form || a}</mark>`);
+}
+
+/** Похожие: делят крупные части и близки по числу черт — то, что путают глазами. */
+function similarOf(k0) {
+  const mine = new Map(partsOf(K[k0].v).filter((p) => p.id !== '·').map((p) => [p.id, p.paths.length]));
+  const total = strokes(K[k0].v).length, scored = [];
+  for (const k of JOYO) {
+    if (k === k0) continue;
+    let shared = 0;
+    for (const p of partsOf(K[k].v)) if (mine.has(p.id)) shared += Math.min(p.paths.length, mine.get(p.id));
+    if (!shared) continue;
+    const other = strokes(K[k].v).length;
+    const score = shared / Math.max(total, other) - Math.abs(total - other) * 0.01;
+    if (score >= 0.45) scored.push([score, k]);
+  }
+  return scored.sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, k]) => k);
+}
+
+/** Узел штрихов для части: сам кандзи или первое вхождение в другом знаке. */
+function nodeOf(id) {
+  if (K[id]) return K[id].v;
+  let hit = null;
+  const walk = (n) => { for (const c of sub(n)) { if (hit) return; if (c.u === id || c.e === id) hit = c; else walk(c); } };
+  for (const k of USED[id] || []) { walk(K[k].v); if (hit) break; }
+  return hit;
+}
+const byStory = (list) => [...list].sort((a, b) => (!S.kanji[b] - !S.kanji[a]) || (K[a]?.f || 9999) - (K[b]?.f || 9999));
+
+/* ------------------------------ чтения ------------------------------ */
+
+const base = (r) => hira(String(r || '')).replace(/[.\-].*$/, '').replace(/-/g, '');
+/** Примеры знака → группы: кун (по каноническому чтению) и он (по чтению, с формами вроде こっ). */
+function readingGroups(k) {
+  const kun = new Map(), on = new Map();
+  for (const [w, wr, f, r, kind, canon] of EX[k] || []) {
+    if (kind === 'kun') {
+      const g = kun.get(canon) || kun.set(canon, { canon, r, ex: [] }).get(canon);
+      g.ex.push({ w, wr, r });
+    } else {
+      const g = on.get(canon) || on.set(canon, { canon, forms: new Map(), ex: [] }).get(canon);
+      if (r === canon) g.ex.push({ w, wr }); else (g.forms.get(r) || g.forms.set(r, []).get(r)).push({ w, wr });
+    }
+  }
+  return { kun: [...kun.values()], on: [...on.values()] };
+}
+/** Чтение знака в слове по сегментам words.json; для одиночного кандзи — null. */
+function segOf(w, k) {
+  if (!w || w === k) return null;
+  const e = WD[w]; if (!e || !e[1]) return null;
+  const i = [...w].indexOf(k);
+  return i < 0 ? null : e[1][i] || null;
+}
+/** Какая группа использована: {kind:'on'|'kun', canon, form}. */
+function matchSeg(g, seg) {
+  if (!seg) return null;
+  for (const o of g.on) if (o.canon === seg || o.forms.has(seg)) return { kind: 'on', canon: o.canon, form: seg };
+  for (const o of g.kun) if (o.r === seg || base(o.canon) === seg || o.ex.some((e) => e.r === seg)) return { kind: 'kun', canon: o.canon, form: seg };
+  return null;
+}
+/** Куда прикрепить историю чтения st.r. */
+function storyHome(g, r) {
+  if (!r) return null;
+  const on = g.on.find((o) => o.canon === r || o.forms.has(r));
+  if (on) return { kind: 'on', canon: on.canon };
+  const kun = g.kun.find((o) => base(o.canon) === r || o.r === r);
+  return kun ? { kind: 'kun', canon: kun.canon } : null;
+}
+/** Чтение для строки под ключевым словом: из текущего слова, иначе самого частого примера. */
+function headReading(k, w) {
+  return segOf(w, k) || EX[k]?.[0]?.[3] || null;
+}
+/** Чтения из kanji.json, не покрытые примерами. */
+function restReadings(d, g) {
+  const onSeen = new Set(g.on.map((o) => o.canon)), kunSeen = new Set(g.kun.map((o) => hira(o.canon)));
+  return [...(d.on || []).filter((r) => !onSeen.has(hira(r))), ...(d.kun || []).filter((r) => !kunSeen.has(hira(r))).slice(0, 6)];
+}
+
+/* ------------------------------ отрисовка ------------------------------ */
+
+const svgPaths = (paths) => paths.map((d) => `<path d="${esc(d)}"/>`).join('');
+function glyph(node, parts, solo) {
+  const idx = new Map();
+  parts.forEach((p, i) => p.paths.forEach((d) => idx.set(d, i)));
+  return `<svg class="glyph" id="big" viewBox="0 0 109 109" role="img" aria-label="Начертание">${strokes(node).map((d) => {
+    const i = idx.get(d), c = solo || (i !== undefined && !parts[i].loose ? COLORS[i % COLORS.length] : 'var(--muted)');
+    return `<path d="${esc(d)}" stroke="${c}"${i !== undefined ? ` data-p="${i}"` : ''}/>`;
+  }).join('')}</svg>`;
+}
+
+function tile(id, kind) {
+  const isK = kind === 'k', has = isK ? S.kanji[id] : S.components[id];
+  const name = isK ? kw(id) : info(id).name;
+  return `<button class="tile${isK ? '' : ' c'}" data-go="${isK ? 'k-' + enc(id) : 'c-' + enc(id)}" title="${esc(name)}">${has ? '<span class="tdot" aria-label="есть история"></span>' : ''}<span class="g jp">${esc(id)}</span><small>${esc(name)}</small></button>`;
+}
+const tiles = (list, kind) => `<div class="tiles">${list.map((id) => tile(id, kind)).join('')}</div>`;
+
+/** Слот картинки части: IMAGES[id] или черты части её цветом. */
+const pimg = (id, paths, alt = '') => `<span class="pimg">${IMAGES[id] ? `<img src="${esc(IMAGES[id])}" alt="${esc(alt)}" loading="lazy">` : `<svg viewBox="0 0 109 109" aria-hidden="true">${svgPaths(paths)}</svg>`}</span>`;
+const splits = (p) => { const n = p.node || nodeOf(p.id); return !!n && partsOf(n).length > 1; };
+function formula(parts, result) {
+  if (parts.length < 2 && (!parts[0] || parts[0].id === result)) return '<p class="note">Это простейшая часть — дальше не делится.</p>';
+  return `<div class="formula">${parts.map((p, i) => p.loose
+    ? `<span class="tile mut" style="--c:var(--muted)">${pimg('', p.paths)}<small>черты</small></span>`
+    : `<button class="tile${splits(p) ? ' split' : ''}" data-go="${routeOf(p.id)}" data-hp="${i}" style="--c:${COLORS[i % COLORS.length]}" title="${esc(info(p.id).name)}">${splits(p) ? '<span class="more2" aria-hidden="true">›</span>' : ''}${pimg(p.id, p.paths, info(p.id).name)}<small>${esc(info(p.id).name)}</small></button>`
+  ).join('<b>+</b>')}<b>=</b><span class="tile res"><span class="pimg jp">${esc(result)}</span><small>${esc(K[result] ? kw(result) : info(result).name)}</small></span></div>`;
+}
+
+const exs = (list, n) => `<div class="rexs jp">${list.slice(0, n).map((e) => `<span>${esc(e.w)}<small>${esc(e.wr)}</small></span>`).join('')}</div>`;
+/** Кун из словаря «むずか.しい» → слово 難しい (окуригана приглушена) и его кана むずかしい; «-» → «〜». */
+function kunWord(k, canon) {
+  const s = hira(canon), pre = s.startsWith('-'), suf = s.endsWith('-');
+  const [stem, ok = ''] = s.replace(/-/g, '').split('.');
+  return { html: `${pre ? '〜' : ''}${esc(k)}<span class="okr">${esc(ok)}</span>${suf ? '〜' : ''}`, kana: stem + ok };
+}
+/** Чтения: одно главное (то, что звучит в слове) крупно с примерами, остальные — строкой чипов.
+ *  Подсказка для чтения — по желанию, свёрнута: якорь чтения + история + «придумать для этого слова». */
+function readingsBlock(k, d, st, named) {
+  const g = readingGroups(k), seg = segOf(word, k), used = matchSeg(g, seg), home = storyHome(g, st?.r);
+  const items = [
+    ...g.kun.slice(0, 3).map((o) => { const w = kunWord(k, o.canon); return { kind: 'kun', canon: o.canon, cur: used?.kind === 'kun' && used.canon === o.canon, big: w.html, kana: w.kana, ex: o.ex, note: 'кун · отдельным словом' }; }),
+    ...g.on.map((o) => ({ kind: 'on', canon: o.canon, cur: used?.kind === 'on' && used.canon === o.canon, big: esc(o.canon), ex: o.ex, forms: o.forms, note: 'он · в составных словах' })),
+  ];
+  const rest = restReadings(d, g);
+  if (!items.length) return `<div class="blk"><h3 class="sec">Чтение</h3><div class="card"><p class="jp" style="margin:0">${esc([...(d.on || []).map(hira), ...(d.kun || []).map((r) => kunWord(k, r).kana)].join('、') || '—')}</p></div></div>`;
+  const main = items.find((i) => i.cur) || items[0], others = items.filter((i) => i !== main);
+  const here = main.cur && seg && seg !== base(main.canon) ? `<p class="rform">в этом слове звучит как <span class="jp">${esc(seg)}</span></p>` : '';
+  const forms = main.forms ? [...main.forms].map(([f, l]) => `<p class="rform"><span class="jp">${esc(f)}</span> — ${l.slice(0, 2).map((e) => `<span class="jp">${esc(e.w)} ${esc(e.wr)}</span>`).join(', ')}</p>`).join('') : '';
+  const anchor = main.kind === 'on' ? N.readings[main.canon] : null;
+  const story = home && home.kind === main.kind && home.canon === main.canon && st?.reading ? `<p class="story">${renderStory(st.reading, named)}</p>` : '';
+  const hint = `${anchor?.anchor ? `<p class="story"><span class="jp">${esc(main.canon)}</span> звучит как <mark class="r">${esc(anchor.anchor)}</mark>${anchor.why ? ` <span class="note">— ${esc(anchor.why)}</span>` : ''}</p>` : ''}${story}
+    ${word && [...word].length > 1 ? `<button class="btn ghost" id="rgen">Придумать подсказку для слова <span class="jp">${esc(word)}</span></button><div class="status" id="rst" aria-live="polite"></div><div id="rout"></div>` : (!anchor?.anchor && !story ? '<p class="note">Для этого чтения нет хорошего созвучия — проще запомнить по словам выше.</p>' : '')}`;
+  return `<div class="blk"><h3 class="sec">Чтение</h3><div class="rcard${main.cur ? ' cur' : ''}">
+      <div class="rhead"><span class="rk jp">${main.big}</span>${main.kana ? `<span class="rkana jp">${esc(main.kana)}</span>` : ''}<span class="rkind">${main.note}${main.cur ? ' · в этом слове' : ''}</span></div>
+      ${here}${main.ex.length ? exs(main.ex, 4) : ''}${forms}</div>
+    ${others.length || rest.length ? `<div class="rchips jp">${others.map((o) => `<span class="rchip" title="${esc(o.note)}${o.ex[0] ? ` — ${esc(o.ex[0].w)} ${esc(o.ex[0].wr)}` : ''}"><span>${o.big}</span>${o.ex[0] ? `<small>${esc(o.ex[0].w)}</small>` : ''}</span>`).join('')}${rest.length ? `<span class="rchip mut" title="редкие чтения">${esc(rest.map((r) => /[.\-]/.test(r) ? kunWord(k, r).kana : hira(r)).join('、'))}</span>` : ''}</div>` : ''}
+    ${fold(`Подсказка для чтения${anchor?.anchor ? ` <span class="anchor">${esc(anchor.anchor)}</span>` : ''}`, '', hint)}</div>`;
+}
+const fold = (title, count, body, open) => `<details${open ? ' open' : ''}><summary>${title}${count ? ` <span>${count}</span>` : ''}</summary><div>${body}</div></details>`;
+const moreNote = (n, max) => n > max ? `<p class="note">и ещё ${n - max}</p>` : '';
+
+/* ------------------------------ поле для Anki ------------------------------ */
+
+/** Палитра карточки: день — тёмные оттенки (≥3:1 на #fff), ночь — светлые. Переключает один <style> через --p0…--p4. */
+const ANKI_DAY = ['#0f9488', '#d9620f', '#7077e8', '#e0428f', '#2f9e55'];
+const ANKI_NIGHT = ['#5eead4', '#fdba74', '#a5b4fc', '#f9a8d4', '#86efac'];
+const ANKI_JP = 'font-family:&quot;Noto Sans JP&quot;,&quot;Hiragino Kaku Gothic ProN&quot;,&quot;Yu Gothic&quot;,sans-serif';
+/** Имя медиафайла картинки части: _tsu_part_56d7.webp (кодовые точки через «_»; «_» в начале — Anki не чистит такие файлы как неиспользуемые). */
+const ankiMedia = (id) => `_tsu_part_${enc(id)}.webp`;
+const ankiCol = (i) => `var(--p${i % 5})`;
+const vars = (pal) => pal.map((c, i) => `--p${i}:${c}`).join(';');
+const ANKI_STYLE = `<style>.tsu-k{${vars(ANKI_DAY)};--tsu-mut:rgba(128,128,128,.9);--tsu-chip:rgba(128,128,128,.45)}`
+  + `.nightMode .tsu-k,.night_mode .tsu-k{${vars(ANKI_NIGHT)}}`
+  + `@media (prefers-color-scheme:dark){.tsu-k{${vars(ANKI_NIGHT)}}}</style>`;
+const ankiChip = (t) => `<span style="display:inline-block;padding:0 .4em;border:1px solid var(--tsu-chip);border-radius:.4em;font-weight:600;line-height:1.35">${esc(t)}</span>`;
+
+/** Разметка истории → инлайн-стили: [[часть]] цветом части на подложке, {{ключ}} жирным, <<якорь>> чипом. */
+function ankiStory(text, named) {
+  const low = (s) => String(s).toLowerCase().replace(/ё/g, 'е');
+  const find = (name) => {
+    const n = low(name);
+    return named.find((p) => low(p.name) === n) || named.find((p) => { const m = low(p.name); return m.length > 3 && n.length > 3 && (m.startsWith(n.slice(0, 4)) || n.startsWith(m.slice(0, 4))); });
+  };
+  return esc(text)
+    .replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g, (_, name, form) => {
+      const p = find(name);
+      return p ? `<span style="font-weight:700;color:${ankiCol(p.i)};background:color-mix(in srgb,${ankiCol(p.i)} 14%,transparent);border-radius:4px;padding:0 3px">${form || name}</span>` : `<b>${form || name}</b>`;
+    })
+    .replace(/\{\{([^}|]+?)(?:\|([^}]+?))?\}\}/g, (_, k, form) => `<b>${form || k}</b>`)
+    .replace(/&lt;&lt;(.+?)(?:\|(.+?))?&gt;&gt;/g, (_, a, form) => `<span style="padding:0 .3em;border:1px solid var(--tsu-chip);border-radius:.4em;font-weight:600">${form || a}</span>`);
+}
+
+/** SVG знака: черты сгруппированы по частям, цвет группы — var(--pN); голые черты — цвет текста, приглушённо. */
+function ankiGlyph(node, parts, size, solo) {
+  const idx = new Map();
+  parts.forEach((p, i) => p.paths.forEach((d) => idx.set(d, i)));
+  const groups = new Map();
+  for (const d of strokes(node)) {
+    const i = idx.get(d), key = solo != null ? solo : i === undefined || parts[i].loose ? 'x' : i;
+    (groups.get(key) || groups.set(key, []).get(key)).push(d);
+  }
+  const g = [...groups].map(([key, ds]) => `<g${key === 'x' ? ' stroke="currentColor" opacity=".5"' : ` style="stroke:${ankiCol(key)}"`}>${ds.map((d) => `<path d="${esc(d)}"/>`).join('')}</g>`).join('');
+  return `<svg viewBox="0 0 109 109" width="${size}" height="${size}" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" aria-hidden="true">${g}</svg>`;
+}
+
+/** Формула «коробка + жемчуг = страна» цветами частей; перед именем — картинка части 28px, если она есть. */
+function ankiFormula(parts, resultName) {
+  const items = parts.map((p, i) => {
+    if (p.loose) return '<span style="opacity:.7">черты</span>';
+    const img = IMAGES[p.id] ? `<img src="${ankiMedia(p.id)}" alt="" style="width:28px;height:28px;vertical-align:middle;margin-right:4px;border-radius:6px">` : '';
+    return `<span style="white-space:nowrap">${img}<span style="color:${ankiCol(i)};font-weight:600">${esc(info(p.id).name)}</span></span>`;
+  });
+  return `${items.join(' + ')} = <b>${esc(resultName)}</b>`;
+}
+
+/** Строка части в раскрывашке: картинка/знак 40px, имя, история в одну строку; sub — вложенные части (ещё один уровень). */
+function ankiPartRow(p, i, depth) {
+  const f = info(p.id), story = S.components[p.id]?.story, me = [{ name: f.name, i }];
+  const node = p.node || nodeOf(p.id), subp = node ? partsOf(node) : [];
+  const pic = IMAGES[p.id] ? `<img src="${ankiMedia(p.id)}" alt="" style="width:40px;height:40px;border-radius:8px;flex:none">`
+    : node ? ankiGlyph(node, [], 40, i) : `<span style="${ANKI_JP};font-size:32px;line-height:40px;width:40px;text-align:center;color:${ankiCol(i)}">${esc(p.id)}</span>`;
+  const line = story ? ankiStory(story.split(/(?<=[.!?…])\s/)[0], me) : f.why ? esc(f.why) : '';
+  const deeper = depth < 1 && subp.length > 1
+    ? `<details style="margin:.2em 0 0 52px"><summary style="cursor:pointer;font-size:.9em;color:var(--tsu-mut)">▸ из чего: ${subp.filter((q) => !q.loose).map((q) => esc(info(q.id).name)).join(' + ')}</summary>${subp.filter((q) => !q.loose).map((q) => ankiPartRow(q, subp.indexOf(q), depth + 1)).join('')}</details>` : '';
+  return `<div style="margin-top:.5em"><div style="display:flex;gap:12px;align-items:center">${pic}<div style="line-height:1.4"><b style="color:${ankiCol(i)}">${esc(f.name)}</b> <span style="${ANKI_JP};color:var(--tsu-mut)">${esc(p.id)}</span>${line ? `<div style="font-size:.92em">${line}</div>` : ''}</div></div>${deeper}</div>`;
+}
+
+/**
+ * Поле «Kanji» для карточки Anki: по блоку на каждый кандзи слова.
+ * Один <style> вверху (класс .tsu-k) переключает палитру для ночного режима; остальное — инлайн.
+ * @param {string} word слово, как его добыло расширение
+ * @param {string[]|null} segments чтения по символам слова (words.json: WD[word][1]); null — неизвестны
+ * @returns {string} HTML
+ */
+function buildAnkiKanjiField(word, segments) {
+  const chars = [...String(word || '')], seen = new Set(), blocks = [];
+  chars.forEach((k, pos) => {
+    if (!K[k] || seen.has(k)) return;
+    seen.add(k);
+    const d = K[k], st = S.kanji[k], parts = partsOf(d.v);
+    const named = parts.map((p, i) => ({ name: info(p.id).name, i })).filter((p) => !parts[p.i].loose);
+    const seg = segments?.[pos] && segments[pos] !== k ? segments[pos] : (chars.length === 1 ? EX[k]?.[0]?.[3] : null);
+    const g = readingGroups(k), used = matchSeg(g, seg), anchor = used?.kind === 'on' ? N.readings[used.canon]?.anchor : null;
+    const line = `<div style="line-height:1.3"><span style="font-size:1.3em;font-weight:700">${esc(kw(k))}</span>${seg ? `<span style="font-size:.9em;color:var(--tsu-mut)"> · <span style="${ANKI_JP}">${esc(seg)}</span></span>` : ''}${anchor ? ` <span style="font-size:.9em">${ankiChip(anchor)}</span>` : ''}</div>`;
+    const hasF = parts.length > 1 || (parts[0] && parts[0].id !== k);
+    const head = `<div style="display:flex;gap:14px;align-items:center">${ankiGlyph(d.v, parts, 64)}<div>${line}${hasF ? `<div style="margin-top:.25em">${ankiFormula(parts, kw(k))}</div>` : ''}</div></div>`;
+    const meaning = st?.meaning ? `<div style="margin-top:.55em;font-size:1.05em;line-height:1.55">${ankiStory(st.meaning, named)}</div>` : '';
+    // в раскрывашке: история чтения, примеры, части (с одним уровнем вложенности)
+    const reading = st?.reading ? `<div style="margin-top:.4em;line-height:1.5">${ankiStory(st.reading, named)}</div>` : '';
+    const exList = (EX[k] || []).slice(0, 3).map(([w, wr]) => `<span style="white-space:nowrap"><span style="${ANKI_JP}">${esc(w)}</span> <span style="${ANKI_JP};color:var(--tsu-mut);font-size:.9em">${esc(wr)}</span></span>`).join(' · ');
+    const examples = exList ? `<div style="margin-top:.35em">${exList}</div>` : '';
+    const real = parts.filter((p) => !p.loose), rows = hasF ? real.map((p) => ankiPartRow(p, parts.indexOf(p), 0)).join('') : '';
+    const what = [real.length && hasF ? `${real.length} ${real.length === 1 ? 'часть' : real.length < 5 ? 'части' : 'частей'}` : '', reading || examples ? 'чтение' : ''].filter(Boolean).join(' · ');
+    const more = what ? `<details style="margin-top:.5em"><summary style="cursor:pointer;font-size:.9em;color:var(--tsu-mut)">▸ ${what}</summary>${reading}${examples}${rows}</details>` : '';
+    const c0 = parts.findIndex((p) => !p.loose);
+    blocks.push(`<div style="border-left:3px solid ${ankiCol(Math.max(c0, 0))};padding-left:12px;margin:.8em 0">${head}${meaning}${more}</div>`);
+  });
+  if (!blocks.length) return '';
+  return `${ANKI_STYLE}<div class="tsu-k" style="max-width:520px;margin:0 auto;text-align:left;color:inherit;font-size:1em">${blocks.join('\n')}</div>`;
+}
+window.buildAnkiKanjiField = buildAnkiKanjiField;
+
+/** Лист предпросмотра внутри панели: поле как в карточке, день/ночь, копирование HTML. */
+let ankiNight = true;
+function renderAnkiSheet() {
+  const box = $('ankiSheet'); if (!box) return;
+  const html = buildAnkiKanjiField(word || cur, WD[word]?.[1] || null);
+  const bg = ankiNight ? 'background:#2c2c2c;color:#e9e9e9' : 'background:#ffffff;color:#1a1a1a';
+  box.innerHTML = `<div class="blk"><h3 class="sec">Поле в карточке Anki</h3><div class="card">
+    <div class="opts" style="margin:0 0 8px"><button class="btn ghost" id="ankiNightBtn" aria-pressed="${ankiNight}">Ночь</button><button class="btn ghost" id="ankiDay" aria-pressed="${!ankiNight}">День</button><button class="btn" id="ankiCopy" style="margin-left:auto">Скопировать HTML</button></div>
+    <div class="${ankiNight ? 'nightMode' : ''}" style="${bg};border-radius:var(--r-md);padding:12px 14px;font:16px/1.4 Arial,sans-serif;max-height:60vh;overflow:auto">${html}</div>
+    <p class="status" id="ankiSt" aria-live="polite" style="margin:6px 0 0"></p>
+    <p class="note" style="margin:2px 0 0">Поле «Kanji» в карточке; картинки частей кладутся в медиа Anki один раз · ${new Blob([html]).size.toLocaleString('ru')} байт</p></div></div>`;
+  $('ankiDay').onclick = () => { ankiNight = false; renderAnkiSheet(); };
+  $('ankiNightBtn').onclick = () => { ankiNight = true; renderAnkiSheet(); };
+  $('ankiCopy').onclick = () => {
+    try {
+      navigator.clipboard.writeText(html).then(() => { $('ankiSt').textContent = 'HTML скопирован.'; }, () => { $('ankiSt').textContent = 'Не удалось скопировать.'; });
+    } catch { $('ankiSt').textContent = 'Буфер обмена недоступен.'; }
+  };
+}
+
+function viewKanji(k) {
+  const d = K[k], n = N.kanji[k] || {}, st = S.kanji[k], parts = partsOf(d.v);
+  const named = parts.map((p, i) => ({ name: info(p.id).name, i })).filter((p) => !parts[p.i].loose);
+  const r = headReading(k, word);
+  const sim = similarOf(k), used = byStory(USED[k] || []);
+  const meta = [d.g ? (d.g === 8 ? 'дзёё, ст. школа' : d.g <= 6 ? `дзёё, ${d.g} кл.` : 'вне дзёё') : 'вне дзёё', d.j && `JLPT N${d.j}`, d.s && `${d.s} черт`, d.f && `№${d.f} по частоте`].filter(Boolean).join(' · ');
+  const badges = [d.j && `<span class="badge jlpt" title="${esc(meta)}">N${d.j}</span>`, d.f && `<span class="badge freq" title="${esc(meta)}">№${d.f}</span>`].filter(Boolean);
+  return `<div class="top">${glyph(d.v, parts)}<div>
+      <p class="kw">${esc(kw(k))}</p>
+      ${n.alt?.length ? `<p class="alt">${esc(n.alt.join(', '))}</p>` : ''}
+      ${r ? `<p class="hr"><span class="jp">${esc(r)}</span>${segOf(word, k) ? ' · в этом слове' : ''}</p>` : ''}
+      <div class="badges" title="${esc(meta)}">${badges.join('') || `<span class="badge">${esc(meta.split(' · ')[0])}</span>`}</div>
+    </div></div>
+    <div class="blk"><h3 class="sec">Состав</h3>${formula(parts, k)}${isComp(k) ? `<p class="note" style="margin-top:6px">Как часть зовётся «${esc(info(k).name)}» — <button class="btn ghost" style="min-height:36px;padding:2px 10px" data-go="c-${enc(k)}">открыть часть</button></p>` : ''}</div>
+    <div class="blk"><h3 class="sec">Мнемоника значения</h3><div class="card">
+      ${st?.meaning ? `<p class="story">${renderStory(st.meaning, named)}</p>` : '<p class="none">История ещё не готова.</p>'}
+      ${st?.hint ? `<p class="hint" style="margin:0"><b>Представь.</b> ${renderStory(st.hint.replace(/^Представь:\s*/, ''), named)}</p>` : ''}</div></div>
+    ${readingsBlock(k, d, st, named)}
+    ${fold('Похожие — не путать', sim.length, sim.length ? tiles(sim, 'k') : '<p class="note">Явных двойников нет.</p>')}
+    ${fold('Где ещё встречается', used.length, used.length ? tiles(used.slice(0, 48), 'k') + moreNote(used.length, 48) : '<p class="note">Как часть в других кандзи дзёё не встречается.</p>')}
+    <details id="mnbox"${saved[k] !== undefined ? ' open' : ''}><summary>Придумать свою историю</summary><div id="mnslot"></div></details>`;
+}
+
+function viewComp(id) {
+  const f = info(id), node = nodeOf(id), story = S.components[id]?.story;
+  const parts = node ? partsOf(node) : [];
+  const used = byStory(USED[id] || []), img = IMAGES[id];
+  const slot = img ? `<span class="imgslot pimg"><img src="${esc(img)}" alt="${esc(f.name)}" loading="lazy"></span>`
+    : node ? `<span class="imgslot pimg">${glyph(node, parts, 'var(--p0)').replace('class="glyph" id="big"', 'class="glyph" id="big" style="width:100%;height:100%;border:0;background:none"')}</span>`
+    : `<span class="imgslot pimg jp" style="font-size:64px;color:var(--p0)">${esc(id)}</span>`;
+  return `<div class="hero">${slot}<div>
+      <p class="kw c">${esc(f.name)}</p>
+      <p class="alt">часть <span class="jp">${esc(id)}</span>${K[id] ? ` · кандзи «${esc(kw(id))}»` : ''}</p>
+      <div class="badges"><span class="badge" title="${esc(`в ${used.length} кандзи${node ? ` · ${strokes(node).length} черт` : ''}`)}">в ${used.length} кандзи</span></div>
+      ${K[id] ? `<button class="btn ghost" style="min-height:36px;padding:2px 10px;margin-top:6px" data-go="k-${enc(id)}">открыть как кандзи</button>` : ''}
+    </div></div>
+    <div class="blk"><h3 class="sec">Как запомнить форму</h3>
+      ${story ? `<p class="story">${renderStory(story, [{ name: f.name, i: 0 }])}</p>` : f.why ? `<p class="story">${esc(f.why)}</p><p class="none">Полная история ещё не готова.</p>` : '<p class="none">История ещё не готова.</p>'}</div>
+    ${f.confusable.length ? `<div class="blk"><h3 class="sec">Не путать с</h3>${tiles(f.confusable, 'c')}</div>` : ''}
+    ${parts.length > 1 ? `<div class="blk"><h3 class="sec">Из чего собрана</h3>${formula(parts, id)}</div>` : ''}
+    <div class="blk"><h3 class="sec">Встречается в ${used.length} кандзи</h3>${used.length ? tiles(used.slice(0, 48), 'k') + moreNote(used.length, 48) : '<p class="note">В кандзи дзёё не встречается.</p>'}</div>`;
+}
+
+/* ------------------------------ навигация внутри панели ------------------------------ */
+
+/** Слово → кандзи-вкладки; у каждой вкладки свой стек провала: ['k-56fd', 'c-56d7', …]. */
+let tabs = [], ti = 0;
+function parse(h) {
+  const m = /^#?([kc])-([0-9a-f_]+)$/.exec(h || '');
+  if (!m) return null;
+  const id = dec(m[2]);
+  if (m[1] === 'k' && K[id]) return { t: 'k', id };
+  if (m[1] === 'c' && id && (N.parts[id] || USED[id] || K[id])) return { t: 'c', id };
+  return null;
+}
+function openWord(w) {
+  word = w;
+  const ks = [...new Set([...w].filter((c) => K[c]))];
+  tabs = ks.map((c) => ({ c, stack: ['k-' + enc(c)] })); ti = 0;
+  if (!ks.length) { renderPanel(KANJI_RE.test(w) ? 'Этого кандзи нет в базе (в ней дзёё и их части).' : 'В слове нет кандзи.'); return; }
+  try { localStorage.setItem('kanji:last', w); } catch {}
+  renderPanel();
+}
+const stack = () => tabs[ti]?.stack || [];
+function push(h) { if (!parse(h) || stack().at(-1) === h) return; stack().push(h); renderPanel(); }
+function back() { if (stack().length > 1) { stack().pop(); renderPanel(); return true; } return false; }
+
+/** Шапка слова: фуригана над каждым кандзи, если есть сегменты; иначе чтение под словом. Кандзи — вкладки. */
+function wordHTML(selC) {
+  return tabs.map((t, i) => `<button class="kchip" role="tab" aria-selected="${t.c === selC}" data-tab="${i}" title="${esc(kw(t.c))}">${esc(t.c)}</button>`).join('');
+}
+function renderWord() {
+  const single = [...word].length === 1;
+  $('wordh').hidden = !word || single;
+  if (single || !word) return;
+  const e = WD[word], read = e ? (e[1] ? [...word].map((c, i) => e[1][i] || c).join('') : e[0]) : '';
+  $('w').innerHTML = wordHTML(tabs[ti]?.c);
+  $('wr').textContent = word + (read && read !== word ? ' · ' + read : '');
+}
+
+function renderPanel(msg) {
+  renderWord();
+  $('park').append($('mn'));
+  const s = stack(), r = parse(s.at(-1));
+  cur = r?.t === 'k' ? r.id : null;
+  $('ankiSheet').hidden = true; $('ankiSheet').innerHTML = ''; $('ankiBtn').setAttribute('aria-expanded', 'false'); $('ankiBtn').disabled = !r || !!msg;
+  $('view').innerHTML = msg ? `<div class="empty">${esc(msg)}</div>` : !r ? '' : r.t === 'k' ? viewKanji(r.id) : viewComp(r.id);
+  $('crumbs').innerHTML = s.map((h, i) => `<button data-crumb="${i}"${i === s.length - 1 ? ' aria-current="page"' : ''} title="${esc(parse(h)?.t === 'k' ? kw(parse(h).id) : info(parse(h)?.id || '').name)}">${esc(parse(h)?.id || '')}</button>`).join('<span aria-hidden="true">›</span>');
+  $('back').disabled = s.length <= 1;
+  if (cur) {
+    $('mnslot').append($('mn'));
+    $('vars').innerHTML = ''; $('st').textContent = '';
+    renderMn();
+  }
+  if (r) history.replaceState(null, '', '#' + s.at(-1));
+  $('panel').scrollIntoView({ block: 'nearest' });
+}
+
+$('back').onclick = back;
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input,textarea,select')) return;
+  if ((e.key === 'Escape' || e.key === 'Backspace') && back()) e.preventDefault();
+});
+
+/* Подсветка частей на иероглифе при наведении на выделение в истории или плитку состава. */
+function hl(i) {
+  const svg = $('big'); if (!svg) return;
+  svg.classList.toggle('hl', i != null);
+  svg.querySelectorAll('path').forEach((p) => p.classList.toggle('on', p.dataset.p === String(i)));
+}
+const hpOf = (e) => e.target.closest?.('[data-hp]');
+document.addEventListener('mouseover', (e) => { const t = hpOf(e); hl(t ? t.dataset.hp : null); });
+document.addEventListener('focusin', (e) => { const t = hpOf(e); hl(t ? t.dataset.hp : null); });
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.go) return push(t.dataset.go);
+  if (t.id === 'ankiBtn') {
+    const box = $('ankiSheet'), open = box.hidden;
+    box.hidden = !open; t.setAttribute('aria-expanded', open);
+    if (open) renderAnkiSheet(); else box.innerHTML = '';
+    return;
+  }
+  if (t.id === 'rgen') return genReading();
+  if (t.dataset.crumb !== undefined) { stack().length = +t.dataset.crumb + 1; return renderPanel(); }
+  if (t.dataset.tab !== undefined) { ti = +t.dataset.tab; return renderPanel(); }
+  if (t.dataset.ex) { $('q').value = t.dataset.ex; return openWord(t.dataset.ex); }
+});
+
+$('f').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = $('q').value.trim(); if (q) openWord(q);
+});
+
+/* ------------------------------ свои истории (Claude) ------------------------------ */
+
+const STYLE_RULES = `Форма — как у WaniKani: разговорно, на «ты», как друг объясняет. Смешно от ЛОГИКИ, а не от абсурда: сцена почти правдоподобна, а вывод напрашивается сам («дай машине сердце — она обленится»). В конце поворот или вывод (риторический вопрос, «ну уж нет», «вот и …»). Части называются сразу, без пейзажа и эпитетов, без королей и сказок.
+ГРАММАТИКА: всё по-русски склоняется. Разметка с формой: [[название части|форма в тексте]], {{ключевое слово|форма в тексте}}, <<якорь|форма в тексте>>. Пример: «Поставь [[сердце]] на [[подставка|подставку]] — зачем ему трудиться? Вот она, {{небрежность}}». Никогда не вставляй слово в неверном падеже («ничего трудный» — ошибка; надо «ничего {{трудный|труднее}}»).`;
+const PROMPT = `Ты придумываешь мнемоники для японских кандзи на русском — для русскоязычного ученика.
+1. Мнемоника значения: 2–3 предложения, 25–45 слов. В ней ДЕЙСТВУЮТ части кандзи под их постоянными названиями (не переименовывай) и она неизбежно приводит к ключевому слову.
+2. Если даны похожие кандзи — одна фраза contrast: какой части тут нет или какая лишняя.
+3. Три варианта — разные сюжеты, а не перефразы.
+${STYLE_RULES}
+Верни СТРОГО JSON: {"variants":[{"meaning":"...","contrast":"..."}]}`;
+
+const READ_PROMPT = `Ты придумываешь подсказку, как запомнить ЧТЕНИЕ японского слова, для русскоязычного ученика. Значения кандзи он уже знает.
+Правила созвучия:
+- Если у чтений кандзи даны якоря (anchor) — используй ИМЕННО их, в порядке кандзи; новые не ищи.
+- Если якоря нет (кун, окуригана, нерегулярное чтение) — найди ОДНО русское слово или живую короткую фразу, где звучит чтение (лучше вместе с окуриганой). Слово должно мгновенно узнавать любой подросток: бытовые предметы, известные персонажи, разговорные словечки («кайф», «хайп», «Хай!») — хорошо; редкие животные, города, имена «для взрослых» — нельзя. Никаких бессмысленных слогов, японских слов и приклеенных одиночных букв.
+- Сравни согласные чтения и созвучия; если совпадает меньше 60% — ищи другое. Если ничего хорошего нет, честно верни ok:false и пустую историю: плохая подсказка хуже никакой.
+История: 1–3 предложения, в одной сцене звучат и созвучие, и ЗНАЧЕНИЕ СЛОВА (прямо, лучше в конце).
+${STYLE_RULES}
+Верни СТРОГО JSON: {"ok":true,"sound":"кок + кайф ≈ こっ + かい","story":"..."}`;
+
+function mnInput() {
+  const d = K[cur], k = N.kanji[cur];
+  const parts = partsOf(d.v).map((p) => { const f = info(p.id); return { char: p.id, name: f.name, why: f.why }; });
+  const on = (d.on || []).map((r) => ({ reading: hira(r), anchor: N.readings[hira(r)]?.anchor || null }));
+  const sim = similarOf(cur).slice(0, 3).map((s) => ({ char: s, keyword: kw(s), parts: partsOf(K[s].v).map((p) => info(p.id).name) }));
+  return {
+    kanji: cur, keyword: k?.keyword || d.m?.[0], also_means: k?.alt || d.m?.slice(1, 4),
+    parts, onyomi: on, kunyomi: (d.kun || []).slice(0, 4), similar_kanji: sim,
+    word_context: word && word !== cur ? word : undefined,
+    tone: $('tone').value, wish: $('wish').value.trim() || undefined,
+  };
+}
+
+const named0 = () => partsOf(K[cur].v).map((p, i) => ({ name: info(p.id).name, i })).filter((p, i) => p.name !== 'черты');
+const marked = (s) => renderStory(String(s || ''), named0());
+const plain = (s) => String(s || '').replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]|\{\{([^}|]+?)(?:\|([^}]+?))?\}\}|<<(.+?)(?:\|(.+?))?>>/g, (m, a, af, b, bf, c, cf) => af || a || bf || b || cf || c);
+
+$('gen').addEventListener('click', async () => {
+  if (!sample) { $('st').textContent = 'Claude недоступен на этой странице.'; return; }
+  $('gen').disabled = true; $('st').textContent = 'Claude придумывает три варианта…'; $('vars').innerHTML = '';
+  try {
+    const data = await sample.json(`${PROMPT}\n\nВходные данные:\n${JSON.stringify(mnInput(), null, 1)}`);
+    const vs = Array.isArray(data?.variants) ? data.variants.slice(0, 3) : [];
+    if (!vs.length) throw new Error('пустой ответ');
+    $('st').textContent = 'Выберите вариант — его можно поправить и сохранить.';
+    $('vars').innerHTML = vs.map((v, i) => `<div class="var">
+      <p class="story">${marked(v.meaning)}</p>
+      ${v.contrast ? `<h4>Не путать</h4><p>${marked(v.contrast)}</p>` : ''}
+      <button class="btn ghost" data-pick="${i}">Выбрать этот</button></div>`).join('');
+    $('vars').onclick = (e) => { const b = e.target.closest('[data-pick]'); if (b) pick(vs[+b.dataset.pick]); };
+  } catch (err) {
+    $('st').textContent = err?.code === 'rate_limited' ? 'Слишком часто — подождите минуту.' : err?.code === 'not_granted' ? 'Нет доступа к Claude.' : 'Не получилось: ' + (err?.message || 'ошибка');
+  } finally { $('gen').disabled = false; }
+});
+
+/** Подсказка для чтения всего слова: якоря кандзи из словаря + созвучие для кун/окуриганы. */
+async function genReading() {
+  if (!sample) { $('rst').textContent = 'Генерация недоступна на этой странице.'; return; }
+  const e = WD[word], segs = e?.[1] || [];
+  const ks = [...word].map((c, i) => {
+    if (!K[c]) return { kana: c };
+    const g = readingGroups(c), m = matchSeg(g, segs[i]);
+    return { kanji: c, keyword: kw(c), reading_in_word: segs[i] || null, type: m?.kind || (segs[i] ? 'irregular' : null), anchor: m?.kind === 'on' ? N.readings[m.canon]?.anchor || null : null };
+  });
+  $('rgen').disabled = true; $('rst').textContent = 'Подбираю созвучие…'; $('rout').innerHTML = '';
+  try {
+    const r = await sample.json(`${READ_PROMPT}\n\nВходные данные:\n${JSON.stringify({ word, reading: e?.[0] || null, parts: ks }, null, 1)}`);
+    if (!r?.ok || !r.story) { $('rst').textContent = 'Хорошего созвучия не нашлось — лучше запомнить по примерам.'; return; }
+    $('rst').textContent = r.sound ? `Созвучие: ${r.sound}` : '';
+    $('rout').innerHTML = `<p class="story">${renderStory(r.story, [])}</p>`;
+  } catch (err) { $('rst').textContent = 'Не получилось: ' + (err?.message || 'ошибка'); }
+  finally { $('rgen').disabled = false; }
+}
+
+function pick(v) {
+  const text = [plain(v.meaning), v.contrast && `Не путать: ${plain(v.contrast)}`].filter(Boolean).join('\n\n');
+  store(cur, text); renderMn();
+}
+
+function renderMn() {
+  const text = cur ? saved[cur] : undefined;
+  $('saved').innerHTML = text === undefined ? '' : `<div class="saved"><strong>Ваша история для <span class="jp">${esc(cur)}</span></strong>
+    <textarea id="mt" aria-label="Ваша история">${esc(text)}</textarea>
+    <div class="opts"><button class="btn" id="msave">Сохранить правку</button><button class="btn ghost" id="mcopy">Скопировать</button><button class="btn ghost" id="mdel">Удалить</button></div></div>`;
+  if (text === undefined) return;
+  $('msave').onclick = () => { store(cur, $('mt').value); $('st').textContent = 'Сохранено.'; };
+  $('mcopy').onclick = () => navigator.clipboard.writeText($('mt').value).then(() => { $('st').textContent = 'Скопировано.'; }, () => { $('st').textContent = 'Не удалось скопировать — выделите текст вручную.'; });
+  $('mdel').onclick = () => { store(cur, undefined); renderMn(); };
+}
+
+async function store(k, text) {
+  if (text === undefined) delete saved[k]; else saved[k] = text;
+  try { localStorage.setItem('kanji:mn', JSON.stringify(saved)); } catch {}
+  if (!db || !uid) return;
+  const doc = db.doc(`data/users/${uid}/${k.codePointAt(0).toString(16)}`);
+  try { text === undefined ? await doc.delete() : await doc.set({ k, text, at: Date.now() }); } catch {}
+}
+
+async function connect() {
+  const [s, d, u] = await Promise.all([claude.use('sample'), claude.use('db'), claude.use('user')]);
+  sample = s; db = d;
+  try { uid = u ? await u.id() : null; } catch {}
+  if (db && uid) {
+    try {
+      const snap = await db.collection(`data/users/${uid}`).get();
+      for (const doc of snap.docs) { const v = doc.data(); if (v?.k) saved[v.k] = v.text; }
+      if (cur) { renderMn(); if (saved[cur] !== undefined && $('mnbox')) $('mnbox').open = true; }
+    } catch {}
+  }
+}
+
+/* ------------------------------ загрузка ------------------------------ */
+
+(async () => {
+  try { saved = JSON.parse(localStorage.getItem('kanji:mn') || '{}'); } catch {}
+  $('ex').innerHTML = ['難しい', '日本語', '休む', '国会', '時間'].map((w) => `<button data-ex="${w}">${w}</button>`).join('');
+  try {
+    const opt = (u) => fetch(u).then((r) => r.ok ? r.json() : null).catch(() => null);
+    const [k, n, s, ex, wd] = await Promise.all([fetch('kanji.json').then((r) => r.json()), opt('names.json'), opt('stories.json'), opt('examples.json'), opt('words.json')]);
+    K = k; if (n) N = n; EX = ex || {}; WD = wd || {}; if (s) S = { components: s.components || {}, kanji: s.kanji || {} };
+    buildIndex();
+    const h = parse(location.hash);
+    let last = '難しい'; try { last = localStorage.getItem('kanji:last') || last; } catch {}
+    const w = h ? (h.t === 'k' ? h.id : last) : last;
+    $('q').value = w; openWord(w);
+    if (h?.t === 'c') push(location.hash.slice(1));
+    addEventListener('hashchange', () => {
+      const hh = location.hash.slice(1), p = parse(hh);
+      if (!p || stack().at(-1) === hh) return;
+      if (p.t === 'k' && !tabs.some((t) => t.c === p.id)) { $('q').value = p.id; openWord(p.id); }
+      else if (p.t === 'k' && stack()[0] !== hh) { ti = tabs.findIndex((t) => t.c === p.id); tabs[ti].stack.length = 1; renderPanel(); }
+      else push(hh);
+    });
+  } catch (err) {
+    $('view').innerHTML = `<div class="empty">Не удалось загрузить данные: ${esc(err.message)}</div>`;
+  }
+  if (window.claude?.use) connect();
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,4906 @@
+{
+ "kanji": [
+  {
+   "c": "縁",
+   "keyword": "узы",
+   "part_name": null,
+   "en": [
+    "affinity",
+    "relation",
+    "connection",
+    "edge"
+   ],
+   "parts": [
+    "糸 нить",
+    "彑 рыло",
+    "豕 хряк"
+   ],
+   "on": [
+    {
+     "r": "エン",
+     "anchor": "энот"
+    },
+    {
+     "r": "-ネン",
+     "anchor": null
+    }
+   ],
+   "kun": [
+    "ふち",
+    "ふち.どる",
+    "ゆかり",
+    "よすが"
+   ]
+  },
+  {
+   "c": "唯",
+   "keyword": "только",
+   "part_name": null,
+   "en": [
+    "solely",
+    "only",
+    "merely",
+    "simply"
+   ],
+   "parts": [
+    "口 рот",
+    "隹 воробей"
+   ],
+   "on": [
+    {
+     "r": "ユイ",
+     "anchor": "Юлий Цезарь"
+    },
+    {
+     "r": "イ",
+     "anchor": "игуана"
+    }
+   ],
+   "kun": [
+    "ただ"
+   ]
+  },
+  {
+   "c": "膨",
+   "keyword": "раздуваться",
+   "part_name": null,
+   "en": [
+    "swell",
+    "get fat",
+    "thick"
+   ],
+   "parts": [
+    "月 луна",
+    "壴 тамтам",
+    "彡 чёлка"
+   ],
+   "on": [
+    {
+     "r": "ボウ",
+     "anchor": "боулинг"
+    }
+   ],
+   "kun": [
+    "ふく.らむ",
+    "ふく.れる"
+   ]
+  },
+  {
+   "c": "矢",
+   "keyword": "стрела",
+   "part_name": null,
+   "en": [
+    "dart",
+    "arrow"
+   ],
+   "parts": [
+    "· черты",
+    "天 небо"
+   ],
+   "on": [
+    {
+     "r": "シ",
+     "anchor": "шимпанзе"
+    }
+   ],
+   "kun": [
+    "や"
+   ]
+  },
+  {
+   "c": "耐",
+   "keyword": "стойкость",
+   "part_name": null,
+   "en": [
+    "-proof",
+    "enduring"
+   ],
+   "parts": [
+    "而 борода",
+    "寸 клей"
+   ],
+   "on": [
+    {
+     "r": "タイ",
+     "anchor": "тайфун"
+    }
+   ],
+   "kun": [
+    "た.える"
+   ]
+  },
+  {
+   "c": "恋",
+   "keyword": "влюблённость",
+   "part_name": null,
+   "en": [
+    "romance",
+    "in love",
+    "yearn for",
+    "miss"
+   ],
+   "parts": [
+    "亦 фонтан",
+    "心 сердце"
+   ],
+   "on": [
+    {
+     "r": "レン",
+     "anchor": "ренегат"
+    }
+   ],
+   "kun": [
+    "こ.う",
+    "こい",
+    "こい.しい"
+   ]
+  },
+  {
+   "c": "塾",
+   "keyword": "репетиторская",
+   "part_name": null,
+   "en": [
+    "cram school",
+    "private school"
+   ],
+   "parts": [
+    "享 терем",
+    "丸 шарик",
+    "土 почва"
+   ],
+   "on": [
+    {
+     "r": "ジュク",
+     "anchor": "жук"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "漏",
+   "keyword": "утечка",
+   "part_name": null,
+   "en": [
+    "leak",
+    "escape",
+    "time"
+   ],
+   "parts": [
+    "氵 брызги",
+    "尸 флаг",
+    "雨 дождь"
+   ],
+   "on": [
+    {
+     "r": "ロウ",
+     "anchor": "ловелас"
+    }
+   ],
+   "kun": [
+    "も.る",
+    "も.れる",
+    "も.らす"
+   ]
+  },
+  {
+   "c": "紅",
+   "keyword": "алый",
+   "part_name": null,
+   "en": [
+    "crimson",
+    "deep red"
+   ],
+   "parts": [
+    "糸 нить",
+    "工 рельс"
+   ],
+   "on": [
+    {
+     "r": "コウ",
+     "anchor": "ковбой"
+    },
+    {
+     "r": "ク",
+     "anchor": "кукушка"
+    }
+   ],
+   "kun": [
+    "べに",
+    "くれない",
+    "あか.い"
+   ]
+  },
+  {
+   "c": "慶",
+   "keyword": "празднество",
+   "part_name": null,
+   "en": [
+    "jubilation",
+    "congratulate",
+    "rejoice",
+    "be happy"
+   ],
+   "parts": [
+    "广 сарай",
+    "· черты",
+    "心 сердце",
+    "夂 коньки"
+   ],
+   "on": [
+    {
+     "r": "ケイ",
+     "anchor": "кейс"
+    }
+   ],
+   "kun": [
+    "よろこ.び"
+   ]
+  },
+  {
+   "c": "猛",
+   "keyword": "свирепый",
+   "part_name": null,
+   "en": [
+    "fierce",
+    "rave",
+    "rush",
+    "become furious"
+   ],
+   "parts": [
+    "⺨ волк",
+    "子 ребёнок",
+    "皿 тарелка"
+   ],
+   "on": [
+    {
+     "r": "モウ",
+     "anchor": "Мойдодыр"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "芳",
+   "keyword": "благоухание",
+   "part_name": null,
+   "en": [
+    "perfume",
+    "balmy",
+    "favorable",
+    "fragrant"
+   ],
+   "parts": [
+    "艹 клумба",
+    "方 компас"
+   ],
+   "on": [
+    {
+     "r": "ホウ",
+     "anchor": "хохлома"
+    }
+   ],
+   "kun": [
+    "かんば.しい"
+   ]
+  },
+  {
+   "c": "懲",
+   "keyword": "проучить",
+   "part_name": null,
+   "en": [
+    "penal",
+    "chastise",
+    "punish",
+    "discipline"
+   ],
+   "parts": [
+    "徴 примета",
+    "心 сердце"
+   ],
+   "on": [
+    {
+     "r": "チョウ",
+     "anchor": "чау-чау"
+    }
+   ],
+   "kun": [
+    "こ.りる",
+    "こ.らす",
+    "こ.らしめる"
+   ]
+  },
+  {
+   "c": "郊",
+   "keyword": "пригород",
+   "part_name": null,
+   "en": [
+    "outskirts",
+    "suburbs",
+    "rural area"
+   ],
+   "parts": [
+    "交 скрещение",
+    "⻏ серьга"
+   ],
+   "on": [
+    {
+     "r": "コウ",
+     "anchor": "ковбой"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "剣",
+   "keyword": "клинок",
+   "part_name": null,
+   "en": [
+    "sabre",
+    "sword",
+    "blade",
+    "clock hand"
+   ],
+   "parts": [
+    "㑒 зонтик",
+    "刂 кинжал"
+   ],
+   "on": [
+    {
+     "r": "ケン",
+     "anchor": "кентавр"
+    }
+   ],
+   "kun": [
+    "つるぎ"
+   ]
+  },
+  {
+   "c": "腰",
+   "keyword": "поясница",
+   "part_name": null,
+   "en": [
+    "loins",
+    "hips",
+    "waist",
+    "low wainscoting"
+   ],
+   "parts": [
+    "月 луна",
+    "要 талия"
+   ],
+   "on": [
+    {
+     "r": "ヨウ",
+     "anchor": "Йода"
+    }
+   ],
+   "kun": [
+    "こし"
+   ]
+  },
+  {
+   "c": "炭",
+   "keyword": "уголь",
+   "part_name": null,
+   "en": [
+    "charcoal",
+    "coal"
+   ],
+   "parts": [
+    "山 гора",
+    "灰 пепел"
+   ],
+   "on": [
+    {
+     "r": "タン",
+     "anchor": "танкист"
+    }
+   ],
+   "kun": [
+    "すみ"
+   ]
+  },
+  {
+   "c": "踊",
+   "keyword": "пляска",
+   "part_name": null,
+   "en": [
+    "jump",
+    "dance",
+    "leap",
+    "skip"
+   ],
+   "parts": [
+    "足 нога",
+    "甬 бадья"
+   ],
+   "on": [
+    {
+     "r": "ヨウ",
+     "anchor": "Йода"
+    }
+   ],
+   "kun": [
+    "おど.る"
+   ]
+  },
+  {
+   "c": "彰",
+   "keyword": "прославлять",
+   "part_name": null,
+   "en": [
+    "patent",
+    "clear"
+   ],
+   "parts": [
+    "章 медаль",
+    "彡 чёлка"
+   ],
+   "on": [
+    {
+     "r": "ショウ",
+     "anchor": "шоумен"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "棋",
+   "keyword": "сёги",
+   "part_name": null,
+   "en": [
+    "chess piece",
+    "Japanese chess",
+    "shogi"
+   ],
+   "parts": [
+    "木 дерево",
+    "其 корзина"
+   ],
+   "on": [
+    {
+     "r": "キ",
+     "anchor": "киви"
+    }
+   ],
+   "kun": [
+    "ご"
+   ]
+  },
+  {
+   "c": "丁",
+   "keyword": "квартал",
+   "part_name": "гвоздь",
+   "en": [
+    "street",
+    "ward",
+    "town",
+    "counter for guns, tools, leaves or cakes of something"
+   ],
+   "parts": [
+    "一 земля",
+    "亅 крючок"
+   ],
+   "on": [
+    {
+     "r": "チョウ",
+     "anchor": "чау-чау"
+    },
+    {
+     "r": "テイ",
+     "anchor": "Тейлор Свифт"
+    },
+    {
+     "r": "チン",
+     "anchor": "чиновник"
+    }
+   ],
+   "kun": [
+    "ひのと"
+   ]
+  },
+  {
+   "c": "冊",
+   "keyword": "том",
+   "part_name": null,
+   "en": [
+    "tome",
+    "counter for books",
+    "volume"
+   ],
+   "parts": [
+    "冂 рамка",
+    "廾 носилки"
+   ],
+   "on": [
+    {
+     "r": "サツ",
+     "anchor": "сатир"
+    },
+    {
+     "r": "サク",
+     "anchor": "саксофонист"
+    }
+   ],
+   "kun": [
+    "ふみ"
+   ]
+  },
+  {
+   "c": "恒",
+   "keyword": "постоянство",
+   "part_name": null,
+   "en": [
+    "constancy",
+    "always"
+   ],
+   "parts": [
+    "忄 пульс",
+    "亘 перекладина"
+   ],
+   "on": [
+    {
+     "r": "コウ",
+     "anchor": "ковбой"
+    }
+   ],
+   "kun": [
+    "つね",
+    "つねに"
+   ]
+  },
+  {
+   "c": "眠",
+   "keyword": "спячка",
+   "part_name": null,
+   "en": [
+    "sleep",
+    "die",
+    "sleepy"
+   ],
+   "parts": [
+    "目 глаз",
+    "民 народ"
+   ],
+   "on": [
+    {
+     "r": "ミン",
+     "anchor": "минёр"
+    }
+   ],
+   "kun": [
+    "ねむ.る",
+    "ねむ.い"
+   ]
+  },
+  {
+   "c": "揚",
+   "keyword": "вздымать",
+   "part_name": null,
+   "en": [
+    "raise",
+    "elevate",
+    "hoist",
+    "praise"
+   ],
+   "parts": [
+    "扌 лапа",
+    "昜 флюгер"
+   ],
+   "on": [
+    {
+     "r": "ヨウ",
+     "anchor": "Йода"
+    }
+   ],
+   "kun": [
+    "あ.げる",
+    "-あ.げ",
+    "あ.がる"
+   ]
+  },
+  {
+   "c": "冒",
+   "keyword": "риск",
+   "part_name": "шлем",
+   "en": [
+    "risk",
+    "face",
+    "defy",
+    "dare"
+   ],
+   "parts": [
+    "日 солнце",
+    "目 глаз"
+   ],
+   "on": [
+    {
+     "r": "ボウ",
+     "anchor": "боулинг"
+    }
+   ],
+   "kun": [
+    "おか.す"
+   ]
+  },
+  {
+   "c": "勇",
+   "keyword": "храбрость",
+   "part_name": "рубака",
+   "en": [
+    "courage",
+    "cheer up",
+    "be in high spirits",
+    "bravery"
+   ],
+   "parts": [
+    "マ мачете",
+    "男 мужчина"
+   ],
+   "on": [
+    {
+     "r": "ユウ",
+     "anchor": "ютубер"
+    }
+   ],
+   "kun": [
+    "いさ.む"
+   ]
+  },
+  {
+   "c": "曽",
+   "keyword": "прежде",
+   "part_name": "котелок",
+   "en": [
+    "formerly",
+    "once",
+    "before",
+    "ever"
+   ],
+   "parts": [
+    "八 плавники",
+    "田 поле",
+    "日 солнце"
+   ],
+   "on": [
+    {
+     "r": "ソウ",
+     "anchor": "сова"
+    },
+    {
+     "r": "ソ",
+     "anchor": "сокол"
+    },
+    {
+     "r": "ゾウ",
+     "anchor": "Зорро"
+    }
+   ],
+   "kun": [
+    "かつ",
+    "かつて",
+    "すなわち"
+   ]
+  },
+  {
+   "c": "械",
+   "keyword": "аппарат",
+   "part_name": null,
+   "en": [
+    "contraption",
+    "fetter",
+    "machine",
+    "instrument"
+   ],
+   "parts": [
+    "木 дерево",
+    "戒 страж"
+   ],
+   "on": [
+    {
+     "r": "カイ",
+     "anchor": "кайман"
+    }
+   ],
+   "kun": [
+    "かせ"
+   ]
+  },
+  {
+   "c": "倫",
+   "keyword": "этика",
+   "part_name": null,
+   "en": [
+    "ethics",
+    "companion"
+   ],
+   "parts": [
+    "亻 путник",
+    "侖 картотека"
+   ],
+   "on": [
+    {
+     "r": "リン",
+     "anchor": "ринг"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "陳",
+   "keyword": "выставлять",
+   "part_name": null,
+   "en": [
+    "exhibit",
+    "state",
+    "relate",
+    "explain"
+   ],
+   "parts": [
+    "⻖ уступ",
+    "東 торба"
+   ],
+   "on": [
+    {
+     "r": "チン",
+     "anchor": "чиновник"
+    }
+   ],
+   "kun": [
+    "ひ.ねる"
+   ]
+  },
+  {
+   "c": "憶",
+   "keyword": "воспоминание",
+   "part_name": null,
+   "en": [
+    "recollection",
+    "think",
+    "remember"
+   ],
+   "parts": [
+    "忄 пульс",
+    "意 лампочка"
+   ],
+   "on": [
+    {
+     "r": "オク",
+     "anchor": "окунь"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "怖",
+   "keyword": "ужас",
+   "part_name": null,
+   "en": [
+    "dreadful",
+    "be frightened",
+    "fearful"
+   ],
+   "parts": [
+    "忄 пульс",
+    "布 ткань"
+   ],
+   "on": [
+    {
+     "r": "フ",
+     "anchor": "фуражка"
+    },
+    {
+     "r": "ホ",
+     "anchor": "хорёк"
+    }
+   ],
+   "kun": [
+    "こわ.い",
+    "こわ.がる",
+    "お.じる",
+    "おそ.れる"
+   ]
+  },
+  {
+   "c": "犬",
+   "keyword": "собака",
+   "part_name": null,
+   "en": [
+    "dog"
+   ],
+   "parts": [
+    "大 большой",
+    "丶 капля"
+   ],
+   "on": [
+    {
+     "r": "ケン",
+     "anchor": "кентавр"
+    }
+   ],
+   "kun": [
+    "いぬ",
+    "いぬ-"
+   ]
+  },
+  {
+   "c": "菜",
+   "keyword": "овощи",
+   "part_name": null,
+   "en": [
+    "vegetable",
+    "side dish",
+    "greens"
+   ],
+   "parts": [
+    "艹 клумба",
+    "采 сборщик"
+   ],
+   "on": [
+    {
+     "r": "サイ",
+     "anchor": "сайгак"
+    }
+   ],
+   "kun": [
+    "な"
+   ]
+  },
+  {
+   "c": "耳",
+   "keyword": "ухо",
+   "part_name": null,
+   "en": [
+    "ear"
+   ],
+   "parts": [],
+   "on": [
+    {
+     "r": "ジ",
+     "anchor": "жираф"
+    }
+   ],
+   "kun": [
+    "みみ"
+   ]
+  },
+  {
+   "c": "潜",
+   "keyword": "нырять",
+   "part_name": null,
+   "en": [
+    "submerge",
+    "conceal",
+    "hide",
+    "lower (voice)"
+   ],
+   "parts": [
+    "氵 брызги",
+    "替 двойник"
+   ],
+   "on": [
+    {
+     "r": "セン",
+     "anchor": "сенбернар"
+    }
+   ],
+   "kun": [
+    "ひそ.む",
+    "もぐ.る",
+    "かく.れる",
+    "くぐ.る"
+   ]
+  },
+  {
+   "c": "珍",
+   "keyword": "редкость",
+   "part_name": null,
+   "en": [
+    "rare",
+    "curious",
+    "strange"
+   ],
+   "parts": [
+    "王 король",
+    "人 человек",
+    "彡 чёлка"
+   ],
+   "on": [
+    {
+     "r": "チン",
+     "anchor": "чиновник"
+    }
+   ],
+   "kun": [
+    "めずら.しい",
+    "たから"
+   ]
+  },
+  {
+   "c": "梨",
+   "keyword": "груша",
+   "part_name": null,
+   "en": [
+    "pear tree"
+   ],
+   "parts": [
+    "利 барыш",
+    "木 дерево"
+   ],
+   "on": [
+    {
+     "r": "リ",
+     "anchor": "римлянин"
+    }
+   ],
+   "kun": [
+    "なし"
+   ]
+  },
+  {
+   "c": "仁",
+   "keyword": "человечность",
+   "part_name": null,
+   "en": [
+    "humanity",
+    "virtue",
+    "benevolence",
+    "charity"
+   ],
+   "parts": [
+    "亻 путник",
+    "二 шпалы"
+   ],
+   "on": [
+    {
+     "r": "ジン",
+     "anchor": "джинн"
+    },
+    {
+     "r": "ニ",
+     "anchor": "нищий"
+    },
+    {
+     "r": "ニン",
+     "anchor": "нимфа"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "克",
+   "keyword": "преодолевать",
+   "part_name": null,
+   "en": [
+    "overcome",
+    "kindly",
+    "skillfully"
+   ],
+   "parts": [
+    "古 надгробие",
+    "兄 брат"
+   ],
+   "on": [
+    {
+     "r": "コク",
+     "anchor": "кок"
+    }
+   ],
+   "kun": [
+    "か.つ"
+   ]
+  },
+  {
+   "c": "岳",
+   "keyword": "вершина",
+   "part_name": null,
+   "en": [
+    "point",
+    "peak",
+    "mountain"
+   ],
+   "parts": [
+    "丘 холм",
+    "山 гора"
+   ],
+   "on": [
+    {
+     "r": "ガク",
+     "anchor": "Гагарин"
+    }
+   ],
+   "kun": [
+    "たけ"
+   ]
+  },
+  {
+   "c": "概",
+   "keyword": "приблизительно",
+   "part_name": null,
+   "en": [
+    "outline",
+    "condition",
+    "approximation",
+    "generally"
+   ],
+   "parts": [
+    "木 дерево",
+    "既 объевшийся"
+   ],
+   "on": [
+    {
+     "r": "ガイ",
+     "anchor": "гайка"
+    }
+   ],
+   "kun": [
+    "おおむ.ね"
+   ]
+  },
+  {
+   "c": "拘",
+   "keyword": "задержание",
+   "part_name": null,
+   "en": [
+    "arrest",
+    "seize",
+    "concerned",
+    "adhere to"
+   ],
+   "parts": [
+    "扌 лапа",
+    "句 кавычки"
+   ],
+   "on": [
+    {
+     "r": "コウ",
+     "anchor": "ковбой"
+    }
+   ],
+   "kun": [
+    "かか.わる"
+   ]
+  },
+  {
+   "c": "墓",
+   "keyword": "могила",
+   "part_name": null,
+   "en": [
+    "grave",
+    "tomb"
+   ],
+   "parts": [
+    "莫 закат",
+    "土 почва"
+   ],
+   "on": [
+    {
+     "r": "ボ",
+     "anchor": "боцман"
+    }
+   ],
+   "kun": [
+    "はか"
+   ]
+  },
+  {
+   "c": "黙",
+   "keyword": "молчание",
+   "part_name": null,
+   "en": [
+    "silence",
+    "become silent",
+    "stop speaking",
+    "leave as is"
+   ],
+   "parts": [
+    "黒 чёрный",
+    "犬 собака"
+   ],
+   "on": [
+    {
+     "r": "モク",
+     "anchor": "мокасин"
+    },
+    {
+     "r": "ボク",
+     "anchor": "боксёр"
+    }
+   ],
+   "kun": [
+    "だま.る",
+    "もだ.す"
+   ]
+  },
+  {
+   "c": "須",
+   "keyword": "необходимо",
+   "part_name": null,
+   "en": [
+    "ought",
+    "by all means",
+    "necessarily"
+   ],
+   "parts": [
+    "彡 чёлка",
+    "頁 страница"
+   ],
+   "on": [
+    {
+     "r": "ス",
+     "anchor": "суслик"
+    },
+    {
+     "r": "シュ",
+     "anchor": "шуруп"
+    }
+   ],
+   "kun": [
+    "すべから.く",
+    "すべし",
+    "ひげ",
+    "まつ"
+   ]
+  },
+  {
+   "c": "偏",
+   "keyword": "однобокость",
+   "part_name": null,
+   "en": [
+    "partial",
+    "side",
+    "left-side radical",
+    "inclining"
+   ],
+   "parts": [
+    "亻 путник",
+    "扁 табличка"
+   ],
+   "on": [
+    {
+     "r": "ヘン",
+     "anchor": "хна-хенна"
+    }
+   ],
+   "kun": [
+    "かたよ.る"
+   ]
+  },
+  {
+   "c": "雰",
+   "keyword": "атмосфера",
+   "part_name": null,
+   "en": [
+    "atmosphere",
+    "fog"
+   ],
+   "parts": [
+    "雨 дождь",
+    "分 секач"
+   ],
+   "on": [
+    {
+     "r": "フン",
+     "anchor": "фундук"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "卵",
+   "keyword": "яйцо",
+   "part_name": null,
+   "en": [
+    "egg",
+    "ovum",
+    "spawn",
+    "roe"
+   ],
+   "parts": [
+    "卯 кролик",
+    "丶 капля"
+   ],
+   "on": [
+    {
+     "r": "ラン",
+     "anchor": "ранец"
+    }
+   ],
+   "kun": [
+    "たまご"
+   ]
+  },
+  {
+   "c": "遇",
+   "keyword": "участь",
+   "part_name": null,
+   "en": [
+    "meet",
+    "encounter",
+    "interview",
+    "treat"
+   ],
+   "parts": [
+    "禺 мартышка",
+    "⻌ дрезина"
+   ],
+   "on": [
+    {
+     "r": "グウ",
+     "anchor": "гувернантка"
+    }
+   ],
+   "kun": [
+    "あ.う"
+   ]
+  },
+  {
+   "c": "湖",
+   "keyword": "озеро",
+   "part_name": null,
+   "en": [
+    "lake"
+   ],
+   "parts": [
+    "氵 брызги",
+    "古 надгробие",
+    "月 луна"
+   ],
+   "on": [
+    {
+     "r": "コ",
+     "anchor": "кобра"
+    }
+   ],
+   "kun": [
+    "みずうみ"
+   ]
+  },
+  {
+   "c": "諮",
+   "keyword": "советоваться",
+   "part_name": null,
+   "en": [
+    "consult with"
+   ],
+   "parts": [
+    "言 слово",
+    "次 чихун",
+    "口 рот"
+   ],
+   "on": [
+    {
+     "r": "シ",
+     "anchor": "шимпанзе"
+    }
+   ],
+   "kun": [
+    "はか.る"
+   ]
+  },
+  {
+   "c": "狭",
+   "keyword": "теснота",
+   "part_name": null,
+   "en": [
+    "cramped",
+    "narrow",
+    "contract",
+    "tight"
+   ],
+   "parts": [
+    "⺨ волк",
+    "夹 прищепка"
+   ],
+   "on": [
+    {
+     "r": "キョウ",
+     "anchor": "Кёнигсберг"
+    },
+    {
+     "r": "コウ",
+     "anchor": "ковбой"
+    }
+   ],
+   "kun": [
+    "せま.い",
+    "せば.める",
+    "せば.まる",
+    "さ"
+   ]
+  },
+  {
+   "c": "喫",
+   "keyword": "вкушать",
+   "part_name": null,
+   "en": [
+    "consume",
+    "eat",
+    "drink",
+    "smoke"
+   ],
+   "parts": [
+    "口 рот",
+    "契 клятвенная бирка"
+   ],
+   "on": [
+    {
+     "r": "キツ",
+     "anchor": "кит"
+    }
+   ],
+   "kun": [
+    "の.む"
+   ]
+  },
+  {
+   "c": "卓",
+   "keyword": "стол",
+   "part_name": null,
+   "en": [
+    "eminent",
+    "table",
+    "desk",
+    "high"
+   ],
+   "parts": [
+    "卜 антенна",
+    "早 петух"
+   ],
+   "on": [
+    {
+     "r": "タク",
+     "anchor": "таксист"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "干",
+   "keyword": "сушить",
+   "part_name": "рогатина",
+   "en": [
+    "dry",
+    "parch",
+    "ebb",
+    "recede"
+   ],
+   "parts": [
+    "· черты",
+    "十 крест"
+   ],
+   "on": [
+    {
+     "r": "カン",
+     "anchor": "канатоходец"
+    }
+   ],
+   "kun": [
+    "ほ.す",
+    "ほ.し-",
+    "-ぼ.し",
+    "ひ.る"
+   ]
+  },
+  {
+   "c": "頂",
+   "keyword": "макушка",
+   "part_name": null,
+   "en": [
+    "place on the head",
+    "receive",
+    "top of head",
+    "top"
+   ],
+   "parts": [
+    "丁 гвоздь",
+    "頁 страница"
+   ],
+   "on": [
+    {
+     "r": "チョウ",
+     "anchor": "чау-чау"
+    }
+   ],
+   "kun": [
+    "いただ.く",
+    "いただき"
+   ]
+  },
+  {
+   "c": "虫",
+   "keyword": "насекомое",
+   "part_name": null,
+   "en": [
+    "insect",
+    "bug",
+    "temper"
+   ],
+   "parts": [
+    "中 копилка",
+    "· черты"
+   ],
+   "on": [
+    {
+     "r": "チュウ",
+     "anchor": "чучело"
+    },
+    {
+     "r": "キ",
+     "anchor": "киви"
+    }
+   ],
+   "kun": [
+    "むし"
+   ]
+  },
+  {
+   "c": "刷",
+   "keyword": "печатание",
+   "part_name": null,
+   "en": [
+    "printing",
+    "print",
+    "brush"
+   ],
+   "parts": [
+    "尸 флаг",
+    "巾 полотенце",
+    "刂 кинжал"
+   ],
+   "on": [
+    {
+     "r": "サツ",
+     "anchor": "сатир"
+    }
+   ],
+   "kun": [
+    "す.る",
+    "-ず.り",
+    "-ずり",
+    "は.く"
+   ]
+  },
+  {
+   "c": "亀",
+   "keyword": "черепаха",
+   "part_name": null,
+   "en": [
+    "tortoise",
+    "turtle"
+   ],
+   "parts": [
+    "𠂊 крюк",
+    "电 молния"
+   ],
+   "on": [
+    {
+     "r": "キ",
+     "anchor": "киви"
+    },
+    {
+     "r": "キュウ",
+     "anchor": "Кюри"
+    },
+    {
+     "r": "キン",
+     "anchor": "кинжал"
+    }
+   ],
+   "kun": [
+    "かめ"
+   ]
+  },
+  {
+   "c": "糧",
+   "keyword": "провиант",
+   "part_name": null,
+   "en": [
+    "provisions",
+    "food",
+    "bread"
+   ],
+   "parts": [
+    "米 рис",
+    "量 безмен"
+   ],
+   "on": [
+    {
+     "r": "リョウ",
+     "anchor": "лётчик"
+    },
+    {
+     "r": "ロウ",
+     "anchor": "ловелас"
+    }
+   ],
+   "kun": [
+    "かて"
+   ]
+  },
+  {
+   "c": "湯",
+   "keyword": "кипяток",
+   "part_name": null,
+   "en": [
+    "hot water",
+    "bath",
+    "hot spring"
+   ],
+   "parts": [
+    "氵 брызги",
+    "昜 флюгер"
+   ],
+   "on": [
+    {
+     "r": "トウ",
+     "anchor": "товарищ"
+    }
+   ],
+   "kun": [
+    "ゆ"
+   ]
+  },
+  {
+   "c": "箱",
+   "keyword": "ящик",
+   "part_name": null,
+   "en": [
+    "box",
+    "chest",
+    "case",
+    "bin"
+   ],
+   "parts": [
+    "竹 бамбук",
+    "相 напарник"
+   ],
+   "on": [
+    {
+     "r": "ソウ",
+     "anchor": "сова"
+    }
+   ],
+   "kun": [
+    "はこ"
+   ]
+  },
+  {
+   "c": "簿",
+   "keyword": "ведомость",
+   "part_name": null,
+   "en": [
+    "register",
+    "record book"
+   ],
+   "parts": [
+    "竹 бамбук",
+    "氵 брызги",
+    "尃 мостик"
+   ],
+   "on": [
+    {
+     "r": "ボ",
+     "anchor": "боцман"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "炉",
+   "keyword": "очаг",
+   "part_name": null,
+   "en": [
+    "hearth",
+    "furnace",
+    "kiln",
+    "reactor"
+   ],
+   "parts": [
+    "火 огонь",
+    "戸 дверь"
+   ],
+   "on": [
+    {
+     "r": "ロ",
+     "anchor": "робот"
+    }
+   ],
+   "kun": [
+    "いろり"
+   ]
+  },
+  {
+   "c": "牧",
+   "keyword": "пастбище",
+   "part_name": null,
+   "en": [
+    "breed",
+    "care for",
+    "shepherd",
+    "feed"
+   ],
+   "parts": [
+    "牛 корова",
+    "攵 кнут"
+   ],
+   "on": [
+    {
+     "r": "ボク",
+     "anchor": "боксёр"
+    }
+   ],
+   "kun": [
+    "まき"
+   ]
+  },
+  {
+   "c": "殊",
+   "keyword": "особенно",
+   "part_name": null,
+   "en": [
+    "particularly",
+    "especially",
+    "exceptionally"
+   ],
+   "parts": [
+    "歹 скелет",
+    "朱 багрянец"
+   ],
+   "on": [
+    {
+     "r": "シュ",
+     "anchor": "шуруп"
+    }
+   ],
+   "kun": [
+    "こと"
+   ]
+  },
+  {
+   "c": "殖",
+   "keyword": "размножаться",
+   "part_name": null,
+   "en": [
+    "augment",
+    "increase",
+    "multiply",
+    "raise"
+   ],
+   "parts": [
+    "歹 скелет",
+    "直 отвес"
+   ],
+   "on": [
+    {
+     "r": "ショク",
+     "anchor": "шоколадка"
+    }
+   ],
+   "kun": [
+    "ふ.える",
+    "ふ.やす"
+   ]
+  },
+  {
+   "c": "艦",
+   "keyword": "крейсер",
+   "part_name": null,
+   "en": [
+    "warship"
+   ],
+   "parts": [
+    "舟 лодка",
+    "監 надзиратель"
+   ],
+   "on": [
+    {
+     "r": "カン",
+     "anchor": "канатоходец"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "溶",
+   "keyword": "растворять",
+   "part_name": null,
+   "en": [
+    "melt",
+    "dissolve",
+    "thaw"
+   ],
+   "parts": [
+    "氵 брызги",
+    "容 вместилище"
+   ],
+   "on": [
+    {
+     "r": "ヨウ",
+     "anchor": "Йода"
+    }
+   ],
+   "kun": [
+    "と.ける",
+    "と.かす",
+    "と.く"
+   ]
+  },
+  {
+   "c": "輩",
+   "keyword": "собратья",
+   "part_name": null,
+   "en": [
+    "comrade",
+    "fellow",
+    "people",
+    "companions"
+   ],
+   "parts": [
+    "非 гребёнка",
+    "車 машина"
+   ],
+   "on": [
+    {
+     "r": "ハイ",
+     "anchor": "Хайди"
+    }
+   ],
+   "kun": [
+    "-ばら",
+    "やから",
+    "やかい",
+    "ともがら"
+   ]
+  },
+  {
+   "c": "穴",
+   "keyword": "дыра",
+   "part_name": null,
+   "en": [
+    "hole",
+    "aperture",
+    "slit",
+    "cave"
+   ],
+   "parts": [
+    "宀 крыша",
+    "八 плавники"
+   ],
+   "on": [
+    {
+     "r": "ケツ",
+     "anchor": "кетчуп"
+    }
+   ],
+   "kun": [
+    "あな"
+   ]
+  },
+  {
+   "c": "奇",
+   "keyword": "странный",
+   "part_name": "фокусник",
+   "en": [
+    "strange",
+    "strangeness",
+    "curiosity"
+   ],
+   "parts": [
+    "大 большой",
+    "可 пропуск"
+   ],
+   "on": [
+    {
+     "r": "キ",
+     "anchor": "киви"
+    }
+   ],
+   "kun": [
+    "く.しき",
+    "あや.しい",
+    "くし",
+    "めずら.しい"
+   ]
+  },
+  {
+   "c": "慢",
+   "keyword": "зазнайство",
+   "part_name": null,
+   "en": [
+    "ridicule",
+    "laziness"
+   ],
+   "parts": [
+    "忄 пульс",
+    "日 солнце",
+    "罒 гамак",
+    "又 табурет"
+   ],
+   "on": [
+    {
+     "r": "マン",
+     "anchor": "мандарин"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "鶴",
+   "keyword": "журавль",
+   "part_name": null,
+   "en": [
+    "crane",
+    "stork"
+   ],
+   "parts": [
+    "宀 крыша",
+    "隹 воробей",
+    "鳥 птица"
+   ],
+   "on": [
+    {
+     "r": "カク",
+     "anchor": "какаду"
+    }
+   ],
+   "kun": [
+    "つる"
+   ]
+  },
+  {
+   "c": "謀",
+   "keyword": "заговор",
+   "part_name": null,
+   "en": [
+    "conspire",
+    "cheat",
+    "impose on",
+    "plan"
+   ],
+   "parts": [
+    "言 слово",
+    "某 аноним"
+   ],
+   "on": [
+    {
+     "r": "ボウ",
+     "anchor": "боулинг"
+    },
+    {
+     "r": "ム",
+     "anchor": "муха"
+    }
+   ],
+   "kun": [
+    "はか.る",
+    "たばか.る",
+    "はかりごと"
+   ]
+  },
+  {
+   "c": "暖",
+   "keyword": "тепло",
+   "part_name": null,
+   "en": [
+    "warmth"
+   ],
+   "parts": [
+    "日 солнце",
+    "爰 лиана"
+   ],
+   "on": [
+    {
+     "r": "ダン",
+     "anchor": "дантист"
+    },
+    {
+     "r": "ノン",
+     "anchor": "Нонна"
+    }
+   ],
+   "kun": [
+    "あたた.か",
+    "あたた.かい",
+    "あたた.まる",
+    "あたた.める"
+   ]
+  },
+  {
+   "c": "拍",
+   "keyword": "хлопок",
+   "part_name": null,
+   "en": [
+    "clap",
+    "beat (music)"
+   ],
+   "parts": [
+    "扌 лапа",
+    "白 белый"
+   ],
+   "on": [
+    {
+     "r": "ハク",
+     "anchor": "хакер"
+    },
+    {
+     "r": "ヒョウ",
+     "anchor": "Хёндай"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "朗",
+   "keyword": "звонкий",
+   "part_name": null,
+   "en": [
+    "melodious",
+    "clear",
+    "bright",
+    "serene"
+   ],
+   "parts": [
+    "良 бабочка",
+    "月 луна"
+   ],
+   "on": [
+    {
+     "r": "ロウ",
+     "anchor": "ловелас"
+    }
+   ],
+   "kun": [
+    "ほが.らか",
+    "あき.らか"
+   ]
+  },
+  {
+   "c": "丈",
+   "keyword": "рост",
+   "part_name": "мерило",
+   "en": [
+    "length",
+    "ten shaku",
+    "measure",
+    "Mr."
+   ],
+   "parts": [
+    "一 земля",
+    "乂 ножницы"
+   ],
+   "on": [
+    {
+     "r": "ジョウ",
+     "anchor": "жонглёр"
+    }
+   ],
+   "kun": [
+    "たけ",
+    "だけ"
+   ]
+  },
+  {
+   "c": "鉱",
+   "keyword": "руда",
+   "part_name": null,
+   "en": [
+    "mineral",
+    "ore"
+   ],
+   "parts": [
+    "金 золото",
+    "広 простор"
+   ],
+   "on": [
+    {
+     "r": "コウ",
+     "anchor": "ковбой"
+    }
+   ],
+   "kun": [
+    "あらがね"
+   ]
+  },
+  {
+   "c": "寛",
+   "keyword": "снисходительность",
+   "part_name": null,
+   "en": [
+    "tolerant",
+    "leniency",
+    "generosity",
+    "relax"
+   ],
+   "parts": [
+    "宀 крыша",
+    "艹 клумба",
+    "見 зритель"
+   ],
+   "on": [
+    {
+     "r": "カン",
+     "anchor": "канатоходец"
+    }
+   ],
+   "kun": [
+    "くつろ.ぐ",
+    "ひろ.い",
+    "ゆる.やか"
+   ]
+  },
+  {
+   "c": "覆",
+   "keyword": "переворачивать",
+   "part_name": null,
+   "en": [
+    "capsize",
+    "cover",
+    "shade",
+    "mantle"
+   ],
+   "parts": [
+    "覀 сито",
+    "復 йо-йо"
+   ],
+   "on": [
+    {
+     "r": "フク",
+     "anchor": "фуксия"
+    }
+   ],
+   "kun": [
+    "おお.う",
+    "くつがえ.す",
+    "くつがえ.る"
+   ]
+  },
+  {
+   "c": "胞",
+   "keyword": "оболочка",
+   "part_name": null,
+   "en": [
+    "placenta",
+    "sac",
+    "sheath"
+   ],
+   "parts": [
+    "月 луна",
+    "包 обёртка"
+   ],
+   "on": [
+    {
+     "r": "ホウ",
+     "anchor": "хохлома"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "泣",
+   "keyword": "плакать",
+   "part_name": null,
+   "en": [
+    "cry",
+    "weep",
+    "moan"
+   ],
+   "parts": [
+    "氵 брызги",
+    "立 постовой"
+   ],
+   "on": [
+    {
+     "r": "キュウ",
+     "anchor": "Кюри"
+    }
+   ],
+   "kun": [
+    "な.く"
+   ]
+  },
+  {
+   "c": "涙",
+   "keyword": "слёзы",
+   "part_name": null,
+   "en": [
+    "tears",
+    "sympathy"
+   ],
+   "parts": [
+    "氵 брызги",
+    "戻 блудный пёс"
+   ],
+   "on": [
+    {
+     "r": "ルイ",
+     "anchor": "руины"
+    },
+    {
+     "r": "レイ",
+     "anchor": "рейнджер"
+    }
+   ],
+   "kun": [
+    "なみだ"
+   ]
+  },
+  {
+   "c": "隔",
+   "keyword": "разделять",
+   "part_name": null,
+   "en": [
+    "isolate",
+    "alternate",
+    "distance",
+    "separate"
+   ],
+   "parts": [
+    "⻖ уступ",
+    "一 земля",
+    "口 рот",
+    "冂 рамка",
+    "儿 циркуль",
+    "· черты"
+   ],
+   "on": [
+    {
+     "r": "カク",
+     "anchor": "какаду"
+    }
+   ],
+   "kun": [
+    "へだ.てる",
+    "へだ.たる"
+   ]
+  },
+  {
+   "c": "浄",
+   "keyword": "очищать",
+   "part_name": null,
+   "en": [
+    "clean",
+    "purify",
+    "cleanse",
+    "exorcise"
+   ],
+   "parts": [
+    "氵 брызги",
+    "争 потасовка"
+   ],
+   "on": [
+    {
+     "r": "ジョウ",
+     "anchor": "жонглёр"
+    },
+    {
+     "r": "セイ",
+     "anchor": "сейф"
+    }
+   ],
+   "kun": [
+    "きよ.める",
+    "きよ.い"
+   ]
+  },
+  {
+   "c": "匹",
+   "keyword": "поголовье",
+   "part_name": "зверёк",
+   "en": [
+    "equal",
+    "head",
+    "counter for small animals",
+    "roll of cloth"
+   ],
+   "parts": [
+    "匸 тайник",
+    "儿 циркуль"
+   ],
+   "on": [
+    {
+     "r": "ヒツ",
+     "anchor": "хитрец"
+    }
+   ],
+   "kun": [
+    "ひき"
+   ]
+  },
+  {
+   "c": "没",
+   "keyword": "кануть",
+   "part_name": null,
+   "en": [
+    "drown",
+    "sink",
+    "hide",
+    "fall into"
+   ],
+   "parts": [
+    "氵 брызги",
+    "殳 копьё"
+   ],
+   "on": [
+    {
+     "r": "ボツ",
+     "anchor": "ботаник"
+    },
+    {
+     "r": "モツ",
+     "anchor": "мотоцикл"
+    }
+   ],
+   "kun": [
+    "おぼ.れる",
+    "しず.む",
+    "ない"
+   ]
+  },
+  {
+   "c": "暇",
+   "keyword": "досуг",
+   "part_name": null,
+   "en": [
+    "spare time",
+    "rest",
+    "leisure",
+    "time"
+   ],
+   "parts": [
+    "日 солнце",
+    "· черты",
+    "又 табурет"
+   ],
+   "on": [
+    {
+     "r": "カ",
+     "anchor": "казак"
+    }
+   ],
+   "kun": [
+    "ひま",
+    "いとま"
+   ]
+  },
+  {
+   "c": "肺",
+   "keyword": "лёгкие",
+   "part_name": null,
+   "en": [
+    "lungs"
+   ],
+   "parts": [
+    "月 луна",
+    "市 рынок"
+   ],
+   "on": [
+    {
+     "r": "ハイ",
+     "anchor": "Хайди"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "孫",
+   "keyword": "внук",
+   "part_name": null,
+   "en": [
+    "grandchild",
+    "descendants"
+   ],
+   "parts": [
+    "子 ребёнок",
+    "系 кудель"
+   ],
+   "on": [
+    {
+     "r": "ソン",
+     "anchor": "соня"
+    }
+   ],
+   "kun": [
+    "まご"
+   ]
+  },
+  {
+   "c": "貞",
+   "keyword": "целомудрие",
+   "part_name": "оракул",
+   "en": [
+    "upright",
+    "chastity",
+    "constancy",
+    "righteousness"
+   ],
+   "parts": [
+    "卜 антенна",
+    "貝 ракушка"
+   ],
+   "on": [
+    {
+     "r": "テイ",
+     "anchor": "Тейлор Свифт"
+    },
+    {
+     "r": "ジョウ",
+     "anchor": "жонглёр"
+    }
+   ],
+   "kun": [
+    "ただし.い",
+    "さだ"
+   ]
+  },
+  {
+   "c": "鑑",
+   "keyword": "справочник",
+   "part_name": null,
+   "en": [
+    "specimen",
+    "take warning from",
+    "learn from"
+   ],
+   "parts": [
+    "金 золото",
+    "監 надзиратель"
+   ],
+   "on": [
+    {
+     "r": "カン",
+     "anchor": "канатоходец"
+    }
+   ],
+   "kun": [
+    "かんが.みる",
+    "かがみ"
+   ]
+  },
+  {
+   "c": "飼",
+   "keyword": "питомец",
+   "part_name": null,
+   "en": [
+    "domesticate",
+    "raise",
+    "keep",
+    "feed"
+   ],
+   "parts": [
+    "飠 каша",
+    "司 начальник"
+   ],
+   "on": [
+    {
+     "r": "シ",
+     "anchor": "шимпанзе"
+    }
+   ],
+   "kun": [
+    "か.う"
+   ]
+  },
+  {
+   "c": "陰",
+   "keyword": "сумрак",
+   "part_name": null,
+   "en": [
+    "shade",
+    "yin",
+    "negative",
+    "sex organs"
+   ],
+   "parts": [
+    "⻖ уступ"
+   ],
+   "on": [
+    {
+     "r": "イン",
+     "anchor": "индюк"
+    }
+   ],
+   "kun": [
+    "かげ",
+    "かげ.る"
+   ]
+  },
+  {
+   "c": "銘",
+   "keyword": "гравировка",
+   "part_name": null,
+   "en": [
+    "inscription",
+    "signature (of artisan)"
+   ],
+   "parts": [
+    "金 золото",
+    "名 бейдж"
+   ],
+   "on": [
+    {
+     "r": "メイ",
+     "anchor": "мейн-кун"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "鋭",
+   "keyword": "острота",
+   "part_name": null,
+   "en": [
+    "pointed",
+    "sharpness",
+    "edge",
+    "weapon"
+   ],
+   "parts": [
+    "金 золото",
+    "兌 усач"
+   ],
+   "on": [
+    {
+     "r": "エイ",
+     "anchor": "Эйнштейн"
+    }
+   ],
+   "kun": [
+    "するど.い"
+   ]
+  },
+  {
+   "c": "随",
+   "keyword": "повиноваться",
+   "part_name": null,
+   "en": [
+    "follow",
+    "though",
+    "notwithstanding",
+    "while"
+   ],
+   "parts": [
+    "⻖ уступ",
+    "有 владелец",
+    "⻌ дрезина"
+   ],
+   "on": [
+    {
+     "r": "ズイ",
+     "anchor": "зуёк"
+    }
+   ],
+   "kun": [
+    "まにま.に",
+    "したが.う"
+   ]
+  },
+  {
+   "c": "烈",
+   "keyword": "неистовый",
+   "part_name": null,
+   "en": [
+    "ardent",
+    "violent",
+    "vehement",
+    "furious"
+   ],
+   "parts": [
+    "列 вереница",
+    "灬 костёр"
+   ],
+   "on": [
+    {
+     "r": "レツ",
+     "anchor": "реторта"
+    }
+   ],
+   "kun": [
+    "はげ.しい"
+   ]
+  },
+  {
+   "c": "尋",
+   "keyword": "разыскивать",
+   "part_name": null,
+   "en": [
+    "inquire",
+    "fathom",
+    "look for"
+   ],
+   "parts": [
+    "⺕ метла",
+    "工 рельс",
+    "口 рот",
+    "寸 клей"
+   ],
+   "on": [
+    {
+     "r": "ジン",
+     "anchor": "джинн"
+    }
+   ],
+   "kun": [
+    "たず.ねる",
+    "ひろ"
+   ]
+  },
+  {
+   "c": "稿",
+   "keyword": "рукопись",
+   "part_name": null,
+   "en": [
+    "draft",
+    "copy",
+    "manuscript",
+    "straw"
+   ],
+   "parts": [
+    "禾 злак",
+    "高 высотка"
+   ],
+   "on": [
+    {
+     "r": "コウ",
+     "anchor": "ковбой"
+    }
+   ],
+   "kun": [
+    "わら",
+    "したがき"
+   ]
+  },
+  {
+   "c": "枝",
+   "keyword": "ветка",
+   "part_name": null,
+   "en": [
+    "bough",
+    "branch",
+    "twig",
+    "limb"
+   ],
+   "parts": [
+    "木 дерево",
+    "支 подпорка"
+   ],
+   "on": [
+    {
+     "r": "シ",
+     "anchor": "шимпанзе"
+    }
+   ],
+   "kun": [
+    "えだ"
+   ]
+  },
+  {
+   "c": "丹",
+   "keyword": "киноварь",
+   "part_name": null,
+   "en": [
+    "rust-colored",
+    "red",
+    "red lead",
+    "pills"
+   ],
+   "parts": [
+    "冂 рамка",
+    "丶 капля",
+    "· черты"
+   ],
+   "on": [
+    {
+     "r": "タン",
+     "anchor": "танкист"
+    }
+   ],
+   "kun": [
+    "に"
+   ]
+  },
+  {
+   "c": "啓",
+   "keyword": "просвещать",
+   "part_name": null,
+   "en": [
+    "disclose",
+    "open",
+    "say"
+   ],
+   "parts": [
+    "戸 дверь",
+    "攵 кнут",
+    "口 рот"
+   ],
+   "on": [
+    {
+     "r": "ケイ",
+     "anchor": "кейс"
+    }
+   ],
+   "kun": [
+    "ひら.く",
+    "さと.す"
+   ]
+  },
+  {
+   "c": "丘",
+   "keyword": "холм",
+   "part_name": null,
+   "en": [
+    "hill",
+    "knoll"
+   ],
+   "parts": [
+    "斤 топор",
+    "一 земля"
+   ],
+   "on": [
+    {
+     "r": "キュウ",
+     "anchor": "Кюри"
+    }
+   ],
+   "kun": [
+    "おか"
+   ]
+  },
+  {
+   "c": "棟",
+   "keyword": "конёк крыши",
+   "part_name": null,
+   "en": [
+    "ridgepole",
+    "ridge"
+   ],
+   "parts": [
+    "木 дерево",
+    "東 торба"
+   ],
+   "on": [
+    {
+     "r": "トウ",
+     "anchor": "товарищ"
+    }
+   ],
+   "kun": [
+    "むね",
+    "むな-"
+   ]
+  },
+  {
+   "c": "壌",
+   "keyword": "грунт",
+   "part_name": null,
+   "en": [
+    "lot",
+    "earth",
+    "soil"
+   ],
+   "parts": [
+    "土 почва",
+    "㐮 погремушка"
+   ],
+   "on": [
+    {
+     "r": "ジョウ",
+     "anchor": "жонглёр"
+    }
+   ],
+   "kun": [
+    "つち"
+   ]
+  },
+  {
+   "c": "漫",
+   "keyword": "манга",
+   "part_name": null,
+   "en": [
+    "cartoon",
+    "involuntarily",
+    "unrestrained",
+    "in spite of oneself"
+   ],
+   "parts": [
+    "氵 брызги",
+    "日 солнце",
+    "罒 гамак",
+    "又 табурет"
+   ],
+   "on": [
+    {
+     "r": "マン",
+     "anchor": "мандарин"
+    }
+   ],
+   "kun": [
+    "みだり.に",
+    "そぞ.ろ"
+   ]
+  },
+  {
+   "c": "玄",
+   "keyword": "мрак",
+   "part_name": "чёрная бездна",
+   "en": [
+    "mysterious",
+    "occultness",
+    "black",
+    "deep"
+   ],
+   "parts": [
+    "亠 темечко",
+    "幺 кокон"
+   ],
+   "on": [
+    {
+     "r": "ゲン",
+     "anchor": "гений"
+    }
+   ],
+   "kun": [
+    "くろ",
+    "くろ.い"
+   ]
+  },
+  {
+   "c": "粘",
+   "keyword": "липкий",
+   "part_name": null,
+   "en": [
+    "sticky",
+    "glutinous",
+    "greasy",
+    "persevere"
+   ],
+   "parts": [
+    "米 рис",
+    "占 гадалка"
+   ],
+   "on": [
+    {
+     "r": "ネン",
+     "anchor": "ненец"
+    }
+   ],
+   "kun": [
+    "ねば.る"
+   ]
+  },
+  {
+   "c": "悟",
+   "keyword": "прозрение",
+   "part_name": null,
+   "en": [
+    "enlightenment",
+    "perceive",
+    "discern",
+    "realize"
+   ],
+   "parts": [
+    "忄 пульс",
+    "五 гантель",
+    "口 рот"
+   ],
+   "on": [
+    {
+     "r": "ゴ",
+     "anchor": "гонщик"
+    }
+   ],
+   "kun": [
+    "さと.る"
+   ]
+  },
+  {
+   "c": "舗",
+   "keyword": "лавка",
+   "part_name": null,
+   "en": [
+    "shop",
+    "store",
+    "pave"
+   ],
+   "parts": [
+    "人 человек",
+    "吉 счастливчик",
+    "甫 рассада"
+   ],
+   "on": [
+    {
+     "r": "ホ",
+     "anchor": "хорёк"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "妊",
+   "keyword": "беременность",
+   "part_name": null,
+   "en": [
+    "pregnancy"
+   ],
+   "parts": [
+    "女 женщина",
+    "壬 весло"
+   ],
+   "on": [
+    {
+     "r": "ニン",
+     "anchor": "нимфа"
+    },
+    {
+     "r": "ジン",
+     "anchor": "джинн"
+    }
+   ],
+   "kun": [
+    "はら.む",
+    "みごも.る"
+   ]
+  },
+  {
+   "c": "塗",
+   "keyword": "мазать",
+   "part_name": null,
+   "en": [
+    "paint",
+    "plaster",
+    "daub",
+    "smear"
+   ],
+   "parts": [
+    "氵 брызги",
+    "余 ёлка",
+    "土 почва"
+   ],
+   "on": [
+    {
+     "r": "ト",
+     "anchor": "тореадор"
+    }
+   ],
+   "kun": [
+    "ぬ.る",
+    "ぬ.り",
+    "まみ.れる"
+   ]
+  },
+  {
+   "c": "熟",
+   "keyword": "спелый",
+   "part_name": null,
+   "en": [
+    "mellow",
+    "ripen",
+    "mature",
+    "acquire skill"
+   ],
+   "parts": [
+    "享 терем",
+    "丸 шарик",
+    "灬 костёр"
+   ],
+   "on": [
+    {
+     "r": "ジュク",
+     "anchor": "жук"
+    }
+   ],
+   "kun": [
+    "う.れる"
+   ]
+  },
+  {
+   "c": "軒",
+   "keyword": "карниз",
+   "part_name": null,
+   "en": [
+    "flats",
+    "counter for houses",
+    "eaves"
+   ],
+   "parts": [
+    "車 машина",
+    "干 рогатина"
+   ],
+   "on": [
+    {
+     "r": "ケン",
+     "anchor": "кентавр"
+    }
+   ],
+   "kun": [
+    "のき"
+   ]
+  },
+  {
+   "c": "恩",
+   "keyword": "признательность",
+   "part_name": null,
+   "en": [
+    "grace",
+    "kindness",
+    "goodness",
+    "favor"
+   ],
+   "parts": [
+    "因 циновка",
+    "心 сердце"
+   ],
+   "on": [
+    {
+     "r": "オン",
+     "anchor": "Онегин"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "毒",
+   "keyword": "яд",
+   "part_name": null,
+   "en": [
+    "poison",
+    "virus",
+    "venom",
+    "germ"
+   ],
+   "parts": [
+    "龶 росток",
+    "毋 пелёнка"
+   ],
+   "on": [
+    {
+     "r": "ドク",
+     "anchor": "доктор"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "騰",
+   "keyword": "взлёт",
+   "part_name": null,
+   "en": [
+    "leaping up",
+    "jumping up",
+    "rising",
+    "advancing"
+   ],
+   "parts": [
+    "月 луна",
+    "· черты",
+    "二 шпалы",
+    "人 человек",
+    "馬 лошадь"
+   ],
+   "on": [
+    {
+     "r": "トウ",
+     "anchor": "товарищ"
+    }
+   ],
+   "kun": [
+    "あが.る",
+    "のぼ.る"
+   ]
+  },
+  {
+   "c": "往",
+   "keyword": "отправляться",
+   "part_name": null,
+   "en": [
+    "journey",
+    "travel",
+    "chase away",
+    "let go"
+   ],
+   "parts": [
+    "彳 переулок",
+    "主 хозяин"
+   ],
+   "on": [
+    {
+     "r": "オウ",
+     "anchor": "овод"
+    }
+   ],
+   "kun": [
+    "い.く",
+    "いにしえ",
+    "さき.に",
+    "ゆ.く"
+   ]
+  },
+  {
+   "c": "豆",
+   "keyword": "боб",
+   "part_name": null,
+   "en": [
+    "beans",
+    "pea",
+    "midget"
+   ],
+   "parts": [
+    "· черты",
+    "口 рот"
+   ],
+   "on": [
+    {
+     "r": "トウ",
+     "anchor": "товарищ"
+    },
+    {
+     "r": "ズ",
+     "anchor": "зубр"
+    }
+   ],
+   "kun": [
+    "まめ",
+    "まめ-"
+   ]
+  },
+  {
+   "c": "遂",
+   "keyword": "свершить",
+   "part_name": null,
+   "en": [
+    "consummate",
+    "accomplish",
+    "attain",
+    "commit (suicide)"
+   ],
+   "parts": [
+    "· черты",
+    "豕 хряк",
+    "⻌ дрезина"
+   ],
+   "on": [
+    {
+     "r": "スイ",
+     "anchor": "свинья"
+    }
+   ],
+   "kun": [
+    "と.げる",
+    "つい.に"
+   ]
+  },
+  {
+   "c": "晩",
+   "keyword": "сумерки",
+   "part_name": null,
+   "en": [
+    "nightfall",
+    "night"
+   ],
+   "parts": [
+    "日 солнце",
+    "免 беглец"
+   ],
+   "on": [
+    {
+     "r": "バン",
+     "anchor": "банкир"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "狂",
+   "keyword": "безумие",
+   "part_name": null,
+   "en": [
+    "lunatic",
+    "insane",
+    "crazy",
+    "confuse"
+   ],
+   "parts": [
+    "⺨ волк",
+    "王 король"
+   ],
+   "on": [
+    {
+     "r": "キョウ",
+     "anchor": "Кёнигсберг"
+    }
+   ],
+   "kun": [
+    "くる.う",
+    "くる.おしい",
+    "くるお.しい"
+   ]
+  },
+  {
+   "c": "叫",
+   "keyword": "кричать",
+   "part_name": null,
+   "en": [
+    "shout",
+    "exclaim",
+    "yell"
+   ],
+   "parts": [
+    "口 рот",
+    "· черты",
+    "丨 шест"
+   ],
+   "on": [
+    {
+     "r": "キョウ",
+     "anchor": "Кёнигсберг"
+    }
+   ],
+   "kun": [
+    "さけ.ぶ"
+   ]
+  },
+  {
+   "c": "栃",
+   "keyword": "конский каштан",
+   "part_name": null,
+   "en": [
+    "horse chestnut",
+    "(kokuji)"
+   ],
+   "parts": [
+    "木 дерево",
+    "厂 утёс",
+    "万 легион"
+   ],
+   "on": [],
+   "kun": [
+    "とち"
+   ]
+  },
+  {
+   "c": "岐",
+   "keyword": "развилка",
+   "part_name": null,
+   "en": [
+    "branch off",
+    "fork in road",
+    "scene",
+    "arena"
+   ],
+   "parts": [
+    "山 гора",
+    "支 подпорка"
+   ],
+   "on": [
+    {
+     "r": "キ",
+     "anchor": "киви"
+    },
+    {
+     "r": "ギ",
+     "anchor": "гитарист"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "陛",
+   "keyword": "высочество",
+   "part_name": null,
+   "en": [
+    "highness",
+    "steps (of throne)"
+   ],
+   "parts": [
+    "⻖ уступ",
+    "比 двойняшки",
+    "土 почва"
+   ],
+   "on": [
+    {
+     "r": "ヘイ",
+     "anchor": "Хейердал"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "緯",
+   "keyword": "широта",
+   "part_name": null,
+   "en": [
+    "horizontal",
+    "woof",
+    "left & right",
+    "(parallels of) latitude"
+   ],
+   "parts": [
+    "糸 нить",
+    "韋 обмотка"
+   ],
+   "on": [
+    {
+     "r": "イ",
+     "anchor": "игуана"
+    }
+   ],
+   "kun": [
+    "よこいと",
+    "ぬき"
+   ]
+  },
+  {
+   "c": "培",
+   "keyword": "выращивать",
+   "part_name": null,
+   "en": [
+    "cultivate",
+    "foster"
+   ],
+   "parts": [
+    "土 почва",
+    "咅 пузырь"
+   ],
+   "on": [
+    {
+     "r": "バイ",
+     "anchor": "байкер"
+    }
+   ],
+   "kun": [
+    "つちか.う"
+   ]
+  },
+  {
+   "c": "衰",
+   "keyword": "угасать",
+   "part_name": null,
+   "en": [
+    "decline",
+    "wane",
+    "weaken"
+   ],
+   "parts": [
+    "衣 одеяние",
+    "口 рот",
+    "· черты"
+   ],
+   "on": [
+    {
+     "r": "スイ",
+     "anchor": "свинья"
+    }
+   ],
+   "kun": [
+    "おとろ.える"
+   ]
+  },
+  {
+   "c": "艇",
+   "keyword": "шлюпка",
+   "part_name": null,
+   "en": [
+    "rowboat",
+    "small boat"
+   ],
+   "parts": [
+    "舟 лодка",
+    "廷 трон"
+   ],
+   "on": [
+    {
+     "r": "テイ",
+     "anchor": "Тейлор Свифт"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "屈",
+   "keyword": "сгибаться",
+   "part_name": "багор",
+   "en": [
+    "yield",
+    "bend",
+    "flinch",
+    "submit"
+   ],
+   "parts": [
+    "尸 флаг",
+    "出 трезубец"
+   ],
+   "on": [
+    {
+     "r": "クツ",
+     "anchor": "кутила"
+    }
+   ],
+   "kun": [
+    "かが.む",
+    "かが.める"
+   ]
+  },
+  {
+   "c": "径",
+   "keyword": "диаметр",
+   "part_name": null,
+   "en": [
+    "diameter",
+    "path",
+    "method"
+   ],
+   "parts": [
+    "彳 переулок",
+    "圣 лопата"
+   ],
+   "on": [
+    {
+     "r": "ケイ",
+     "anchor": "кейс"
+    }
+   ],
+   "kun": [
+    "みち",
+    "こみち",
+    "さしわたし",
+    "ただちに"
+   ]
+  },
+  {
+   "c": "淡",
+   "keyword": "бледный",
+   "part_name": null,
+   "en": [
+    "thin",
+    "faint",
+    "pale",
+    "fleeting"
+   ],
+   "parts": [
+    "氵 брызги",
+    "炎 пламя"
+   ],
+   "on": [
+    {
+     "r": "タン",
+     "anchor": "танкист"
+    }
+   ],
+   "kun": [
+    "あわ.い"
+   ]
+  },
+  {
+   "c": "抽",
+   "keyword": "вытягивать",
+   "part_name": null,
+   "en": [
+    "pluck",
+    "pull",
+    "extract",
+    "excel"
+   ],
+   "parts": [
+    "扌 лапа",
+    "由 бутон"
+   ],
+   "on": [
+    {
+     "r": "チュウ",
+     "anchor": "чучело"
+    }
+   ],
+   "kun": [
+    "ひき-"
+   ]
+  },
+  {
+   "c": "披",
+   "keyword": "раскрывать",
+   "part_name": null,
+   "en": [
+    "expose",
+    "open"
+   ],
+   "parts": [
+    "扌 лапа",
+    "皮 шкура"
+   ],
+   "on": [
+    {
+     "r": "ヒ",
+     "anchor": "хиппи"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "廷",
+   "keyword": "придворные",
+   "part_name": "трон",
+   "en": [
+    "courts",
+    "imperial court",
+    "government office"
+   ],
+   "parts": [
+    "壬 весло",
+    "廴 посох"
+   ],
+   "on": [
+    {
+     "r": "テイ",
+     "anchor": "Тейлор Свифт"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "錦",
+   "keyword": "парча",
+   "part_name": null,
+   "en": [
+    "brocade",
+    "fine dress",
+    "honors"
+   ],
+   "parts": [
+    "金 золото",
+    "白 белый",
+    "巾 полотенце"
+   ],
+   "on": [
+    {
+     "r": "キン",
+     "anchor": "кинжал"
+    }
+   ],
+   "kun": [
+    "にしき"
+   ]
+  },
+  {
+   "c": "准",
+   "keyword": "почти",
+   "part_name": null,
+   "en": [
+    "quasi-",
+    "semi-",
+    "associate"
+   ],
+   "parts": [
+    "冫 изморозь",
+    "隹 воробей"
+   ],
+   "on": [
+    {
+     "r": "ジュン",
+     "anchor": "джунгли"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "暑",
+   "keyword": "жара",
+   "part_name": null,
+   "en": [
+    "sultry",
+    "hot",
+    "summer heat"
+   ],
+   "parts": [
+    "日 солнце",
+    "者 незнакомец"
+   ],
+   "on": [
+    {
+     "r": "ショ",
+     "anchor": "шофёр"
+    }
+   ],
+   "kun": [
+    "あつ.い"
+   ]
+  },
+  {
+   "c": "拝",
+   "keyword": "поклоняться",
+   "part_name": null,
+   "en": [
+    "worship",
+    "adore",
+    "pray to"
+   ],
+   "parts": [
+    "扌 лапа",
+    "一 земля",
+    "丰 этажерка"
+   ],
+   "on": [
+    {
+     "r": "ハイ",
+     "anchor": "Хайди"
+    }
+   ],
+   "kun": [
+    "おが.む",
+    "おろが.む"
+   ]
+  },
+  {
+   "c": "奨",
+   "keyword": "поощрять",
+   "part_name": null,
+   "en": [
+    "exhort",
+    "urge",
+    "encourage"
+   ],
+   "parts": [
+    "将 полководец",
+    "大 большой"
+   ],
+   "on": [
+    {
+     "r": "ショウ",
+     "anchor": "шоумен"
+    },
+    {
+     "r": "ソウ",
+     "anchor": "сова"
+    }
+   ],
+   "kun": [
+    "すす.める"
+   ]
+  },
+  {
+   "c": "妹",
+   "keyword": "младшая сестра",
+   "part_name": null,
+   "en": [
+    "younger sister"
+   ],
+   "parts": [
+    "女 женщина",
+    "未 молодое деревце"
+   ],
+   "on": [
+    {
+     "r": "マイ",
+     "anchor": "майор"
+    }
+   ],
+   "kun": [
+    "いもうと"
+   ]
+  },
+  {
+   "c": "浸",
+   "keyword": "замачивать",
+   "part_name": null,
+   "en": [
+    "immersed",
+    "soak",
+    "dip",
+    "steep"
+   ],
+   "parts": [
+    "氵 брызги",
+    "⺕冖又 одеяло"
+   ],
+   "on": [
+    {
+     "r": "シン",
+     "anchor": "шиншилла"
+    }
+   ],
+   "kun": [
+    "ひた.す",
+    "ひた.る",
+    "つ.かる"
+   ]
+  },
+  {
+   "c": "剰",
+   "keyword": "избыток",
+   "part_name": null,
+   "en": [
+    "surplus",
+    "besides"
+   ],
+   "parts": [
+    "乗 пассажир",
+    "刂 кинжал"
+   ],
+   "on": [
+    {
+     "r": "ジョウ",
+     "anchor": "жонглёр"
+    }
+   ],
+   "kun": [
+    "あまつさえ",
+    "あま.り",
+    "あま.る"
+   ]
+  },
+  {
+   "c": "胆",
+   "keyword": "желчь",
+   "part_name": null,
+   "en": [
+    "gall bladder",
+    "courage",
+    "pluck",
+    "nerve"
+   ],
+   "parts": [
+    "月 луна",
+    "旦 рассвет"
+   ],
+   "on": [
+    {
+     "r": "タン",
+     "anchor": "танкист"
+    }
+   ],
+   "kun": [
+    "きも"
+   ]
+  },
+  {
+   "c": "氷",
+   "keyword": "лёд",
+   "part_name": null,
+   "en": [
+    "icicle",
+    "ice",
+    "hail",
+    "freeze"
+   ],
+   "parts": [
+    "水 вода",
+    "丶 капля"
+   ],
+   "on": [
+    {
+     "r": "ヒョウ",
+     "anchor": "Хёндай"
+    }
+   ],
+   "kun": [
+    "こおり",
+    "ひ",
+    "こお.る"
+   ]
+  },
+  {
+   "c": "繊",
+   "keyword": "волокно",
+   "part_name": null,
+   "en": [
+    "slender",
+    "fine",
+    "thin kimono"
+   ],
+   "parts": [
+    "糸 нить",
+    "土 почва",
+    "业 грядка",
+    "戈 алебарда"
+   ],
+   "on": [
+    {
+     "r": "セン",
+     "anchor": "сенбернар"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "駒",
+   "keyword": "жеребёнок",
+   "part_name": null,
+   "en": [
+    "pony",
+    "horse",
+    "colt"
+   ],
+   "parts": [
+    "馬 лошадь",
+    "句 кавычки"
+   ],
+   "on": [
+    {
+     "r": "ク",
+     "anchor": "кукушка"
+    }
+   ],
+   "kun": [
+    "こま"
+   ]
+  },
+  {
+   "c": "乾",
+   "keyword": "засуха",
+   "part_name": null,
+   "en": [
+    "drought",
+    "dry",
+    "desiccate",
+    "drink up"
+   ],
+   "parts": [
+    "𠦝 тростник",
+    "乞 попрошайничать"
+   ],
+   "on": [
+    {
+     "r": "カン",
+     "anchor": "канатоходец"
+    },
+    {
+     "r": "ケン",
+     "anchor": "кентавр"
+    }
+   ],
+   "kun": [
+    "かわ.く",
+    "かわ.かす",
+    "ほ.す",
+    "ひ.る"
+   ]
+  },
+  {
+   "c": "虚",
+   "keyword": "пустота",
+   "part_name": "череп",
+   "en": [
+    "void",
+    "emptiness",
+    "unpreparedness",
+    "crack"
+   ],
+   "parts": [
+    "虍 ягуар",
+    "业 грядка"
+   ],
+   "on": [
+    {
+     "r": "キョ",
+     "anchor": "Кёльн"
+    },
+    {
+     "r": "コ",
+     "anchor": "кобра"
+    }
+   ],
+   "kun": [
+    "むな.しい",
+    "うつ.ろ"
+   ]
+  },
+  {
+   "c": "棒",
+   "keyword": "палка",
+   "part_name": null,
+   "en": [
+    "rod",
+    "stick",
+    "cane",
+    "pole"
+   ],
+   "parts": [
+    "木 дерево",
+    "奉 дароносец"
+   ],
+   "on": [
+    {
+     "r": "ボウ",
+     "anchor": "боулинг"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "寒",
+   "keyword": "холод",
+   "part_name": null,
+   "en": [
+    "cold"
+   ],
+   "parts": [
+    "宀 крыша",
+    "三 тельняшка",
+    "· черты",
+    "八 плавники",
+    "冫 изморозь"
+   ],
+   "on": [
+    {
+     "r": "カン",
+     "anchor": "канатоходец"
+    }
+   ],
+   "kun": [
+    "さむ.い"
+   ]
+  },
+  {
+   "c": "霊",
+   "keyword": "привидение",
+   "part_name": null,
+   "en": [
+    "spirits",
+    "soul"
+   ],
+   "parts": [
+    "雨 дождь",
+    "一 земля",
+    "业 грядка"
+   ],
+   "on": [
+    {
+     "r": "レイ",
+     "anchor": "рейнджер"
+    },
+    {
+     "r": "リョウ",
+     "anchor": "лётчик"
+    }
+   ],
+   "kun": [
+    "たま"
+   ]
+  },
+  {
+   "c": "帳",
+   "keyword": "тетрадь",
+   "part_name": null,
+   "en": [
+    "notebook",
+    "account book",
+    "album",
+    "curtain"
+   ],
+   "parts": [
+    "巾 полотенце",
+    "長 патлы"
+   ],
+   "on": [
+    {
+     "r": "チョウ",
+     "anchor": "чау-чау"
+    }
+   ],
+   "kun": [
+    "とばり"
+   ]
+  },
+  {
+   "c": "悔",
+   "keyword": "раскаяние",
+   "part_name": null,
+   "en": [
+    "repent",
+    "regret"
+   ],
+   "parts": [
+    "忄 пульс",
+    "毎 ёжик"
+   ],
+   "on": [
+    {
+     "r": "カイ",
+     "anchor": "кайман"
+    }
+   ],
+   "kun": [
+    "く.いる",
+    "く.やむ",
+    "くや.しい"
+   ]
+  },
+  {
+   "c": "諭",
+   "keyword": "наставлять",
+   "part_name": null,
+   "en": [
+    "rebuke",
+    "admonish",
+    "charge",
+    "warn"
+   ],
+   "parts": [
+    "言 слово",
+    "俞 каноэ"
+   ],
+   "on": [
+    {
+     "r": "ユ",
+     "anchor": "юбка"
+    }
+   ],
+   "kun": [
+    "さと.す"
+   ]
+  },
+  {
+   "c": "祈",
+   "keyword": "молиться",
+   "part_name": null,
+   "en": [
+    "pray",
+    "wish"
+   ],
+   "parts": [
+    "礻 алтарь",
+    "斤 топор"
+   ],
+   "on": [
+    {
+     "r": "キ",
+     "anchor": "киви"
+    }
+   ],
+   "kun": [
+    "いの.る"
+   ]
+  },
+  {
+   "c": "惨",
+   "keyword": "трагедия",
+   "part_name": null,
+   "en": [
+    "wretched",
+    "disaster",
+    "cruelty",
+    "harsh"
+   ],
+   "parts": [
+    "忄 пульс",
+    "参 паломник"
+   ],
+   "on": [
+    {
+     "r": "サン",
+     "anchor": "сантехник"
+    },
+    {
+     "r": "ザン",
+     "anchor": "занавес"
+    }
+   ],
+   "kun": [
+    "みじ.め",
+    "いた.む",
+    "むご.い"
+   ]
+  },
+  {
+   "c": "虐",
+   "keyword": "тиранить",
+   "part_name": null,
+   "en": [
+    "tyrannize",
+    "oppress"
+   ],
+   "parts": [
+    "虍 ягуар",
+    "· черты"
+   ],
+   "on": [
+    {
+     "r": "ギャク",
+     "anchor": "гяур"
+    }
+   ],
+   "kun": [
+    "しいた.げる"
+   ]
+  },
+  {
+   "c": "翻",
+   "keyword": "листать",
+   "part_name": null,
+   "en": [
+    "flip",
+    "turn over",
+    "wave",
+    "flutter"
+   ],
+   "parts": [
+    "番 талончик",
+    "羽 перо"
+   ],
+   "on": [
+    {
+     "r": "ホン",
+     "anchor": "Хонда"
+    },
+    {
+     "r": "ハン",
+     "anchor": "хан"
+    }
+   ],
+   "kun": [
+    "ひるがえ.る",
+    "ひるがえ.す"
+   ]
+  },
+  {
+   "c": "墜",
+   "keyword": "крушение",
+   "part_name": null,
+   "en": [
+    "crash",
+    "fall (down)"
+   ],
+   "parts": [
+    "隊 отряд",
+    "土 почва"
+   ],
+   "on": [
+    {
+     "r": "ツイ",
+     "anchor": "Цой"
+    }
+   ],
+   "kun": [
+    "お.ちる",
+    "お.つ"
+   ]
+  },
+  {
+   "c": "沼",
+   "keyword": "болото",
+   "part_name": null,
+   "en": [
+    "marsh",
+    "lake",
+    "bog",
+    "swamp"
+   ],
+   "parts": [
+    "氵 брызги",
+    "召 глашатай"
+   ],
+   "on": [
+    {
+     "r": "ショウ",
+     "anchor": "шоумен"
+    }
+   ],
+   "kun": [
+    "ぬま"
+   ]
+  },
+  {
+   "c": "据",
+   "keyword": "устанавливать",
+   "part_name": null,
+   "en": [
+    "set",
+    "lay a foundation",
+    "install",
+    "equip"
+   ],
+   "parts": [
+    "扌 лапа",
+    "居 домосед"
+   ],
+   "on": [
+    {
+     "r": "キョ",
+     "anchor": "Кёльн"
+    }
+   ],
+   "kun": [
+    "す.える",
+    "す.わる"
+   ]
+  },
+  {
+   "c": "肥",
+   "keyword": "удобрение",
+   "part_name": null,
+   "en": [
+    "fertilizer",
+    "get fat",
+    "fertile",
+    "manure"
+   ],
+   "parts": [
+    "月 луна",
+    "巴 питон"
+   ],
+   "on": [
+    {
+     "r": "ヒ",
+     "anchor": "хиппи"
+    }
+   ],
+   "kun": [
+    "こ.える",
+    "こえ",
+    "こ.やす",
+    "こ.やし"
+   ]
+  },
+  {
+   "c": "徐",
+   "keyword": "постепенно",
+   "part_name": null,
+   "en": [
+    "gradually",
+    "slowly",
+    "deliberately",
+    "gently"
+   ],
+   "parts": [
+    "彳 переулок",
+    "余 ёлка"
+   ],
+   "on": [
+    {
+     "r": "ジョ",
+     "anchor": "жокей"
+    }
+   ],
+   "kun": [
+    "おもむ.ろに"
+   ]
+  },
+  {
+   "c": "糖",
+   "keyword": "сахар",
+   "part_name": null,
+   "en": [
+    "sugar"
+   ],
+   "parts": [
+    "米 рис",
+    "唐 мандарин"
+   ],
+   "on": [
+    {
+     "r": "トウ",
+     "anchor": "товарищ"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "搭",
+   "keyword": "грузить",
+   "part_name": null,
+   "en": [
+    "board",
+    "load (a vehicle)",
+    "ride"
+   ],
+   "parts": [
+    "扌 лапа",
+    "艹 клумба",
+    "合 стыковка"
+   ],
+   "on": [
+    {
+     "r": "トウ",
+     "anchor": "товарищ"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "姉",
+   "keyword": "старшая сестра",
+   "part_name": null,
+   "en": [
+    "elder sister"
+   ],
+   "parts": [
+    "女 женщина",
+    "市 рынок"
+   ],
+   "on": [
+    {
+     "r": "シ",
+     "anchor": "шимпанзе"
+    }
+   ],
+   "kun": [
+    "あね",
+    "はは"
+   ]
+  },
+  {
+   "c": "髪",
+   "keyword": "волосы",
+   "part_name": null,
+   "en": [
+    "hair of the head"
+   ],
+   "parts": [
+    "長 патлы",
+    "彡 чёлка",
+    "友 друг"
+   ],
+   "on": [
+    {
+     "r": "ハツ",
+     "anchor": "хата"
+    }
+   ],
+   "kun": [
+    "かみ"
+   ]
+  },
+  {
+   "c": "忙",
+   "keyword": "занятость",
+   "part_name": null,
+   "en": [
+    "busy",
+    "occupied",
+    "restless"
+   ],
+   "parts": [
+    "忄 пульс",
+    "亡 умерший"
+   ],
+   "on": [
+    {
+     "r": "ボウ",
+     "anchor": "боулинг"
+    },
+    {
+     "r": "モウ",
+     "anchor": "Мойдодыр"
+    }
+   ],
+   "kun": [
+    "いそが.しい",
+    "せわ.しい",
+    "おそ.れる",
+    "うれえるさま"
+   ]
+  },
+  {
+   "c": "盾",
+   "keyword": "щит",
+   "part_name": null,
+   "en": [
+    "shield",
+    "escutcheon",
+    "pretext"
+   ],
+   "parts": [
+    "厂 утёс",
+    "十 крест",
+    "目 глаз"
+   ],
+   "on": [
+    {
+     "r": "ジュン",
+     "anchor": "джунгли"
+    }
+   ],
+   "kun": [
+    "たて"
+   ]
+  },
+  {
+   "c": "脈",
+   "keyword": "жила",
+   "part_name": null,
+   "en": [
+    "vein",
+    "pulse",
+    "hope"
+   ],
+   "parts": [
+    "月 луна",
+    "· черты",
+    "丿 горка",
+    "亻 путник"
+   ],
+   "on": [
+    {
+     "r": "ミャク",
+     "anchor": "мякиш"
+    }
+   ],
+   "kun": [
+    "すじ"
+   ]
+  },
+  {
+   "c": "滝",
+   "keyword": "водопад",
+   "part_name": null,
+   "en": [
+    "waterfall",
+    "rapids",
+    "cascade"
+   ],
+   "parts": [
+    "氵 брызги",
+    "竜 дракон"
+   ],
+   "on": [
+    {
+     "r": "ロウ",
+     "anchor": "ловелас"
+    },
+    {
+     "r": "ソウ",
+     "anchor": "сова"
+    }
+   ],
+   "kun": [
+    "たき"
+   ]
+  },
+  {
+   "c": "拾",
+   "keyword": "подбирать",
+   "part_name": null,
+   "en": [
+    "pick up",
+    "gather",
+    "find",
+    "go on foot"
+   ],
+   "parts": [
+    "扌 лапа",
+    "合 стыковка"
+   ],
+   "on": [
+    {
+     "r": "シュウ",
+     "anchor": "шулер"
+    },
+    {
+     "r": "ジュウ",
+     "anchor": "журавль"
+    }
+   ],
+   "kun": [
+    "ひろ.う"
+   ]
+  },
+  {
+   "c": "軌",
+   "keyword": "колея",
+   "part_name": null,
+   "en": [
+    "rut",
+    "wheel",
+    "track",
+    "model"
+   ],
+   "parts": [
+    "車 машина",
+    "九 бейсбол"
+   ],
+   "on": [
+    {
+     "r": "キ",
+     "anchor": "киви"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "俵",
+   "keyword": "тюк",
+   "part_name": null,
+   "en": [
+    "bag",
+    "bale",
+    "sack",
+    "counter for bags"
+   ],
+   "parts": [
+    "亻 путник",
+    "表 фасад"
+   ],
+   "on": [
+    {
+     "r": "ヒョウ",
+     "anchor": "Хёндай"
+    }
+   ],
+   "kun": [
+    "たわら"
+   ]
+  },
+  {
+   "c": "妨",
+   "keyword": "мешать",
+   "part_name": null,
+   "en": [
+    "disturb",
+    "prevent",
+    "hamper",
+    "obstruct"
+   ],
+   "parts": [
+    "女 женщина",
+    "方 компас"
+   ],
+   "on": [
+    {
+     "r": "ボウ",
+     "anchor": "боулинг"
+    }
+   ],
+   "kun": [
+    "さまた.げる"
+   ]
+  },
+  {
+   "c": "粉",
+   "keyword": "мука",
+   "part_name": null,
+   "en": [
+    "flour",
+    "powder",
+    "dust"
+   ],
+   "parts": [
+    "米 рис",
+    "分 секач"
+   ],
+   "on": [
+    {
+     "r": "フン",
+     "anchor": "фундук"
+    }
+   ],
+   "kun": [
+    "デシメートル",
+    "こ",
+    "こな"
+   ]
+  },
+  {
+   "c": "擦",
+   "keyword": "ссадина",
+   "part_name": null,
+   "en": [
+    "grate",
+    "rub",
+    "scratch",
+    "scrape"
+   ],
+   "parts": [
+    "扌 лапа",
+    "察 лупа"
+   ],
+   "on": [
+    {
+     "r": "サツ",
+     "anchor": "сатир"
+    }
+   ],
+   "kun": [
+    "す.る",
+    "す.れる",
+    "-ず.れ",
+    "こす.る"
+   ]
+  },
+  {
+   "c": "鯨",
+   "keyword": "кит",
+   "part_name": null,
+   "en": [
+    "whale"
+   ],
+   "parts": [
+    "魚 рыба",
+    "京 Киото"
+   ],
+   "on": [
+    {
+     "r": "ゲイ",
+     "anchor": "гейзер"
+    }
+   ],
+   "kun": [
+    "くじら"
+   ]
+  },
+  {
+   "c": "漢",
+   "keyword": "Китай",
+   "part_name": null,
+   "en": [
+    "Sino-",
+    "China"
+   ],
+   "parts": [
+    "氵 брызги",
+    "𦰩 китаец"
+   ],
+   "on": [
+    {
+     "r": "カン",
+     "anchor": "канатоходец"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "糸",
+   "keyword": "нить",
+   "part_name": null,
+   "en": [
+    "thread"
+   ],
+   "parts": [],
+   "on": [
+    {
+     "r": "シ",
+     "anchor": "шимпанзе"
+    }
+   ],
+   "kun": [
+    "いと"
+   ]
+  },
+  {
+   "c": "荘",
+   "keyword": "поместье",
+   "part_name": null,
+   "en": [
+    "villa",
+    "inn",
+    "cottage",
+    "feudal manor"
+   ],
+   "parts": [
+    "艹 клумба",
+    "壮 силач"
+   ],
+   "on": [
+    {
+     "r": "ソウ",
+     "anchor": "сова"
+    },
+    {
+     "r": "ショウ",
+     "anchor": "шоумен"
+    },
+    {
+     "r": "チャン",
+     "anchor": "чан"
+    }
+   ],
+   "kun": [
+    "ほうき",
+    "おごそ.か"
+   ]
+  },
+  {
+   "c": "諾",
+   "keyword": "согласие",
+   "part_name": null,
+   "en": [
+    "consent",
+    "assent",
+    "agreement"
+   ],
+   "parts": [
+    "言 слово",
+    "若 юнец"
+   ],
+   "on": [
+    {
+     "r": "ダク",
+     "anchor": "дакота"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "雷",
+   "keyword": "гром",
+   "part_name": null,
+   "en": [
+    "thunder",
+    "lightning bolt"
+   ],
+   "parts": [
+    "雨 дождь",
+    "田 поле"
+   ],
+   "on": [
+    {
+     "r": "ライ",
+     "anchor": "лайка"
+    }
+   ],
+   "kun": [
+    "かみなり",
+    "いかずち",
+    "いかづち"
+   ]
+  },
+  {
+   "c": "漂",
+   "keyword": "дрейфовать",
+   "part_name": null,
+   "en": [
+    "drift",
+    "float (on liquid)"
+   ],
+   "parts": [
+    "氵 брызги",
+    "票 бюллетень"
+   ],
+   "on": [
+    {
+     "r": "ヒョウ",
+     "anchor": "Хёндай"
+    }
+   ],
+   "kun": [
+    "ただよ.う"
+   ]
+  },
+  {
+   "c": "懐",
+   "keyword": "ностальгия",
+   "part_name": null,
+   "en": [
+    "feelings",
+    "heart",
+    "yearn",
+    "miss someone"
+   ],
+   "parts": [
+    "忄 пульс",
+    "十 крест",
+    "罒 гамак",
+    "衣 одеяние"
+   ],
+   "on": [
+    {
+     "r": "カイ",
+     "anchor": "кайман"
+    },
+    {
+     "r": "エ",
+     "anchor": "эльф"
+    }
+   ],
+   "kun": [
+    "ふところ",
+    "なつ.かしい",
+    "なつ.かしむ",
+    "なつ.く"
+   ]
+  },
+  {
+   "c": "勘",
+   "keyword": "чутьё",
+   "part_name": null,
+   "en": [
+    "intuition",
+    "perception",
+    "check",
+    "compare"
+   ],
+   "parts": [
+    "甚 сундук",
+    "力 сила"
+   ],
+   "on": [
+    {
+     "r": "カン",
+     "anchor": "канатоходец"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "綿",
+   "keyword": "вата",
+   "part_name": null,
+   "en": [
+    "cotton"
+   ],
+   "parts": [
+    "糸 нить",
+    "白 белый",
+    "巾 полотенце"
+   ],
+   "on": [
+    {
+     "r": "メン",
+     "anchor": "менестрель"
+    }
+   ],
+   "kun": [
+    "わた"
+   ]
+  },
+  {
+   "c": "栽",
+   "keyword": "насаждение",
+   "part_name": null,
+   "en": [
+    "plantation",
+    "planting"
+   ],
+   "parts": [
+    "𢦏 жнейка",
+    "木 дерево"
+   ],
+   "on": [
+    {
+     "r": "サイ",
+     "anchor": "сайгак"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "才",
+   "keyword": "талант",
+   "part_name": "вешалка",
+   "en": [
+    "genius",
+    "years old",
+    "cubic shaku"
+   ],
+   "parts": [
+    "扌 лапа"
+   ],
+   "on": [
+    {
+     "r": "サイ",
+     "anchor": "сайгак"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "拐",
+   "keyword": "похищение",
+   "part_name": null,
+   "en": [
+    "kidnap",
+    "falsify"
+   ],
+   "parts": [
+    "扌 лапа",
+    "口 рот",
+    "刀 меч"
+   ],
+   "on": [
+    {
+     "r": "カイ",
+     "anchor": "кайман"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "駄",
+   "keyword": "вьюк",
+   "part_name": null,
+   "en": [
+    "burdensome",
+    "pack horse",
+    "horse load",
+    "send by horse"
+   ],
+   "parts": [
+    "馬 лошадь",
+    "太 толстяк"
+   ],
+   "on": [
+    {
+     "r": "ダ",
+     "anchor": "дачник"
+    },
+    {
+     "r": "タ",
+     "anchor": "тамада"
+    }
+   ],
+   "kun": []
+  },
+  {
+   "c": "添",
+   "keyword": "прилагать",
+   "part_name": null,
+   "en": [
+    "annexed",
+    "accompany",
+    "marry",
+    "suit"
+   ],
+   "parts": [
+    "氵 брызги",
+    "夭 танцор",
+    "⺗ лепестки"
+   ],
+   "on": [
+    {
+     "r": "テン",
+     "anchor": "теннисист"
+    }
+   ],
+   "kun": [
+    "そ.える",
+    "そ.う"
+   ]
+  },
+  {
+   "c": "汗",
+   "keyword": "пот",
+   "part_name": null,
+   "en": [
+    "sweat",
+    "perspire"
+   ],
+   "parts": [
+    "氵 брызги",
+    "干 рогатина"
+   ],
+   "on": [
+    {
+     "r": "カン",
+     "anchor": "канатоходец"
+    }
+   ],
+   "kun": [
+    "あせ"
+   ]
+  }
+ ],
+ "components": [
+  {
+   "c": "禺",
+   "name": "мартышка",
+   "why": "голова и длинный хвост — мартышка"
+  },
+  {
+   "c": "夹",
+   "name": "прищепка",
+   "why": "человек зажат — прищепка"
+  },
+  {
+   "c": "⺗",
+   "name": "лепестки",
+   "why": "вариант 心: лепестки внизу"
+  }
+ ]
+}
