@@ -20,8 +20,8 @@ import type { TrackCue } from './caption-track';
  *    знаков вроде «の» тоже не верим: якорь — это совпавший кусок из двух знаков или кандзи.
  * 3. Время Gemini подстраивается под якоря: его сдвиг считается по соседним фразам,
  *    поэтому и постоянный сдвиг, и уплывание к концу снимаются.
- * 4. Между якорями время символов распределяется плавно; где якорей нет вовсе (сбой
- *    автосубтитров, их пустота) — фраза идёт по подстроенному времени Gemini.
+ * 4. Там, где якорей нет, начало каждой фразы ищется около времени Gemini, а знаки
+ *    раскладываются внутри неё (fillGaps): фразы не отбирают время друг у друга.
  */
 
 export interface RawPhrase {
@@ -47,6 +47,8 @@ interface AsrChar {
   time: number;
   /** Время сбито — для сопоставления годится, как якорь нет. */
   broken: boolean;
+  /** Первый знак слова: здесь может начинаться фраза. */
+  opens: boolean;
 }
 
 const KANJI = /[㐀-鿿豈-﫿]/;
@@ -87,7 +89,7 @@ function asrChars(cues: TrackCue[]): AsrChar[] {
       const span = Math.max(0, Math.min(next - unit.start, letters.length / 4));
       for (const [position, char] of letters.entries()) {
         const key = keyOf(char);
-        if (key) chars.push({ key, time: unit.start + (span * position) / letters.length, broken });
+        if (key) chars.push({ key, time: unit.start + (span * position) / letters.length, broken, opens: position === 0 });
       }
     }
   }
@@ -255,62 +257,285 @@ function median(values: number[]): number {
   return sorted.length % 2 ? sorted[middle]! : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 }
 
+/** Сколько знак звучит, в морах: кандзи — почти две, малая кана и знаки препинания — ни одной. */
+function weightOf(char: string): number {
+  if (keyOf(char) === null || /[ゃゅょぁぃぅぇぉャュョァィゥェォ]/.test(char)) return 0;
+  if (KANJI.test(char)) return 1.7;
+  if (/[0-9０-９]/.test(char)) return 2;
+  return /[a-zａ-ｚ]/i.test(char) ? 0.6 : 1;
+}
+
+/** Обычный и самый быстрый темп речи, мор в секунду; медленнее SLOW говорят только с паузой. */
+const MORA_RATE = 9;
+const MORA_FAST = 16;
+const MORA_SLOW = 4;
+/** Как далеко от времени Gemini искать начало фразы среди слов автосубтитров. */
+const START_REACH = 1.2;
+/** Цена каждой лишней или недостающей моры при выборе начала фразы, в секундах отклонения. */
+const SOUND_COST = 0.05;
+/** Цена моры, услышанной между якорем и началом фразы и не доставшейся никому. */
+const ORPHAN_COST = 0.2;
+
+/** Совпадение слабее этого (в морах) может быть случайным: «こん» есть и в «コン», и в «こんな». */
+const WEAK_RUN = 4;
+/** Запас на неточность автосубтитров: столько мор между якорями в темпе не считаем. */
+const SLACK = 2.5;
+
 /**
- * Несовпавшие куски между якорями — это места, где автосубтитры ослышались:
- * «ねアンカーアンケート» вместо «日本語 con てっぺい». Звучат они ровно тогда, когда
- * звучали неверные слова, поэтому исправленный кусок раскладывается по времени этих
- * слов, а не равномерно между якорями. Сбитые строки для этого не годятся.
+ * Убрать случайные якоря, из-за которых соседние слова не успеть произнести.
+ *
+ * «コン» из «日本語コン鉄平» совпало с началом услышанного «こんな», и на шесть слов до
+ * него осталась десятая доля секунды — караоке их проскакивало. Если между двумя
+ * совпавшими кусками текста больше, чем можно выговорить, один из них ложный: слабый.
+ */
+function dropImpossible(works: PhraseWork[]): void {
+  interface Run {
+    work: PhraseWork;
+    anchors: Anchor[];
+    /** Моры от начала отрывка до начала и до конца куска. */
+    from: number;
+    to: number;
+    weight: number;
+  }
+  const runs: Run[] = [];
+  let mora = 0;
+  for (const work of works) {
+    const byLetter = new Map(work.anchors.map((anchor) => [anchor.at, anchor]));
+    let run: Run | null = null;
+    for (const [at, char] of work.letters.entries()) {
+      const weight = weightOf(char);
+      const anchor = byLetter.get(at);
+      if (anchor) {
+        const tail = run?.anchors[run.anchors.length - 1];
+        if (!run || (tail?.asr ?? -9) + 1 !== anchor.asr) {
+          run = { work, anchors: [], from: mora, to: mora, weight: 0 };
+          runs.push(run);
+        }
+        run.anchors.push(anchor);
+        run.weight += weight;
+        run.to = mora;
+      } else if (weight > 0) run = null;
+      mora += weight;
+    }
+  }
+  for (let index = 0; index + 1 < runs.length; ) {
+    const a = runs[index]!;
+    const b = runs[index + 1]!;
+    const time = b.anchors[0]!.time - a.anchors[a.anchors.length - 1]!.time;
+    const weak = a.weight < b.weight ? a : b;
+    if (b.from - a.to - SLACK <= time * MORA_FAST || weak.weight > WEAK_RUN) {
+      index += 1;
+      continue;
+    }
+    weak.work.anchors = weak.work.anchors.filter((anchor) => !weak.anchors.includes(anchor));
+    runs.splice(runs.indexOf(weak), 1);
+    // Соседи сменились — предыдущую пару проверяем заново.
+    index = Math.max(0, index - 1);
+  }
+}
+
+interface Letter {
+  work: PhraseWork;
+  at: number;
+  weight: number;
+}
+
+/** Кусок одной фразы без якорей: от якоря (или начала фразы) до якоря (или конца фразы). */
+interface Piece {
+  letters: Letter[];
+  weight: number;
+  /** Кусок начинает фразу: время начала надо найти. */
+  opens: boolean;
+}
+
+/**
+ * Места без якорей — там, где автосубтитры ослышались: «何が何が鑑定ってか» вместо
+ * «日本語コン鉄平、日本語コン鉄平».
+ *
+ * Сначала решается, где здесь начинается каждая фраза. Раньше исправленный текст просто
+ * растягивался по неверным словам подряд, знак за знаком: в первой фразе их было два, а
+ * нужно семь, — и она забирала слова второй, вторая — третьей, пока какая-нибудь не
+ * сжималась в полсекунды. Теперь начало фразы ищется около времени Gemini, по возможности
+ * там, где автосубтитры услышали новое слово, и так, чтобы всем фразам хватило времени.
+ * Потом знаки раскладываются внутри своей фразы.
  */
 function fillGaps(works: PhraseWork[], asr: AsrChar[]): void {
-  /**
-   * Разложить знаки по времени куска автосубтитров — только если это тот же кусок речи:
-   * по длине сопоставимо, строки не сбиты, и время согласно со шкалой Gemini.
-   * Иначе (автосубтитры здесь потеряли или перенесли текст) знаки останутся на шкале Gemini.
-   */
-  const place = (all: Array<{ work: PhraseWork; at: number }>, gap: AsrChar[]): void => {
-    // Знаки препинания не звучат — им время достанется по соседям.
-    const span = all.filter(({ work, at }) => work.keys[at] !== null);
-    const count = span.length;
-    if (count === 0 || gap.length === 0) return;
-    if (gap.length < count * 0.5 || gap.length > count * 2 || gap.some((char) => char.broken)) return;
-    const times = span.map((_, offset) => gap[Math.floor((offset * gap.length) / count)]!.time);
-    const agree = span.every(({ work, at }, offset) => Math.abs(times[offset]! - expected(work, at)) <= AGREE);
-    if (!agree) return;
-    for (const [offset, letter] of span.entries()) letter.work.anchors.push({ at: letter.at, time: times[offset]! });
-  };
-  const letters: Array<{ work: PhraseWork; at: number }> = [];
-  const anchorAt = new Map<string, Anchor>();
+  const letters: Letter[] = [];
+  const anchors: Array<{ position: number; anchor: Anchor }> = [];
   for (const work of works) {
-    for (const anchor of work.anchors) anchorAt.set(`${letters.length + anchor.at}`, anchor);
-    for (let at = 0; at < work.letters.length; at += 1) letters.push({ work, at });
+    for (const anchor of work.anchors) anchors.push({ position: letters.length + anchor.at, anchor });
+    for (let at = 0; at < work.letters.length; at += 1) letters.push({ work, at, weight: weightOf(work.letters[at]!) });
   }
-  const positions = [...anchorAt.keys()].map(Number).sort((a, b) => a - b);
-  for (let index = 0; index + 1 < positions.length; index += 1) {
-    const p1 = positions[index]!;
-    const p2 = positions[index + 1]!;
-    const a1 = anchorAt.get(String(p1))?.asr;
-    const a2 = anchorAt.get(String(p2))?.asr;
-    if (p2 - p1 < 2 || a1 === undefined || a2 === undefined || a2 - a1 < 2) continue;
-    const gap = asr.slice(a1 + 1, a2);
-    place(letters.slice(p1 + 1, p2), gap);
-  }
-  // Края отрывка: до первого якоря и после последнего — по словам автосубтитров рядом,
-  // если их там примерно столько, сколько нужно на этот кусок речи.
-  const edge = (from: number, count: number, gap: AsrChar[]): void => place(letters.slice(from, from + count), gap);
-  const firstPos = positions[0];
-  const lastPos = positions[positions.length - 1];
-  const firstAnchor = firstPos === undefined ? undefined : anchorAt.get(String(firstPos));
-  const lastAnchor = lastPos === undefined ? undefined : anchorAt.get(String(lastPos));
-  if (firstPos !== undefined && firstAnchor?.asr !== undefined) {
-    const reach = firstAnchor.time - (firstPos / RATE) * 2 - 0.5;
-    edge(0, firstPos, asr.slice(0, firstAnchor.asr).filter((char) => char.time >= reach));
-  }
-  if (lastPos !== undefined && lastAnchor?.asr !== undefined) {
-    const count = letters.length - lastPos - 1;
-    const reach = lastAnchor.time + (count / RATE) * 2 + 0.5;
-    edge(lastPos + 1, count, asr.slice(lastAnchor.asr + 1).filter((char) => char.time <= reach));
+  anchors.sort((a, b) => a.position - b.position);
+
+  for (let index = -1; index < anchors.length; index += 1) {
+    const left = anchors[index];
+    const right = anchors[index + 1];
+    const pieces: Piece[] = [];
+    for (const letter of letters.slice((left?.position ?? -1) + 1, right?.position ?? letters.length)) {
+      const last = pieces[pieces.length - 1];
+      const same = last && last.letters[0]!.work === letter.work;
+      if (same) last.letters.push(letter);
+      else pieces.push({ letters: [letter], weight: 0, opens: letter.at === 0 });
+      pieces[pieces.length - 1]!.weight += letter.weight;
+    }
+    const sounding = pieces.filter((piece) => piece.weight > 0);
+    if (sounding.length > 0) placeRun(sounding, left?.anchor, right?.anchor, asr);
   }
   for (const work of works) work.anchors.sort((a, b) => a.at - b.at);
+}
+
+function placeRun(pieces: Piece[], left: Anchor | undefined, right: Anchor | undefined, asr: AsrChar[]): void {
+  // Слова автосубтитров между якорями: у начала и конца отрывка второго якоря нет.
+  const gap = asr.slice((left?.asr ?? -1) + 1, right?.asr ?? asr.length);
+  const healthy = gap.filter((char) => !char.broken);
+  const from = left ? left.time + 0.12 : -Infinity;
+  const until = right ? right.time : Infinity;
+  const starts = findStarts(pieces, healthy, from, until);
+
+  for (const [index, piece] of pieces.entries()) {
+    const start = starts[index]!;
+    const next = starts[index + 1] ?? until;
+    // Последний кусок упирается в якорь той же фразы — он тянется до него без паузы.
+    const last = piece.letters[piece.letters.length - 1]!;
+    const joined = index === pieces.length - 1 && right !== undefined && last.at + 1 < last.work.letters.length;
+    const inside = healthy.filter((char) => char.time >= start - 0.02 && char.time < next - 0.02);
+    let end = next;
+    if (!joined) {
+      // Фраза кончилась, дальше может быть пауза: конец — по последнему услышанному знаку.
+      const reach = start + piece.weight / MORA_SLOW;
+      const heard = inside.filter((char) => char.time <= reach);
+      const tail = heard[heard.length - 1];
+      const usual = start + piece.weight / MORA_RATE;
+      end = Math.min(next, Math.max(tail ? tail.time + 0.15 : usual, start + piece.weight / MORA_FAST));
+    }
+    spread(piece, start, Math.max(end, start + 0.05), inside.filter((char) => char.time < end));
+  }
+}
+
+/** Начала кусков: перебор мест возле времени Gemini, дешевле всего в сумме. */
+function findStarts(pieces: Piece[], heard: AsrChar[], from: number, until: number): number[] {
+  const options = pieces.map((piece, index) => {
+    if (!piece.opens && index === 0) return [{ time: from, cost: 0 }];
+    const { phrase, offset } = piece.letters[0]!.work;
+    const want = phrase.start + offset;
+    // Небольшая поправка — в пределах обычной неточности Gemini: могло быть верно и без неё.
+    const miss = (time: number): number =>
+      Math.min(Math.abs(time - want), Math.abs(offset) <= START_REACH ? Math.abs(time - phrase.start) + 0.15 : Infinity);
+    const clamp = (time: number): number => Math.min(Math.max(time, from), until === Infinity ? time : Math.max(from, until - 0.05));
+    // Само время Gemini годится всегда, но место, где услышано новое слово, точнее.
+    const list = [want, phrase.start + (miss(phrase.start) < Infinity ? 0 : offset)].map((time) => ({ time: clamp(time), cost: 0.6 + miss(clamp(time)) }));
+    for (const char of heard) {
+      if (char.opens && char.time >= from && char.time < until && miss(char.time) <= START_REACH) {
+        list.push({ time: char.time, cost: miss(char.time) });
+      }
+    }
+    // Все фразы не помещаются по времени Gemini — вплотную к якорям, обычным темпом.
+    const before = pieces.slice(0, index).reduce((sum, item) => sum + item.weight, 0);
+    const after = pieces.slice(index).reduce((sum, item) => sum + item.weight, 0);
+    for (const time of [from + before / MORA_RATE, until - after / MORA_RATE]) {
+      if (Number.isFinite(time)) list.push({ time: clamp(time), cost: 0.4 + miss(clamp(time)) });
+    }
+    return list.sort((a, b) => a.time - b.time);
+  });
+
+  /** Сколько мор услышано к этому моменту — чтобы быстро считать, сколько их на куске. */
+  const sums = [0];
+  for (const char of heard) sums.push(sums[sums.length - 1]! + weightOf(char.key));
+  const heardBy = (time: number): number => {
+    let low = 0;
+    let high = heard.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (heard[middle]!.time < time - 0.02) low = middle + 1;
+      else high = middle;
+    }
+    return sums[low]!;
+  };
+
+  /**
+   * Куску не хватает времени — плохо; лишнее время — терпимо, если это может быть пауза.
+   * И услышано на нём должно быть примерно столько звуков, сколько в нём текста: слова
+   * автосубтитры путают, а число слогов — реже.
+   */
+  const fit = (index: number, start: number, next: number): number => {
+    if (!Number.isFinite(next)) return 0;
+    const time = next - start;
+    const need = pieces[index]!.weight;
+    const joined = index === pieces.length - 1;
+    return Math.max(0, need / 12 - time) * 4 + (joined ? Math.max(0, time - need / MORA_SLOW) * 0.5 : 0) + Math.abs(heardBy(next) - heardBy(start) - need) * SOUND_COST;
+  };
+  // Услышанное до начала первой фразы ничьё: чем его больше, тем вероятнее, что она началась раньше.
+  let best = options[0]!.map((option) => ({ cost: option.cost + (from > -Infinity ? heardBy(option.time) * ORPHAN_COST : 0), path: [option.time] }));
+  for (let index = 1; index < pieces.length; index += 1) {
+    best = options[index]!.map((option) => {
+      let cost = Infinity;
+      let path: number[] = [];
+      for (const previous of best) {
+        const start = previous.path[index - 1]!;
+        if (start > option.time) continue;
+        const total = previous.cost + option.cost + fit(index - 1, start, option.time);
+        if (total < cost) {
+          cost = total;
+          path = previous.path;
+        }
+      }
+      return { cost, path: [...path, option.time] };
+    }).filter((item) => item.cost < Infinity);
+    if (best.length === 0) break;
+  }
+  const last = pieces.length - 1;
+  let answer: number[] | null = null;
+  let lowest = Infinity;
+  for (const item of best) {
+    const total = item.cost + fit(last, item.path[last] ?? 0, until);
+    if (total < lowest) {
+      lowest = total;
+      answer = item.path;
+    }
+  }
+  if (answer) return answer;
+  // Порядок не сложился (время Gemini идёт вспять) — хотя бы не назад.
+  let previous = from;
+  return pieces.map((piece) => {
+    const { phrase, offset } = piece.letters[0]!.work;
+    previous = Math.min(until, Math.max(previous, phrase.start + offset));
+    return previous;
+  });
+}
+
+/** Разложить знаки куска по времени от start до end. */
+function spread(piece: Piece, opening: number, end: number, heard: AsrChar[]): void {
+  const weights = heard.map((char) => weightOf(char.key));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  // Услышано примерно столько же, сколько в исправленном тексте, — темп берём оттуда.
+  const usable = total >= piece.weight * 0.5 && total <= piece.weight * 2;
+  // Посреди фразы после якоря могла быть пауза: продолжаем с первого услышанного слова.
+  const start = !piece.opens && usable && heard[0] ? Math.max(opening, heard[0].time) : opening;
+  // Знак дольше 0,7 с — пение или растянутое слово: число знаков о темпе уже не говорит.
+  const slow = (heard[0]?.time ?? start) - start > 0.4 || heard.some((char, index) => (heard[index + 1]?.time ?? char.time) - char.time > 0.7);
+  let seen = 0;
+  for (const letter of piece.letters) {
+    if (letter.weight === 0) continue;
+    const share = seen / piece.weight;
+    seen += letter.weight;
+    const even = start + (end - start) * share;
+    let time = even;
+    // Первый знак звучит в найденном начале, остальные — в темпе услышанного.
+    if (usable && share > 0) {
+      let left = share * total;
+      let index = 0;
+      while (index + 1 < heard.length && left >= weights[index]!) {
+        left -= weights[index]!;
+        index += 1;
+      }
+      const here = heard[index]!.time;
+      const next = heard[index + 1]?.time ?? end;
+      const step = Math.min(next - here, 0.25) * Math.min(1, left / Math.max(0.5, weights[index]!));
+      time = slow ? (here + step + even) / 2 : here + step;
+    }
+    letter.work.anchors.push({ at: letter.at, time: Math.min(end, Math.max(start, time)) });
+  }
 }
 
 /** Время каждого знака фразы: по якорям, а без них — по шкале Gemini. */
@@ -415,6 +640,7 @@ export function alignPhrases(phrases: RawPhrase[], cues: TrackCue[], clipStart: 
     });
   }
 
+  dropImpossible(works);
   fillGaps(works, asr);
 
   const result: TrackCue[] = [];
