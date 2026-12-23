@@ -16,6 +16,7 @@ import type { AnkiResponse, JlptLevel, ProviderId, ServerMessage, Settings } fro
 import { ModelPicker } from './model-picker';
 import { deleteDict, importDict, listDicts } from '../shared/freq-dict';
 import { deletePitchDict, importPitchDict, listPitchDicts } from '../shared/pitch';
+import { loadJimaku, saveJimaku, type Failure, type JimakuRequest } from '../shared/jimaku';
 import { freshUsage, limitsFor, resetIn, USAGE_KEY, type Usage } from '../shared/quota';
 import './options.css';
 
@@ -320,6 +321,7 @@ function bindEvents(): void {
     activeProvider = settings.provider;
     render();
     void persist();
+    void saveJimaku({ key: '', auto: true }).then(showJimaku);
   });
 
   ui.level.addEventListener('change', () => {
@@ -662,3 +664,51 @@ chrome.storage.onChanged.addListener((changes, area) => {
     void renderPitchDicts();
   }
 });
+
+/* --------------------------- субтитры к аниме --------------------------- */
+
+async function showJimaku(): Promise<void> {
+  const saved = await loadJimaku();
+  el<HTMLInputElement>('jimaku-key').value = saved.key;
+  el<HTMLInputElement>('jimaku-auto').checked = saved.auto;
+}
+
+{
+  const key = el<HTMLInputElement>('jimaku-key');
+  const auto = el<HTMLInputElement>('jimaku-auto');
+  const check = el<HTMLButtonElement>('jimaku-check');
+  const toggle = el<HTMLButtonElement>('jimaku-toggle');
+  const status = el<HTMLParagraphElement>('jimaku-status');
+  const save = (): Promise<void> => saveJimaku({ key: key.value, auto: auto.checked });
+
+  void showJimaku();
+  key.addEventListener('input', () => {
+    status.textContent = '';
+    void save();
+  });
+  auto.addEventListener('change', () => void save());
+  toggle.addEventListener('click', () => {
+    const hidden = key.type === 'password';
+    key.type = hidden ? 'text' : 'password';
+    toggle.textContent = hidden ? 'Скрыть' : 'Показать';
+  });
+  check.addEventListener('click', () => {
+    if (!key.value.trim()) {
+      status.textContent = 'Сначала вставьте ключ.';
+      key.focus();
+      return;
+    }
+    check.disabled = true;
+    status.textContent = 'Проверяю…';
+    const request: JimakuRequest = { type: 'jimaku:check', key: key.value };
+    void chrome.runtime
+      .sendMessage(request)
+      .then((answer: { ok: true } | Failure | undefined) => {
+        status.textContent = answer?.ok ? 'Ключ работает.' : (answer?.message ?? 'Расширение не ответило. Обновите страницу настроек.');
+      })
+      .catch(() => (status.textContent = 'Расширение не ответило. Обновите страницу настроек.'))
+      .finally(() => (check.disabled = false));
+  });
+  // Из окошка значка приходят прямо сюда; разметка к этому моменту уже на месте.
+  if (location.hash === '#jimaku') document.getElementById('jimaku')?.scrollIntoView();
+}

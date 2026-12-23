@@ -1,5 +1,6 @@
 import { logEvent } from '../shared/debug';
 import type { CueTiming } from './caption-history';
+import { mainVideo } from './stage';
 
 /**
  * Дорожка субтитров YouTube целиком — из ответа самого плеера.
@@ -42,8 +43,12 @@ let track: Track | null = null;
 let fixed: { videoId: string; cues: TrackCue[] } | null = null;
 const trackListeners = new Set<() => void>();
 
-/** Реплики, которые сейчас действуют: исправленные, если они включены, иначе исходные. */
+/** Загруженные субтитры (anime-subs.ts) — на любом сайте; пока включены, главнее остальных. */
+let external: TrackCue[] | null = null;
+
+/** Реплики, которые сейчас действуют: загруженные, исправленные или исходные. */
 function activeCues(): TrackCue[] | null {
+  if (external) return external;
   if (!track || track.videoId !== currentVideoId()) return null;
   return fixed && fixed.videoId === track.videoId ? fixed.cues : track.cues;
 }
@@ -173,7 +178,7 @@ interface Located {
 function locate(fragment: string): Located | null {
   const cues = activeCues();
   if (!cues) return null;
-  const video = document.querySelector('video');
+  const video = mainVideo();
   if (!video) return null;
   const time = video.currentTime;
   const needle = flat(fragment);
@@ -266,7 +271,7 @@ export function trackSentence(sentence: string): string | null {
   while (end < raw.length && !ends(end - 1)) end += 1;
   while (end < raw.length && /[。．！？!?…」』）)]/.test(raw[end] ?? '')) end += 1;
   let result = raw.slice(start, end).trim();
-  if (!fixed || fixed.videoId !== currentVideoId()) return result;
+  if (external || !fixed || fixed.videoId !== currentVideoId()) return result;
 
   if (start === 0) {
     for (let index = first - 1; index >= 0 && near(cues[index], cues[index + 1]); index -= 1) {
@@ -306,6 +311,15 @@ export function originalTrack(): Readonly<Track> | null {
 /** Включить исправленные реплики для видео или вернуть исходные (null). */
 export function setFixedCues(videoId: string, cues: TrackCue[] | null): void {
   fixed = cues ? { videoId, cues } : null;
+}
+
+/** Показывать загруженные субтитры вместо дорожки плеера; null — вернуть как было. */
+export function setExternalCues(cues: TrackCue[] | null): void {
+  external = cues && cues.length > 0 ? cues : null;
+}
+
+export function hasExternalCues(): boolean {
+  return external !== null;
 }
 
 /** Сообщить, когда плеер загрузил дорожку: для видео могло быть сохранено исправление. */

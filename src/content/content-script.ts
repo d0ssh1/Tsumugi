@@ -2,6 +2,7 @@ import { watchErrors } from '../shared/debug';
 import { collapseWhitespace, containsJapanese } from '../shared/japanese';
 import { DEFAULT_SETTINGS, loadSettings, watchSettings } from '../shared/settings';
 import type { Settings, TriggerMessage } from '../types';
+import { animeActive, handleAnimeMessage, initAnimeSubs, onAnimeChange } from './anime-subs';
 import { cueTiming, isCaptionNode } from './caption-history';
 import { CaptionLines } from './caption-lines';
 import { arrowStep } from './caption-seek';
@@ -10,6 +11,7 @@ import { captureContext } from './context';
 import { handleDebugRequest } from './debug-report';
 import { FrameOcr } from './frame-ocr';
 import { PAGE_MESSAGE, PageJobs, type PageRequest, type PageResponse } from './page-bridge';
+import { IS_YOUTUBE } from './stage';
 import { fixActive, handleSubsCommand, initSubtitleFix, isSubsCommand, onFixChange } from './subtitle-fix';
 import { ExplainTooltip, type OpenParams } from './tooltip';
 
@@ -66,7 +68,6 @@ watchSettings((updated) => {
  *   плеера. Распространение обрываем, но действие по умолчанию не отменяем, поэтому
  *   браузер начинает обычное выделение текста.
  */
-const IS_YOUTUBE = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
 const CAPTION_SELECTOR = '.ytp-caption-segment, .caption-visual-line, .captions-text, .ytp-caption-window-container .caption-window';
 const CAPTION_STYLE_ID = 'jpm-youtube-captions';
 const CAPTION_EVENTS = ['mousedown', 'pointerdown', 'click', 'dblclick', 'dragstart'] as const;
@@ -101,8 +102,20 @@ function applyCaptionCopy(): void {
   }
 }
 
+/** Самая длинная реплика больше рядов не занимает. */
+const SOLO_ROWS = 4;
+
 function applyCaptionLines(): void {
-  if (!IS_YOUTUBE) return;
+  // Загруженные субтитры есть только в своей панели. При «Как в плеере» она ведёт себя
+  // как обычные субтитры: одна реплика, и та пропадает, когда её договорили.
+  if (animeActive()) {
+    captionLines.setCount(settings.captionLines || SOLO_ROWS, settings.captionAhead, settings.captionLines === 0);
+    return;
+  }
+  if (!IS_YOUTUBE) {
+    captionLines.setCount(0);
+    return;
+  }
   // Исправленный текст есть только в своей панели: родные субтитры плеера показывают
   // исходную дорожку. Поэтому при «Как в плеере» панель всё равно включается — на две строки.
   const count = settings.captionLines || (fixActive() ? 2 : 0);
@@ -110,10 +123,13 @@ function applyCaptionLines(): void {
 }
 
 // Перехват на window — раньше плеера: иначе он сам перемотал бы ещё на 5 секунд.
-if (IS_YOUTUBE) {
+// На других сайтах стрелки берём, только пока показываем свои субтитры. Netflix от
+// перемотки не через свой плеер обрывает показ с ошибкой — там стрелки остаются ему.
+if (!/(^|\.)netflix\.com$/.test(location.hostname)) {
   window.addEventListener(
     'keydown',
     (event) => {
+      if (!IS_YOUTUBE && !animeActive()) return;
       if (settings.captionSeek === 'off' || tooltip.contains(event)) return;
       const step = arrowStep(event);
       if (step === 0 || !captionLines.seek(step, settings.captionSeek, event.repeat)) return;
@@ -128,6 +144,9 @@ if (IS_YOUTUBE && window === window.top) {
   onFixChange(applyCaptionLines);
   initSubtitleFix();
 }
+
+onAnimeChange(applyCaptionLines);
+initAnimeSubs();
 
 /* ------------------------------- хоткей ------------------------------- */
 
@@ -196,7 +215,7 @@ const PLAYER = '.html5-video-player, .ytp-chrome-bottom, .ytp-chrome-top';
 
 function isInterfaceText(element: Element): boolean {
   // Полоса распознанного текста в полноэкранном режиме живёт внутри плеера — это текст, не интерфейс.
-  if (element.closest('[data-tsumugi-ocr]')) return false;
+  if (element.closest('[data-tsumugi-ocr], .tsumugi-cap-box')) return false;
   if (element.closest(UI_TEXT)) return true;
   // Внутри плеера текстом считаем только субтитры — остальное там подписи кнопок и счётчики.
   return Boolean(element.closest(PLAYER)) && !isCaptionNode(element);
@@ -417,6 +436,8 @@ try {
       if (!IS_YOUTUBE || window !== window.top) return false;
       return handleSubsCommand(message, sendResponse);
     }
+    const anime = handleAnimeMessage(message, sendResponse);
+    if (anime !== null) return anime;
     const debug = handleDebugRequest(message, sendResponse);
     if (debug !== null) return debug;
     const page = message as PageRequest;

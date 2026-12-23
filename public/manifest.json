@@ -50,7 +50,7 @@
     "open_in_tab": true
   },
 
-  "permissions": ["storage", "contextMenus", "sidePanel"],
+  "permissions": ["storage", "unlimitedStorage", "contextMenus", "sidePanel"],
 
   "side_panel": {
     "default_path": "sidepanel.html"

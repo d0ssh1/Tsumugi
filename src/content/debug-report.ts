@@ -1,6 +1,7 @@
 import { DEBUG_MESSAGE, eventLog, round, safeSettings, safeUrl, saveReport, sidePanelLog, type DebugReport, type DebugRequest } from '../shared/debug';
 import { loadHistory } from '../shared/history';
 import { loadSettings } from '../shared/settings';
+import { mainVideo } from './stage';
 import { currentCues, currentVideoId, originalTrack, type TrackCue } from './caption-track';
 
 /**
@@ -34,7 +35,7 @@ function near(cues: readonly TrackCue[], time: number): unknown[] {
 
 /** Состояние прямо сейчас — синхронно, чтобы ничего не успело поменяться. */
 function snapshot(): DebugReport {
-  const video = document.querySelector('video');
+  const video = mainVideo() ?? document.querySelector('video');
   const time = video?.currentTime ?? 0;
   const track = originalTrack();
   const active = currentCues();
@@ -62,7 +63,7 @@ function snapshot(): DebugReport {
       : null,
     track: track ? { lang: track.lang, kind: track.kind, cues: track.cues.length, around: near(track.cues, time) } : null,
     // Одинаковые дорожки второй раз не пишем: значит, исправление не включено.
-    shownTrack: active && track && active !== track.cues ? { cues: active.length, around: near(active, time) } : 'исходная',
+    shownTrack: active && active !== track?.cues ? { cues: active.length, around: near(active, time) } : 'исходная',
   };
   for (const [name, part] of parts) {
     try {

@@ -1,5 +1,6 @@
 import { trimToSpeech } from './audio-trim';
 import { captionSnapshot, suspendHistory, type CueTiming } from './caption-history';
+import { mainVideo } from './stage';
 
 /**
  * Запись аудио фразы прямо с видео — как в asbplayer.
@@ -70,7 +71,7 @@ export class RecordingCancelled extends Error {
  */
 export async function recordSentence(timing: CueTiming, signal?: AbortSignal): Promise<RecordedAudio> {
   if (signal?.aborted) throw new RecordingCancelled();
-  const video = document.querySelector('video');
+  const video = mainVideo() ?? document.querySelector('video');
   if (!video) throw new Error('На странице нет видео.');
 
   let stream: MediaStream;

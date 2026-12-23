@@ -2,6 +2,7 @@ import { DEBUG_MESSAGE, safeSettings, saveReport, sidePanelLog, type DebugReport
 import { loadSettings, normalizeSettings, saveSettings, STORAGE_KEY } from '../shared/settings';
 import { SUBS_MESSAGE, type SubsOp, type SubsStatus } from '../shared/subtitle-fix';
 import type { CaptionSeek, PanelLayout, Settings } from '../types';
+import { initAnime } from './anime';
 import '../options/options.css';
 import './popup.css';
 
@@ -302,5 +303,6 @@ debug.form.addEventListener('submit', (event) => {
   })();
 });
 
+initAnime();
 ui.version.textContent = `v${chrome.runtime.getManifest().version}`;
 void loadSettings().then(render);

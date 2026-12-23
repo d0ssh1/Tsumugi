@@ -51,7 +51,13 @@
       </section>
 
       <section>
-        <span class="label">Субтитры YouTube</span>
+        <div class="subs-head">
+          <span class="label">Субтитры на видео</span>
+          <button id="anime-open" type="button" class="anime-open">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
+            <span id="anime-open-text">Субтитры к аниме</span>
+          </button>
+        </div>
         <div class="captions">
           <div class="captions-row">
             <label for="caption-lines">Строк на экране</label>
@@ -107,6 +113,74 @@
         </div>
       </section>
     </main>
+
+    <div id="anime-view" class="anime" hidden>
+      <header class="anime-head">
+        <button id="anime-back" type="button" class="anime-back" aria-label="Назад">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+        </button>
+        <h1>Субтитры к аниме</h1>
+        <span>Jimaku</span>
+      </header>
+      <div class="anime-body">
+        <div id="anime-message" class="anime-message" hidden>
+          <p id="anime-message-text"></p>
+          <button id="anime-settings" type="button" class="subs-fix">Вписать ключ в настройках</button>
+        </div>
+
+        <section id="anime-now" class="captions" hidden>
+          <p id="anime-title" class="anime-title" lang="ja"></p>
+          <p id="anime-meta" class="anime-meta"></p>
+          <p id="anime-warning" class="anime-warning" hidden>По длине файл не сходится с видео. Если текст не тот, выберите другой.</p>
+          <div class="subs-switch mt-2" role="radiogroup" aria-label="Показывать субтитры">
+            <button type="button" role="radio" data-anime-use="on">Показывать</button>
+            <button type="button" role="radio" data-anime-use="off">Скрыть</button>
+          </div>
+          <div id="anime-time" class="anime-time">
+            <div class="captions-row">
+              <span>Время субтитров</span>
+              <output id="anime-offset" class="anime-offset"></output>
+            </div>
+            <div class="anime-shift">
+              <button type="button" data-anime-shift="-1" title="Показывать на секунду раньше">−1</button>
+              <button type="button" data-anime-shift="-0.1" title="Показывать чуть раньше">−0,1</button>
+              <button type="button" data-anime-shift="0.1" title="Показывать чуть позже">+0,1</button>
+              <button type="button" data-anime-shift="1" title="Показывать на секунду позже">+1</button>
+            </div>
+            <p class="subs-note">Или остановите видео в начале фразы и нажмите на неё здесь — субтитры встанут на место.</p>
+            <div id="anime-lines" class="anime-lines"></div>
+          </div>
+          <button id="anime-other" type="button" class="subs-link anime-other">Выбрать другие субтитры</button>
+        </section>
+
+        <form id="anime-form" class="anime-form" autocomplete="off" hidden>
+          <label for="anime-name">Название</label>
+          <input id="anime-name" class="input" type="text" maxlength="200" placeholder="По-японски, латиницей или по-русски" />
+          <div class="anime-numbers">
+            <label for="anime-season">Сезон</label>
+            <input id="anime-season" class="input" type="text" inputmode="numeric" maxlength="3" placeholder="—" />
+            <label for="anime-episode">Серия</label>
+            <input id="anime-episode" class="input" type="text" inputmode="decimal" maxlength="6" placeholder="—" />
+            <div class="subs-switch" role="radiogroup" aria-label="Что искать">
+              <button type="button" role="radio" data-anime-kind="anime">Аниме</button>
+              <button type="button" role="radio" data-anime-kind="drama">Дорамы</button>
+            </div>
+          </div>
+          <div class="anime-actions">
+            <button id="anime-submit" type="submit" class="subs-fix"><span>Подобрать</span></button>
+            <button id="anime-search" type="button" class="btn">Искать вручную</button>
+          </div>
+          <div id="anime-progress" class="subs-progress is-waiting" hidden><span></span></div>
+          <p id="anime-error" class="subs-error" role="alert" hidden></p>
+        </form>
+
+        <section id="anime-results" class="anime-results" hidden>
+          <button id="anime-results-back" type="button" class="subs-link">← К списку сериалов</button>
+          <p id="anime-results-note" class="subs-note"></p>
+          <div id="anime-list" class="anime-list"></div>
+        </section>
+      </div>
+    </div>
 
     <footer class="border-t border-ink-700/70 px-4 py-2">
       <div class="flex gap-1.5">

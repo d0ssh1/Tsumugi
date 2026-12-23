@@ -157,6 +157,43 @@
           </div>
         </section>
 
+        <section id="jimaku" class="card scroll-mt-6">
+          <h2 class="card-title">Субтитры к аниме</h2>
+          <p class="card-subtitle">
+            Японские субтитры с сайта Jimaku поверх видео на любом сайте. Откройте серию, нажмите на значок Tsumugi →
+            «Субтитры к аниме» → «Подобрать». Выбранное запоминается: вернётесь на страницу — субтитры уже на месте.
+          </p>
+
+          <label class="label" for="jimaku-key">Ключ Jimaku</label>
+          <div class="flex gap-2">
+            <input id="jimaku-key" class="input font-mono" type="password" autocomplete="off" spellcheck="false" placeholder="Вставьте ключ" />
+            <button id="jimaku-toggle" type="button" class="btn shrink-0">Показать</button>
+            <button id="jimaku-check" type="button" class="btn-primary shrink-0">Проверить</button>
+          </div>
+          <p id="jimaku-status" class="hint" role="status"></p>
+          <p class="hint">
+            Ключ бесплатный: зарегистрируйтесь на
+            <a class="text-jp underline underline-offset-2" href="https://jimaku.cc/login" target="_blank" rel="noreferrer">jimaku.cc</a>,
+            откройте
+            <a class="text-jp underline underline-offset-2" href="https://jimaku.cc/account" target="_blank" rel="noreferrer">страницу аккаунта</a>
+            и создайте API key. Хранится он только в этом браузере и уходит только на сам Jimaku.
+          </p>
+
+          <label class="switch-row mt-3" for="jimaku-auto">
+            <input id="jimaku-auto" class="checkbox" type="checkbox" />
+            <span>
+              <span class="block text-[14px] text-ink-100">Следующие серии подбирать автоматически</span>
+              <span class="block text-[12px] text-ink-400">
+                Для сериала, который вы уже выбрали: тот же релиз и тот же сдвиг времени.
+              </span>
+            </span>
+          </label>
+          <p class="hint">
+            На Jimaku уходит название аниме и только по вашей кнопке или для уже выбранного сериала. Русские названия
+            переводятся в латиницу через каталог Shikimori.
+          </p>
+        </section>
+
         <section class="card">
           <h2 class="card-title">Частотный словарь</h2>
           <p class="card-subtitle">

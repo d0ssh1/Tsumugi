@@ -1,7 +1,9 @@
 import { logEvent } from '../shared/debug';
-import { currentCues, originalTrack, type TrackCue } from './caption-track';
+import { currentOffset, nudge } from './anime-subs';
+import { currentCues, hasExternalCues, originalTrack, type TrackCue } from './caption-track';
 import { cut, sentencesOf } from './cue-layout';
 import { reportPart, takeReport, type PendingReport } from './debug-report';
+import { mainVideo, player } from './stage';
 
 /**
  * Многострочные субтитры YouTube: текущая реплика и несколько предыдущих.
@@ -60,6 +62,8 @@ const TOP_ROOM = 44;
 /** Прошлые и следующие строки не занимают больше этой доли плеера. */
 const CONTEXT_SHARE = 0.6;
 const MIN_FONT = 13;
+/** Столько после конца реплики строки ещё висят: успеть дочитать и выделить слово. */
+const QUIET_SECONDS = 6;
 
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 const MOVE_MS = 320;
@@ -147,6 +151,9 @@ const STYLE = `
 [${ROOT_ATTR}] .tsumugi-cap-btn[data-act="move"] { cursor: grab; font-size: 14px; }
 [${ROOT_ATTR}].is-dragging .tsumugi-cap-btn[data-act="move"] { cursor: grabbing; }
 [${ROOT_ATTR}] .tsumugi-cap-sep { width: 1px; height: 14px; margin: 0 3px; background: rgba(255, 255, 255, 0.12); }
+[${ROOT_ATTR}] .tsumugi-cap-time { display: flex; align-items: center; gap: 2px; }
+[${ROOT_ATTR}] .tsumugi-cap-time[hidden] { display: none; }
+[${ROOT_ATTR}] .tsumugi-cap-time .tsumugi-cap-size { min-width: 44px; }
 [${ROOT_ATTR}] .tsumugi-cap-size { min-width: 34px; text-align: center; color: rgba(214, 219, 230, 0.7); font-variant-numeric: tabular-nums; }
 
 /* Меню прозрачности — маленькое всплывающее окошко под кнопкой ◐. */
@@ -194,10 +201,6 @@ const STYLE = `
 }
 `;
 
-function player(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('#movie_player, .html5-video-player');
-}
-
 /**
  * Чем строка отличается от других. Одного времени начала мало: у исправленных
  * субтитров (subtitle-fix.ts) фраза начинается там же, где исходная строка, и панель
@@ -236,6 +239,8 @@ export class CaptionLines {
   private count = 0;
   /** Сколько следующих реплик показывать под текущей. */
   private ahead = 0;
+  private solo = false;
+  private timeOffset = 0;
   private timer = 0;
   private frame = 0;
   private root: HTMLDivElement | null = null;
@@ -274,11 +279,17 @@ export class CaptionLines {
       .catch(() => undefined);
   }
 
-  /** Сколько строк держать; 0 — выключить и вернуть родные субтитры. */
-  setCount(count: number, ahead = false): void {
+  /**
+   * Сколько строк держать; 0 — выключить и вернуть родные субтитры.
+   * @param solo как обычные субтитры: только текущая реплика, договорили — пропала.
+   */
+  setCount(count: number, ahead = false, solo = false): void {
     // Следующая реплика под текущей — только когда строк хватает и на прошлые.
-    const next = count >= 3 && ahead ? 1 : 0;
-    if (count === this.count && next === this.ahead) return;
+    const next = count >= 3 && ahead && !solo ? 1 : 0;
+    // Загруженные субтитры могли сменить или сдвинуть: кнопки времени показывают это сразу.
+    this.showTime();
+    if (count === this.count && next === this.ahead && solo === this.solo) return;
+    this.solo = solo;
     this.ahead = next;
     if (count === this.count) {
       this.shown = '';
@@ -302,7 +313,7 @@ export class CaptionLines {
    */
   seek(direction: -1 | 1, by: 'row' | 'sentence', repeat = false): boolean {
     const host = player();
-    const video = host?.querySelector('video');
+    const video = mainVideo();
     const cues = currentCues();
     if (!host || !video || !cues || cues.length === 0 || host.classList.contains('ad-showing')) return false;
     if (!this.root && !nativeJapanese(host)) return false;
@@ -378,7 +389,8 @@ export class CaptionLines {
     if (range) range.value = String(Math.round(this.prefs.opacity * 100));
     const output = this.root.querySelector('.tsumugi-cap-pop output');
     if (output) output.textContent = `${Math.round(this.prefs.opacity * 100)}%`;
-    const size = this.root.querySelector('.tsumugi-cap-size');
+    this.showTime();
+    const size = this.root.querySelector('.tsumugi-cap-tools > .tsumugi-cap-size');
     if (size) size.textContent = `${Math.round(this.prefs.scale * 100)}%`;
     this.root.querySelector('[data-act="karaoke"]')?.classList.toggle('is-on', this.prefs.karaoke);
     const host = player();
@@ -420,7 +432,7 @@ export class CaptionLines {
       return;
     }
     if (event.type === 'click' && act) {
-      this.act(act);
+      this.act(act, event as MouseEvent);
       return;
     }
     // Ползунок и подписи в меню — обычные элементы формы, им нужно только не пустить событие к плееру.
@@ -429,8 +441,9 @@ export class CaptionLines {
     if (event.type === 'mouseup' || event.type === 'pointerup') this.pressed = false;
   };
 
-  private act(act: string): void {
+  private act(act: string, event: MouseEvent): void {
     if (act === 'smaller' || act === 'bigger') this.resize(act === 'bigger' ? 0.1 : -0.1);
+    else if (act === 'earlier' || act === 'later') nudge((act === 'later' ? 1 : -1) * (event.shiftKey ? 1 : 0.1));
     else if (act === 'alpha') this.tools?.classList.toggle('is-open');
     else if (act === 'report') this.toggleReport();
     else if (act === 'report-save') void this.saveReport();
@@ -667,6 +680,12 @@ export class CaptionLines {
         <span class="tsumugi-cap-size"></span>
         <button class="tsumugi-cap-btn" data-act="bigger" title="Крупнее (Ctrl + колесо)">A+</button>
         <span class="tsumugi-cap-sep"></span>
+        <span class="tsumugi-cap-time" hidden>
+          <button class="tsumugi-cap-btn" data-act="earlier" title="Субтитры отстают от звука — показывать раньше (с Shift — на секунду)">−</button>
+          <span class="tsumugi-cap-size" title="Сдвиг субтитров"></span>
+          <button class="tsumugi-cap-btn" data-act="later" title="Субтитры спешат — показывать позже (с Shift — на секунду)">+</button>
+          <span class="tsumugi-cap-sep"></span>
+        </span>
         <button class="tsumugi-cap-btn" data-act="karaoke" title="Подсветка слов под звук (у автосубтитров)">♪</button>
         <button class="tsumugi-cap-btn" data-act="alpha" title="Прозрачность фона">◐</button>
         <button class="tsumugi-cap-btn" data-act="report" title="Что-то не так — сохранить отчёт для отладки">⚑</button>
@@ -711,7 +730,7 @@ export class CaptionLines {
   private tick(force = false): void {
     if (this.count <= 0) return;
     const host = player();
-    const video = host?.querySelector('video') ?? null;
+    const video = mainVideo();
     const cues = currentCues();
     this.video = video;
     // Нет дорожки (субтитры выключены, реклама, другой сайт) — показываем родные.
@@ -738,12 +757,13 @@ export class CaptionLines {
     this.sing(false);
     if (!force && this.frozen()) return;
 
-    const { rows, index, cueEnd } = this.rowsAround(cues, video.currentTime, host, this.count);
+    const { rows, index, cueStart, cueEnd } = this.rowsAround(cues, video.currentTime, host, this.count);
     // Без следующей строки остаток текущей фразы всё равно виден: полфразы не прочитать.
     const ahead = this.ahead || Math.min(this.count - 1, Math.max(0, cueEnd - 1 - index));
     const back = this.count - 1 - ahead;
-    const visible = index < 0 && !this.ahead ? [] : rows.slice(Math.max(0, index - back), index + 1 + ahead);
-    const current = index < 0 ? undefined : rows[index];
+    const quiet = this.silent(cues, video.currentTime);
+    const visible = quiet || (index < 0 && !this.ahead) ? [] : this.solo ? rows.slice(cueStart, cueEnd) : rows.slice(Math.max(0, index - back), index + 1 + ahead);
+    const current = quiet || index < 0 ? undefined : rows[index];
     // Текущая — тоже в ключе: ряды одной фразы сменяются, а набор строк остаётся прежним.
     const key = `${this.prefs.karaoke}|${current?.start ?? ''}|${visible.map(cueKey).join('\n')}`;
     if (key === this.shown) return;
@@ -763,15 +783,48 @@ export class CaptionLines {
     time: number,
     host: HTMLElement,
     reach: number,
-  ): { rows: TrackCue[]; index: number; cueEnd: number } {
+  ): { rows: TrackCue[]; index: number; cueStart: number; cueEnd: number } {
     const cue = lastStarted(cues, time);
     const rows: TrackCue[] = [];
+    let cueStart = 0;
     let cueEnd = 0;
     for (let at = Math.max(0, cue - reach); at <= Math.min(cues.length - 1, cue + reach); at += 1) {
+      if (at === cue) cueStart = rows.length;
       rows.push(...this.rowsOf(cues[at]!, cues[at + 1], host));
       if (at === cue) cueEnd = rows.length;
     }
-    return { rows, index: lastStarted(rows, time), cueEnd };
+    return { rows, index: lastStarted(rows, time), cueStart, cueEnd };
+  }
+
+  /**
+   * Давно молчат. В загруженных субтитрах конец реплики известен точно, и в заставке или
+   * немой сцене прошлая фраза не должна висеть поверх картинки.
+   */
+  private silent(cues: TrackCue[], time: number): boolean {
+    if (!hasExternalCues()) return false;
+    const at = lastStarted(cues, time);
+    const cue = cues[at];
+    if (!cue) return false;
+    const next = cues[at + 1]?.start ?? Infinity;
+    // Соседние реплики сменяются без мигания: короткую паузу между ними не прячем.
+    if (this.solo) return time > cue.end + 0.15 && next - cue.end > 0.5;
+    return time > cue.end + QUIET_SECONDS && next - time > this.ahead * 2;
+  }
+
+  /** Кнопки времени — только у загруженных субтитров: у родных время своё. */
+  private showTime(): void {
+    const box = this.tools?.querySelector<HTMLElement>('.tsumugi-cap-time');
+    if (!box) return;
+    box.hidden = !hasExternalCues();
+    const offset = currentOffset();
+    if (offset !== this.timeOffset) {
+      // Сдвинулось время, а не речь: строки встают на новые места без переезда.
+      this.timeOffset = offset;
+      this.box?.replaceChildren();
+      this.shown = '';
+    }
+    const label = box.querySelector('.tsumugi-cap-size');
+    if (label) label.textContent = `${offset > 0 ? '+' : offset < 0 ? '−' : ''}${Math.abs(offset).toFixed(1).replace('.', ',')} с`;
   }
 
   private fontSize(host: HTMLElement): number {
@@ -997,7 +1050,7 @@ export class CaptionLines {
     if (!this.root) return;
     const height = host.clientHeight;
     const width = host.clientWidth;
-    const lang = originalTrack()?.lang ?? '';
+    const lang = hasExternalCues() ? 'ja' : (originalTrack()?.lang ?? '');
     this.root.lang = lang && !/^ja\b/i.test(lang) ? lang : 'ja';
     const place = this.prefs.place;
     this.fit(height, width, this.fontSize(host));

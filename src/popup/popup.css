@@ -224,3 +224,162 @@ body.popup {
     transform: none;
   }
 }
+
+/* Субтитры к аниме: кнопка в строке заголовка — высоты окошку она не добавляет. */
+.subs-head {
+  @apply mb-1.5 flex items-center justify-between gap-2;
+}
+.subs-head .label {
+  @apply mb-0 shrink-0;
+}
+.anime-open {
+  /* Выше подписи рядом; отрицательные поля не дают строке из-за этого вырасти. */
+  @apply -my-1 flex min-w-0 items-center gap-1.5 rounded-full border border-jp/50 px-2.5 py-0.5 text-[12px] text-ink-100
+         transition hover:border-jp focus:outline-none focus:ring-2 focus:ring-jp/30;
+}
+.anime-open span {
+  @apply truncate;
+}
+.anime-open.is-on {
+  background: color-mix(in srgb, #ffd479 14%, transparent);
+}
+.anime-open svg,
+.anime-back svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: #ffd479;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.anime-back svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+}
+
+/* Отдельный экран вместо главного: прокручивается сам, окошко остаётся в 600 пикселях. */
+.popup.is-anime > header,
+.popup.is-anime > main,
+.popup.is-anime > footer,
+.anime[hidden],
+.anime [hidden] {
+  display: none;
+}
+.anime {
+  display: flex;
+  flex-direction: column;
+  max-height: 598px;
+}
+.anime-head {
+  @apply flex items-center gap-1.5 px-2.5 pb-2 pt-2.5;
+}
+.anime-head h1 {
+  @apply flex-1 text-[15px] font-semibold tracking-tight;
+}
+.anime-head span {
+  @apply pr-1.5 text-[11px] text-ink-600;
+}
+.anime-back {
+  @apply grid h-7 w-7 place-items-center rounded-[8px] text-ink-300 transition hover:bg-ink-800 hover:text-ink-100
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-jp/30;
+}
+.anime-body {
+  @apply flex min-h-0 flex-col gap-2.5 overflow-y-auto px-4 pb-4;
+  scrollbar-width: thin;
+}
+.anime-body > * {
+  flex: none;
+}
+.anime-message {
+  @apply flex flex-col gap-3 rounded-[12px] border border-ink-700 bg-ink-850 p-3 text-[13px] leading-snug text-ink-300;
+}
+.anime-title {
+  @apply text-[15px] font-semibold leading-snug text-ink-100;
+}
+.anime-meta {
+  @apply mt-0.5 line-clamp-2 break-all text-[12px] leading-snug text-ink-400;
+}
+.anime-warning {
+  @apply mt-1.5 text-[12px] leading-snug text-jp;
+}
+.anime-time {
+  @apply mt-2.5 flex flex-col gap-2 border-t border-ink-700/70 pt-2.5;
+}
+.anime-offset {
+  @apply text-[13px] font-medium tabular-nums text-ink-100;
+}
+.anime-shift {
+  @apply grid grid-cols-4 gap-1.5;
+}
+.anime-shift button {
+  @apply rounded-[8px] border border-ink-700 bg-ink-900 py-1 text-[12px] tabular-nums text-ink-100 transition
+         hover:border-ink-600 focus:outline-none focus:ring-2 focus:ring-jp/30;
+}
+.anime-lines {
+  @apply flex max-h-[150px] flex-col overflow-y-auto rounded-[10px] border border-ink-700 bg-ink-900 p-1;
+  scrollbar-width: thin;
+}
+.anime-line {
+  @apply flex items-baseline gap-2 rounded-[7px] px-1.5 py-1 text-left text-[13px] leading-snug text-ink-300 transition
+         hover:bg-ink-800 hover:text-ink-100 focus:outline-none focus:ring-2 focus:ring-jp/30;
+}
+.anime-line small {
+  @apply w-9 shrink-0 text-right text-[11px] tabular-nums text-ink-400;
+}
+.anime-line.is-now {
+  @apply text-ink-100;
+  background: color-mix(in srgb, #ffd479 12%, transparent);
+}
+.anime-other {
+  @apply mt-2.5 self-start;
+}
+.anime-form {
+  @apply flex flex-col gap-1.5;
+}
+.anime-form label {
+  @apply text-[12px] text-ink-400;
+}
+.anime-form .input {
+  @apply px-2.5 py-1.5 text-[13px];
+}
+.anime-numbers {
+  @apply mt-1 flex items-center gap-2;
+}
+.anime-numbers .input {
+  @apply w-11 px-1 text-center;
+}
+.anime-numbers .subs-switch {
+  @apply flex-1;
+}
+.anime-numbers .subs-switch button {
+  @apply px-1;
+}
+.anime-actions {
+  @apply mt-1.5 grid grid-cols-2 gap-1.5;
+}
+.anime-actions .btn {
+  @apply px-2 py-1.5;
+}
+.anime-results {
+  @apply flex flex-col items-start gap-1.5;
+}
+.anime-list {
+  @apply flex w-full flex-col gap-1;
+}
+.anime-item {
+  @apply flex w-full flex-col gap-0.5 rounded-[10px] border border-ink-700 bg-ink-850 px-2.5 py-1.5 text-left transition
+         hover:border-jp/60 focus:outline-none focus:ring-2 focus:ring-jp/30 disabled:cursor-not-allowed disabled:opacity-50;
+}
+.anime-item-title {
+  @apply break-words text-[13px] leading-snug text-ink-100;
+  overflow-wrap: anywhere;
+}
+.anime-item small {
+  @apply text-[11px] leading-snug text-ink-400;
+}
+.anime-more {
+  @apply py-1.5;
+}

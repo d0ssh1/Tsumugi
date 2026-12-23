@@ -38,6 +38,7 @@ import { listDicts, lookup } from '../shared/freq-dict';
 import { lookupPitch } from '../shared/pitch';
 import { openSidePanelForGesture, sendToSidePanel, watchSidePanels } from './side-panel';
 import { installBundledDicts } from './bundled-dicts';
+import { handleJimaku, watchMoves } from './jimaku';
 import { watchSubtitleFix } from './subtitle-fix';
 import { streamWithFallback } from './providers/fallback';
 import { usageNote } from './providers/quota';
@@ -95,6 +96,8 @@ watchSubtitleFix();
 /* Разовые запросы: настройки и Anki                                   */
 /* ------------------------------------------------------------------ */
 
+watchMoves();
+
 chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
   const type = (message as { type?: string })?.type;
 
@@ -139,6 +142,9 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
     );
     return true;
   }
+
+  // Субтитры к аниме: поиск на Jimaku и память о выбранном.
+  if (handleJimaku(message, _sender, sendResponse)) return true;
 
   if (type === 'ocr:frame') {
     void handleOcr(message as { dataUrl: string; better?: boolean }).then(sendResponse);
