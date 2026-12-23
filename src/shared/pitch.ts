@@ -267,20 +267,31 @@ export async function lookupPhrasePitch(
 /** Фраза по кускам: слово с местом падения или частица (accent: null). */
 export type PitchPhrase = Array<{ text: string; accent: number | null }>;
 
+/** Тон пишут катаканой, как в словарях произношения: так он не путается с чтением рядом. */
+const katakana = (text: string): string => text.replace(/[ぁ-ゖ]/g, (char) => String.fromCharCode(char.charCodeAt(0) + 0x60));
+
+/**
+ * Отступ сверху и своя высота строки: черта тона вылезает выше строки и без них ложилась
+ * прямо на слово, которое в шаблоне стоит строкой выше.
+ */
+const frame = (html: string): string => `<span style="display:inline-block;margin-top:0.45em;line-height:1.35;">${html}</span>`;
+
 /** Рисунок фразы для Anki: слова — как обычно, частица — высоко после 平板, иначе низко. */
 export function phrasePitchHtml(phrase: PitchPhrase): string {
   const line = 'border-top:2px solid currentColor;padding-top:3px;';
   let previous: number | null = null;
-  return phrase
+  const html = phrase
     .map((piece) => {
       if (piece.accent === null) {
         const high = previous === 0;
-        return high ? `<span style="${line}">${escape(piece.text)}</span>` : escape(piece.text);
+        const text = escape(katakana(piece.text));
+        return high ? `<span style="${line}">${text}</span>` : text;
       }
       previous = piece.accent;
-      return pitchHtml(piece.text, [piece.accent]);
+      return pitchRunsHtml(piece.text, [piece.accent]);
     })
     .join('');
+  return frame(html);
 }
 
 const KANA = /^[ぁ-ゖァ-ヺー]+$/;
@@ -344,15 +355,20 @@ const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</
  * расширения туда не попадёт.
  */
 export function pitchHtml(reading: string, accents: number[]): string {
+  return frame(pitchRunsHtml(reading, accents));
+}
+
+function pitchRunsHtml(reading: string, accents: number[]): string {
   const line = 'border-top:2px solid currentColor;padding-top:3px;';
   return accents
     .slice(0, 3)
     .map((accent) =>
       pitchRuns(reading, accent)
         .map((run) => {
-          if (!run.high) return escape(run.text);
+          const text = escape(katakana(run.text));
+          if (!run.high) return text;
           const drop = run.drop ? 'border-right:2px solid currentColor;padding-right:1px;margin-right:1px;' : '';
-          return `<span style="${line}${drop}">${escape(run.text)}</span>`;
+          return `<span style="${line}${drop}">${text}</span>`;
         })
         .join(''),
     )
