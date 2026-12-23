@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS, loadSettings, watchSettings } from '../shared/setting
 import type { Settings, TriggerMessage } from '../types';
 import { cueTiming, isCaptionNode } from './caption-history';
 import { CaptionLines } from './caption-lines';
+import { arrowStep } from './caption-seek';
 import { trackTiming } from './caption-track';
 import { captureContext } from './context';
 import { handleDebugRequest } from './debug-report';
@@ -106,6 +107,21 @@ function applyCaptionLines(): void {
   // исходную дорожку. Поэтому при «Как в плеере» панель всё равно включается — на две строки.
   const count = settings.captionLines || (fixActive() ? 2 : 0);
   captionLines.setCount(count, settings.captionAhead);
+}
+
+// Перехват на window — раньше плеера: иначе он сам перемотал бы ещё на 5 секунд.
+if (IS_YOUTUBE) {
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (!settings.captionSeek || tooltip.contains(event)) return;
+      const step = arrowStep(event);
+      if (step === 0 || !captionLines.seek(step, event.repeat)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    true,
+  );
 }
 
 if (IS_YOUTUBE && window === window.top) {

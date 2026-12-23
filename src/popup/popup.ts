@@ -7,7 +7,7 @@ import './popup.css';
 
 /**
  * Окошко по щелчку на значок расширения: то, что переключают на ходу, — вид окна
- * разбора, автозапуск, спойлер перевода, Anki, тема, строки субтитров. Остальное —
+ * разбора, автозапуск, спойлер перевода, Anki, тема, строки субтитров и стрелки. Остальное —
  * на странице «Все настройки».
  */
 
@@ -25,6 +25,7 @@ const ui = {
   anki: el<HTMLInputElement>('anki'),
   light: el<HTMLInputElement>('light'),
   captionLines: el<HTMLSelectElement>('caption-lines'),
+  captionSeek: el<HTMLInputElement>('caption-seek'),
   options: el<HTMLButtonElement>('open-options'),
   openPanel: el<HTMLButtonElement>('open-panel'),
 };
@@ -41,6 +42,7 @@ function render(settings: Settings): void {
   ui.anki.checked = settings.anki.enabled;
   ui.light.checked = settings.theme === 'light';
   ui.captionLines.value = String(settings.captionLines);
+  ui.captionSeek.checked = settings.captionSeek;
 }
 
 /** Правка поверх свежих настроек: страница настроек могла поменять их, пока окошко открыто. */
@@ -85,6 +87,7 @@ ui.hideTranslation.addEventListener('change', () => void update((s) => void (s.h
 ui.anki.addEventListener('change', () => void update((s) => void (s.anki.enabled = ui.anki.checked)));
 ui.light.addEventListener('change', () => void update((s) => void (s.theme = ui.light.checked ? 'light' : 'dark')));
 ui.captionLines.addEventListener('change', () => void update((s) => void (s.captionLines = Number(ui.captionLines.value))));
+ui.captionSeek.addEventListener('change', () => void update((s) => void (s.captionSeek = ui.captionSeek.checked)));
 ui.options.addEventListener('click', () => {
   void chrome.runtime.openOptionsPage();
   window.close();

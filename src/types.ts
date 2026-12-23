@@ -86,6 +86,8 @@ export interface Settings {
   captionLines: number;
   /** При трёх строках и больше текущая реплика стоит над следующей, а не в самом низу. */
   captionAhead: boolean;
+  /** Стрелки ← → на YouTube ходят по строкам субтитров, а не на 5 секунд. */
+  captionSeek: boolean;
   /** Отключить "мышление" у Gemini 2.5 Flash ради минимального TTFT. */
   disableGeminiThinking: boolean;
   theme: ThemeMode;

@@ -49,6 +49,7 @@ const ui = {
   ocrHotkey: el<HTMLInputElement>('ocr-hotkey'),
   captionLines: el<HTMLSelectElement>('caption-lines'),
   captionAhead: el<HTMLSelectElement>('caption-ahead'),
+  captionSeek: el<HTMLInputElement>('caption-seek'),
   openShortcuts: el<HTMLButtonElement>('open-shortcuts'),
   theme: el<HTMLSelectElement>('theme'),
   fontSize: el<HTMLInputElement>('font-size'),
@@ -133,6 +134,7 @@ function render(): void {
   ui.ocrHotkey.value = settings.ocrHotkey;
   ui.captionLines.value = String(settings.captionLines);
   ui.captionAhead.value = settings.captionAhead ? 'ahead' : 'last';
+  ui.captionSeek.checked = settings.captionSeek;
   ui.captionAhead.disabled = settings.captionLines < 3;
   ui.geminiThinking.checked = settings.disableGeminiThinking;
   ui.theme.value = settings.theme;
@@ -176,6 +178,7 @@ function collect(): void {
   settings.ocrHotkey = ui.ocrHotkey.value.trim() || DEFAULT_SETTINGS.ocrHotkey;
   settings.captionLines = Number(ui.captionLines.value);
   settings.captionAhead = ui.captionAhead.value === 'ahead';
+  settings.captionSeek = ui.captionSeek.checked;
   ui.captionAhead.disabled = settings.captionLines < 3;
   settings.disableGeminiThinking = ui.geminiThinking.checked;
   settings.theme = ui.theme.value === 'light' ? 'light' : 'dark';
@@ -237,6 +240,7 @@ function bindEvents(): void {
     ui.ocrHotkey,
     ui.captionLines,
     ui.captionAhead,
+    ui.captionSeek,
     ui.triggerOnSelection,
     ui.japaneseOnly,
     ui.hideTranslation,

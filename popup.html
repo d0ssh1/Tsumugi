@@ -49,15 +49,22 @@
       </section>
 
       <section>
-        <label class="label" for="caption-lines">Строк субтитров YouTube</label>
-        <select id="caption-lines" class="input py-1.5 text-[13px]">
-          <option value="0">Как в плеере</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-        </select>
+        <span class="label">Субтитры YouTube</span>
+        <div class="flex items-center justify-between gap-3">
+          <label class="text-[13px]" for="caption-lines">Строк на экране</label>
+          <select id="caption-lines" class="input w-auto py-1 text-[13px]">
+            <option value="0">Как в плеере</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+        <label class="switch-row mt-1" for="caption-seek" title="← — к началу строки выше текущей, → — к следующей. Вместо обычных 5 секунд">
+          <input id="caption-seek" class="checkbox" type="checkbox" />
+          <span class="text-[13px]">Листать строки стрелками ← →</span>
+        </label>
       </section>
 
       <section id="subs" class="subs" hidden>

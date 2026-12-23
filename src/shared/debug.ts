@@ -86,6 +86,7 @@ export function safeSettings(settings: Settings): Record<string, unknown> {
     ocrHotkey: settings.ocrHotkey,
     captionLines: settings.captionLines,
     captionAhead: settings.captionAhead,
+    captionSeek: settings.captionSeek,
     disableGeminiThinking: settings.disableGeminiThinking,
     theme: settings.theme,
     layout: settings.layout,

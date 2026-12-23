@@ -268,6 +268,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ocrHotkey: 'Alt+W',
   captionLines: 0,
   captionAhead: false,
+  captionSeek: true,
   disableGeminiThinking: true,
   theme: 'dark',
   layout: 'float',
@@ -329,6 +330,7 @@ export function normalizeSettings(raw: unknown): Settings {
     hotkey: typeof input.hotkey === 'string' && input.hotkey.trim() ? input.hotkey.trim() : DEFAULT_SETTINGS.hotkey,
     captionLines: [0, 2, 3, 4, 5, 6].includes(Number(input.captionLines)) ? Number(input.captionLines) : 0,
     captionAhead: input.captionAhead === true,
+    captionSeek: input.captionSeek ?? DEFAULT_SETTINGS.captionSeek,
     ocrHotkey:
       typeof input.ocrHotkey === 'string' && input.ocrHotkey.trim() ? input.ocrHotkey.trim() : DEFAULT_SETTINGS.ocrHotkey,
     disableGeminiThinking: input.disableGeminiThinking ?? DEFAULT_SETTINGS.disableGeminiThinking,

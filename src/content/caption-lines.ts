@@ -26,12 +26,19 @@ import { reportPart, takeReport, type PendingReport } from './debug-report';
  * Пока пользователь выделяет текст, держит мышь нажатой или читает разбор, строки
  * не сдвигаются: иначе выделение уехало бы из-под курсора вместе со строкой.
  * Подсветка караоке при этом идёт дальше — она меняет только классы, не текст.
+ *
+ * Стрелки ← → (seek) ходят по тем же строкам, что на экране: к началу строки выше
+ * или ниже текущей.
  */
 
 const ROOT_ATTR = 'data-tsumugi-captions';
 const STYLE_ID = 'tsumugi-caption-lines-style';
 const HIDE_NATIVE_ID = 'tsumugi-caption-lines-hide';
 const TICK_MS = 150;
+/** Перематываем чуть раньше первого слова, чтобы не срезать его начало. Меньше допуска в lastStarted. */
+const SEEK_LEAD = 0.04;
+/** Стрелку держат: строки листаются не чаще этого, мс. */
+const SEEK_REPEAT_MS = 180;
 const POINTER_EVENTS = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'click', 'dblclick', 'dragstart'] as const;
 
 const PREFS_KEY = 'captionPanel';
@@ -54,6 +61,8 @@ const MIN_FONT = 13;
 
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 const MOVE_MS = 320;
+/** Имя анимации высоты панели — чтобы отменять её, не трогая чужие. */
+const BOX_MOVE = 'tsumugi-box';
 
 const STYLE = `
 [${ROOT_ATTR}] {
@@ -213,6 +222,12 @@ function lastStarted(cues: TrackCue[], time: number): number {
   return found;
 }
 
+/** Включены ли субтитры в самом плеере, и японские ли они. */
+function nativeJapanese(host: HTMLElement): boolean {
+  const lang = originalTrack()?.lang ?? '';
+  return (lang === '' || lang.startsWith('ja')) && host.querySelector('.ytp-subtitles-button')?.getAttribute('aria-pressed') === 'true';
+}
+
 const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class CaptionLines {
@@ -225,6 +240,9 @@ export class CaptionLines {
   private box: HTMLDivElement | null = null;
   private tools: HTMLDivElement | null = null;
   private shown = '';
+  /** Начало строки, которая на экране стоит текущей. */
+  private current: number | null = null;
+  private soughtAt = 0;
   /** Реплики, разложенные на ряды: мерить каждую заново на каждом шаге незачем. */
   private rowCache = new Map<string, TrackCue[]>();
   /** Условия последней подгонки под плеер: пока не меняются, мерить заново незачем. */
@@ -272,6 +290,41 @@ export class CaptionLines {
     if (count <= 0) this.stop();
     this.shown = '';
     this.tick();
+  }
+
+  /**
+   * К началу строки выше текущей (-1) или ниже (1) — тех самых, что видны на экране.
+   * Работает и без панели, по репликам родных субтитров. false — перематывать не по чему,
+   * нажатие остаётся плееру (обычные 5 секунд).
+   */
+  seek(direction: -1 | 1, repeat = false): boolean {
+    const host = player();
+    const video = host?.querySelector('video');
+    const cues = currentCues();
+    if (!host || !video || !cues || cues.length === 0 || host.classList.contains('ad-showing')) return false;
+    if (!this.root && !nativeJapanese(host)) return false;
+    if (repeat && performance.now() - this.soughtAt < SEEK_REPEAT_MS) return true;
+
+    // Строки замерли (открыт разбор, выделен текст), а видео могло уйти вперёд: считаем от того, что на экране.
+    const now = video.currentTime;
+    const from = this.frozen() && this.current !== null ? this.current : now;
+    const { rows, index } = this.rowsAround(cues, from, host, Math.max(2, this.count));
+    const here = rows[index]?.start ?? -Infinity;
+    let to = index + direction;
+    // Начавшиеся одновременно — для перемотки одна строка, иначе ← застряла бы на месте.
+    while (direction < 0 && to >= 0 && rows[to]!.start > here - 0.06) to -= 1;
+    // Выше первой строки ничего нет: сначала к её началу, а оттуда — уже как в плеере.
+    if (to < 0 && index >= 0 && now > here + 0.5) to = 0;
+    const row = rows[to];
+    if (!row) return false;
+
+    this.soughtAt = performance.now();
+    video.currentTime = Math.max(0, row.start - SEEK_LEAD);
+    logEvent('перемотка', `${now.toFixed(2)} → ${row.start.toFixed(2)} ${row.text}`);
+    // Выделение держало бы строки на месте; при открытом разборе оно принадлежит ему.
+    if (this.frozen() && !this.keep()) document.getSelection()?.removeAllRanges();
+    this.tick(true);
+    return true;
   }
 
   private stop(): void {
@@ -627,7 +680,8 @@ export class CaptionLines {
     this.applyPrefs();
   }
 
-  private tick(): void {
+  /** @param force перемотка стрелкой: строки сдвигаются, даже если замерли. */
+  private tick(force = false): void {
     if (this.count <= 0) return;
     const host = player();
     const video = host?.querySelector('video') ?? null;
@@ -639,6 +693,7 @@ export class CaptionLines {
       this.root = null;
       this.box = null;
       this.shown = '';
+      this.current = null;
       this.showNative(true);
       return;
     }
@@ -654,18 +709,9 @@ export class CaptionLines {
     this.place(host);
     // Подсветка идёт и по таймеру: кадры анимации в фоновой вкладке не приходят.
     this.sing(false);
-    if (this.frozen()) return;
+    if (!force && this.frozen()) return;
 
-    // Всё считаем рядами, а не репликами: длинная фраза в два ряда иначе вытесняла прошлую
-    // строку, и текущая оказывалась то посередине, то сверху.
-    const cue = lastStarted(cues, video.currentTime);
-    const rows: TrackCue[] = [];
-    let cueEnd = 0;
-    for (let at = Math.max(0, cue - this.count); at <= Math.min(cues.length - 1, cue + this.count); at += 1) {
-      rows.push(...this.rowsOf(cues[at]!, cues[at + 1], host));
-      if (at === cue) cueEnd = rows.length;
-    }
-    const index = lastStarted(rows, video.currentTime);
+    const { rows, index, cueEnd } = this.rowsAround(cues, video.currentTime, host, this.count);
     // Без следующей строки остаток текущей фразы всё равно виден: полфразы не прочитать.
     const ahead = this.ahead || Math.min(this.count - 1, Math.max(0, cueEnd - 1 - index));
     const back = this.count - 1 - ahead;
@@ -676,7 +722,29 @@ export class CaptionLines {
     if (key === this.shown) return;
     this.shown = key;
     logEvent('строки', visible.map((cue) => `${cue === current ? '▶ ' : ''}${cue.start.toFixed(2)} ${cue.text}`));
-    this.render(visible, current);
+    const rewind = current !== undefined && this.current !== null && current.start < this.current;
+    this.current = current?.start ?? null;
+    this.render(visible, current, rewind);
+  }
+
+  /**
+   * Ряды вокруг этого момента и номер текущего. Всё считаем рядами, а не репликами: длинная
+   * фраза в два ряда иначе вытесняла прошлую строку, и текущая оказывалась то посередине, то сверху.
+   */
+  private rowsAround(
+    cues: TrackCue[],
+    time: number,
+    host: HTMLElement,
+    reach: number,
+  ): { rows: TrackCue[]; index: number; cueEnd: number } {
+    const cue = lastStarted(cues, time);
+    const rows: TrackCue[] = [];
+    let cueEnd = 0;
+    for (let at = Math.max(0, cue - reach); at <= Math.min(cues.length - 1, cue + reach); at += 1) {
+      rows.push(...this.rowsOf(cues[at]!, cues[at + 1], host));
+      if (at === cue) cueEnd = rows.length;
+    }
+    return { rows, index: lastStarted(rows, time), cueEnd };
   }
 
   private fontSize(host: HTMLElement): number {
@@ -761,9 +829,9 @@ export class CaptionLines {
    * Смена строк с анимацией (FLIP). Строки, оставшиеся на экране, переиспользуются —
    * их запоминаем до правки, а после сдвигаем трансформом из прежнего места в новое.
    * Новая въезжает снизу, ушедшая растворяется, уходя вверх; высота панели тоже
-   * меняется плавно, а не скачком.
+   * меняется плавно, а не скачком. При перемотке назад (rewind) лента едет вниз.
    */
-  private render(visible: TrackCue[], current: TrackCue | undefined): void {
+  private render(visible: TrackCue[], current: TrackCue | undefined, rewind: boolean): void {
     const box = this.box;
     if (!box) return;
     const animate = !reducedMotion() && box.childElementCount > 0;
@@ -778,6 +846,8 @@ export class CaptionLines {
       if (!element.classList.contains('is-cut')) before.set(element, element.getBoundingClientRect());
     }
     const boxBefore = box.getBoundingClientRect();
+    // Стрелку жмут часто: прошлый переезд мог не закончиться, а мерить нужно конечную высоту.
+    for (const running of box.getAnimations()) if (running.id === BOX_MOVE) running.cancel();
 
     const keep = new Set(visible.map(cueKey));
     const leaving = [...existing.entries()].filter(([start]) => !keep.has(start)).map(([, element]) => element);
@@ -804,28 +874,33 @@ export class CaptionLines {
 
     // Панель меняет высоту плавно; содержимое в ней прижато к низу, как у субтитров.
     if (Math.abs(boxAfter.height - boxBefore.height) > 1) {
-      box.animate([{ height: `${boxBefore.height}px` }, { height: `${boxAfter.height}px` }], options);
+      box.animate([{ height: `${boxBefore.height}px` }, { height: `${boxAfter.height}px` }], { ...options, id: BOX_MOVE });
     }
 
-    // На сколько уехали вверх оставшиеся строки. Всё движется одной лентой с этим шагом:
-    // ушедшая строка поднимается ровно так же, как те, что под ней, — расстояние между
-    // ними не меняется, и строки не наползают друг на друга.
+    // Сдвиг, оставшийся от незаконченного переезда: без него видно, где строка встанет в итоге.
+    const rest = new Map(onScreen.map((line) => [line, new DOMMatrix(getComputedStyle(line).transform).m42]));
+    const moved = (line: HTMLElement, was: DOMRect): number => was.top - (line.getBoundingClientRect().top - (rest.get(line) ?? 0));
+
+    // На сколько уехали оставшиеся строки (вверх — больше нуля). Всё движется одной лентой с
+    // этим шагом: ушедшая строка едет ровно так же, как соседние, — расстояние между ними не
+    // меняется, и строки не наползают друг на друга.
     let shift = 0;
     for (const line of onScreen) {
       const was = before.get(line);
-      if (was) shift = Math.max(shift, was.top - line.getBoundingClientRect().top);
+      if (was && Math.abs(moved(line, was)) > Math.abs(shift)) shift = moved(line, was);
     }
+    const step = (element: HTMLElement): number => (Math.abs(shift) > 0.5 ? shift : row(element) * (rewind ? -0.5 : 0.5));
     const row = (element: HTMLElement): number =>
       (before.get(element)?.height ?? element.getBoundingClientRect().height) + parseFloat(getComputedStyle(box).rowGap || '0');
 
     for (const line of onScreen) {
       const was = before.get(line);
       if (was) {
-        const dy = was.top - line.getBoundingClientRect().top;
-        if (Math.abs(dy) > 0.5) line.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], options);
+        const dy = moved(line, was);
+        if (Math.abs(dy) > 0.5 || Math.abs(rest.get(line) ?? 0) > 0.5) line.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], options);
       } else {
-        // Новая поднимается снизу тем же шагом, проявляясь; низ панели её обрезает.
-        const from = shift > 0.5 ? shift : row(line) * 0.5;
+        // Новая въезжает тем же шагом, проявляясь; край панели её обрезает.
+        const from = step(line);
         line.animate(
           [
             { opacity: 0, transform: `translateY(${from}px)`, filter: 'blur(2px)' },
@@ -836,12 +911,12 @@ export class CaptionLines {
         );
       }
     }
-    // Ушедшие строки: копия на прежнем месте уходит вверх вместе с лентой, гаснет
-    // и прячется за верхний край панели. Зазор до следующей строки всё время тот же.
+    // Ушедшие строки: копия на прежнем месте уходит вместе с лентой, гаснет и прячется
+    // за край панели. Зазор до соседней строки всё время тот же.
     for (const element of leaving) {
       const was = before.get(element);
       if (!was) continue;
-      const rise = shift > 0.5 ? shift : row(element) * 0.5;
+      const rise = step(element);
       const ghost = element.cloneNode(true) as HTMLElement;
       ghost.dataset['leaving'] = '1';
       ghost.classList.remove('is-cut');
