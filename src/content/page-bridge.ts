@@ -1,5 +1,6 @@
 import { RecordingCancelled, recordSentence, type RecordedAudio } from './audio-capture';
 import type { CueTiming } from './caption-history';
+import { partTiming } from './caption-track';
 import { captureVideoFrame, type CaptureResult } from './capture';
 
 /**
@@ -9,57 +10,68 @@ import { captureVideoFrame, type CaptureResult } from './capture';
  * видео ей не достать: она просит content script той вкладки и того фрейма, где
  * выделяли текст (см. обработчик PAGE_MESSAGE в content-script.ts).
  */
+export type AudioPart = [from: number, to: number];
+
 export interface PageBridge {
   /** Есть ли у фразы границы в видео — без них записывать нечего. */
   readonly hasTiming: boolean;
+  /** Можно ли записать не всю фразу, а её часть. */
+  readonly canCut: boolean;
   captureFrame(): Promise<CaptureResult>;
-  /** Бросает RecordingCancelled, если запись прервали через signal. */
-  record(signal: AbortSignal): Promise<RecordedAudio>;
+  /**
+   * Бросает RecordingCancelled, если запись прервали через signal. part — какую часть
+   * контекста записать, в знаках без пробелов; без неё — фразу целиком.
+   */
+  record(signal: AbortSignal, part?: AudioPart): Promise<RecordedAudio>;
 }
 
 export const PAGE_MESSAGE = 'tsumugi:page';
 
 export type PageRequest =
   | { type: typeof PAGE_MESSAGE; op: 'frame'; job: number }
-  | { type: typeof PAGE_MESSAGE; op: 'record'; job: number }
+  | { type: typeof PAGE_MESSAGE; op: 'record'; job: number; part?: AudioPart }
   | { type: typeof PAGE_MESSAGE; op: 'abort'; job: number };
 
 export type PageResponse =
   | { ok: true; frame?: CaptureResult; audio?: RecordedAudio }
   | { ok: false; message: string; cancelled?: boolean };
 
+const cut = (timing: CueTiming, part?: AudioPart): CueTiming => (part && partTiming(timing, ...part)) || timing;
+
 export function localPage(timing: CueTiming | null): PageBridge {
   return {
     hasTiming: timing !== null,
+    canCut: Boolean(timing?.marks),
     captureFrame: () => Promise.resolve(captureVideoFrame()),
-    record: (signal) => {
+    record: (signal, part) => {
       if (!timing) return Promise.reject(new Error('У фразы нет границ в видео.'));
-      return recordSentence(timing, signal);
+      return recordSentence(cut(timing, part), signal);
     },
   };
 }
 
 /** Страница, с которой пришло выделение, — для боковой панели. */
-export function remotePage(target: { tabId: number; frameId: number; job: number; hasTiming: boolean } | null): PageBridge {
-  const ask = (op: PageRequest['op']): Promise<PageResponse> => {
+export function remotePage(target: { tabId: number; frameId: number; job: number; hasTiming: boolean; canCut?: boolean } | null): PageBridge {
+  const ask = (op: PageRequest['op'], part?: AudioPart): Promise<PageResponse> => {
     if (!target) return Promise.resolve({ ok: false, message: 'Страница с видео не найдена.' });
     return chrome.tabs
-      .sendMessage<PageRequest, PageResponse>(target.tabId, { type: PAGE_MESSAGE, op, job: target.job }, { frameId: target.frameId })
+      .sendMessage<PageRequest, PageResponse>(target.tabId, { type: PAGE_MESSAGE, op, job: target.job, ...(part ? { part } : {}) } as PageRequest, { frameId: target.frameId })
       .then((response) => response ?? { ok: false, message: 'Страница не ответила — возможно, её перезагрузили.' })
       .catch(() => ({ ok: false, message: 'Страница не ответила — возможно, её закрыли или перезагрузили.' }));
   };
   return {
     hasTiming: Boolean(target?.hasTiming),
+    canCut: Boolean(target?.canCut),
     captureFrame: async () => {
       const response = await ask('frame');
       if (response.ok && response.frame) return response.frame;
       return { ok: false, reason: response.ok ? 'На странице не нашлось готового видео.' : response.message };
     },
-    record: async (signal) => {
+    record: async (signal, part) => {
       const onAbort = (): void => void ask('abort');
       signal.addEventListener('abort', onAbort, { once: true });
       try {
-        const response = await ask('record');
+        const response = await ask('record', part);
         if (response.ok && response.audio) return response.audio;
         if (!response.ok && response.cancelled) throw new RecordingCancelled();
         throw new Error(response.ok ? 'Не удалось записать фразу.' : response.message);
@@ -105,7 +117,7 @@ export class PageJobs {
     this.running.get(request.job)?.abort();
     const abort = new AbortController();
     this.running.set(request.job, abort);
-    recordSentence(timing, abort.signal)
+    recordSentence(cut(timing, request.part), abort.signal)
       .then((audio) => respond({ ok: true, audio }))
       .catch((error: unknown) =>
         respond(

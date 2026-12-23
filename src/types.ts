@@ -193,6 +193,8 @@ export interface ExplainRequest {
    * Первая реплика (сам разбор) собирается в service worker из selection/context.
    */
   turns?: ChatMessage[];
+  /** Кусок предложения для карточки; без него фон выбирает кусок сам (shared/card-piece.ts). */
+  piece?: string;
   /** Кнопка «Повторить» всегда идёт к модели мимо кэша. */
   noCache?: boolean;
 }

@@ -1,13 +1,14 @@
 import { mapFields } from '../shared/anki-fields';
+import { cardPiece, narrowerPiece, sentenceFields, widerPiece, type Piece } from '../shared/card-piece';
 import { extensionAlive } from '../shared/messages';
 import { logEvent } from '../shared/debug';
-import { truncate } from '../shared/japanese';
+import { collapseWhitespace, sentenceAround, truncate } from '../shared/japanese';
 import { saveAnkiTarget, saveSentenceAudio } from '../shared/settings';
 import type { AnkiResponse, CardFields, CardToken, ExistingNote, Settings } from '../types';
 import { RecordingCancelled, type RecordedAudio } from './audio-capture';
 import { AudioTrimmer } from './audio-trimmer';
 import type { FrameCapture } from './capture';
-import type { PageBridge } from './page-bridge';
+import type { AudioPart, PageBridge } from './page-bridge';
 
 /** Откуда взялось значение поля — подпись справа от него. */
 const SOURCE_LABEL: Partial<Record<keyof CardFields, string>> = {
@@ -38,12 +39,18 @@ async function ankiCall<T>(request: unknown): Promise<AnkiResponse<T>> {
   }
 }
 
+/** Столько же, сколько берёт фон: длиннее предложение для карточки не рассматриваем. */
+const MAX_SENTENCE = 300;
+/** Пауза после последнего нажатия «уже»/«шире», мс. */
+const PIECE_DELAY = 800;
+
 export interface AnkiPanelHost {
   /**
    * Запросить поля карточки; selection задаёт другое целевое слово из предложения,
-   * noCache обходит сессионный кэш — это нужно только кнопке «Пересобрать».
+   * noCache обходит сессионный кэш — это нужно только кнопке «Пересобрать»; piece — какой
+   * кусок предложения идёт в карточку.
    */
-  requestCard: (selection?: string, noCache?: boolean) => void;
+  requestCard: (selection?: string, noCache?: boolean, piece?: string) => void;
 }
 
 /** Слово предложения вместе с его позицией — нужна для объединения соседних слов. */
@@ -67,8 +74,14 @@ export class AnkiPanel {
 
   private fieldNames: string[] = [];
   private card: CardFields | null = null;
-  /** Слово, для которого сейчас идёт запрос: ответ на прошлое слово не должен его перебить. */
+  /** Слово и кусок, для которых сейчас идёт запрос: ответ на прошлые не должен их перебить. */
   private pending = '';
+  /** Весь контекст разбора и предложение, из которого вырезается кусок для карточки. */
+  private readonly context: string;
+  private readonly base: string;
+  private piece: Piece = [0, 0];
+  private pieceEl: HTMLDivElement | null = null;
+  private pieceTimer = 0;
   /** Список слов строится один раз: перегенерация не должна перетасовывать чипы. */
   private tokens: TokenSpan[] = [];
   private anchor = -1;
@@ -88,6 +101,10 @@ export class AnkiPanel {
   private tokensOpen = false;
   /** Записанная фраза: уходит в Sentence Audio, если стоит галочка. */
   private voice: RecordedAudio | null = null;
+  /** Записи по кускам: вернулись к прежнему — второй раз видео не перематываем. */
+  private readonly voices = new Map<string, RecordedAudio>();
+  private voiceTurn = 0;
+  private voiceRun: Promise<void> = Promise.resolve();
   /** Дорожка с обрезкой для текущей записи. */
   private trimmer: AudioTrimmer | null = null;
   private recording = false;
@@ -104,12 +121,20 @@ export class AnkiPanel {
     private units: CardToken[] = [],
     private readonly target = '',
     private readonly page: PageBridge,
+    context = '',
   ) {
     this.settings = settings;
     this.host = host;
+    // Те же правила, что и в фоне (background/card.ts): первая карточка собирается там сама.
+    this.context = collapseWhitespace(context) || target;
+    const at = target ? this.context.indexOf(target) : -1;
+    this.base = at >= 0 ? sentenceAround(this.context, at, at + target.length, MAX_SENTENCE) : this.context;
+    const inside = this.base.indexOf(target);
+    this.piece = target && inside >= 0 ? cardPiece(this.base, inside, inside + target.length) : [0, this.base.length];
     this.root = document.createElement('div');
     this.root.className = 'jpm-anki';
     this.render();
+    this.renderPiece();
     void this.grabFrame();
     this.renderVoice();
     // Тумблер включили раньше — значит, звук фразы нужен: пишем сразу, чтобы его
@@ -125,14 +150,12 @@ export class AnkiPanel {
   setCard(card: CardFields): void {
     // Пока ответ шёл, могли выбрать другое слово — иначе в полях оказался бы
     // разбор одного слова, а подсвеченным в списке осталось бы другое.
-    if (this.pending && card.surface !== this.pending) {
-      this.cards.set(card.surface, card);
-      return;
-    }
+    const key = cardKey(card.surface, card.sentencePlain);
+    this.cards.set(key, card);
+    const wanted = this.pending || (this.card ? cardKey(this.card.surface, this.card.sentencePlain) : key);
+    if (key !== wanted) return;
     this.pending = '';
-
     this.card = card;
-    this.cards.set(card.surface, card);
 
     // Список слов фиксируем по первому ответу: иначе при каждой перегенерации
     // подписи менялись бы и чипы прыгали бы по строкам.
@@ -142,6 +165,7 @@ export class AnkiPanel {
 
     this.activeToken = card.surface;
     this.renderTokens();
+    this.renderPiece();
     this.applyCard();
     this.setStatus('Проверьте значения и добавьте карточку.', 'idle');
   }
@@ -165,19 +189,22 @@ export class AnkiPanel {
   }
 
   setError(message: string): void {
+    // Карточку можно создать и без перевода куска: ждать больше нечего.
+    this.pending = '';
     this.setStatus(message, 'error');
   }
 
   /** Раскладывает единицы по предложению и выбирает те, что попали в выделенный фрагмент. */
   private adoptTokens(source: CardToken[], card: CardFields): void {
     if (source.length === 0) return;
-    this.tokens = withPositions(source, card.sentencePlain);
+    // Слова из ответа карточки — только из куска, слова разбора — из всего предложения.
+    this.tokens = withPositions(source, this.sentence(), source === card.tokens ? Math.max(0, this.piece[0]) : 0);
 
     // Выделение берём целиком, а не одно слово из него. Разбор дробит фразу на части —
     // 「肩身が狭い」 превращается в 肩身 + が + 狭い, — и карточка на одну из этих частей
     // теряет само выражение. По умолчанию выбран весь фрагмент, отдельное слово
     // по-прежнему доступно кликом.
-    const span = this.targetSpan(card.sentencePlain);
+    const span = this.targetSpan(this.sentence());
     if (span) {
       [this.anchor, this.focus] = span;
       return;
@@ -218,6 +245,14 @@ export class AnkiPanel {
       <div class="jpm-anki-tokens" data-role="tokens" hidden></div>
       <button class="jpm-anki-link jpm-anki-more" data-role="more" hidden></button>
       <div class="jpm-anki-target" data-role="target" hidden></div>
+      <div class="jpm-anki-piece" data-role="piece" hidden>
+        <div class="jpm-anki-piece-head">
+          <span>Предложение на карточке</span>
+          <button class="jpm-chip" data-piece="narrow" title="Убрать часть с краю">Уже</button>
+          <button class="jpm-chip" data-piece="wide" title="Добавить соседнюю часть">Шире</button>
+        </div>
+        <div class="jpm-anki-piece-text" lang="ja"></div>
+      </div>
       <div class="jpm-anki-media">
         <div class="jpm-anki-shot" data-role="shot" hidden></div>
         <div class="jpm-anki-voice" data-role="voice" hidden></div>
@@ -237,6 +272,7 @@ export class AnkiPanel {
     this.modelSelect = this.root.querySelector('[data-role="model"]');
     this.tokensEl = this.root.querySelector('[data-role="tokens"]');
     this.moreEl = this.root.querySelector('[data-role="more"]');
+    this.pieceEl = this.root.querySelector('[data-role="piece"]');
     this.targetEl = this.root.querySelector('[data-role="target"]');
     this.tableEl = this.root.querySelector('[data-role="table"]');
     this.statusEl = this.root.querySelector('[data-role="status"]');
@@ -271,6 +307,13 @@ export class AnkiPanel {
     if (token) {
       // Ctrl, а не Shift: Shift+клик перехватывает Yomitan для своего поиска.
       this.pickToken(Number(token.dataset['index']), event.ctrlKey || event.metaKey);
+      return;
+    }
+
+    const resize = target.closest<HTMLButtonElement>('[data-piece]');
+    if (resize) {
+      const next = resize.dataset['piece'] === 'wide' ? widerPiece(this.base, this.piece) : narrowerPiece(this.base, this.piece, this.selectedSpan());
+      if (next) this.setPiece(next);
       return;
     }
 
@@ -313,10 +356,11 @@ export class AnkiPanel {
     const action = button.dataset['anki'];
     if (action === 'regen') {
       this.card = null;
-      this.pending = this.activeToken;
+      this.cancelPiece();
+      this.pending = cardKey(this.activeToken, this.pieceText());
       this.applyCard();
       this.setStatus('Пересобираем поля…', 'idle');
-      this.host.requestCard(this.activeToken || undefined, true);
+      this.host.requestCard(this.activeToken || undefined, true, this.pieceText());
       return;
     }
     void this.submit(action === 'update' ? 'anki:update' : 'anki:add');
@@ -351,9 +395,17 @@ export class AnkiPanel {
   private applySelection(): void {
     const surface = this.selectedSurface();
     if (!surface) return;
+    this.cancelPiece();
+    // Слово вне выбранного куска — берём кусок вокруг него.
+    const [from, to] = this.selectedSpan();
+    if (from < this.piece[0] || to > this.piece[1]) {
+      this.piece = cardPiece(this.base, from, to);
+      this.switchVoicePiece();
+    }
     this.renderTokens();
+    this.renderPiece();
 
-    const cached = this.cards.get(surface);
+    const cached = this.cards.get(cardKey(surface, this.pieceText()));
     if (cached) {
       // Уже собирали это слово в текущей сессии — второй раз модель не дёргаем.
       this.pending = '';
@@ -366,15 +418,107 @@ export class AnkiPanel {
 
     this.card = null;
     this.activeToken = surface;
-    this.pending = surface;
+    this.pending = cardKey(surface, this.pieceText());
     this.applyCard();
     this.setStatus(`Готовим карточку для 「${truncate(surface, 30)}」…`, 'idle');
-    this.host.requestCard(surface);
+    this.host.requestCard(surface, false, this.pieceText());
   }
 
-  /** Предложение из любой уже собранной карточки — позиции чипов считаются по нему. */
+  /* ------------------------------ кусок предложения ------------------------------ */
+
+  private pieceText(): string {
+    return this.base.slice(...this.piece);
+  }
+
+  /** Где в предложении стоит слово, на которое делается карточка. */
+  private selectedSpan(): Piece {
+    const first = this.tokens[Math.min(this.anchor, this.focus)];
+    const last = this.tokens[Math.max(this.anchor, this.focus)];
+    if (first && last) return [first.start, last.end];
+    const word = this.activeToken || this.target;
+    const at = this.base.indexOf(word);
+    return at >= 0 ? [at, at + word.length] : this.piece;
+  }
+
+  private cancelPiece(): void {
+    window.clearTimeout(this.pieceTimer);
+    this.pieceTimer = 0;
+  }
+
+  /**
+   * Кусок меняется сразу, а перевод и звук — когда перестали нажимать: каждый новый кусок
+   * стоит запроса к модели и перемотки видео.
+   */
+  private setPiece(next: Piece): void {
+    this.piece = next;
+    this.cancelPiece();
+    this.renderPiece();
+    this.renderTokens();
+    const surface = this.activeToken || this.target;
+    const plain = this.pieceText();
+    const ready = this.cards.get(cardKey(surface, plain));
+    if (ready) {
+      this.pending = '';
+      this.card = ready;
+      this.applyCard();
+      this.setStatus('Из ранее собранных — запрос не потрачен.', 'ok');
+    } else {
+      this.pending = cardKey(surface, plain);
+      if (this.card) this.card = { ...this.card, ...sentenceFields(plain, surface), sentenceTranslation: '' };
+      this.applyCard();
+      this.setStatus('Сейчас переведу этот кусок…', 'idle');
+    }
+    this.pieceTimer = window.setTimeout(() => {
+      this.pieceTimer = 0;
+      this.switchVoicePiece();
+      // Ответ мог дойти, пока ждали паузу.
+      if (!this.cards.has(cardKey(surface, plain))) this.host.requestCard(surface, false, plain);
+    }, PIECE_DELAY);
+  }
+
+  private renderPiece(): void {
+    const el = this.pieceEl;
+    if (!el) return;
+    const wider = widerPiece(this.base, this.piece);
+    const narrower = narrowerPiece(this.base, this.piece, this.selectedSpan());
+    el.hidden = !this.base || (!wider && !narrower);
+    if (el.hidden) return;
+    el.querySelector<HTMLButtonElement>('[data-piece="wide"]')!.disabled = !wider;
+    el.querySelector<HTMLButtonElement>('[data-piece="narrow"]')!.disabled = !narrower;
+    const chosen = document.createElement('mark');
+    chosen.textContent = this.pieceText();
+    const text = el.querySelector<HTMLElement>('.jpm-anki-piece-text')!;
+    text.replaceChildren(this.base.slice(0, this.piece[0]), chosen, this.base.slice(this.piece[1]));
+    // В длинном предложении кусок может оказаться ниже края блока.
+    requestAnimationFrame(() => (text.scrollTop = Math.max(0, chosen.offsetTop - 8)));
+  }
+
+  /** Часть контекста, которую надо записать; undefined — всю фразу. */
+  private audioPart(): AudioPart | undefined {
+    const start = this.context.indexOf(this.base);
+    const flat = (to: number): number => this.context.slice(0, to).replace(/\s+/g, '').length;
+    if (!this.page.canCut || start < 0) return undefined;
+    const part: AudioPart = [flat(start + this.piece[0]), flat(start + this.piece[1])];
+    return part[0] === 0 && part[1] === flat(this.context.length) ? undefined : part;
+  }
+
+  /** Кусок сменился — запись нужна другая. */
+  private switchVoicePiece(): void {
+    if (!this.page.canCut) return;
+    const ready = this.voices.get(String(this.audioPart() ?? ''));
+    if (ready && ready === this.voice) return;
+    this.recordingAbort?.abort();
+    this.voiceTurn += 1;
+    this.trimmer?.dispose();
+    this.trimmer = null;
+    this.voice = ready ?? null;
+    if (!ready && this.settings.anki.sentenceAudio && this.page.hasTiming) void this.recordVoice();
+    else this.renderVoice();
+  }
+
+  /** Предложение разбора — позиции чипов считаются по нему. */
   private sentence(): string {
-    return this.card?.sentencePlain ?? this.cards.values().next().value?.sentencePlain ?? '';
+    return this.base || this.card?.sentencePlain || '';
   }
 
   /** Текст от первого выбранного слова до последнего — вместе с тем, что между ними. */
@@ -419,6 +563,8 @@ export class AnkiPanel {
     for (let index = 0; index < this.tokens.length; index += 1) {
       const selected = this.anchor >= 0 && index >= from && index <= to;
       chips[index]?.classList.toggle('jpm-token-active', selected);
+      const { start, end } = this.tokens[index]!;
+      chips[index]?.classList.toggle('jpm-token-away', end <= this.piece[0] || start >= this.piece[1]);
     }
     this.fitTokens();
   }
@@ -524,21 +670,35 @@ export class AnkiPanel {
    * место. Иначе она доигрывала уже после закрытия окна.
    */
   dispose(): void {
+    this.cancelPiece();
+    this.voiceTurn += 1;
     this.trimmer?.dispose();
     this.trimmer = null;
     this.recordingAbort?.abort();
     this.recordingAbort = null;
   }
 
+  /** Записи идут по одной: новая ждёт, пока прошлая вернёт видео на место. */
   private async recordVoice(): Promise<void> {
-    if (!this.page.hasTiming || this.recording) return;
+    if (!this.page.hasTiming) return;
+    this.recordingAbort?.abort();
+    const turn = ++this.voiceTurn;
+    const before = this.voiceRun;
+    this.voiceRun = before.then(() => (turn === this.voiceTurn ? this.record() : undefined));
+    await this.voiceRun;
+  }
+
+  private async record(): Promise<void> {
+    const part = this.audioPart();
     this.recording = true;
     this.voiceError = '';
     this.renderVoice();
     const abort = new AbortController();
     this.recordingAbort = abort;
     try {
-      const voice = await this.page.record(abort.signal);
+      const voice = await this.page.record(abort.signal, part);
+      this.voices.set(String(part ?? ''), voice);
+      if (abort.signal.aborted) return;
       this.trimmer?.dispose();
       this.trimmer = null;
       this.voice = voice;
@@ -732,6 +892,10 @@ export class AnkiPanel {
       this.setStatus('Дождитесь конца записи фразы.', 'idle');
       return;
     }
+    if (this.pending) {
+      this.setStatus('Дождитесь перевода — поля ещё собираются.', 'idle');
+      return;
+    }
     if (!this.settings.anki.deck || !this.settings.anki.model) {
       this.setStatus('Не выбрана колода или тип заметки.', 'error');
       return;
@@ -830,6 +994,8 @@ export class AnkiPanel {
   }
 }
 
+const cardKey = (surface: string, sentence: string): string => `${surface}\n${sentence}`;
+
 function grow(input: HTMLTextAreaElement): void {
   input.style.height = 'auto';
   input.style.height = `${Math.min(input.scrollHeight, 90)}px`;
@@ -849,9 +1015,9 @@ function fillSelect(select: HTMLSelectElement | null, values: string[], preferre
 }
 
 /** Проставляет словам позиции в предложении, идя слева направо. */
-function withPositions(tokens: CardToken[], sentence: string): TokenSpan[] {
+function withPositions(tokens: CardToken[], sentence: string, start = 0): TokenSpan[] {
   const spans: TokenSpan[] = [];
-  let cursor = 0;
+  let cursor = start;
   for (const token of tokens) {
     const at = sentence.indexOf(token.surface, cursor);
     if (at < 0) continue;

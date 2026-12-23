@@ -1334,6 +1334,50 @@
   outline-offset: 1px;
 }
 
+/* Слово за пределами куска, который идёт в карточку. */
+.jpm-token-away:not(.jpm-token-active) {
+  opacity: 0.5;
+}
+
+/* Какой кусок длинного предложения попадёт на карточку. */
+.jpm-anki-piece {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jpm-anki-piece[hidden] {
+  display: none;
+}
+.jpm-anki-piece-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84em;
+  color: var(--jpm-muted);
+}
+.jpm-anki-piece-head > span {
+  margin-right: auto;
+}
+.jpm-anki-piece-head button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.jpm-anki-piece-text {
+  position: relative;
+  max-height: 7.2em;
+  overflow-y: auto;
+  font-family: theme('fontFamily.jp');
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--jpm-muted) 75%, transparent);
+}
+.jpm-anki-piece-text mark {
+  padding: 0.12em 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--jpm-accent) 16%, transparent);
+  color: var(--jpm-text);
+}
+
 .jpm-anki-target {
   font-size: 0.84em;
   color: var(--jpm-muted);

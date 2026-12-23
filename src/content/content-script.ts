@@ -318,7 +318,7 @@ function show(params: OpenParams): void {
   const job = pageJobs.add(params.timing ?? null);
   const send = (): Promise<boolean> =>
     chrome.runtime
-      .sendMessage({ type: 'panel:explain', request: params.request, job, hasTiming: Boolean(params.timing) })
+      .sendMessage({ type: 'panel:explain', request: params.request, job, hasTiming: Boolean(params.timing), canCut: Boolean(params.timing?.marks) })
       .then((response: { ok?: boolean } | undefined) => Boolean(response?.ok))
       .catch(() => false);
   // Открыть панель Chrome разрешает только прямо в ответ на действие пользователя, а

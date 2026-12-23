@@ -145,7 +145,7 @@ function connect(windowId: number): void {
       settings,
       range: null,
       point: { x: 0, y: 0 },
-      page: remotePage({ tabId: job.tabId, frameId: job.frameId, job: job.job, hasTiming: job.hasTiming }),
+      page: remotePage({ tabId: job.tabId, frameId: job.frameId, job: job.job, hasTiming: job.hasTiming, canCut: job.canCut }),
     });
   });
   // Фон перезапустился (service worker засыпает) — подключаемся заново.

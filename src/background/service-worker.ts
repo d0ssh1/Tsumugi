@@ -128,8 +128,8 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
 
   // Выделение для боковой панели (настройка «Панель справа»).
   if (type === 'panel:explain') {
-    const { request, job, hasTiming } = message as { request: ExplainRequest; job: number; hasTiming: boolean };
-    sendToSidePanel({ request, job, hasTiming }, _sender, (ok) => sendResponse({ ok }));
+    const { request, job, hasTiming, canCut } = message as { request: ExplainRequest; job: number; hasTiming: boolean; canCut?: boolean };
+    sendToSidePanel({ request, job, hasTiming, canCut: Boolean(canCut) }, _sender, (ok) => sendResponse({ ok }));
     return true;
   }
 

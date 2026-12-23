@@ -239,7 +239,49 @@ export function trackTiming(sentence: string, screenText: string): CueTiming | n
   if (!firstCue || !lastCue) return null;
   const next = found.cues[found.last + 1];
   const end = next ? Math.min(lastCue.end, next.start) : lastCue.end;
-  return { start: firstCue.start, end: Math.max(end, firstCue.start + 0.4), text: screenText };
+  const marks: Array<{ at: number; time: number }> = [];
+  let at = -found.into;
+  let byWords = true;
+  for (let index = found.first; index <= found.last; index += 1) {
+    const cue = found.cues[index]!;
+    const following = found.cues[index + 1];
+    marks.push({ at, time: cue.start });
+    let inside = at;
+    for (const word of cue.words ?? []) {
+      if (inside > at) marks.push({ at: inside, time: Math.max(cue.start, word.start) });
+      inside += flat(word.text).length;
+    }
+    byWords &&= Boolean(cue.words?.length);
+    at += flat(cue.text).length;
+    marks.push({ at, time: following ? Math.min(cue.end, following.start) : cue.end });
+  }
+  return { start: firstCue.start, end: Math.max(end, firstCue.start + 0.4), text: screenText, marks, byWords };
+}
+
+/** Время куска текста [from, to), счёт знаков без пробелов. null — вырезать не по чему. */
+export function partTiming(timing: CueTiming, from: number, to: number): CueTiming | null {
+  const { marks } = timing;
+  if (!marks || marks.length < 2 || to <= from) return null;
+  const find = (place: number, side: 'start' | 'end'): { time: number; exact: boolean } => {
+    const here = marks.filter((mark) => mark.at === place);
+    // На стыке реплик началом куска считается начало следующей, концом — конец прошлой.
+    if (here.length > 0) return { time: (side === 'start' ? here[here.length - 1]! : here[0]!).time, exact: true };
+    const next = marks.findIndex((mark) => mark.at > place);
+    const right = marks[next];
+    const left = marks[next - 1];
+    if (!left || !right) return { time: side === 'start' ? timing.start : (timing.end ?? marks[marks.length - 1]!.time), exact: true };
+    return { time: left.time + ((right.time - left.time) * (place - left.at)) / (right.at - left.at), exact: false };
+  };
+  const start = find(from, 'start');
+  const end = find(to, 'end');
+  // Граница посреди реплики — оценка: пишем с запасом, лишнее срежется по паузе в речи.
+  const guessed = !start.exact || !end.exact;
+  return {
+    start: start.time,
+    end: Math.max(end.time, start.time + 0.4),
+    text: timing.text,
+    ...(guessed ? { estimated: timing.byWords ? 0.35 : 0.8, spare: timing.byWords ? 0 : 0.3 } : {}),
+  };
 }
 
 /** Дальше фразу не продолжаем: у говорящего без единой точки она бы не кончилась. */

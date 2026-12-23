@@ -1396,12 +1396,13 @@ export class ExplainTooltip {
 
       const panel = new AnkiPanel(
         settings,
-        { requestCard: (selection, noCache) => this.requestCard(selection, noCache) },
+        { requestCard: (selection, noCache, piece) => this.requestCard(selection, noCache, piece) },
         // Чипы берём из показанного разбора: что видно на экране, то и можно замайнить.
         // Пока разбор печатается, список неполный — панель дополнит его по готовности.
         this.streaming ? [] : this.units(),
         collapseWhitespace(this.params?.request.selection ?? ''),
         this.params?.page ?? localPage(this.params?.timing ?? null),
+        this.params?.request.context ?? '',
       );
       this.ankiPanel = panel;
 
@@ -1463,13 +1464,13 @@ export class ExplainTooltip {
     });
   }
 
-  private requestCard(selection?: string, noCache = false): void {
+  private requestCard(selection?: string, noCache = false, piece?: string): void {
     if (!this.params) return;
     this.cardPort?.disconnect();
 
     // Карточка для другого слова предложения — своя; общий ответ по выделенному
     // фрагменту она не замещает, иначе компактный вид показывал бы не то слово.
-    const own = !selection;
+    const own = !selection && !piece;
     if (own) this.cardRequested = true;
     if (own && this.mode === 'mini' && this.statusEl) this.statusEl.textContent = 'Перевод…';
 
@@ -1510,7 +1511,7 @@ export class ExplainTooltip {
       }
     });
 
-    const base = selection ? { ...this.params.request, selection } : this.params.request;
+    const base = { ...this.params.request, ...(selection ? { selection } : {}), ...(piece ? { piece } : {}) };
     port.postMessage({ type: 'card', request: noCache ? { ...base, noCache: true } : base });
   }
 

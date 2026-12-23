@@ -146,7 +146,7 @@ export async function recordSentence(timing: CueTiming, signal?: AbortSignal): P
       // Секунды записи, где по оценке начинается и кончается предложение.
       const headAt = silence + (timing.start - fromTime);
       const tailAt = silence + (timing.end - fromTime);
-      const trimmed = await trimToSpeech(blob, headAt, tailAt, margin);
+      const trimmed = await trimToSpeech(blob, headAt, tailAt, margin, timing.spare);
       if (trimmed) return trimmed;
     }
     return { dataUrl: await toDataUrl(blob), seconds };

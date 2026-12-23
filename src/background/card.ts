@@ -1,6 +1,7 @@
 import { buildFurigana } from '../shared/furigana';
 import { candidates } from '../shared/deinflect';
 import { lookupPhrasePitch, lookupPitch, phrasePitchHtml, pitchHtml } from '../shared/pitch';
+import { cardPiece, escapeHtml, sentenceFields } from '../shared/card-piece';
 import { collapseWhitespace, sentenceAround } from '../shared/japanese';
 import { CARD_SYSTEM_PROMPT, buildCardPrompt, extractJson, isCompleteJson } from '../shared/prompt';
 import type { CardFields, CardToken, ExplainRequest, GeneratedCard, Settings } from '../types';
@@ -23,18 +24,6 @@ function text(value: unknown): string {
 }
 
 /**
- * Поля заметки Anki — это HTML. Текст страницы и ответ модели вставлялись туда как
- * есть: «<» или «&» ломали карточку, а разметка со страницы исполнилась бы в окне Anki.
- */
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-/**
  * Длиннее этого предложение на карточке бессмысленно: учить по абзацу невозможно.
  * Контекст для разбора при этом может быть шире — это разные вещи.
  */
@@ -51,28 +40,31 @@ function mechanicalFields(
   // «весь блок» сюда приходил абзац из пяти предложений: модели он помогает понять
   // фразу, а карточка с таким предложением для повторения непригодна.
   const found = whole.indexOf(surface);
-  const plain =
+  const sentenceOnly =
     found >= 0 ? sentenceAround(whole, found, found + surface.length, MAX_CARD_SENTENCE) : whole;
+  // А из длинного предложения — только кусок вокруг слова: его и читать, и слушать.
+  const chosen = collapseWhitespace(request.piece ?? '');
+  const start = sentenceOnly.indexOf(surface);
+  const plain =
+    chosen.includes(surface) && whole.includes(chosen)
+      ? chosen
+      : start >= 0
+        ? sentenceOnly.slice(...cardPiece(sentenceOnly, start, start + surface.length))
+        : sentenceOnly;
 
-  const at = plain.indexOf(surface);
+  return { ...sentenceFields(plain, surface), surface, url: request.url };
+}
 
-  // Целевое слово выделяем прямо в предложении: шаблоны Kaishi и Yomitan красят <b>
-  // своим акцентным цветом, поэтому на карточке сразу видно, о чём она.
-  // Экранируем куски до того, как обернуть слово в <b>: сам тег должен остаться тегом.
-  // sentencePlain остаётся сырым — по нему считаются позиции слов.
-  const prefix = at >= 0 ? escapeHtml(plain.slice(0, at)) : '';
-  const suffix = at >= 0 ? escapeHtml(plain.slice(at + surface.length)) : '';
-  const sentence =
-    at >= 0 && surface ? `${prefix}<b>${escapeHtml(surface)}</b>${suffix}` : escapeHtml(plain);
+/** Сколько знаков соседнего текста видит модель. */
+const NEIGHBOUR_MAX = 100;
 
-  return {
-    sentence,
-    sentencePlain: plain,
-    surface,
-    url: request.url,
-    clozePrefix: prefix,
-    clozeSuffix: suffix,
-  };
+function neighbours(request: ExplainRequest, piece: string): Pick<ExplainRequest, 'before' | 'after'> {
+  const whole = collapseWhitespace(request.context);
+  const at = whole.indexOf(piece);
+  if (at < 0) return {};
+  const before = `${request.before ?? ''}${whole.slice(0, at)}`.slice(-NEIGHBOUR_MAX);
+  const after = `${whole.slice(at + piece.length)}${request.after ?? ''}`.slice(0, NEIGHBOUR_MAX);
+  return { before, after };
 }
 
 /**
@@ -92,7 +84,8 @@ export async function generateCard(
   // предложение и его перевод относились бы к разному тексту: в поле — одна фраза,
   // а переводила модель абзац. Заодно и кэш попадает чаще: окно блока может
   // отличаться, а предложение вокруг слова — одно и то же.
-  const cardRequest: ExplainRequest = { ...request, context: mechanical.sentencePlain };
+  // Остаток длинного предложения идёт рядом — для понимания, переводить его модель не будет.
+  const cardRequest: ExplainRequest = { ...request, ...neighbours(request, mechanical.sentencePlain), context: mechanical.sentencePlain };
 
   // Кэшируется только ответ модели: механические поля, фуригана и озвучка считаются
   // заново при каждом обращении. Так в сессионном хранилище лежит короткий JSON, а не

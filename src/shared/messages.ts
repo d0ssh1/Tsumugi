@@ -37,5 +37,7 @@ export interface PanelJob {
   frameId: number;
   job: number;
   hasTiming: boolean;
+  /** Можно ли записать не всю фразу, а её часть. */
+  canCut?: boolean;
 }
 

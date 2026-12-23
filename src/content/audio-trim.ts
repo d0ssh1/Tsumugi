@@ -172,9 +172,11 @@ export function cutWav(mono: Float32Array, rate: number, fromSeconds: number, to
 
 /**
  * Вырезать из записи речь между оценками начала и конца (секунды от начала записи).
+ * spare — сколько оставить сверх оценки, если паузы рядом нет: лишнее срежут ручками на
+ * дорожке, а съеденный слог уже не вернуть.
  * Возвращает null, если запись не декодировалась, — тогда остаётся исходная.
  */
-export async function trimToSpeech(blob: Blob, headAt: number, tailAt: number, margin: number): Promise<Trimmed | null> {
+export async function trimToSpeech(blob: Blob, headAt: number, tailAt: number, margin: number, spare = 0): Promise<Trimmed | null> {
   const decoded = await decodeMono(blob);
   if (!decoded) return null;
   const { samples: mono, rate } = decoded;
@@ -192,13 +194,13 @@ export async function trimToSpeech(blob: Blob, headAt: number, tailAt: number, m
   let head = headPause
     ? headPause.to
     : quietestNear(energy, frames(headAt), frames(headAt - margin), frames(headAt + margin), loud);
-  head = Math.max(0, head - frames(0.12));
+  head = Math.max(0, head - frames(headPause ? 0.12 : 0.12 + spare));
 
   const tailPause = pauseNear(energy, silent, frames(tailAt), frames(tailAt - margin), frames(tailAt + margin));
   let tail = tailPause
     ? tailPause.from
     : quietestNear(energy, frames(tailAt), frames(tailAt - margin), frames(tailAt + margin), loud);
-  tail = Math.min(energy.length, tail + frames(0.25));
+  tail = Math.min(energy.length, tail + frames(tailPause ? 0.25 : 0.25 + spare));
 
   if (tail - head < frames(0.6)) return null; // что-то пошло не так — лучше целиком
 
