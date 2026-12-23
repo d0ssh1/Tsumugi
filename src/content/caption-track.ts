@@ -233,6 +233,51 @@ export function trackTiming(sentence: string, screenText: string): CueTiming | n
   return { start: firstCue.start, end: Math.max(end, firstCue.start + 0.4), text: screenText };
 }
 
+/** Дальше фразу не продолжаем: у говорящего без единой точки она бы не кончилась. */
+const SENTENCE_MAX = 160;
+const SENTENCE_END = /[。．！？!?…]$/;
+
+/**
+ * Предложение целиком, если на экране только его часть.
+ *
+ * Длинные фразы исправленных субтитров разложены на несколько строк (cue-layout.ts),
+ * а разбирать нужно всё предложение. Знаки конца в этой дорожке есть, по ним и
+ * собираем. У автосубтитров знаков нет — там остаётся строка, как и раньше.
+ */
+export function trackSentence(sentence: string): string | null {
+  if (!fixed || fixed.videoId !== currentVideoId()) return null;
+  const found = locate(sentence);
+  if (!found) return null;
+  const { cues, first, last } = found;
+  const needle = flat(sentence);
+  const near = (a: TrackCue | undefined, b: TrackCue | undefined): boolean => Boolean(a && b && b.start - a.end < 1.5);
+  let result = sentence.trim();
+
+  if (flat(cues[first]?.text ?? '').startsWith(needle.slice(0, flat(cues[first]?.text ?? '').length))) {
+    for (let index = first - 1; index >= 0 && near(cues[index], cues[index + 1]); index -= 1) {
+      const text = (cues[index]?.text ?? '').trim();
+      if (SENTENCE_END.test(text)) break;
+      // В строке могла кончиться прошлая фраза — берём только то, что после неё.
+      const tail = text.slice(text.search(/[^。．！？!?…]*$/)).trim();
+      if (result.length + tail.length > SENTENCE_MAX) break;
+      result = glue(tail, result);
+      if (tail !== text) break;
+    }
+  }
+  if (!SENTENCE_END.test(result) && flat(cues[last]?.text ?? '').endsWith(needle.slice(-flat(cues[last]?.text ?? '').length))) {
+    for (let index = last + 1; index < cues.length && near(cues[index - 1], cues[index]); index += 1) {
+      const text = (cues[index]?.text ?? '').trim();
+      const head = /^[^。．！？!?…]*[。．！？!?…]*/.exec(text)?.[0].trim() ?? text;
+      if (result.length + head.length > SENTENCE_MAX) break;
+      result = glue(result, head);
+      if (SENTENCE_END.test(head)) break;
+    }
+  }
+  return result;
+}
+
+const glue = (a: string, b: string): string => (/\w$/.test(a) && /^\w/.test(b) ? `${a} ${b}` : a + b);
+
 /** Реплики дорожки текущего видео — для многострочной панели субтитров. */
 export function currentCues(): TrackCue[] | null {
   return activeCues();

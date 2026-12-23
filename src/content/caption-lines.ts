@@ -1,4 +1,4 @@
-import { currentCues, type TrackCue } from './caption-track';
+import { currentCues, originalTrack, type TrackCue } from './caption-track';
 
 /**
  * Многострочные субтитры YouTube: текущая реплика и несколько предыдущих.
@@ -43,13 +43,19 @@ const DEFAULTS: Prefs = { opacity: 0.82, scale: 1, karaoke: true, place: null };
 const MIN_SCALE = 0.6;
 const MAX_SCALE = 2.2;
 
+/** Место над строками под панель инструментов и зазор до края плеера, px. */
+const TOP_ROOM = 44;
+/** Прошлые и следующие строки не занимают больше этой доли плеера. */
+const CONTEXT_SHARE = 0.6;
+const MIN_FONT = 13;
+
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 const MOVE_MS = 320;
 
 const STYLE = `
 [${ROOT_ATTR}] {
   position: absolute; transform: translateX(-50%);
-  z-index: 40; max-width: 86%; width: max-content;
+  z-index: 40; max-width: min(86%, 29em); width: max-content;
   display: flex; flex-direction: column; align-items: center;
   pointer-events: none;
   transition: bottom 240ms ${EASE}, left 240ms ${EASE};
@@ -58,7 +64,7 @@ const STYLE = `
 }
 [${ROOT_ATTR}].is-dragging { transition: none; }
 [${ROOT_ATTR}] .tsumugi-cap-box {
-  pointer-events: auto; position: relative; overflow: hidden;
+  pointer-events: auto; position: relative; overflow: hidden; box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.14em;
   padding: 0.42em 0.95em 0.48em;
   border-radius: 0.6em;
@@ -73,9 +79,13 @@ const STYLE = `
   user-select: text; -webkit-user-select: text; cursor: text; -webkit-user-drag: none;
   color: rgba(214, 219, 230, 0.74); line-height: 1.42; text-align: center; white-space: pre-wrap;
   letter-spacing: 0.01em; will-change: transform;
+  /* Перенос по смысловым группам: «1|時間半» и «来ないと|か、» больше не рвутся, а строки
+     выходят примерно равными. auto-phrase работает только с lang="ja" на панели. */
+  word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; text-wrap: balance;
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.75);
   transition: color 320ms ease;
 }
+[${ROOT_ATTR}] .tsumugi-cap.is-cut { display: none; }
 [${ROOT_ATTR}] .tsumugi-cap[data-age="0"] { color: #fff; font-weight: 500; }
 /* Следующая реплика — приглушённее прошлых: её ещё не произнесли. */
 [${ROOT_ATTR}] .tsumugi-cap[data-age="-1"] { color: rgba(214, 219, 230, 0.5); }
@@ -180,6 +190,8 @@ export class CaptionLines {
   private box: HTMLDivElement | null = null;
   private tools: HTMLDivElement | null = null;
   private shown = '';
+  /** Условия последней подгонки под плеер: пока не меняются, мерить заново незачем. */
+  private fitted = '';
   private pressed = false;
   private video: HTMLVideoElement | null = null;
   private prefs: Prefs = { ...DEFAULTS };
@@ -400,6 +412,7 @@ export class CaptionLines {
     host.append(root);
     this.root = root;
     this.shown = '';
+    this.fitted = '';
     this.applyPrefs();
   }
 
@@ -480,7 +493,9 @@ export class CaptionLines {
       existing.set(element.dataset['key'] ?? '', element);
     }
     const before = new Map<HTMLElement, DOMRect>();
-    for (const element of existing.values()) before.set(element, element.getBoundingClientRect());
+    for (const element of existing.values()) {
+      if (!element.classList.contains('is-cut')) before.set(element, element.getBoundingClientRect());
+    }
     const boxBefore = box.getBoundingClientRect();
 
     const keep = new Set(visible.map(cueKey));
@@ -495,6 +510,8 @@ export class CaptionLines {
     });
     for (const element of Array.from(box.children)) if (!lines.includes(element as HTMLElement)) element.remove();
     box.append(...lines);
+    const host = player();
+    if (host) this.place(host);
     this.sing(false);
 
     if (!animate) return;
@@ -592,15 +609,85 @@ export class CaptionLines {
     const height = host.clientHeight;
     const width = host.clientWidth;
     const base = Math.min(34, Math.max(14, height * 0.042));
-    this.root.style.fontSize = `${Math.round(base * this.prefs.scale)}px`;
+    const lang = originalTrack()?.lang ?? '';
+    this.root.lang = lang && !/^ja\b/i.test(lang) ? lang : 'ja';
     const place = this.prefs.place;
+    this.fit(height, width, base * this.prefs.scale);
     if (place) {
-      this.root.style.left = `${Math.round(place.x * width)}px`;
-      this.root.style.bottom = `${Math.round(place.y * height)}px`;
+      // Своё место помним точно, но за край плеера выросшую панель не выпускаем.
+      const half = this.root.offsetWidth / 2;
+      const top = height - this.linesHeight() - TOP_ROOM;
+      this.root.style.left = `${Math.round(Math.min(Math.max(place.x * width, half), Math.max(half, width - half)))}px`;
+      this.root.style.bottom = `${Math.round(Math.max(0, Math.min(place.y * height, top)))}px`;
       return;
     }
     const controls = !host.classList.contains('ytp-autohide');
     this.root.style.left = '50%';
     this.root.style.bottom = `${Math.round(controls ? Math.max(56, height * 0.1) : height * 0.04)}px`;
+  }
+
+  /** Строки панели без уходящих копий. */
+  private liveLines(): HTMLElement[] {
+    return (Array.from(this.box?.children ?? []) as HTMLElement[]).filter((line) => !line.dataset['leaving']);
+  }
+
+  /** Высота панели по строкам: сама панель во время анимации ещё не доросла. */
+  private linesHeight(): number {
+    const box = this.box;
+    if (!box) return 0;
+    const lines = this.liveLines().filter((line) => !line.classList.contains('is-cut'));
+    if (lines.length === 0) return 0;
+    const style = getComputedStyle(box);
+    const gap = parseFloat(style.rowGap || '0') || 0;
+    return (
+      lines.reduce((sum, line) => sum + line.offsetHeight, 0) +
+      gap * (lines.length - 1) +
+      parseFloat(style.paddingTop) +
+      parseFloat(style.paddingBottom)
+    );
+  }
+
+  /**
+   * Уместить панель в плеер. Крупный шрифт раньше выталкивал её вверх за край. Сначала
+   * уходят самые старые строки, потом следующая; текущая остаётся всегда — если велика
+   * и она одна, уменьшается шрифт. Заодно ширина панели садится по самой длинной строке:
+   * после равномерного переноса по бокам оставались бы пустые поля.
+   */
+  private fit(height: number, width: number, wanted: number): void {
+    const box = this.box;
+    const root = this.root;
+    if (!box || !root || height <= 0) return;
+    const key = `${this.shown}|${height}|${width}|${wanted.toFixed(1)}|${this.liveLines().length}`;
+    if (key === this.fitted) return;
+    this.fitted = key;
+    root.style.fontSize = `${Math.round(wanted)}px`;
+
+    const lines = this.liveLines();
+    box.style.width = '';
+    for (const line of lines) line.classList.remove('is-cut');
+    // Снизу — полоса управления плеера: она появляется и пропадает, а строки прыгать не должны.
+    const room = height - TOP_ROOM - (this.prefs.place ? 0 : Math.max(56, height * 0.1));
+    const age = (line: HTMLElement): number => Number(line.dataset['age'] ?? 0);
+    const current = lines.find((line) => age(line) === 0) ?? lines[lines.length - 1];
+    const spare = [...lines.filter((line) => age(line) > 0), ...lines.filter((line) => age(line) < 0)].filter((line) => line !== current);
+    for (const line of spare) {
+      if (this.linesHeight() <= Math.min(room, height * CONTEXT_SHARE)) break;
+      line.classList.add('is-cut');
+    }
+    let size = wanted;
+    while (size > MIN_FONT && this.linesHeight() > room) {
+      size = Math.max(MIN_FONT, size * 0.92);
+      root.style.fontSize = `${Math.round(size)}px`;
+    }
+
+    const range = document.createRange();
+    let longest = 0;
+    for (const line of lines) {
+      if (line.classList.contains('is-cut')) continue;
+      range.selectNodeContents(line);
+      longest = Math.max(longest, range.getBoundingClientRect().width);
+    }
+    const style = getComputedStyle(box);
+    if (longest > 0) box.style.width = `${Math.ceil(longest + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)) + 3}px`;
   }
 }

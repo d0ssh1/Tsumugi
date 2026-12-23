@@ -1,6 +1,6 @@
 import { collapseWhitespace, containsJapanese, isBoundary, sentenceBounds } from '../shared/japanese';
 import { captionTextBefore, isCaptionNode } from './caption-history';
-import { trackNeighbors } from './caption-track';
+import { trackNeighbors, trackSentence } from './caption-track';
 import type { ContextMode } from '../types';
 
 const MAX_BLOCK = 1200;
@@ -230,7 +230,7 @@ export function captureContext(range: Range, mode: ContextMode): CapturedContext
   const [from, to] = sentenceBounds(full, start, end, MAX_SENTENCE);
   const sentence = collapseWhitespace(full.slice(from, to));
   // Если разбор офсетов дал бессмыслицу — лучше отдать сам фрагмент, чем обрывок.
-  const context = sentence.includes(selection) || sentence.length > selection.length ? sentence : selection;
+  let context = sentence.includes(selection) || sentence.length > selection.length ? sentence : selection;
 
   // Соседние предложения из того же блока. Предыдущее ищем по точке внутри него,
   // а не по самой границе: иначе снова попали бы в текущее предложение.
@@ -243,7 +243,9 @@ export function captureContext(range: Range, mode: ContextMode): CapturedContext
   // полученная от плеера целиком: в ней есть и прошлое, и будущее, без сбоев экрана.
   // Без неё предыдущую реплику берём из истории, которую расширение копит само.
   if (isCaptionNode(range.commonAncestorContainer)) {
-    const track = trackNeighbors(sentence);
+    // Длинная фраза разложена на несколько строк — для разбора собираем её обратно.
+    context = trackSentence(context) ?? context;
+    const track = trackNeighbors(context);
     if (track) {
       before = neighbor(track.before, clipTail);
       after = neighbor(track.after, clipHead);

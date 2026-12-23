@@ -9,6 +9,7 @@ import {
   type SubsStatus,
 } from '../shared/subtitle-fix';
 import { currentVideoId, onTrack, originalTrack, setFixedCues, type TrackCue } from './caption-track';
+import { reflowCues } from './cue-layout';
 import { alignPhrases, type RawPhrase } from './subs-align';
 
 /**
@@ -116,7 +117,8 @@ function alignedChunk(videoId: string, index: number, phrases: RawPhrase[], cues
   const end = start + CHUNK_SECONDS;
   // Автосубтитры с запасом: фраза на границе куска может опираться на соседние строки.
   const near = cues.filter((cue) => cue.start >= start - 20 && cue.start < end + 20);
-  const result = alignPhrases(phrases, near, start).filter((cue) => cue.start >= start - 2 && cue.start < end + 2);
+  const timed = alignPhrases(phrases, near, start).filter((cue) => cue.start >= start - 2 && cue.start < end + 2);
+  const result = reflowCues(timed);
   aligned.set(key, result);
   return result;
 }
