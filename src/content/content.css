@@ -1395,9 +1395,260 @@
 .jpm-anki-voice[hidden] {
   display: none;
 }
-.jpm-anki-voice audio {
-  height: 32px;
-  max-width: 100%;
+
+/* Обрезка записи — дорожка с волной и ручками, как у голосовых в Telegram. */
+.jpm-anki-voice {
+  align-self: stretch;
+}
+.jpm-trim {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  width: 100%;
+  max-width: 520px;
+  /* Ручка с подсказкой выше дорожки — им нужно место. */
+  padding: 4px 0 2px;
+  animation: jpm-trim-in 280ms var(--ease);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.jpm-trim-track {
+  --from: 0;
+  --to: 1;
+  --grip: 14px;
+  position: relative;
+  height: 42px;
+  padding: 0 var(--grip);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--jpm-accent) 7%, var(--jpm-bg-card));
+  touch-action: none;
+  cursor: pointer;
+}
+/* Всё позиционируется по волне, а она уже дорожки на две ручки. */
+.jpm-trim-bars {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.jpm-trim-bars i {
+  width: 2px;
+  height: calc(4px + 20px * var(--h));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--jpm-accent) 62%, var(--jpm-text));
+  opacity: 0.75;
+  transition: opacity 180ms ease, transform 260ms var(--ease), background-color 120ms linear;
+}
+.jpm-trim-bars.is-new i {
+  animation: jpm-trim-bar 420ms var(--ease) backwards;
+}
+.jpm-trim-bars i.is-out {
+  opacity: 0.22;
+  transform: scaleY(0.55);
+}
+.jpm-trim-bars i.is-played {
+  background: var(--jpm-accent);
+  opacity: 1;
+}
+/* Выбранный кусок: подложка и рамка от ручки до ручки. */
+.jpm-trim-window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((100% - 2 * var(--grip)) * var(--from));
+  right: calc((100% - 2 * var(--grip)) * (1 - var(--to)));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--jpm-accent) 15%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--jpm-accent) 55%, transparent);
+  pointer-events: none;
+  transition: box-shadow 160ms ease, background-color 160ms ease;
+}
+.jpm-trim.is-dragging .jpm-trim-window {
+  background: color-mix(in srgb, var(--jpm-accent) 20%, transparent);
+  box-shadow: inset 0 0 0 2px var(--jpm-accent);
+}
+.jpm-trim-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--grip);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--jpm-accent) 78%, var(--jpm-bg));
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+  transition: background-color 140ms ease;
+}
+/* Попасть мышью в 14 px непросто: зона захвата шире видимой ручки. */
+.jpm-trim-handle::before {
+  content: '';
+  position: absolute;
+  inset: -4px -7px;
+}
+.jpm-trim-handle[data-side='start'] {
+  left: calc((100% - 2 * var(--grip)) * var(--from));
+  border-radius: 13px 0 0 13px;
+}
+.jpm-trim-handle[data-side='end'] {
+  left: calc((100% - 2 * var(--grip)) * var(--to) + var(--grip));
+  border-radius: 0 13px 13px 0;
+}
+.jpm-trim-handle i {
+  width: 2.5px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--jpm-bg);
+  transition: height 200ms var(--ease);
+}
+.jpm-trim-handle:hover,
+.jpm-trim-handle.is-held {
+  background: var(--jpm-accent);
+}
+.jpm-trim-handle:hover i {
+  height: 18px;
+}
+.jpm-trim-handle.is-held i {
+  height: 24px;
+}
+.jpm-trim-handle:focus-visible {
+  box-shadow: 0 0 0 2px var(--jpm-bg), 0 0 0 4px var(--jpm-accent);
+}
+/* Время края — всплывает над ручкой, пока её держат. */
+.jpm-trim-handle output {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--jpm-fill);
+  color: var(--jpm-on-fill);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 5px) scale(0.86);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 220ms var(--ease);
+  z-index: 3;
+}
+.jpm-trim-handle.is-held output,
+.jpm-trim-handle:focus-visible output {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+/* Бегунок идёт по той же шкале, что и волна. */
+.jpm-trim-head {
+  position: absolute;
+  left: calc(var(--grip) + (100% - 2 * var(--grip)) * var(--at, 0));
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--jpm-text);
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+.jpm-trim.is-playing .jpm-trim-head {
+  opacity: 1;
+}
+.jpm-trim-pill {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: 50%;
+  left: calc(var(--grip) + (100% - 2 * var(--grip)) * (var(--from) + var(--to)) / 2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: var(--jpm-fill);
+  color: var(--jpm-on-fill);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+  transition: transform 200ms var(--ease), opacity 160ms ease, box-shadow 200ms ease;
+}
+.jpm-trim-pill:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+.jpm-trim-pill:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+.jpm-trim-pill:focus-visible {
+  box-shadow: 0 0 0 2px var(--jpm-bg), 0 0 0 4px var(--jpm-accent);
+}
+.jpm-trim-icon {
+  display: grid;
+  place-items: center;
+}
+.jpm-trim-icon svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  animation: jpm-trim-icon 180ms var(--ease);
+}
+/* Кусок уже «таблетки»: она встаёт рядом с ним, на погашенную часть дорожки. */
+.jpm-trim-track.is-tight .jpm-trim-pill {
+  left: calc(var(--grip) * 2 + (100% - 2 * var(--grip)) * var(--to) + 44px);
+}
+.jpm-trim-track.is-tight.is-left .jpm-trim-pill {
+  left: calc((100% - 2 * var(--grip)) * var(--from) - 44px);
+}
+.jpm-trim.is-dragging .jpm-trim-pill {
+  opacity: 0.92;
+  transform: translate(-50%, -50%) scale(0.94);
+}
+/* «Вернуть целиком»: ручки едут плавно; при перетаскивании — строго за курсором. */
+.jpm-trim.is-gliding .jpm-trim-window,
+.jpm-trim.is-gliding .jpm-trim-handle,
+.jpm-trim.is-gliding .jpm-trim-pill {
+  transition: left 320ms var(--ease), right 320ms var(--ease);
+}
+.jpm-trim.is-loading .jpm-trim-pill,
+.jpm-trim.is-loading .jpm-trim-handle {
+  opacity: 0;
+}
+.jpm-trim.is-broken .jpm-trim-pill,
+.jpm-trim.is-broken .jpm-trim-handle {
+  display: none;
+}
+.jpm-trim-actions {
+  display: flex;
+  gap: 6px;
+}
+.jpm-trim-reset {
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.jpm-trim-reset.is-shown {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@keyframes jpm-trim-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@keyframes jpm-trim-bar {
+  from { transform: scaleY(0.12); opacity: 0; }
+}
+@keyframes jpm-trim-icon {
+  from { transform: scale(0.5); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jpm-trim, .jpm-trim * { animation: none !important; transition: none !important; }
 }
 .jpm-anki-voice-error {
   color: var(--jpm-danger);

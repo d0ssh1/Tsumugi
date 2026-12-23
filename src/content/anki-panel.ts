@@ -4,6 +4,7 @@ import { truncate } from '../shared/japanese';
 import { saveAnkiTarget, saveSentenceAudio } from '../shared/settings';
 import type { AnkiResponse, CardFields, CardToken, ExistingNote, Settings } from '../types';
 import { RecordingCancelled, type RecordedAudio } from './audio-capture';
+import { AudioTrimmer } from './audio-trimmer';
 import type { FrameCapture } from './capture';
 import type { PageBridge } from './page-bridge';
 
@@ -86,6 +87,8 @@ export class AnkiPanel {
   private tokensOpen = false;
   /** Записанная фраза: уходит в Sentence Audio, если стоит галочка. */
   private voice: RecordedAudio | null = null;
+  /** Дорожка с обрезкой для текущей записи. */
+  private trimmer: AudioTrimmer | null = null;
   private recording = false;
   private voiceError = '';
 
@@ -276,6 +279,10 @@ export class AnkiPanel {
       return;
     }
 
+    if (target.closest('[data-voice-reset]')) {
+      this.trimmer?.reset();
+      return;
+    }
     if (target.closest('[data-voice-record]')) {
       void this.recordVoice();
       return;
@@ -461,18 +468,22 @@ export class AnkiPanel {
     if (el.hidden) return;
 
     const on = this.settings.anki.sentenceAudio;
+    if (!on || this.recording) this.trimmer?.pause();
     const parts = [
       `<label class="jpm-anki-shot-toggle" data-voice-switch>
         <input type="checkbox" ${on ? 'checked' : ''} ${this.recording ? 'disabled' : ''} />
-        <span>Аудио фразы${this.voice && on ? ` · ${this.voice.seconds.toFixed(1)} с` : ''}</span>
+        <span>Аудио фразы</span>
       </label>`,
     ];
 
     if (this.recording) {
       parts.push('<span class="jpm-anki-shot-note">Записываю фразу — видео вернётся на место само.</span>');
     } else if (on && this.voice) {
-      parts.push(`<audio controls src="${this.voice.dataUrl}"></audio>`);
-      parts.push('<button class="jpm-chip" data-voice-record>Перезаписать</button>');
+      parts.push('<div data-voice-trim></div>');
+      parts.push(`<div class="jpm-trim-actions">
+        <button class="jpm-chip" data-voice-record>Перезаписать</button>
+        <button class="jpm-chip jpm-trim-reset" data-voice-reset tabindex="-1">Вернуть целиком</button>
+      </div>`);
     } else if (!on) {
       parts.push('<span class="jpm-anki-shot-note">Перемотаю к началу реплики, запишу её звук в Sentence Audio и верну видео.</span>');
     }
@@ -482,6 +493,16 @@ export class AnkiPanel {
     }
 
     el.innerHTML = parts.join('');
+    // Дорожка живёт, пока жива запись: перерисовка блока не должна терять обрезку.
+    if (on && this.voice && !this.recording) {
+      this.trimmer ??= new AudioTrimmer(this.voice, (_, trimmed) => {
+        const reset = this.voiceEl?.querySelector<HTMLButtonElement>('[data-voice-reset]');
+        reset?.classList.toggle('is-shown', trimmed);
+        if (reset) reset.tabIndex = trimmed ? 0 : -1;
+      });
+      el.querySelector('[data-voice-trim]')?.replaceWith(this.trimmer.element);
+      el.querySelector('[data-voice-reset]')?.classList.toggle('is-shown', this.trimmer.trimmed);
+    }
   }
 
   private switchVoice(): void {
@@ -502,6 +523,8 @@ export class AnkiPanel {
    * место. Иначе она доигрывала уже после закрытия окна.
    */
   dispose(): void {
+    this.trimmer?.dispose();
+    this.trimmer = null;
     this.recordingAbort?.abort();
     this.recordingAbort = null;
   }
@@ -514,7 +537,10 @@ export class AnkiPanel {
     const abort = new AbortController();
     this.recordingAbort = abort;
     try {
-      this.voice = await this.page.record(abort.signal);
+      const voice = await this.page.record(abort.signal);
+      this.trimmer?.dispose();
+      this.trimmer = null;
+      this.voice = voice;
     } catch (error) {
       if (error instanceof RecordingCancelled) return;
       this.voiceError = error instanceof Error ? error.message : 'Не удалось записать фразу.';
@@ -737,10 +763,11 @@ export class AnkiPanel {
       if (!voiceField) {
         this.setStatus('В этом типе заметки нет поля Sentence Audio — запись фразы не прикреплена.', 'error');
       } else {
+        const voice = this.trimmer?.result() ?? this.voice;
         const media = await ankiCall<{ filename: string }>({
           type: 'anki:media',
-          filename: `jpm_sentence_${Date.now()}.${this.voice.dataUrl.startsWith('data:audio/wav') ? 'wav' : 'webm'}`,
-          dataUrl: this.voice.dataUrl,
+          filename: `jpm_sentence_${Date.now()}.${voice.dataUrl.startsWith('data:audio/wav') ? 'wav' : 'webm'}`,
+          dataUrl: voice.dataUrl,
         });
         if (media.ok) fields[voiceField] = `[sound:${media.data.filename}]`;
         else this.setStatus(`Аудио фразы не сохранилось: ${media.message}`, 'error');

@@ -133,25 +133,51 @@ function toBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-/**
- * Вырезать из записи речь между оценками начала и конца (секунды от начала записи).
- * Возвращает null, если запись не декодировалась, — тогда остаётся исходная.
- */
-export async function trimToSpeech(blob: Blob, headAt: number, tailAt: number, margin: number): Promise<Trimmed | null> {
+/** Запись в одном канале (среднее каналов); null — не декодировалась. */
+export async function decodeMono(blob: Blob): Promise<{ samples: Float32Array; rate: number } | null> {
   let decoded: AudioBuffer;
   try {
     decoded = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await blob.arrayBuffer());
   } catch {
     return null;
   }
-
-  // Моно: среднее каналов.
-  const rate = decoded.sampleRate;
-  const mono = new Float32Array(decoded.length);
+  const samples = new Float32Array(decoded.length);
   for (let channel = 0; channel < decoded.numberOfChannels; channel += 1) {
     const data = decoded.getChannelData(channel);
-    for (let index = 0; index < data.length; index += 1) mono[index]! += data[index]! / decoded.numberOfChannels;
+    for (let index = 0; index < data.length; index += 1) samples[index]! += data[index]! / decoded.numberOfChannels;
   }
+  return { samples, rate: decoded.sampleRate };
+}
+
+/** Кусок записи отдельным файлом WAV: 24 кГц для речи хватает, файл вдвое меньше. */
+export function cutWav(mono: Float32Array, rate: number, fromSeconds: number, toSeconds: number): Trimmed {
+  const from = Math.max(0, Math.floor(fromSeconds * rate));
+  const to = Math.min(mono.length, Math.floor(toSeconds * rate));
+  const length = Math.max(0, Math.floor(((to - from) * OUT_RATE) / rate));
+  const out = new Float32Array(length);
+  for (let index = 0; index < length; index += 1) {
+    const position = from + (index * rate) / OUT_RATE;
+    const left = Math.floor(position);
+    const fraction = position - left;
+    out[index] = (mono[left] ?? 0) * (1 - fraction) + (mono[left + 1] ?? 0) * fraction;
+  }
+  // Короткое затухание по краям, чтобы обрез не щёлкал.
+  const fade = Math.min(Math.floor(OUT_RATE * 0.02), Math.floor(length / 4));
+  for (let index = 0; index < fade; index += 1) {
+    out[index]! *= index / fade;
+    out[length - 1 - index]! *= index / fade;
+  }
+  return { dataUrl: `data:audio/wav;base64,${toBase64(toWav(out))}`, seconds: length / OUT_RATE };
+}
+
+/**
+ * Вырезать из записи речь между оценками начала и конца (секунды от начала записи).
+ * Возвращает null, если запись не декодировалась, — тогда остаётся исходная.
+ */
+export async function trimToSpeech(blob: Blob, headAt: number, tailAt: number, margin: number): Promise<Trimmed | null> {
+  const decoded = await decodeMono(blob);
+  if (!decoded) return null;
+  const { samples: mono, rate } = decoded;
 
   const energy = envelope(mono, rate);
   if (energy.length < 10) return null;
@@ -176,23 +202,5 @@ export async function trimToSpeech(blob: Blob, headAt: number, tailAt: number, m
 
   if (tail - head < frames(0.6)) return null; // что-то пошло не так — лучше целиком
 
-  // Вырезаем и пересэмплируем в 24 кГц: для речи хватает, файл вдвое меньше.
-  const from = Math.floor(head * FRAME_S * rate);
-  const to = Math.min(mono.length, Math.floor(tail * FRAME_S * rate));
-  const length = Math.floor(((to - from) * OUT_RATE) / rate);
-  const out = new Float32Array(length);
-  for (let index = 0; index < length; index += 1) {
-    const position = from + (index * rate) / OUT_RATE;
-    const left = Math.floor(position);
-    const fraction = position - left;
-    out[index] = (mono[left] ?? 0) * (1 - fraction) + (mono[left + 1] ?? 0) * fraction;
-  }
-  // Короткое затухание по краям, чтобы обрез не щёлкал.
-  const fade = Math.min(Math.floor(OUT_RATE * 0.02), Math.floor(length / 4));
-  for (let index = 0; index < fade; index += 1) {
-    out[index]! *= index / fade;
-    out[length - 1 - index]! *= index / fade;
-  }
-
-  return { dataUrl: `data:audio/wav;base64,${toBase64(toWav(out))}`, seconds: length / OUT_RATE };
+  return cutWav(mono, rate, head * FRAME_S, tail * FRAME_S);
 }
