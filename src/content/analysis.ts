@@ -74,6 +74,33 @@ function sentenceCase(value: string): string {
   return first && first !== first.toUpperCase() ? first.toUpperCase() + value.slice(1) : value;
 }
 
+/** Обычный текст из поля: «|» — служебный разделитель, на экране ему делать нечего. */
+function plain(value: string): string {
+  return value.split('|').map((part) => clean(part)).filter(Boolean).join(' ');
+}
+
+/**
+ * Нюансы из одной строки N.
+ *
+ * Просим по нюансу на строку, но модель нередко пишет все подряд через «|», и палочка
+ * попадала в текст. Каждый кусок — отдельный пункт. Исключение — «форма|что она значит»:
+ * кусок без русских слов или продолжение со строчной буквы относится к соседнему.
+ */
+function splitNotes(rest: string): string[] {
+  const notes: string[] = [];
+  let open = false;
+  for (const part of rest.split('|')) {
+    const text = clean(part);
+    // «N» внутри строки — метка следующего нюанса, а не текст.
+    if (!text || /^N$/i.test(text)) continue;
+    const last = notes.length - 1;
+    if (last >= 0 && (open || (/^[а-яё]/.test(text) && !/[.!?…]$/.test(notes[last]!)))) notes[last] += ` – ${text}`;
+    else notes.push(text);
+    open = !/[а-яё]/i.test(text);
+  }
+  return notes.map((note) => sentenceCase(normalizeParens(note)));
+}
+
 /** Длина, после которой значение перестаёт быть подписью и становится абзацем. */
 const MAX_MEANING = 90;
 
@@ -139,12 +166,11 @@ export function parseAnalysis(raw: string, final: boolean): Analysis {
     const rest = bar > 0 ? text.slice(bar + 1) : '';
 
     if (tag === 'T') {
-      analysis.translation = sentenceCase(clean(rest));
+      analysis.translation = sentenceCase(plain(rest));
     } else if (tag === 'S') {
-      analysis.summary = sentenceCase(normalizeParens(clean(rest)));
+      analysis.summary = sentenceCase(normalizeParens(plain(rest)));
     } else if (tag === 'N') {
-      const note = normalizeParens(clean(rest));
-      if (note) analysis.notes.push(sentenceCase(note));
+      analysis.notes.push(...splitNotes(rest));
     } else if (tag === 'W') {
       const word = parseWord(rest);
       if (word) analysis.words.push(word);
@@ -180,8 +206,8 @@ function parseWord(rest: string): AnalysisWord | null {
     reading: hasKanji(surface) && KANA_ONLY.test(reading) && reading !== surface ? reading : '',
     kind: clean(parts[2]),
     meaning: sentenceCase(normalizeParens(clean(parts[3]))),
-    // Пояснение может само содержать «|» — собираем хвост обратно.
-    detail: sentenceCase(normalizeParens(clean(parts.slice(4).join('|')))),
+    // Пояснение модель иногда делит через «|» — собираем хвост обратно.
+    detail: sentenceCase(normalizeParens(plain(parts.slice(4).join('|')))),
   });
 }
 
