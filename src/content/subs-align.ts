@@ -18,8 +18,8 @@ import type { TrackCue } from './caption-track';
  * 2. Якоря берутся только из здоровых строк: строка, где текста больше, чем можно
  *    произнести за её время, — сбой, ей не верим. Одиночные совпадения служебных
  *    знаков вроде «の» тоже не верим: якорь — это совпавший кусок из двух знаков или кандзи.
- * 3. Время Gemini подстраивается под якоря: его сдвиг считается по соседним фразам,
- *    поэтому и постоянный сдвиг, и уплывание к концу снимаются.
+ * 3. Время Gemini подстраивается под якоря: и постоянный сдвиг, и уплывание к концу, и
+ *    места, где оно ненадолго убегает вперёд на несколько секунд и потом возвращается.
  * 4. Там, где якорей нет, начало каждой фразы ищется около времени Gemini, а знаки
  *    раскладываются внутри неё (fillGaps): фразы не отбирают время друг у друга.
  */
@@ -36,11 +36,17 @@ const RATE = 8;
 const FAST_RATE = 14;
 /** Быстрее этого строку не произнести — значит, её время сбито. */
 const MAX_RATE = 20;
-/** Окна поиска якорей вокруг ожидаемого времени фразы: сначала широкое, потом узкое. */
+/** Как далеко от ожидаемого времени искать пару знаку. */
 const WIDE = 15;
-const NARROW = 4;
 /** Насколько якорь может расходиться с подстроенным временем Gemini. */
 const AGREE = 2.5;
+/**
+ * То же для длинного совпадения. Шесть слогов подряд случайно совпадают редко: значит, это
+ * время Gemini убежало. Но дальше этого не верим и ему — бывает, что строка автосубтитров
+ * целиком стоит не на своём месте.
+ */
+const AGREE_LONG = 6;
+const LONG_RUN = 6;
 
 interface AsrChar {
   key: string;
@@ -96,74 +102,6 @@ function asrChars(cues: TrackCue[]): AsrChar[] {
   return chars;
 }
 
-/**
- * Выравнивание фразы по куску автосубтитров: пары (номер знака фразы, номер знака там).
- *
- * Не просто самая длинная общая подпоследовательность: та не видит времени и, когда
- * фраза в речи повторяется («僕は今日も元気ですよ» трижды подряд), склеивает начало из
- * одного повтора и конец из другого. Здесь фраза ложится на автосубтитры одним
- * сплошным куском: пропуски в автосубтитрах внутри него штрафуются, а совпадение
- * весит тем меньше, чем дальше оно от времени, где фраза ожидается. Поэтому из
- * повторов выбирается ближайший. Неверно расслышанные знаки идут как замены — так
- * кусок остаётся сплошным и там, где автосубтитры ошиблись.
- */
-function alignToAsr(work: PhraseWork, b: AsrChar[]): Array<[number, number]> {
-  const a = work.keys;
-  const n = a.length;
-  const m = b.length;
-  if (n === 0 || m === 0) return [];
-  const width = m + 1;
-  const score = new Float32Array((n + 1) * width);
-  // 0 — по диагонали (совпадение или замена), 1 — знак фразы без пары, 2 — пропуск в автосубтитрах.
-  const move = new Uint8Array((n + 1) * width);
-  const SUBSTITUTE = -0.4;
-  const SKIP_PHRASE = -0.7;
-  const SKIP_ASR = -0.7;
-  for (let i = 1; i <= n; i += 1) {
-    const key = a[i - 1] ?? null;
-    // Знак препинания не звучит — пропустить его ничего не стоит.
-    const skipPhrase = key === null ? 0 : SKIP_PHRASE;
-    score[i * width] = score[(i - 1) * width]! + skipPhrase;
-    move[i * width] = 1;
-    const want = expected(work, i - 1);
-    for (let j = 1; j <= m; j += 1) {
-      const char = b[j - 1]!;
-      const pair =
-        key !== null && key === char.key ? 2 - Math.min(1.6, Math.abs(char.time - want) / 2.5) : key === null ? -Infinity : SUBSTITUTE;
-      const diagonal = score[(i - 1) * width + j - 1]! + pair;
-      const up = score[(i - 1) * width + j]! + skipPhrase;
-      // Пропуск внутри фразы штрафуется; до её начала (строка 0) пропуски бесплатны.
-      const left = score[i * width + j - 1]! + SKIP_ASR;
-      let best = diagonal;
-      let how = 0;
-      if (up > best) {
-        best = up;
-        how = 1;
-      }
-      if (left > best) {
-        best = left;
-        how = 2;
-      }
-      score[i * width + j] = best;
-      move[i * width + j] = how;
-    }
-  }
-  // Хвост автосубтитров после фразы тоже бесплатен: конец — лучшая клетка последней строки.
-  let end = 0;
-  for (let j = 1; j <= m; j += 1) if (score[n * width + j]! > score[n * width + end]!) end = j;
-  const pairs: Array<[number, number]> = [];
-  for (let i = n, j = end; i > 0; ) {
-    const how = j === 0 ? 1 : move[i * width + j]!;
-    if (how === 0) {
-      if (a[i - 1] !== null && a[i - 1] === b[j - 1]?.key) pairs.push([i - 1, j - 1]);
-      i -= 1;
-      j -= 1;
-    } else if (how === 1) i -= 1;
-    else j -= 1;
-  }
-  return pairs.reverse();
-}
-
 interface PhraseWork {
   phrase: RawPhrase;
   /** Знаки фразы без пробелов и ключи для сравнения. */
@@ -187,27 +125,164 @@ function expected(work: PhraseWork, at: number): number {
   return start + work.offset + ((end - start) * at) / Math.max(1, work.letters.length);
 }
 
-/** Якоря фразы среди знаков автосубтитров в окне вокруг ожидаемого времени. */
-function findAnchors(work: PhraseWork, asr: AsrChar[], window: number): Anchor[] {
-  const from = work.phrase.start + work.offset - window;
-  const to = work.phrase.end + work.offset + window;
-  const first = asr.findIndex((char) => char.time >= from);
-  if (first < 0) return [];
-  let last = first;
-  while (last < asr.length && asr[last]!.time <= to) last += 1;
-  const slice = asr.slice(first, last);
-  const pairs = alignToAsr(work, slice);
-  const matched = new Map(pairs.map(([at, j]) => [at, j]));
-  const anchors: Anchor[] = [];
+/**
+ * Весь отрывок по автосубтитрам: для каждой фразы — пары (номер знака фразы, номер знака там).
+ *
+ * Не просто самая длинная общая подпоследовательность: та не видит времени и, когда
+ * фраза в речи повторяется («僕は今日も元気ですよ» трижды подряд), склеивает начало из
+ * одного повтора и конец из другого. Здесь совпадение весит тем меньше, чем дальше оно
+ * от времени, где знак ожидается, поэтому из повторов выбирается ближайший. Неверно
+ * расслышанные знаки идут как замены, пропуски штрафуются — так текст ложится сплошь
+ * и там, где автосубтитры ошиблись.
+ *
+ * Все фразы сразу, а не по одной: порядок слов у обоих текстов один, и соседние фразы
+ * держат друг друга. Там, где время Gemini врёт на несколько секунд, это надёжнее времени.
+ */
+function matchAll(works: PhraseWork[], b: AsrChar[]): Array<Array<[number, number]>> {
+  const result: Array<Array<[number, number]>> = works.map(() => []);
+  const m = b.length;
+  if (m === 0) return result;
+  const rows: Array<{ work: number; at: number; key: string | null; want: number; last: boolean }> = [];
+  for (const [index, work] of works.entries()) {
+    for (const [at, key] of work.keys.entries()) {
+      rows.push({ work: index, at, key, want: expected(work, at), last: at === work.keys.length - 1 });
+    }
+  }
+  const SUBSTITUTE = -0.4;
+  const SKIP_PHRASE = -0.7;
+  const SKIP_ASR = -0.7;
+  // Между фразами модель могла пропустить слово-паразит — там пропуск дешевле.
+  const SKIP_BETWEEN = -0.4;
+
+  const firstAt = (time: number): number => {
+    let low = 0;
+    let high = m;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (b[middle]!.time < time) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  // Считаем не всю таблицу, а полосу вокруг ожидаемого времени: столбец j — после j знаков.
+  // У автосубтитров запас по краям отрывка: до первой фразы и после последней пропуски бесплатны.
+  const opening = firstAt((rows[0]?.want ?? 0) - 1);
+  const closing = firstAt((rows[rows.length - 1]?.want ?? 0) + 1);
+  const from: number[] = [];
+  // 0 — по диагонали (совпадение или замена), 1 — знак фразы без пары, 2 — пропуск в автосубтитрах.
+  const moves: Uint8Array[] = [];
+  let before = new Float32Array(0);
+  let beforeFrom = 0;
+  for (const [i, row] of rows.entries()) {
+    const low = firstAt(row.want - WIDE);
+    const high = Math.max(low, firstAt(row.want + WIDE));
+    const score = new Float32Array(high - low + 1);
+    const move = new Uint8Array(high - low + 1);
+    const above = (j: number): number => {
+      if (i === 0) return SKIP_BETWEEN * Math.max(0, j - opening);
+      const at = j - beforeFrom;
+      return at >= 0 && at < before.length ? before[at]! : -Infinity;
+    };
+    // Знак препинания не звучит — пропустить его ничего не стоит.
+    const skipPhrase = row.key === null ? 0 : SKIP_PHRASE;
+    const skipAsr = row.last ? SKIP_BETWEEN : SKIP_ASR;
+    for (let j = low; j <= high; j += 1) {
+      let best = above(j) + skipPhrase;
+      let how = 1;
+      if (j > 0 && row.key !== null) {
+        const char = b[j - 1]!;
+        const pair = row.key === char.key ? 2 - Math.min(1.6, Math.abs(char.time - row.want) / 2.5) : SUBSTITUTE;
+        const diagonal = above(j - 1) + pair;
+        if (diagonal >= best) {
+          best = diagonal;
+          how = 0;
+        }
+      }
+      const left = j > low ? score[j - low - 1]! + skipAsr : -Infinity;
+      if (left > best) {
+        best = left;
+        how = 2;
+      }
+      score[j - low] = best;
+      move[j - low] = how;
+    }
+    from.push(low);
+    moves.push(move);
+    before = score;
+    beforeFrom = low;
+  }
+
+  let j = beforeFrom;
+  let top = -Infinity;
+  for (const [at, score] of before.entries()) {
+    const total = score + SKIP_BETWEEN * Math.max(0, closing - beforeFrom - at);
+    if (total <= top) continue;
+    top = total;
+    j = beforeFrom + at;
+  }
+  for (let i = rows.length - 1; i >= 0; ) {
+    const row = rows[i]!;
+    const how = moves[i]![j - from[i]!] ?? 1;
+    if (how === 0) {
+      if (row.key === b[j - 1]!.key) result[row.work]!.push([row.at, j - 1]);
+      i -= 1;
+      j -= 1;
+    } else if (how === 1) i -= 1;
+    else j -= 1;
+  }
+  for (const pairs of result) pairs.reverse();
+  return result;
+}
+
+/** Совпавшие знаки, которым можно верить; long — из длинного совпадения. */
+function trusted(work: PhraseWork, pairs: Array<[number, number]>, asr: AsrChar[]): Array<Anchor & { long: boolean }> {
+  const matched = new Map(pairs);
+  const anchors: Array<Anchor & { long: boolean }> = [];
+  let run: Array<Anchor & { long: boolean }> = [];
+  let weight = 0;
+  const close = (): void => {
+    if (weight >= LONG_RUN) for (const anchor of run) anchor.long = true;
+    run = [];
+    weight = 0;
+  };
+  let previous = -9;
   for (const [at, j] of pairs) {
-    const char = slice[j]!;
+    const char = asr[j]!;
+    if (j !== previous + 1) close();
+    previous = j;
     if (char.broken) continue;
     // Одиночное совпадение каны — скорее случайность; кусок из двух знаков или кандзи — нет.
-    const run = matched.get(at - 1) === j - 1 || matched.get(at + 1) === j + 1;
-    if (!run && !KANJI.test(work.letters[at] ?? '')) continue;
-    anchors.push({ at, time: char.time, asr: first + j });
+    const near = matched.get(at - 1) === j - 1 || matched.get(at + 1) === j + 1;
+    if (!near && !KANJI.test(work.letters[at] ?? '')) continue;
+    const anchor = { at, time: char.time, asr: j, long: false };
+    anchors.push(anchor);
+    run.push(anchor);
+    weight += weightOf(work.letters[at]!);
   }
+  close();
   return anchors;
+}
+
+/**
+ * Сдвиг каждой фразы — по её собственным длинным совпадениям; у фраз без них — между
+ * соседними. Общий сдвиг места, где Gemini ненадолго сбился, не видит.
+ */
+function refineOffsets(works: PhraseWork[], anchors: Array<Array<Anchor & { long: boolean }>>): void {
+  const known: Array<{ index: number; offset: number }> = [];
+  for (const [index, work] of works.entries()) {
+    const long = anchors[index]!.filter((anchor) => anchor.long);
+    if (long.length > 0) known.push({ index, offset: work.offset + median(long.map((anchor) => anchor.time - expected(work, anchor.at))) });
+  }
+  if (known.length === 0) return;
+  let next = 0;
+  for (const [index, work] of works.entries()) {
+    while (next < known.length && known[next]!.index < index) next += 1;
+    const after = known[next];
+    const past = known[next - 1];
+    if (after?.index === index || !past) work.offset = after!.offset;
+    else if (!after) work.offset = past.offset;
+    else work.offset = past.offset + ((after.offset - past.offset) * (index - past.index)) / (after.index - past.index);
+  }
 }
 
 /**
@@ -624,16 +699,22 @@ export function alignPhrases(phrases: RawPhrase[], cues: TrackCue[], clipStart: 
     if (near.length >= 2) work.offset += Math.max(-WIDE, Math.min(WIDE, median(near)));
   }
 
-  // Второй проход — узкое окно вокруг подстроенного времени. Якоря по всему отрывку
-  // должны идти по возрастанию времени; выбивающиеся отбрасываем.
+  // Второй проход — весь текст по словам автосубтитров. Длинным совпадениям верим и вдали от
+  // времени Gemini и по ним уточняем сдвиг фраз, коротким — только рядом с уточнённым временем.
+  const found = matchAll(works, asr).map((pairs, index) =>
+    trusted(works[index]!, pairs, asr).map((anchor) => {
+      const far = Math.abs(anchor.time - expected(works[index]!, anchor.at));
+      return { ...anchor, long: anchor.long && far <= AGREE_LONG };
+    }),
+  );
+  refineOffsets(works, found);
+  // Якоря по всему отрывку должны идти по возрастанию времени; выбивающиеся отбрасываем.
   let previous = -Infinity;
-  for (const work of works) {
-    const found = findAnchors(work, asr, NARROW).filter(
-      (anchor) => Math.abs(anchor.time - expected(work, anchor.at)) <= AGREE,
-    );
+  for (const [index, work] of works.entries()) {
+    const near = found[index]!.filter((anchor) => anchor.long || Math.abs(anchor.time - expected(work, anchor.at)) <= AGREE);
     // Пара случайных совпадений вроде «ます» — не опора: якорей должно быть заметное число.
-    const enough = found.length >= Math.min(3, Math.max(2, Math.ceil(work.letters.length * 0.3)));
-    work.anchors = (enough ? found : []).filter((anchor) => {
+    const enough = near.length >= Math.min(3, Math.max(2, Math.ceil(work.letters.length * 0.3)));
+    work.anchors = (enough ? near : []).filter((anchor) => {
       if (anchor.time < previous) return false;
       previous = anchor.time;
       return true;
