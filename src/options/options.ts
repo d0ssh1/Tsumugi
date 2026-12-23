@@ -10,6 +10,7 @@ import {
   loadSettings,
   normalizeSettings,
   saveSettings,
+  watchSettings,
 } from '../shared/settings';
 import type { AnkiResponse, JlptLevel, ProviderId, ServerMessage, Settings } from '../types';
 import { ModelPicker } from './model-picker';
@@ -209,6 +210,8 @@ function setStatus(text: string, tone: 'idle' | 'ok' | 'error' = 'idle'): void {
 }
 
 async function persist(): Promise<void> {
+  clearTimeout(saveTimer);
+  saveTimer = 0;
   collect();
   try {
     await saveSettings(settings);
@@ -224,6 +227,21 @@ async function persist(): Promise<void> {
 function scheduleSave(): void {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => void persist(), 350);
+}
+
+/**
+ * Настройки поменяли в другом месте — в окошке значка или в панели Anki. Эта страница
+ * сохраняет их все разом и со старыми значениями в полях вернула бы всё обратно.
+ */
+function adoptOutside(updated: Settings): void {
+  // Своё же сохранение; или здесь прямо сейчас печатают — тогда поля не трогаем.
+  if (saveTimer || JSON.stringify(updated) === JSON.stringify(settings)) return;
+  settings = updated;
+  activeProvider = settings.provider;
+  render();
+  for (const [select, value] of [[ui.ankiDeck, settings.anki.deck], [ui.ankiModel, settings.anki.model]] as const) {
+    if ([...select.options].some((option) => option.value === value)) select.value = value;
+  }
 }
 
 /* -------------------------------- события ------------------------------- */
@@ -495,6 +513,7 @@ async function init(): Promise<void> {
   activeProvider = settings.provider;
   render();
   bindEvents();
+  watchSettings(adoptOutside);
 
   // Если Anki уже запущен — сразу подтягиваем колоды, чтобы не заставлять жать «Проверить».
   if (settings.anki.enabled) {
