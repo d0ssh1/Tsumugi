@@ -2,6 +2,7 @@ import type { Analysis, AnalysisWord } from './analysis';
 import { splitSentence } from './analysis';
 import { fitText } from './fit-text';
 import { attachFrequency } from './frequency-badge';
+import { kindLabel } from '../shared/kind-label';
 import { attachPitch } from './pitch-badge';
 import { renderMarkdown } from './markdown';
 
@@ -291,7 +292,8 @@ export class AnalysisView {
     if (word.kind) {
       const badge = document.createElement('span');
       badge.className = 'jpm-badge';
-      badge.textContent = word.kind;
+      badge.textContent = kindLabel(word.kind);
+      badge.title = word.kind;
       tags.append(badge);
     }
     side.append(tags);

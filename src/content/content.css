@@ -661,11 +661,12 @@
 .jpm-word-chevron {
   height: 1.5em;
 }
+/* Ярлык всегда в одну строку: длинный тип уже сокращён (kind-label.ts), а то, что не
+   влезло и так, обрезается многоточием — целиком оно в подсказке. */
 .jpm-word-side .jpm-badge {
-  white-space: normal;
-  text-align: right;
-  /* Ломать только между словами: «грамма-тика» посреди слова читается плохо. */
-  overflow-wrap: break-word;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .jpm-word-chevron {
   display: grid;
