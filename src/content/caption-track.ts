@@ -1,3 +1,4 @@
+import { logEvent } from '../shared/debug';
 import type { CueTiming } from './caption-history';
 
 /**
@@ -133,6 +134,7 @@ function accept(url: string, body: string): void {
   console.debug(
     `[Tsumugi] субтитры YouTube получены целиком, реплик: ${cues.length} (${track.lang || '?'}${track.kind ? `, ${track.kind}` : ''})`,
   );
+  logEvent('дорожка', { videoId, lang: track.lang, kind: track.kind, cues: cues.length, words: cues.filter((cue) => cue.words).length });
   for (const listener of trackListeners) listener();
 }
 

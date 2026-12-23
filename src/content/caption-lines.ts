@@ -1,4 +1,6 @@
+import { logEvent } from '../shared/debug';
 import { currentCues, originalTrack, type TrackCue } from './caption-track';
+import { reportPart, takeReport, type PendingReport } from './debug-report';
 
 /**
  * Многострочные субтитры YouTube: текущая реплика и несколько предыдущих.
@@ -143,6 +145,32 @@ const STYLE = `
 [${ROOT_ATTR}] .tsumugi-cap-pop input { width: 110px; accent-color: #ffd447; cursor: pointer; }
 [${ROOT_ATTR}] .tsumugi-cap-pop output { min-width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Отчёт «что-то не так» — такое же окошко, с полем для пояснения. */
+[${ROOT_ATTR}] .tsumugi-cap-report {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; width: 300px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  border-radius: 12px; background: rgba(12, 14, 20, 0.95); z-index: 2;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color: rgba(214, 219, 230, 0.8); line-height: 1.4; text-align: left;
+  opacity: 0; transform: translate(-50%, 4px) scale(0.98); pointer-events: none; visibility: hidden;
+  transition: opacity 160ms ease, transform 180ms ${EASE}, visibility 160ms;
+}
+[${ROOT_ATTR}] .tsumugi-cap-report.is-below { bottom: auto; top: calc(100% + 6px); }
+[${ROOT_ATTR}] .tsumugi-cap-tools.is-report { opacity: 1; transform: none; }
+[${ROOT_ATTR}] .tsumugi-cap-tools.is-report .tsumugi-cap-report { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; transition-duration: 160ms, 180ms, 0s; }
+[${ROOT_ATTR}] .tsumugi-cap-report input {
+  all: unset; box-sizing: border-box; width: 100%; padding: 7px 9px; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07); color: #fff; font: 400 13px/1.3 system-ui, "Noto Sans JP", sans-serif; cursor: text;
+}
+[${ROOT_ATTR}] .tsumugi-cap-report input:focus { box-shadow: 0 0 0 1.5px rgba(255, 212, 71, 0.6); }
+[${ROOT_ATTR}] .tsumugi-cap-report input::placeholder { color: rgba(214, 219, 230, 0.45); }
+[${ROOT_ATTR}] .tsumugi-cap-report small { font-size: 11px; color: rgba(214, 219, 230, 0.6); white-space: normal; }
+[${ROOT_ATTR}] .tsumugi-cap-save {
+  all: unset; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-align: center; cursor: pointer;
+  background: #ffd447; color: #14171f; font-weight: 600; transition: filter 120ms ease;
+}
+[${ROOT_ATTR}] .tsumugi-cap-save:hover { filter: brightness(1.08); }
+
 @media (prefers-reduced-motion: reduce) {
   [${ROOT_ATTR}], [${ROOT_ATTR}] * { transition: none !important; }
 }
@@ -195,9 +223,12 @@ export class CaptionLines {
   private pressed = false;
   private video: HTMLVideoElement | null = null;
   private prefs: Prefs = { ...DEFAULTS };
+  /** Снимок, сделанный в момент нажатия ⚑; ждёт пояснения. */
+  private report: PendingReport | null = null;
 
   /** @param keep открыт разбор — строки не трогаем, пока его читают. */
   constructor(private readonly keep: () => boolean) {
+    reportPart('captions', () => this.describe());
     void chrome.storage.local
       .get(PREFS_KEY)
       .then((stored) => {
@@ -275,7 +306,10 @@ export class CaptionLines {
     if (!node?.closest?.(`[${ROOT_ATTR}]`)) {
       if (event.type === 'mouseup' || event.type === 'pointerup') this.pressed = false;
       // Щелчок мимо закрывает меню прозрачности.
-      if (event.type === 'mousedown') this.tools?.classList.remove('is-open');
+      if (event.type === 'mousedown') {
+        this.tools?.classList.remove('is-open');
+        this.closeReport();
+      }
       return;
     }
     event.stopPropagation();
@@ -305,6 +339,8 @@ export class CaptionLines {
   private act(act: string): void {
     if (act === 'smaller' || act === 'bigger') this.resize(act === 'bigger' ? 0.1 : -0.1);
     else if (act === 'alpha') this.tools?.classList.toggle('is-open');
+    else if (act === 'report') this.toggleReport();
+    else if (act === 'report-save') void this.saveReport();
     else if (act === 'karaoke') {
       this.prefs.karaoke = !this.prefs.karaoke;
       this.save();
@@ -314,6 +350,85 @@ export class CaptionLines {
       this.shown = '';
       this.tick();
     }
+  }
+
+  private toggleReport(): void {
+    const tools = this.tools;
+    const form = tools?.querySelector<HTMLElement>('.tsumugi-cap-report');
+    const host = player();
+    if (!tools || !form || !host) return;
+    if (this.report) {
+      this.closeReport();
+      return;
+    }
+    this.report = takeReport();
+    // Над панелью места может не быть — тогда окошко ложится поверх строк.
+    const above = tools.getBoundingClientRect().top - host.getBoundingClientRect().top;
+    form.classList.toggle('is-below', above < form.offsetHeight + 10);
+    tools.classList.remove('is-open');
+    tools.classList.add('is-report');
+    form.querySelector('input')?.focus({ preventScroll: true });
+  }
+
+  private closeReport(): void {
+    this.report = null;
+    this.tools?.classList.remove('is-report');
+    const input = this.tools?.querySelector<HTMLInputElement>('.tsumugi-cap-report input');
+    if (input) {
+      input.value = '';
+      input.blur();
+    }
+  }
+
+  private async saveReport(): Promise<void> {
+    const report = this.report;
+    const button = this.tools?.querySelector<HTMLElement>('.tsumugi-cap-save');
+    if (!report || !button) return;
+    // Второе нажатие, пока файл собирается, второго файла не создаёт.
+    this.report = null;
+    const comment = this.tools?.querySelector<HTMLInputElement>('.tsumugi-cap-report input')?.value ?? '';
+    const label = button.textContent;
+    try {
+      await report.save(comment);
+      button.textContent = 'Сохранено в загрузки';
+    } catch {
+      button.textContent = 'Не получилось — обновите страницу';
+    }
+    window.setTimeout(() => {
+      button.textContent = label;
+      // За это время могли начать новый отчёт — его не закрываем.
+      if (!this.report) this.closeReport();
+    }, 1600);
+  }
+
+  /** Что сейчас на экране — для отчёта. */
+  private describe(): unknown {
+    const host = player();
+    const rect = (element: Element | null | undefined): string | null => {
+      const value = element?.getBoundingClientRect();
+      const from = host?.getBoundingClientRect();
+      if (!value || !from) return null;
+      return `x ${Math.round(value.left - from.left)}, y ${Math.round(value.top - from.top)}, ${Math.round(value.width)}×${Math.round(value.height)}`;
+    };
+    return {
+      count: this.count,
+      ahead: this.ahead,
+      prefs: this.prefs,
+      frozen: this.frozen(),
+      player: host ? `${host.clientWidth}×${host.clientHeight}` : null,
+      font: this.root?.style.fontSize ?? null,
+      box: rect(this.box),
+      lines: this.liveLines().map((line) => ({
+        age: line.dataset['age'],
+        start: line.dataset['start'],
+        text: line.textContent,
+        hidden: line.classList.contains('is-cut'),
+        rect: rect(line),
+        sung: line.querySelectorAll('.is-sung').length,
+        words: line.querySelectorAll('.tsumugi-w').length,
+      })),
+      native: Array.from(host?.querySelectorAll('.ytp-caption-segment') ?? []).map((segment) => segment.textContent),
+    };
   }
 
   private resize(delta: number): void {
@@ -398,7 +513,13 @@ export class CaptionLines {
         <span class="tsumugi-cap-sep"></span>
         <button class="tsumugi-cap-btn" data-act="karaoke" title="Подсветка слов под звук (у автосубтитров)">♪</button>
         <button class="tsumugi-cap-btn" data-act="alpha" title="Прозрачность фона">◐</button>
+        <button class="tsumugi-cap-btn" data-act="report" title="Что-то не так — сохранить отчёт для отладки">⚑</button>
         <label class="tsumugi-cap-pop">Фон <input type="range" min="0" max="100" step="5" /><output></output></label>
+        <div class="tsumugi-cap-report">
+          <input type="text" maxlength="500" placeholder="Что не так? Можно не писать" />
+          <button class="tsumugi-cap-save" data-act="report-save">Сохранить отчёт</button>
+          <small>Файл останется на компьютере. Внутри — адрес видео, субтитры вокруг этого места, последние разборы и журнал. Ключей API нет.</small>
+        </div>
       </div>
       <div class="tsumugi-cap-box"></div>`;
     this.tools = root.querySelector('.tsumugi-cap-tools');
@@ -409,6 +530,16 @@ export class CaptionLines {
     });
     root.querySelector('.tsumugi-cap-pop input')?.addEventListener('change', () => this.save());
     root.addEventListener('wheel', this.onWheel, { passive: false });
+    // Печать в поле отчёта — не горячие клавиши плеера.
+    const comment = root.querySelector<HTMLInputElement>('.tsumugi-cap-report input');
+    for (const type of ['keydown', 'keyup', 'keypress'] as const) {
+      comment?.addEventListener(type, (event) => {
+        event.stopPropagation();
+        if (type !== 'keydown' || event.isComposing) return;
+        if (event.key === 'Enter') void this.saveReport();
+        else if (event.key === 'Escape') this.closeReport();
+      });
+    }
     host.append(root);
     this.root = root;
     this.shown = '';
@@ -453,6 +584,7 @@ export class CaptionLines {
     const key = `${this.prefs.karaoke}|${visible.map(cueKey).join('\n')}`;
     if (key === this.shown) return;
     this.shown = key;
+    logEvent('строки', visible.map((cue) => `${cue === current ? '▶ ' : ''}${cue.start.toFixed(2)} ${cue.text}`));
     this.render(visible, current);
   }
 
@@ -562,8 +694,9 @@ export class CaptionLines {
       ghost.dataset['leaving'] = '1';
       Object.assign(ghost.style, {
         position: 'absolute',
-        left: '0',
-        right: '0',
+        // Своя прежняя ширина: панель могла сузиться, и строка перенеслась бы заново на ходу.
+        width: `${Math.ceil(was.width)}px`,
+        left: `calc(50% - ${Math.ceil(was.width) / 2}px)`,
         // От низа: панель растёт вверх, и низ — единственное, что стоит на месте.
         bottom: `${boxAfter.bottom - was.bottom}px`,
         pointerEvents: 'none',
@@ -679,6 +812,9 @@ export class CaptionLines {
       size = Math.max(MIN_FONT, size * 0.92);
       root.style.fontSize = `${Math.round(size)}px`;
     }
+
+    const hidden = lines.filter((line) => line.classList.contains('is-cut')).length;
+    if (hidden > 0 || size !== wanted) logEvent('подгонка под плеер', { hidden, font: Math.round(size), wanted: Math.round(wanted) });
 
     const range = document.createRange();
     let longest = 0;

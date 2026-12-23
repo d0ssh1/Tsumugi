@@ -1,3 +1,4 @@
+import { watchErrors } from '../shared/debug';
 import { collapseWhitespace, containsJapanese } from '../shared/japanese';
 import { DEFAULT_SETTINGS, loadSettings, watchSettings } from '../shared/settings';
 import type { Settings, TriggerMessage } from '../types';
@@ -5,12 +6,15 @@ import { cueTiming, isCaptionNode } from './caption-history';
 import { CaptionLines } from './caption-lines';
 import { trackTiming } from './caption-track';
 import { captureContext } from './context';
+import { handleDebugRequest } from './debug-report';
 import { FrameOcr } from './frame-ocr';
 import { PAGE_MESSAGE, PageJobs, type PageRequest, type PageResponse } from './page-bridge';
 import { fixActive, handleSubsCommand, initSubtitleFix, isSubsCommand, onFixChange } from './subtitle-fix';
 import { ExplainTooltip, type OpenParams } from './tooltip';
 
 /* Content script выполняется во всех фреймах; каждый фрейм обслуживает своё выделение. */
+
+watchErrors();
 
 let settings: Settings = DEFAULT_SETTINGS;
 const tooltip = new ExplainTooltip();
@@ -397,6 +401,8 @@ try {
       if (!IS_YOUTUBE || window !== window.top) return false;
       return handleSubsCommand(message, sendResponse);
     }
+    const debug = handleDebugRequest(message, sendResponse);
+    if (debug !== null) return debug;
     const page = message as PageRequest;
     if (page?.type === PAGE_MESSAGE) return pageJobs.handle(page, sendResponse as (response: PageResponse) => void);
 

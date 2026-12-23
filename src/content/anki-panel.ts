@@ -1,5 +1,6 @@
 import { mapFields } from '../shared/anki-fields';
 import { extensionAlive } from '../shared/messages';
+import { logEvent } from '../shared/debug';
 import { truncate } from '../shared/japanese';
 import { saveAnkiTarget, saveSentenceAudio } from '../shared/settings';
 import type { AnkiResponse, CardFields, CardToken, ExistingNote, Settings } from '../types';
@@ -541,9 +542,11 @@ export class AnkiPanel {
       this.trimmer?.dispose();
       this.trimmer = null;
       this.voice = voice;
+      logEvent('аудио: записано', { seconds: Number(voice.seconds.toFixed(2)), type: voice.dataUrl.slice(5, 15) });
     } catch (error) {
       if (error instanceof RecordingCancelled) return;
       this.voiceError = error instanceof Error ? error.message : 'Не удалось записать фразу.';
+      logEvent('аудио: ошибка', this.voiceError);
     } finally {
       if (this.recordingAbort === abort) this.recordingAbort = null;
       this.recording = false;
@@ -764,6 +767,7 @@ export class AnkiPanel {
         this.setStatus('В этом типе заметки нет поля Sentence Audio — запись фразы не прикреплена.', 'error');
       } else {
         const voice = this.trimmer?.result() ?? this.voice;
+        logEvent('аудио: в карточку', { seconds: Number(voice.seconds.toFixed(2)), trimmed: this.trimmer?.trimmed ?? false });
         const media = await ankiCall<{ filename: string }>({
           type: 'anki:media',
           filename: `jpm_sentence_${Date.now()}.${voice.dataUrl.startsWith('data:audio/wav') ? 'wav' : 'webm'}`,
@@ -820,6 +824,7 @@ export class AnkiPanel {
 
   private setStatus(text: string, tone: 'idle' | 'ok' | 'error'): void {
     if (!this.statusEl) return;
+    if (tone === 'error') logEvent('Anki: ошибка', text);
     this.statusEl.textContent = text;
     this.statusEl.dataset['tone'] = tone;
   }

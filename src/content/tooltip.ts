@@ -10,6 +10,7 @@ import {
   saveMode,
   saveModel,
 } from '../shared/settings';
+import { logEvent } from '../shared/debug';
 import { collapseWhitespace, truncate } from '../shared/japanese';
 import type {
   AnkiResponse,
@@ -232,6 +233,13 @@ export class ExplainTooltip {
 
   open(params: OpenParams): void {
     this.close();
+    logEvent('разбор: открыт', {
+      selection: params.request.selection,
+      context: params.request.context,
+      before: params.request.before,
+      after: params.request.after,
+      timing: params.timing ? { start: params.timing.start, end: params.timing.end } : null,
+    });
     this.params = params;
     this.anchorRect = params.range ? params.range.getBoundingClientRect() : null;
 
@@ -1955,6 +1963,7 @@ export class ExplainTooltip {
   private onServerMessage(message: ServerMessage): void {
     switch (message.type) {
       case 'meta':
+        logEvent('разбор: модель', { model: message.model, cached: message.cached, fallback: message.fallback, reason: message.reason });
         if (this.statusEl) {
           const suffix = message.cached ? ' · из кэша' : message.fallback
               ? ` · запасная модель${message.reason ? ` (${message.reason})` : ''}`
@@ -1981,6 +1990,7 @@ export class ExplainTooltip {
       case 'error':
         this.streaming = false;
         this.setBusy(false);
+        logEvent('разбор: ошибка', { message: message.message, hint: message.hint });
         this.showError(message.message, message.hint);
         break;
     }

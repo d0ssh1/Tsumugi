@@ -1,3 +1,4 @@
+import { logEvent, round } from '../shared/debug';
 import { extensionAlive } from '../shared/messages';
 import {
   SUBS_MESSAGE,
@@ -10,6 +11,7 @@ import {
 } from '../shared/subtitle-fix';
 import { currentVideoId, onTrack, originalTrack, setFixedCues, type TrackCue } from './caption-track';
 import { reflowCues } from './cue-layout';
+import { reportPart } from './debug-report';
 import { alignPhrases, type RawPhrase } from './subs-align';
 
 /**
@@ -233,6 +235,7 @@ function start(): void {
   }
   job = { videoId, port, done: all.length - todo.length, total: all.length };
   toast('Исправляю субтитры…');
+  logEvent('исправление: начато', { chunks: todo.map((item) => item.index), total: all.length });
 
   port.onMessage.addListener((raw) => {
     const message = raw as SubsServerMessage;
@@ -245,14 +248,17 @@ function start(): void {
       console.debug(
         `[Tsumugi] субтитры: кусок ${message.index + 1} исправлен (${message.model}, фраз ${message.phrases.length}${message.tokens ? `, токенов ${message.tokens}` : ''})`,
       );
+      logEvent('исправление: кусок готов', { chunk: message.index, model: message.model, phrases: message.phrases.length });
       void writeSaved(videoId, saved);
       if (current?.videoId === videoId) apply();
       toast(job.done < job.total ? `Субтитры исправлены: ${job.done} из ${job.total}` : 'Субтитры исправлены');
     } else if (message.type === 'chunk-error') {
       failed += 1;
+      logEvent('исправление: кусок не удался', { chunk: message.index, message: message.message });
       console.debug(`[Tsumugi] субтитры: кусок ${message.index + 1} не исправлен — ${message.message}`);
     } else {
       if (message.type === 'error') {
+        logEvent('исправление: ошибка', { message: message.message, hint: message.hint });
         lastError = { videoId, message: message.hint ? `${message.message} ${message.hint}` : message.message };
         toast(message.message);
       } else if (failed > 0) {
@@ -296,6 +302,7 @@ function stop(): void {
 function use(fixedOn: boolean): void {
   if (!current || current.videoId !== currentVideoId()) return;
   current.saved.active = fixedOn;
+  logEvent(fixedOn ? 'включены исправленные' : 'включены исходные');
   void writeSaved(current.videoId, current.saved);
   apply();
   toast(fixedOn ? 'Исправленные субтитры' : 'Исходные субтитры');
@@ -377,8 +384,24 @@ function toast(text: string): void {
 
 /* ------------------------------------ запуск ------------------------------------ */
 
+/** Сырой ответ модели рядом с текущим местом: видно, ошиблась она или наша раскладка по времени. */
+function rawAround(): unknown {
+  if (!current || current.videoId !== currentVideoId()) return null;
+  const time = document.querySelector('video')?.currentTime ?? 0;
+  const index = Math.floor(time / CHUNK_SECONDS);
+  // Время у модели бывает и от начала куска, и от начала видео — подойдёт любое из двух.
+  const close = (value: number): boolean => Math.abs(value - time) < 70 || Math.abs(value + index * CHUNK_SECONDS - time) < 70;
+  const phrases = current.saved.chunks[String(index)] ?? [];
+  return {
+    chunk: index,
+    phrases: phrases.length,
+    around: phrases.filter((phrase) => close(phrase.start)).map((phrase) => ({ ...phrase, start: round(phrase.start), end: round(phrase.end) })),
+  };
+}
+
 export function initSubtitleFix(): void {
   if (!extensionAlive()) return;
+  reportPart('fix', () => ({ status: status(), raw: rawAround() }));
   onTrack(() => void restore());
   void restore();
 }

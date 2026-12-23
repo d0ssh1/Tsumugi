@@ -87,6 +87,15 @@
 
     <footer class="border-t border-ink-700/70 px-4 py-2.5">
       <button id="open-options" type="button" class="btn w-full">Все настройки</button>
+      <button id="debug-open" type="button" class="debug-open">Что-то не так? Сохранить отчёт</button>
+      <form id="debug-form" class="debug-form" hidden>
+        <input id="debug-comment" class="input py-1.5 text-[13px]" type="text" maxlength="500" autocomplete="off" placeholder="Что не так? Можно не писать" />
+        <div class="subs-confirm-actions">
+          <button id="debug-cancel" type="button" class="btn">Отмена</button>
+          <button id="debug-save" type="submit" class="subs-fix">Сохранить</button>
+        </div>
+        <p id="debug-note" class="subs-note"></p>
+      </form>
     </footer>
     <script type="module" src="/src/popup/popup.ts"></script>
   </body>

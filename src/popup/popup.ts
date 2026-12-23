@@ -1,3 +1,4 @@
+import { DEBUG_MESSAGE, safeSettings, saveReport, sidePanelLog, type DebugReport, type DebugRequest } from '../shared/debug';
 import { loadSettings, normalizeSettings, saveSettings, STORAGE_KEY } from '../shared/settings';
 import { SUBS_MESSAGE, type SubsOp, type SubsStatus } from '../shared/subtitle-fix';
 import type { PanelLayout, Settings } from '../types';
@@ -217,6 +218,70 @@ void chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
   if (!tab?.id || !/^https:\/\/(www|m)\.youtube\.com\/watch/.test(tab.url ?? '')) return;
   tabId = tab.id;
   void refreshSubs();
+});
+
+/* ------------------------- отчёт для отладки ------------------------- */
+
+const debug = {
+  open: el<HTMLButtonElement>('debug-open'),
+  form: el<HTMLFormElement>('debug-form'),
+  comment: el<HTMLInputElement>('debug-comment'),
+  cancel: el<HTMLButtonElement>('debug-cancel'),
+  note: el<HTMLParagraphElement>('debug-note'),
+};
+const DEBUG_NOTE = 'Файл останется на компьютере: адрес страницы, субтитры, последние разборы и журнал. Ключей API в нём нет.';
+/** Снимок страницы делаем сразу, по нажатию: пока пишут пояснение, видео уйдёт дальше. */
+let shot: Promise<DebugReport | null> | null = null;
+
+async function takeShot(): Promise<DebugReport | null> {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id === undefined) return null;
+  try {
+    return (
+      (await chrome.tabs.sendMessage<DebugRequest, DebugReport | null>(tab.id, { type: DEBUG_MESSAGE, op: 'snapshot' }, { frameId: 0 })) ?? null
+    );
+  } catch {
+    return null;
+  }
+}
+
+function closeDebug(): void {
+  shot = null;
+  debug.form.hidden = true;
+  debug.open.hidden = false;
+  debug.comment.value = '';
+}
+
+debug.open.addEventListener('click', () => {
+  shot = takeShot();
+  debug.note.textContent = DEBUG_NOTE;
+  debug.open.hidden = true;
+  debug.form.hidden = false;
+  debug.comment.focus();
+  // Окошко ниже 600 px не растёт — форму внизу нужно показать целиком.
+  debug.form.scrollIntoView({ block: 'end' });
+});
+debug.cancel.addEventListener('click', closeDebug);
+debug.form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!shot) return;
+  const pending = shot;
+  shot = null;
+  void (async () => {
+    // Страница не ответила (служебная вкладка, расширение обновили) — отчёт всё равно полезен.
+    const report: DebugReport = (await pending) ?? {
+      page: 'страница не ответила: расширение там не работает или его обновили без перезагрузки вкладки',
+      at: new Date().toISOString(),
+      version: chrome.runtime.getManifest().version,
+      browser: navigator.userAgent,
+      settings: safeSettings(await loadSettings()),
+    };
+    report['comment'] = debug.comment.value.trim();
+    report['sidePanelLog'] = await sidePanelLog();
+    const name = saveReport(report);
+    debug.note.textContent = `Сохранено в загрузки: ${name}`;
+    window.setTimeout(closeDebug, 2500);
+  })();
 });
 
 ui.version.textContent = `v${chrome.runtime.getManifest().version}`;

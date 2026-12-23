@@ -142,6 +142,17 @@ body.popup {
 .subs-confirm-actions .subs-fix {
   @apply py-1.5 text-[12px];
 }
+.debug-open {
+  @apply mx-auto mt-2 block text-[12px] text-ink-400 underline decoration-ink-600 underline-offset-2 transition hover:text-ink-100;
+}
+.debug-form {
+  @apply mt-2.5 flex flex-col gap-2;
+  animation: subs-confirm-in 160ms ease-out;
+}
+.debug-form[hidden],
+.debug-open[hidden] {
+  display: none;
+}
 @keyframes subs-confirm-in {
   from {
     opacity: 0;

@@ -1,3 +1,4 @@
+import { DEBUG_MESSAGE, eventLog, watchErrors, type DebugRequest } from '../shared/debug';
 import { formatWhen, loadHistory } from '../shared/history';
 import { collapseWhitespace, truncate } from '../shared/japanese';
 import { DEFAULT_SETTINGS, loadSettings, normalizeSettings, saveSettings, STORAGE_KEY, watchSettings } from '../shared/settings';
@@ -150,6 +151,14 @@ function connect(windowId: number): void {
   // Фон перезапустился (service worker засыпает) — подключаемся заново.
   port.onDisconnect.addListener(() => window.setTimeout(() => connect(windowId), 300));
 }
+
+// Разбор здесь — отдельная страница: свой журнал отдаём в отчёт для отладки по запросу.
+watchErrors();
+chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+  const request = message as DebugRequest | null;
+  if (request?.type === DEBUG_MESSAGE && request.op === 'log') sendResponse(eventLog());
+  return false;
+});
 
 watchSettings(applySettings);
 void loadSettings().then((loaded) => {
