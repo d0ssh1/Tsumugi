@@ -1,5 +1,6 @@
 import { logEvent } from '../shared/debug';
 import { currentCues, originalTrack, type TrackCue } from './caption-track';
+import { cut } from './cue-layout';
 import { reportPart, takeReport, type PendingReport } from './debug-report';
 
 /**
@@ -88,6 +89,7 @@ const STYLE = `
   transition: color 320ms ease;
 }
 [${ROOT_ATTR}] .tsumugi-cap.is-cut { display: none; }
+[${ROOT_ATTR}] .tsumugi-cap-probe { position: absolute; left: 0; bottom: 0; visibility: hidden; pointer-events: none; font-weight: 500; }
 [${ROOT_ATTR}] .tsumugi-cap[data-age="0"] { color: #fff; font-weight: 500; }
 /* Следующая реплика — приглушённее прошлых: её ещё не произнесли. */
 [${ROOT_ATTR}] .tsumugi-cap[data-age="-1"] { color: rgba(214, 219, 230, 0.5); }
@@ -223,6 +225,8 @@ export class CaptionLines {
   private box: HTMLDivElement | null = null;
   private tools: HTMLDivElement | null = null;
   private shown = '';
+  /** Реплики, разложенные на ряды: мерить каждую заново на каждом шаге незачем. */
+  private rowCache = new Map<string, TrackCue[]>();
   /** Условия последней подгонки под плеер: пока не меняются, мерить заново незачем. */
   private fitted = '';
   private pressed = false;
@@ -501,6 +505,12 @@ export class CaptionLines {
     if (next === this.prefs.scale) return;
     this.prefs.scale = next;
     this.save();
+    // Другой шрифт — другие ряды: собираем сразу и без анимации, это не смена строк.
+    if (!this.frozen()) {
+      this.box?.replaceChildren();
+      this.shown = '';
+      this.tick();
+    }
     this.applyPrefs();
     this.holdTools();
   }
@@ -646,16 +656,85 @@ export class CaptionLines {
     this.sing(false);
     if (this.frozen()) return;
 
-    const index = lastStarted(cues, video.currentTime);
-    const back = this.count - 1 - this.ahead;
-    const visible =
-      index < 0 && !this.ahead ? [] : cues.slice(Math.max(0, index - back), index + 1 + this.ahead);
-    const current = index < 0 ? undefined : cues[index];
-    const key = `${this.prefs.karaoke}|${visible.map(cueKey).join('\n')}`;
+    // Всё считаем рядами, а не репликами: длинная фраза в два ряда иначе вытесняла прошлую
+    // строку, и текущая оказывалась то посередине, то сверху.
+    const cue = lastStarted(cues, video.currentTime);
+    const rows: TrackCue[] = [];
+    let cueEnd = 0;
+    for (let at = Math.max(0, cue - this.count); at <= Math.min(cues.length - 1, cue + this.count); at += 1) {
+      rows.push(...this.rowsOf(cues[at]!, cues[at + 1], host));
+      if (at === cue) cueEnd = rows.length;
+    }
+    const index = lastStarted(rows, video.currentTime);
+    // Без следующей строки остаток текущей фразы всё равно виден: полфразы не прочитать.
+    const ahead = this.ahead || Math.min(this.count - 1, Math.max(0, cueEnd - 1 - index));
+    const back = this.count - 1 - ahead;
+    const visible = index < 0 && !this.ahead ? [] : rows.slice(Math.max(0, index - back), index + 1 + ahead);
+    const current = index < 0 ? undefined : rows[index];
+    // Текущая — тоже в ключе: ряды одной фразы сменяются, а набор строк остаётся прежним.
+    const key = `${this.prefs.karaoke}|${current?.start ?? ''}|${visible.map(cueKey).join('\n')}`;
     if (key === this.shown) return;
     this.shown = key;
     logEvent('строки', visible.map((cue) => `${cue === current ? '▶ ' : ''}${cue.start.toFixed(2)} ${cue.text}`));
     this.render(visible, current);
+  }
+
+  private fontSize(host: HTMLElement): number {
+    return Math.round(Math.min(34, Math.max(14, host.clientHeight * 0.042)) * this.prefs.scale);
+  }
+
+  /**
+   * Реплика, разложенная на ряды экрана. Где переносить, решает сам браузер (по смысловым
+   * группам и поровну): кладём текст в невидимую строку той же ширины и смотрим, где он
+   * перенёсся. Время ряда — по его первому слову.
+   */
+  private rowsOf(cue: TrackCue, next: TrackCue | undefined, host: HTMLElement): TrackCue[] {
+    const root = this.root;
+    if (!root) return [cue];
+    const font = this.fontSize(host);
+    // Те же пределы, что у панели в стилях: 92% плеера, 29em, поля по 0.95em.
+    const width = Math.floor(Math.min(host.clientWidth * 0.92, font * 29) - font * 1.9 - 6);
+    // Последнее слово — на случай, если то же видео исправили заново с другим временем.
+    const key = `${width}|${font}|${cueKey(cue)}|${cue.words?.[cue.words.length - 1]?.start ?? cue.end}`;
+    const cached = this.rowCache.get(key);
+    if (cached) return cached;
+
+    const probe = document.createElement('div');
+    probe.className = 'tsumugi-cap tsumugi-cap-probe';
+    probe.style.width = `${width}px`;
+    probe.style.fontSize = `${font}px`;
+    probe.textContent = cue.text;
+    root.append(probe);
+    const breaks: number[] = [];
+    const node = probe.firstChild;
+    if (node && probe.offsetHeight > font * 2) {
+      const range = document.createRange();
+      let bottom = -Infinity;
+      for (let at = 0; at < cue.text.length; at += 1) {
+        range.setStart(node, at);
+        range.setEnd(node, at + 1);
+        const rect = range.getBoundingClientRect();
+        if (rect.width === 0) continue;
+        if (bottom > -Infinity && rect.top > bottom - rect.height * 0.3) breaks.push(at);
+        bottom = rect.bottom;
+      }
+    }
+    probe.remove();
+
+    // Реплика может числиться на экране дольше, чем звучит: ряды не должны зайти на следующую.
+    let rest: TrackCue = { ...cue, end: next ? Math.max(cue.start + 0.2, Math.min(cue.end, next.start)) : cue.end };
+    const rows: TrackCue[] = [];
+    for (const at of breaks) {
+      // cut убирает пробелы на стыке — считаем от конца, он не сдвигается.
+      const [head, tail] = cut(rest, rest.text.length - (cue.text.length - at));
+      rows.push(head);
+      rest = tail;
+    }
+    rows.push(rest);
+    const result = breaks.length > 0 ? rows : [cue];
+    if (this.rowCache.size > 300) this.rowCache.clear();
+    this.rowCache.set(key, result);
+    return result;
   }
 
   private line(cue: TrackCue): HTMLElement {
@@ -707,7 +786,7 @@ export class CaptionLines {
     const at = current ? visible.indexOf(current) : -1;
     const lines = visible.map((cue, position) => {
       const line = existing.get(cueKey(cue)) ?? this.line(cue);
-      line.dataset['age'] = String(at < 0 ? -1 : at - position);
+      line.dataset['age'] = String(at < 0 ? -1 : Math.max(-1, at - position));
       return line;
     });
     for (const element of Array.from(box.children)) if (!lines.includes(element as HTMLElement)) element.remove();
@@ -816,11 +895,10 @@ export class CaptionLines {
     if (!this.root) return;
     const height = host.clientHeight;
     const width = host.clientWidth;
-    const base = Math.min(34, Math.max(14, height * 0.042));
     const lang = originalTrack()?.lang ?? '';
     this.root.lang = lang && !/^ja\b/i.test(lang) ? lang : 'ja';
     const place = this.prefs.place;
-    this.fit(height, width, base * this.prefs.scale);
+    this.fit(height, width, this.fontSize(host));
     if (place) {
       // Своё место помним точно, но за край плеера выросшую панель не выпускаем.
       const half = this.root.offsetWidth / 2;

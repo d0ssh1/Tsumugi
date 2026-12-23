@@ -162,6 +162,8 @@ interface Located {
   text: string;
   at: number;
   length: number;
+  /** Отступ найденного куска от начала первой реплики (без пробелов). */
+  into: number;
 }
 
 /**
@@ -205,7 +207,7 @@ function locate(fragment: string): Located | null {
 
   const first = from + cueAt(offsets, best);
   const last = from + cueAt(offsets, best + needle.length - 1);
-  return { cues, first, last, text, at: best, length: needle.length };
+  return { cues, first, last, text, at: best, length: needle.length, into: best - (offsets[first - from] ?? 0) };
 }
 
 /** Соседний текст из дорожки: всё, что до фразы, и всё, что после. Обрезает вызывающий. */
@@ -242,20 +244,31 @@ const SENTENCE_END = /[。．！？!?…]$/;
 /**
  * Предложение целиком, если на экране только его часть.
  *
- * Длинные фразы исправленных субтитров разложены на несколько строк (cue-layout.ts),
- * а разбирать нужно всё предложение. Знаки конца в этой дорожке есть, по ним и
- * собираем. У автосубтитров знаков нет — там остаётся строка, как и раньше.
+ * Строка панели — это один ряд: длинная реплика разложена на несколько строк
+ * (caption-lines.ts), а длинная фраза исправленных субтитров — ещё и на несколько реплик
+ * (cue-layout.ts). Разбирать нужно всё предложение. Внутри реплики собираем его всегда;
+ * через границу реплик — только в исправленной дорожке: в ней есть знаки конца фразы, а
+ * у автосубтитров их нет, и предложение тянулось бы без конца.
  */
 export function trackSentence(sentence: string): string | null {
-  if (!fixed || fixed.videoId !== currentVideoId()) return null;
   const found = locate(sentence);
   if (!found) return null;
   const { cues, first, last } = found;
-  const needle = flat(sentence);
   const near = (a: TrackCue | undefined, b: TrackCue | undefined): boolean => Boolean(a && b && b.start - a.end < 1.5);
-  let result = sentence.trim();
 
-  if (flat(cues[first]?.text ?? '').startsWith(needle.slice(0, flat(cues[first]?.text ?? '').length))) {
+  const raw = cues.slice(first, last + 1).reduce((text, cue) => (text ? glue(text, cue.text.trim()) : cue.text.trim()), '');
+  // Искали без пробелов — возвращаемся к местам в настоящем тексте.
+  const places = [...raw].length === raw.length ? Array.from(raw, (char, index) => (/\s/.test(char) ? -1 : index)).filter((index) => index >= 0) : [];
+  let start = places[found.into] ?? 0;
+  let end = (places[found.into + found.length - 1] ?? raw.length - 1) + 1;
+  const ends = (index: number): boolean => SENTENCE_END.test(raw[index] ?? '');
+  while (start > 0 && !ends(start - 1)) start -= 1;
+  while (end < raw.length && !ends(end - 1)) end += 1;
+  while (end < raw.length && /[。．！？!?…」』）)]/.test(raw[end] ?? '')) end += 1;
+  let result = raw.slice(start, end).trim();
+  if (!fixed || fixed.videoId !== currentVideoId()) return result;
+
+  if (start === 0) {
     for (let index = first - 1; index >= 0 && near(cues[index], cues[index + 1]); index -= 1) {
       const text = (cues[index]?.text ?? '').trim();
       if (SENTENCE_END.test(text)) break;
@@ -266,7 +279,7 @@ export function trackSentence(sentence: string): string | null {
       if (tail !== text) break;
     }
   }
-  if (!SENTENCE_END.test(result) && flat(cues[last]?.text ?? '').endsWith(needle.slice(-flat(cues[last]?.text ?? '').length))) {
+  if (end >= raw.length && !SENTENCE_END.test(result)) {
     for (let index = last + 1; index < cues.length && near(cues[index - 1], cues[index]); index += 1) {
       const text = (cues[index]?.text ?? '').trim();
       const head = /^[^。．！？!?…]*[。．！？!?…]*/.exec(text)?.[0].trim() ?? text;

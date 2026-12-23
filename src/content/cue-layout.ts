@@ -52,7 +52,7 @@ function make(units: Unit[], end: number, timed: boolean): TrackCue {
 }
 
 /** Разрезать реплику на позиции текста. Слово на границе делится, время — по доле знаков. */
-function cut(cue: TrackCue, at: number): [TrackCue, TrackCue] {
+export function cut(cue: TrackCue, at: number): [TrackCue, TrackCue] {
   const units = unitsOf(cue);
   const left: Unit[] = [];
   const right: Unit[] = [];

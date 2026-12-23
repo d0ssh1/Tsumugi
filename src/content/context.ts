@@ -195,6 +195,19 @@ function captureOcrByLine(range: Range, root: HTMLElement, selection: string): C
   };
 }
 
+/**
+ * Выделение через несколько строк панели субтитров: контекст — только задетые строки.
+ * Общий блок у них — вся панель, вместе с прошлой и следующей фразой.
+ */
+function captionRows(range: Range): string | null {
+  const node = range.commonAncestorContainer;
+  const element = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
+  const panel = element?.closest('[data-tsumugi-captions]');
+  if (!panel || element?.closest('.tsumugi-cap')) return null;
+  const rows = Array.from(panel.querySelectorAll<HTMLElement>('.tsumugi-cap:not(.is-cut):not([data-leaving])'));
+  return rows.filter((row) => range.intersectsNode(row)).map((row) => row.textContent ?? '').join('') || null;
+}
+
 /** Собирает фрагмент + окружающий контекст для запроса к модели. */
 export function captureContext(range: Range, mode: ContextMode): CapturedContext {
   const raw = rangeText(range);
@@ -244,6 +257,7 @@ export function captureContext(range: Range, mode: ContextMode): CapturedContext
   // Без неё предыдущую реплику берём из истории, которую расширение копит само.
   if (isCaptionNode(range.commonAncestorContainer)) {
     // Длинная фраза разложена на несколько строк — для разбора собираем её обратно.
+    context = captionRows(range) ?? context;
     context = trackSentence(context) ?? context;
     const track = trackNeighbors(context);
     if (track) {
