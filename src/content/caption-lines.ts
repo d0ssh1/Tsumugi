@@ -57,7 +57,7 @@ const MOVE_MS = 320;
 const STYLE = `
 [${ROOT_ATTR}] {
   position: absolute; transform: translateX(-50%);
-  z-index: 40; max-width: min(86%, 29em); width: max-content;
+  z-index: 40; max-width: min(92%, 29em); width: max-content;
   display: flex; flex-direction: column; align-items: center;
   pointer-events: none;
   transition: bottom 240ms ${EASE}, left 240ms ${EASE};
@@ -105,15 +105,20 @@ const STYLE = `
 
 /* Панель инструментов — появляется при наведении, тонкой «таблеткой» над строками. */
 [${ROOT_ATTR}] .tsumugi-cap-tools {
-  pointer-events: auto; align-self: center; position: relative;
+  pointer-events: auto; align-self: center; position: relative; z-index: 3;
   display: flex; align-items: center; gap: 2px;
   margin-bottom: 6px; padding: 3px;
   border-radius: 999px; background: rgba(12, 14, 20, 0.78);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   font: 500 12px/1 system-ui, sans-serif;
-  opacity: 0; transform: translateY(4px) scale(0.98);
-  transition: opacity 180ms ease, transform 180ms ${EASE};
+  opacity: 0; transform: translateY(4px) scale(0.98); translate: 0 0;
+  transition: opacity 180ms ease, transform 180ms ${EASE}, translate 260ms ${EASE}, background-color 180ms ease;
+}
+/* Курсор на кнопках: панелька стоит на месте, а блок меняется под ней (см. holdTools). */
+[${ROOT_ATTR}] .tsumugi-cap-tools.is-held {
+  background: rgba(12, 14, 20, 0.94);
+  transition: opacity 180ms ease, transform 180ms ${EASE}, background-color 180ms ease;
 }
 [${ROOT_ATTR}]:hover .tsumugi-cap-tools,
 [${ROOT_ATTR}].is-dragging .tsumugi-cap-tools,
@@ -223,6 +228,10 @@ export class CaptionLines {
   private pressed = false;
   private video: HTMLVideoElement | null = null;
   private prefs: Prefs = { ...DEFAULTS };
+  /** Где стоит панелька кнопок, пока на ней курсор, — от левого верхнего угла плеера. */
+  private held: { x: number; y: number } | null = null;
+  private offset = { x: 0, y: 0 };
+  private releaseTimer = 0;
   /** Снимок, сделанный в момент нажатия ⚑; ждёт пояснения. */
   private report: PendingReport | null = null;
 
@@ -352,6 +361,62 @@ export class CaptionLines {
     }
   }
 
+  /** Обычное место панельки: середина блока, над его верхним краем. */
+  private toolsHome(): { x: number; y: number } | null {
+    const root = this.root?.getBoundingClientRect();
+    const host = player()?.getBoundingClientRect();
+    return root && host ? { x: root.left + root.width / 2 - host.left, y: root.top - host.top } : null;
+  }
+
+  /**
+   * Блок прижат к низу и растёт вверх, поэтому с каждым нажатием A+ кнопки уезжали
+   * из-под курсора. Пока курсор на панельке, сдвигаем её обратно ровно на столько, на
+   * сколько уехал блок, — каждый кадр, чтобы она не дрожала и при смене строк.
+   */
+  private holdTools(): void {
+    const tools = this.tools;
+    const home = this.held && this.toolsHome();
+    if (!tools || !this.held || !home) return;
+    if (this.root?.classList.contains('is-dragging')) {
+      // Перетаскивают весь блок — панелька едет вместе с ним и остаётся там, где отпустили.
+      this.held = { x: home.x + this.offset.x, y: home.y + this.offset.y };
+      return;
+    }
+    const x = this.held.x - home.x;
+    const y = this.held.y - home.y;
+    if (Math.abs(x - this.offset.x) < 0.1 && Math.abs(y - this.offset.y) < 0.1) return;
+    this.offset = { x, y };
+    tools.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+  }
+
+  private grabTools = (): void => {
+    window.clearTimeout(this.releaseTimer);
+    if (this.held) return;
+    const home = this.toolsHome();
+    if (!home) return;
+    // Могла ещё ехать назад к блоку — подхватываем там, где её застали.
+    const [x = 0, y = 0] = this.tools ? getComputedStyle(this.tools).translate.split(' ').map((part) => parseFloat(part) || 0) : [];
+    this.held = { x: home.x + x, y: home.y + y };
+    this.offset = { x, y };
+    if (this.tools) this.tools.style.translate = `${x}px ${y}px`;
+    this.tools?.classList.add('is-held');
+  };
+
+  /** Курсор ушёл: чуть ждём (мог соскользнуть) и плавно возвращаем панельку к блоку. */
+  private releaseTools = (): void => {
+    window.clearTimeout(this.releaseTimer);
+    this.releaseTimer = window.setTimeout(() => {
+      if (this.root?.classList.contains('is-dragging')) {
+        this.releaseTools();
+        return;
+      }
+      this.held = null;
+      this.offset = { x: 0, y: 0 };
+      this.tools?.classList.remove('is-held');
+      if (this.tools) this.tools.style.translate = '';
+    }, 350);
+  };
+
   private toggleReport(): void {
     const tools = this.tools;
     const form = tools?.querySelector<HTMLElement>('.tsumugi-cap-report');
@@ -437,6 +502,7 @@ export class CaptionLines {
     this.prefs.scale = next;
     this.save();
     this.applyPrefs();
+    this.holdTools();
   }
 
   /** Ctrl + колесо над панелью — размер; страница при этом не масштабируется. */
@@ -524,6 +590,10 @@ export class CaptionLines {
       <div class="tsumugi-cap-box"></div>`;
     this.tools = root.querySelector('.tsumugi-cap-tools');
     this.box = root.querySelector('.tsumugi-cap-box');
+    window.clearTimeout(this.releaseTimer);
+    this.held = null;
+    this.tools?.addEventListener('pointerenter', this.grabTools);
+    this.tools?.addEventListener('pointerleave', this.releaseTools);
     root.querySelector<HTMLInputElement>('.tsumugi-cap-pop input')?.addEventListener('input', (event) => {
       this.prefs.opacity = Number((event.target as HTMLInputElement).value) / 100;
       this.applyPrefs();
@@ -647,6 +717,9 @@ export class CaptionLines {
     this.sing(false);
 
     if (!animate) return;
+    // Строка могла не уместиться в отведённые ряды: на экране это такой же уход вверх.
+    const onScreen = lines.filter((line) => !line.classList.contains('is-cut'));
+    leaving.push(...lines.filter((line) => line.classList.contains('is-cut') && before.has(line)));
     const boxAfter = box.getBoundingClientRect();
     const options = { duration: MOVE_MS, easing: EASE };
 
@@ -659,14 +732,14 @@ export class CaptionLines {
     // ушедшая строка поднимается ровно так же, как те, что под ней, — расстояние между
     // ними не меняется, и строки не наползают друг на друга.
     let shift = 0;
-    for (const line of lines) {
+    for (const line of onScreen) {
       const was = before.get(line);
       if (was) shift = Math.max(shift, was.top - line.getBoundingClientRect().top);
     }
     const row = (element: HTMLElement): number =>
       (before.get(element)?.height ?? element.getBoundingClientRect().height) + parseFloat(getComputedStyle(box).rowGap || '0');
 
-    for (const line of lines) {
+    for (const line of onScreen) {
       const was = before.get(line);
       if (was) {
         const dy = was.top - line.getBoundingClientRect().top;
@@ -692,6 +765,7 @@ export class CaptionLines {
       const rise = shift > 0.5 ? shift : row(element) * 0.5;
       const ghost = element.cloneNode(true) as HTMLElement;
       ghost.dataset['leaving'] = '1';
+      ghost.classList.remove('is-cut');
       Object.assign(ghost.style, {
         position: 'absolute',
         // Своя прежняя ширина: панель могла сузиться, и строка перенеслась бы заново на ходу.
@@ -721,6 +795,7 @@ export class CaptionLines {
   /** Караоке: каждый кадр отмечаем прозвучавшие слова текущей строки. */
   private sing = (loop: unknown = true): void => {
     if (loop !== false && this.count > 0) this.frame = requestAnimationFrame(() => this.sing());
+    this.holdTools();
     const video = this.video;
     const line = this.box?.querySelector<HTMLElement>('.tsumugi-cap.is-karaoke[data-age="0"]');
     if (!video || !line) return;
@@ -764,6 +839,13 @@ export class CaptionLines {
     return (Array.from(this.box?.children ?? []) as HTMLElement[]).filter((line) => !line.dataset['leaving']);
   }
 
+  /** Сколько рядов текста видно с учётом переносов. */
+  private rows(): number {
+    return this.liveLines()
+      .filter((line) => !line.classList.contains('is-cut'))
+      .reduce((sum, line) => sum + Math.max(1, Math.round(line.offsetHeight / (parseFloat(getComputedStyle(line).lineHeight) || 1))), 0);
+  }
+
   /** Высота панели по строкам: сама панель во время анимации ещё не доросла. */
   private linesHeight(): number {
     const box = this.box;
@@ -781,7 +863,8 @@ export class CaptionLines {
   }
 
   /**
-   * Уместить панель в плеер. Крупный шрифт раньше выталкивал её вверх за край. Сначала
+   * Уместить панель в плеер и в заданное число рядов. «3 строки» — это три ряда на экране,
+   * а не три фразы: крупным шрифтом три фразы занимали пять-шесть рядов. Сначала
    * уходят самые старые строки, потом следующая; текущая остаётся всегда — если велика
    * и она одна, уменьшается шрифт. Заодно ширина панели садится по самой длинной строке:
    * после равномерного переноса по бокам оставались бы пустые поля.
@@ -790,7 +873,7 @@ export class CaptionLines {
     const box = this.box;
     const root = this.root;
     if (!box || !root || height <= 0) return;
-    const key = `${this.shown}|${height}|${width}|${wanted.toFixed(1)}|${this.liveLines().length}`;
+    const key = `${this.shown}|${height}|${width}|${wanted.toFixed(1)}|${this.liveLines().length}|${this.count}`;
     if (key === this.fitted) return;
     this.fitted = key;
     root.style.fontSize = `${Math.round(wanted)}px`;
@@ -804,7 +887,7 @@ export class CaptionLines {
     const current = lines.find((line) => age(line) === 0) ?? lines[lines.length - 1];
     const spare = [...lines.filter((line) => age(line) > 0), ...lines.filter((line) => age(line) < 0)].filter((line) => line !== current);
     for (const line of spare) {
-      if (this.linesHeight() <= Math.min(room, height * CONTEXT_SHARE)) break;
+      if (this.rows() <= this.count && this.linesHeight() <= Math.min(room, height * CONTEXT_SHARE)) break;
       line.classList.add('is-cut');
     }
     let size = wanted;

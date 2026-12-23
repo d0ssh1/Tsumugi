@@ -7,13 +7,16 @@ import type { TrackCue } from './caption-track';
  * с союзом от следующей фразы на конце, а иногда целый абзац одним куском. Здесь:
  * - союз на конце уходит к фразе, которую он начинает;
  * - обрывок из пары знаков приклеивается к следующей реплике;
- * - длинная реплика делится по знакам препинания ближе к середине.
+ * - несколько предложений в одной реплике расходятся по своим строкам;
+ * - длинное предложение делится по запятым ближе к середине.
  *
  * Время слов сохраняется, поэтому караоке не сбивается. Текст в сумме не меняется.
  */
 
-/** Две строки крупным шрифтом — больше за раз не прочитать. */
-const MAX = 34;
+/** Одна строка панели обычным шрифтом: одна реплика — один ряд на экране. */
+const MAX = 24;
+/** Предложение короче («はい。», «東京。») отдельной строкой только мелькнёт — остаётся с соседним. */
+const MIN_SENTENCE = 5;
 const MIN_PART = 6;
 const TINY = 4;
 /** Пауза, после которой реплики не склеиваем: это уже разные фразы. */
@@ -103,6 +106,18 @@ function breakPoint(cue: TrackCue): number {
   return best;
 }
 
+/** Каждое предложение — своей строкой. */
+function sentences(cue: TrackCue): TrackCue[] {
+  for (const match of cue.text.matchAll(/[。．！？!?…]+[」』）)]*\s*/g)) {
+    const at = (match.index ?? 0) + match[0].length;
+    if (size(cue.text.slice(0, at)) < MIN_SENTENCE || size(cue.text.slice(at)) < MIN_SENTENCE) continue;
+    const [left, right] = cut(cue, at);
+    if (left.end - left.start < MIN_SECONDS || right.end - right.start < MIN_SECONDS) continue;
+    return [left, ...sentences(right)];
+  }
+  return [cue];
+}
+
 function split(cue: TrackCue): TrackCue[] {
   if (size(cue.text) <= MAX) return [cue];
   const at = breakPoint(cue);
@@ -135,5 +150,5 @@ export function reflowCues(cues: TrackCue[]): TrackCue[] {
     }
     joined.push(cue);
   }
-  return joined.flatMap(split);
+  return joined.flatMap(sentences).flatMap(split);
 }
