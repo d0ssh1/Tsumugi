@@ -13,6 +13,10 @@ export interface PageInfo {
   titles: string[];
   /** Выбранные пункты списков серий и сезонов: «5 серия», «2 сезон». */
   controls: string[];
+  /** Подписанные названием сериала места: ссылка на его раздел, разметка TVSeries, плеер. */
+  names?: string[];
+  /** Второстепенные заголовки: верим, только если название подтверждается где-то ещё. */
+  near?: string[];
   /** Номера из разметки для поисковиков (JSON-LD), если сайт их даёт. */
   season?: number;
   episode?: number;
@@ -163,7 +167,7 @@ function fromUrl(url: string): { season: number | null; episode: number | null }
 /* ------------------------------- названия ------------------------------ */
 
 const JUNK =
-  /(?<!\p{L})(?:смотреть|онлайн|online|бесплатно|в хорошем качестве|в высоком качестве|аниме|anime|все серии|подряд|на русском(?: языке)?|русск(?:ая|ой) озвучк[аеои]|озвучк[аеои]|(?:с )?(?:русскими )?субтитр(?:ы|ами)|сериал|серии|серий|сери[яю]|дата выхода|новая|full hd|hd|4k|\d{3,4}p|watch|stream(?:ing)?|free|full|eng(?:lish)?|sub(?:bed|s|titles)?\s*[/&+]\s*dub(?:bed)?|sub(?:bed|s|titles)?|dub(?:bed)?|official|episodes?|アニメ|無料|動画|見逃し配信|配信|視聴|を見る)(?!\p{L})/giu;
+  /(?<!\p{L})(?:смотреть|онлайн|online|бесплатно|в хорошем качестве|в высоком качестве|аниме|anime|все серии|подряд|на русском(?: языке)?|русск(?:ая|ой) озвучк[аеои]|озвучк[аеои]|(?:с )?(?:русск(?:ие|ими) )?субтитр(?:ы|ами)|сериал|серии|серий|сери[яю]|дата выхода|новая|full hd|hd|4k|\d{3,4}p|watch|stream(?:ing)?|free|full|eng(?:lish)?|sub(?:bed|s|titles)?\s*[/&+]\s*dub(?:bed)?|sub(?:bed|s|titles)?|dub(?:bed)?|official|episodes?|アニメ|無料|動画|見逃し配信|配信|視聴|を見る)(?!\p{L})/giu;
 const YEAR = /[([]\s*(?:19|20)\d{2}(?:\s*[-–—]\s*(?:(?:19|20)\d{2})?)?\s*[)\]]/g;
 
 /** Название без регистра, знаков и пробелов — чтобы сравнивать написания. */
@@ -195,10 +199,11 @@ function withoutSite(text: string, sites: string[]): string {
 }
 
 /** Части заголовка, похожие на название сериала. */
-function namesIn(title: string, sites: string[]): { series: string[]; later: string[] } {
+function namesIn(title: string, sites: string[]): { series: string[]; unsure: string[]; later: string[] } {
   const { rest, episode } = parseMarks(title);
   const series: string[] = [];
   const later: string[] = [];
+  const unsure: string[] = [];
   const [head = '', ...tail] = rest.split('¦');
   const add = (text: string, into: string[]): void => {
     // В скобках часто второе название: «Фрирен (Sousou no Frieren)».
@@ -211,7 +216,8 @@ function namesIn(title: string, sites: string[]): { series: string[]; later: str
           .replace(YEAR, ' ')
           .replace(JUNK, ' ')
           .replace(/\s+/g, ' ')
-          .replace(/^[\s\-–—:,.!~#]+|[\s\-–—:,~#]+$/g, '');
+          .replace(/^[\s\-–—:,.!~#]+|[\s\-–—:,~#]+$/g, '')
+          .replace(/(?<=\S)\s+(?:ona|ova|oad|tv|тв)$/iu, '');
         const plain = plainTitle(name);
         if (plain.length < 2 || plain.length > 90 || /^\d+$/.test(plain) || isSiteName(plain, sites)) continue;
         into.push(name);
@@ -220,8 +226,8 @@ function namesIn(title: string, sites: string[]): { series: string[]; later: str
   };
   add(head.replace(YEAR, ' '), series);
   // Справа от номера — обычно название самой серии; но бывает и «5 серия — Фрирен».
-  for (const part of tail) add(part.replace(YEAR, ' '), series.length > 0 || episode === null ? later : series);
-  return { series, later };
+  for (const part of tail) add(part.replace(YEAR, ' '), series.length > 0 || episode === null ? later : unsure);
+  return { series, unsure, later };
 }
 
 /** @param pages страница и фрейм с плеером — если плеер встроен с другого сайта. */
@@ -243,22 +249,123 @@ export function identify(pages: { top: PageInfo; frame?: PageInfo }): Watched {
   for (const title of [...top.titles, ...(frame?.titles ?? [])]) take(parseMarks(title));
   for (const page of [top, ...(frame ? [frame] : [])]) take(fromUrl(page.url));
 
-  const sites = [...siteNames(top.url), ...(frame ? siteNames(frame.url) : [])];
-  const series: string[] = [];
-  const later: string[] = [];
-  for (const title of [...top.titles, ...(frame?.titles ?? [])]) {
-    const names = namesIn(title, sites);
-    series.push(...names.series);
-    later.push(...names.later);
+  return { titles: rankTitles(top, frame), season, episode };
+}
+
+/* --------------------------- какое название верное --------------------------- */
+
+/** Тип выпуска вместо названия: «ONA 6 серия», «TV», «Фильм». */
+const TYPES = /^(?:(?:ona|ova|oad|tv|тв|movie|film|фильм|спешл|спецвыпуск|special|sp|pv|сериал|серия|эпизод|трейлер|trailer|teaser|本編|字幕版?|吹替版?|予告)\d*)+$/;
+/** Подписи ссылок на раздел сериала, которые названием не бывают. */
+const MENU =
+  /^(?:описание|оглавление|списо?к(?:сери[йя])?|серии|всесерии|назад.*|вернуться.*|подробнее|далее|читать|главная|каталог|комментарии|отзывы|персонажи|кадры|похожие|связанное|добавить.*|скачать|плеер|home|back.*|more|details|overview|info|about|episodes|allepisodes|comments|characters|related|reviews|download|player|作品(?:情報|トップ|詳細)?|一覧|あらすじ|もっと見る|戻る)$/;
+
+const LETTERS: Record<string, string> = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
+  с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
+};
+const latin = (text: string): string => plainTitle(text).replace(/[а-я]/g, (letter) => LETTERS[letter] ?? '');
+/** Русские слова латиницей в адресе — не название: «russkie-subtitry», «smotret-online». */
+const SLUG_JUNK = /^(?:russk\w*|subtitr\w*|ozvuchk\w*|smotret|onlain|online|besplatno|anime|serial\w*|sub|subs|subbed|dub|dubbed|raw|eng|english|watch|free|hd|\d+p|vse|serii|na|s|v)$/i;
+
+/** Названия из адреса: «/catalog/cyberpunk-edgerunners-2-39861/ona-6-seriya» → «cyberpunk edgerunners 2». */
+function slugNames(url: string): string[] {
+  let path: string;
+  try {
+    path = decodeURIComponent(new URL(url).pathname);
+  } catch {
+    return [];
   }
-  const seen = new Set<string>();
-  const titles = [...series, ...later].filter((name) => {
+  const found: string[] = [];
+  for (const segment of path.split('/')) {
+    const words = segment
+      .replace(/\.(?:html?|php)$/i, '')
+      .replace(EPISODE_SLUG, '')
+      .replace(SEASON_SLUG, '')
+      // Внутренний номер сайта стоит с краю: «frieren-2430», «12-fate-zero».
+      .replace(/^\d+[-_]+(?=\D)|[-_]+\d{3,}$/g, '')
+      .split(/[-_+\s]+/)
+      .filter((word) => word && !SLUG_JUNK.test(word));
+    const name = words.join(' ');
+    // «G4PH0DXVJ» и подобное — не слова.
+    if (/^[A-Z0-9]+$/.test(name) || /^\S*\d\S*[a-z]\S*\d\S*$/i.test(name)) continue;
+    if (GENERIC.test(name) || TYPES.test(plainTitle(name)) || plainTitle(name).replace(/\d/g, '').length < 3) continue;
+    found.push(name);
+  }
+  return found;
+}
+
+/**
+ * Названия, лучшие первыми.
+ *
+ * Одного верного места нет: у одних сайтов название в заголовке, у других там «ONA 6 серия»,
+ * а сериал подписан ссылкой на свой раздел. Поэтому каждое место подаёт голос, и выше тот,
+ * кого подтвердили другие: ссылка на раздел, заголовок вкладки, адрес. Последнее слово всё
+ * равно за каталогом: background/jimaku.ts ищет несколько первых названий и берёт совпавшее.
+ */
+function rankTitles(top: PageInfo, frame?: PageInfo): string[] {
+  const sites = [...siteNames(top.url), ...(frame ? siteNames(frame.url) : [])];
+  interface Vote {
+    name: string;
+    score: number;
+    order: number;
+    /** Что-то кроме второстепенного заголовка: иначе «Комментарии» стали бы названием. */
+    firm: boolean;
+    /** Стояло там, где бывает сериал, и там, где бывает название серии. */
+    series: boolean;
+    later: boolean;
+  }
+  const votes = new Map<string, Vote>();
+  const vote = (name: string, weight: number, firm: boolean, as: 'series' | 'unsure' | 'later'): void => {
     const plain = plainTitle(name);
-    if (seen.has(plain)) return false;
-    seen.add(plain);
-    return true;
-  });
-  return { titles: titles.slice(0, 10), season, episode };
+    if (TYPES.test(plain) || MENU.test(plain)) return;
+    const known = votes.get(plain);
+    if (!known) {
+      votes.set(plain, { name, score: weight, order: votes.size, firm, series: as === 'series', later: as === 'later' });
+      return;
+    }
+    known.score = Math.max(known.score, weight) + Math.min(known.score, weight) * 0.3;
+    known.firm ||= firm;
+    known.series ||= as === 'series';
+    known.later ||= as === 'later';
+  };
+  const read = (texts: string[], weight: number, firm: boolean): void => {
+    for (const text of texts) {
+      const { series, unsure, later } = namesIn(text, sites);
+      for (const name of series) vote(name, weight, firm, 'series');
+      // «5-я серия — Ванпанчмен» и «E5 — Phantoms of the Dead» с виду одинаковы.
+      for (const name of unsure) vote(name, Math.min(weight, 0.9), firm, 'unsure');
+      for (const name of later) vote(name, 0.4, firm, 'later');
+    }
+  };
+  const pages = [top, ...(frame ? [frame] : [])];
+  for (const page of pages) read(page.names ?? [], 3, true);
+  for (const page of pages) read(page.titles, 2, true);
+  for (const page of pages) read(page.near ?? [], 1, false);
+
+  const slugs = slugNames(top.url);
+  const texts = pages.flatMap((page) => [...(page.names ?? []), ...page.titles]).map(plainTitle);
+  const matched = new Set<string>();
+  for (const [plain, item] of votes) {
+    const inside = plain.length >= 4 ? texts.filter((text) => text !== plain && text.includes(plain)).length : 0;
+    item.score += Math.min(inside, 3) * 0.25;
+    if (inside > 0) item.firm = true;
+    for (const slug of slugs) {
+      if (similarity(latin(item.name), slug) < 0.7) continue;
+      matched.add(slug);
+      // Название серии в адресе тоже бывает: сериалом оно от этого не становится.
+      if (!item.series) continue;
+      item.score += 1.5;
+      item.firm = true;
+    }
+  }
+  const ranked = [...votes.values()].filter((item) => item.firm).sort((a, b) => b.score - a.score || a.order - b.order);
+  // Адрес сам по себе — запасной вариант: там часто русское название латиницей.
+  const spare = slugs.filter((slug) => !matched.has(slug)).slice(0, 2);
+  const episodeName = (item: Vote): boolean => item.later && !item.series;
+  const main = ranked.filter((item) => !episodeName(item)).map((item) => item.name);
+  const last = ranked.filter(episodeName).map((item) => item.name);
+  return [...main.slice(0, 8), ...spare, ...last].slice(0, 10);
 }
 
 /* -------------------------------- ключи -------------------------------- */
@@ -290,7 +397,17 @@ export function siteOf(url: string): string {
   }
 }
 
-const GENERIC = /^(?:watch|video|videos|anime|animes|play|player|embed|tv|series|serial|serialy|season|episode|ep|online|movie|title|item|show|release|releases|catalog|ru|en|html?|php|index)$/i;
+const GENERIC = /^(?:watch|video|videos|anime|animes|play|player|embed|tv|series|serial|serialy|season|episode|ep|online|movie|title|item|shows?|titles|release|releases|catalog|ru|en|html?|php|index)$/i;
+
+const SEASON_SLUG = /(?:season|sezon)[-_/]?\d{1,2}(?=[^\d]|$)|(?<![a-z])s\d{1,2}(?=[-_/]|e\d|$)/gi;
+const EPISODE_SLUG =
+  /(?<![a-z])(?:episode|episod|epizod|ep|seriya|seria|serija|seriia|e)[-_/]?\d{1,4}(?!\d)|(?<!\d)\d{1,4}[-_](?:seriya|seria|serija|seriia|epizod|episode)(?![a-z])/gi;
+
+/** Остаток адреса после раздела сериала — это серия: «5», «season-2/episode-5», «ona-6-seriya-388016». */
+export function isEpisodePath(rest: string): boolean {
+  const [first = ''] = rest.split('/');
+  return /^\d{1,4}(?:\.html?)?$/.test(first) || rest.search(EPISODE_SLUG) >= 0 || rest.search(SEASON_SLUG) >= 0;
+}
 
 /** Часть адреса, общая для всех серий: «/anime/frieren/episode-5» → «/anime/frieren». */
 export function seriesPath(url: string): string | null {
@@ -300,11 +417,15 @@ export function seriesPath(url: string): string | null {
   } catch {
     return null;
   }
+  path = path.toLowerCase();
+  // «/anime/frieren-12/tv-5-seriya-388016/ozvuchka-60519»: всё, что начиная с серии, у каждой серии своё.
+  const segments = path.split('/');
+  const at = segments.findIndex((part) => part.search(EPISODE_SLUG) >= 0);
+  const before = segments.slice(0, at).filter((part) => !GENERIC.test(part) && /\p{L}{3}/u.test(part.replace(SEASON_SLUG, '')));
+  if (at > 0 && before.length > 0) path = segments.slice(0, at).join('/');
   const kept = path
-    .toLowerCase()
-    .replace(/(?:season|sezon)[-_/]?\d{1,2}(?=[^\d]|$)|(?<![a-z])s\d{1,2}(?=[-_/]|e\d|$)/g, '')
-    .replace(/(?<![a-z])(?:episode|episod|epizod|ep|seriya|seria|serija|seriia|e)[-_/]?\d{1,4}(?!\d)/g, '')
-    .replace(/(?<!\d)\d{1,4}[-_](?:seriya|seria|serija|seriia|epizod|episode)(?![a-z])/g, '')
+    .replace(SEASON_SLUG, '')
+    .replace(EPISODE_SLUG, '')
     .split('/')
     .map((part) => part.replace(/\.(?:html?|php)$/, '').replace(/^[-_]+|[-_]+$/g, ''))
     .filter(Boolean);

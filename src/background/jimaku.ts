@@ -120,6 +120,8 @@ interface Scored {
   score: number;
   /** Название со страницы, на которое раздел похож. */
   title: string;
+  /** Название то же, а сезон другой: номер сезона, который искали. */
+  missing: number | null;
 }
 
 function scoreEntry(entry: Entry, titles: string[], season: number | null): Scored {
@@ -140,7 +142,8 @@ function scoreEntry(entry: Entry, titles: string[], season: number | null): Scor
   // У дорам с TMDB все сезоны лежат в одном разделе.
   const wanted = season ?? seasonOf(title);
   const own = Math.max(...[entry.name, entry.japanese, entry.english].filter(Boolean).map(seasonOf), 1);
-  return { entry, score: entry.anime && own !== wanted ? best - 0.2 : best, title };
+  const other = entry.anime && own !== wanted;
+  return { entry, score: other ? best - 0.2 : best, title, missing: other && best >= SURE ? wanted : null };
 }
 
 /**
@@ -148,6 +151,8 @@ function scoreEntry(entry: Entry, titles: string[], season: number | null): Scor
  * у него, как сериал называется в каталогах. Ключ для этого не нужен.
  */
 async function romanized(title: string, season: number | null): Promise<string[]> {
+  // «Бегущие по краю 2»: сезон словами не назван, но он второй.
+  const wanted = season ?? seasonOf(title);
   try {
     const params = new URLSearchParams({ search: title, limit: '10' });
     const response = await fetch(`https://shikimori.io/api/animes?${params}`, { credentials: 'omit', signal: AbortSignal.timeout(8000) });
@@ -159,7 +164,7 @@ async function romanized(title: string, season: number | null): Promise<string[]
         const russian = item.russian ?? '';
         const own = Math.max(seasonOf(russian), seasonOf(item.name ?? ''));
         const score = Math.max(similarity(russian, title), similarity(parseMarks(russian).rest, title));
-        return { name: item.name ?? '', score: own === (season ?? 1) ? score : score - 0.2 };
+        return { name: item.name ?? '', score: own === wanted ? score : score - 0.2 };
       })
       .filter((item) => item.score > 0.5)
       .sort((a, b) => b.score - a.score)
@@ -185,11 +190,14 @@ async function findEntries(watched: Watched, anime: boolean, key: string): Promi
   const direct = watched.titles.filter((title) => !CYRILLIC.test(title));
   const russian = watched.titles.filter((title) => CYRILLIC.test(title));
   let enough = false;
-  for (const title of direct.slice(0, 3)) {
+  for (const title of direct.slice(0, 4)) {
     enough = await add(title, direct);
+    // Поиск Jimaku может не найти «… 2», если такого сезона у них нет: показываем хотя бы соседние.
+    const base = title.replace(/[\s:]+(?:ii|iii|iv|v|vi|[2-9])$/i, '');
+    if (!enough && base !== title) await add(base, direct);
     if (enough) break;
   }
-  for (const title of enough ? [] : russian.slice(0, 2)) {
+  for (const title of enough ? [] : russian.slice(0, 3)) {
     const names = await romanized(title, watched.season);
     const [first] = names;
     if (!first) continue;
@@ -276,7 +284,13 @@ async function pick({ watched, site, duration, anime, known }: Pick, key: string
     entries = scored.map((item) => item.entry).slice(0, 20);
     const best = scored[0];
     if (!best) return { ok: true, done: false, entries: [], note: 'На Jimaku ничего похожего нет. Попробуйте название латиницей или по-японски.' };
-    if (!sure) return { ok: true, done: false, entries, note: 'Похожих несколько — выберите своё.' };
+    if (!sure) {
+      const note =
+        best.missing === null
+          ? 'Похожих несколько — выберите своё.'
+          : `${best.missing}-го сезона на Jimaku пока нет. Ниже другие сезоны: их реплики к этой серии не подойдут.`;
+      return { ok: true, done: false, entries, note };
+    }
     entry = best.entry;
     matched = best.title;
   }
