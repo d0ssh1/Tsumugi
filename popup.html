@@ -5,12 +5,12 @@
     <title>Tsumugi</title>
   </head>
   <body class="popup">
-    <header class="flex items-baseline justify-between gap-3 px-4 pb-2 pt-3.5">
+    <header class="flex items-baseline justify-between gap-3 px-4 pb-1.5 pt-3">
       <h1 class="text-[15px] font-semibold tracking-tight">Tsumugi <span class="font-normal text-ink-400">紡ぎ</span></h1>
       <span id="version" class="text-[11px] text-ink-600"></span>
     </header>
 
-    <main class="flex flex-col gap-3 px-4 pb-3">
+    <main class="flex flex-col gap-2.5 px-4 pb-2.5">
       <section>
         <span class="label">Где открывать разбор</span>
         <div class="segmented" role="radiogroup" aria-label="Где открывать разбор">
@@ -38,63 +38,81 @@
           <input id="hide-translation" class="checkbox" type="checkbox" />
           <span class="text-[13px]">Прятать перевод под спойлер</span>
         </label>
-        <label class="switch-row" for="anki">
-          <input id="anki" class="checkbox" type="checkbox" />
-          <span class="text-[13px]">Кнопка Anki в разборе</span>
-        </label>
-        <label class="switch-row" for="light">
-          <input id="light" class="checkbox" type="checkbox" />
-          <span class="text-[13px]">Светлая тема</span>
-        </label>
+        <div class="grid grid-cols-2 gap-x-4">
+          <label class="switch-row" for="anki">
+            <input id="anki" class="checkbox" type="checkbox" />
+            <span class="text-[13px]">Кнопка Anki</span>
+          </label>
+          <label class="switch-row" for="light">
+            <input id="light" class="checkbox" type="checkbox" />
+            <span class="text-[13px]">Светлая тема</span>
+          </label>
+        </div>
       </section>
 
       <section>
         <span class="label">Субтитры YouTube</span>
-        <div class="flex items-center justify-between gap-3">
-          <label class="text-[13px]" for="caption-lines">Строк на экране</label>
-          <select id="caption-lines" class="input w-auto py-1 text-[13px]">
-            <option value="0">Как в плеере</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-          </select>
-        </div>
-        <label class="switch-row mt-1" for="caption-seek" title="← — к началу строки выше текущей, → — к следующей. Вместо обычных 5 секунд">
-          <input id="caption-seek" class="checkbox" type="checkbox" />
-          <span class="text-[13px]">Листать строки стрелками ← →</span>
-        </label>
-      </section>
-
-      <section id="subs" class="subs" hidden>
-        <span class="label">Субтитры этого видео</span>
-        <p id="subs-note" class="subs-note"></p>
-        <div id="subs-switch" class="subs-switch" role="radiogroup" aria-label="Какие субтитры показывать" hidden>
-          <button type="button" role="radio" data-subs="fixed">Исправленные</button>
-          <button type="button" role="radio" data-subs="original">Исходные</button>
-        </div>
-        <div id="subs-progress" class="subs-progress" hidden><span></span></div>
-        <button id="subs-fix" type="button" class="subs-fix" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h9" /><path d="m15.5 14.5 2 2 4-4.5" /></svg>
-          <span>Обновить субтитры</span>
-        </button>
-        <button id="subs-stop" type="button" class="subs-link" hidden>Остановить</button>
-        <button id="subs-refix" type="button" class="subs-link" hidden>Исправить заново</button>
-        <div id="subs-confirm" class="subs-confirm" role="alertdialog" aria-labelledby="subs-confirm-text" hidden>
-          <p id="subs-confirm-text"></p>
-          <div class="subs-confirm-actions">
-            <button id="subs-confirm-cancel" type="button" class="btn">Отмена</button>
-            <button id="subs-confirm-ok" type="button" class="subs-fix">Исправить</button>
+        <div class="captions">
+          <div class="captions-row">
+            <label for="caption-lines">Строк на экране</label>
+            <select id="caption-lines" class="input">
+              <option value="0">Как в плеере</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+          <div class="captions-row captions-seek">
+            <span id="caption-seek-label">Перемотка стрелками</span>
+            <span class="captions-keys" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd></span>
+          </div>
+          <div class="subs-switch captions-modes" role="radiogroup" aria-labelledby="caption-seek-label" aria-describedby="caption-seek-hint">
+            <button type="button" role="radio" data-seek="off">5 секунд</button>
+            <button type="button" role="radio" data-seek="row">Строка</button>
+            <button type="button" role="radio" data-seek="sentence">Предложение</button>
+          </div>
+          <div class="captions-hint">
+            <svg data-seek-art="off" viewBox="0 0 44 32" aria-hidden="true"><path class="arrow" d="M13 9.5A11 11 0 1 1 11 16" /><path class="arrow" d="M13.5 4.5v5.5h5.5" /><text x="22" y="20">5</text></svg>
+            <svg data-seek-art="row" viewBox="0 0 44 32" aria-hidden="true"><rect class="to" x="1" y="3" width="30" height="5" rx="2.5" /><rect class="now" x="1" y="13.5" width="30" height="5" rx="2.5" /><rect x="1" y="24" width="22" height="5" rx="2.5" /><path class="arrow" d="M35 16h2a4 4 0 0 0 4-4V9.5a4 4 0 0 0-4-4h-2M37.5 2.5l-3 3 3 3" /></svg>
+            <svg data-seek-art="sentence" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="3" width="10" height="5" rx="2.5" /><rect class="to" x="15" y="3" width="16" height="5" rx="2.5" /><rect class="now" x="1" y="13.5" width="30" height="5" rx="2.5" /><rect class="now" x="1" y="24" width="14" height="5" rx="2.5" /><rect x="19" y="24" width="12" height="5" rx="2.5" /><path class="arrow" d="M35 26.5h2a4 4 0 0 0 4-4v-13a4 4 0 0 0-4-4h-2M37.5 2.5l-3 3 3 3" /></svg>
+            <p id="caption-seek-hint" class="subs-note"></p>
+          </div>
+          <div id="subs" class="subs" hidden>
+            <div class="captions-row">
+              <span>Субтитры этого видео</span>
+              <button id="subs-stop" type="button" class="subs-link" hidden>Остановить</button>
+              <button id="subs-refix" type="button" class="subs-link" hidden>Исправить заново</button>
+            </div>
+            <p id="subs-note" class="subs-note"></p>
+            <div id="subs-switch" class="subs-switch" role="radiogroup" aria-label="Какие субтитры показывать" hidden>
+              <button type="button" role="radio" data-subs="fixed">Исправленные</button>
+              <button type="button" role="radio" data-subs="original">Исходные</button>
+            </div>
+            <div id="subs-progress" class="subs-progress" hidden><span></span></div>
+            <button id="subs-fix" type="button" class="subs-fix" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h9" /><path d="m15.5 14.5 2 2 4-4.5" /></svg>
+              <span>Обновить субтитры</span>
+            </button>
+            <div id="subs-confirm" class="subs-confirm" role="alertdialog" aria-labelledby="subs-confirm-text" hidden>
+              <p id="subs-confirm-text"></p>
+              <div class="subs-confirm-actions">
+                <button id="subs-confirm-cancel" type="button" class="btn">Отмена</button>
+                <button id="subs-confirm-ok" type="button" class="subs-fix">Исправить</button>
+              </div>
+            </div>
+            <p id="subs-error" class="subs-error" hidden></p>
           </div>
         </div>
-        <p id="subs-error" class="subs-error" hidden></p>
       </section>
     </main>
 
-    <footer class="border-t border-ink-700/70 px-4 py-2.5">
-      <button id="open-options" type="button" class="btn w-full">Все настройки</button>
-      <button id="debug-open" type="button" class="debug-open">Что-то не так? Сохранить отчёт</button>
+    <footer class="border-t border-ink-700/70 px-4 py-2">
+      <div class="flex gap-1.5">
+        <button id="open-options" type="button" class="btn flex-1">Все настройки</button>
+        <button id="debug-open" type="button" class="btn debug-open" title="Что-то не так? Сохранить отчёт для отладки">⚑ Отчёт</button>
+      </div>
       <form id="debug-form" class="debug-form" hidden>
         <input id="debug-comment" class="input py-1.5 text-[13px]" type="text" maxlength="500" autocomplete="off" placeholder="Что не так? Можно не писать" />
         <div class="subs-confirm-actions">

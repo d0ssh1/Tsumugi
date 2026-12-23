@@ -1,7 +1,7 @@
 import { DEBUG_MESSAGE, safeSettings, saveReport, sidePanelLog, type DebugReport, type DebugRequest } from '../shared/debug';
 import { loadSettings, normalizeSettings, saveSettings, STORAGE_KEY } from '../shared/settings';
 import { SUBS_MESSAGE, type SubsOp, type SubsStatus } from '../shared/subtitle-fix';
-import type { PanelLayout, Settings } from '../types';
+import type { CaptionSeek, PanelLayout, Settings } from '../types';
 import '../options/options.css';
 import './popup.css';
 
@@ -25,9 +25,18 @@ const ui = {
   anki: el<HTMLInputElement>('anki'),
   light: el<HTMLInputElement>('light'),
   captionLines: el<HTMLSelectElement>('caption-lines'),
-  captionSeek: el<HTMLInputElement>('caption-seek'),
+  captionSeek: [...document.querySelectorAll<HTMLButtonElement>('[data-seek]')],
+  captionSeekArt: [...document.querySelectorAll<SVGElement>('[data-seek-art]')],
+  captionSeekHint: el<HTMLParagraphElement>('caption-seek-hint'),
   options: el<HTMLButtonElement>('open-options'),
   openPanel: el<HTMLButtonElement>('open-panel'),
+};
+
+/** Что именно сделает стрелка — словами под переключателем. */
+const SEEK_HINTS: Record<CaptionSeek, string> = {
+  off: '<b>←</b> и <b>→</b> мотают на 5 секунд, как обычно на YouTube.',
+  row: '<b>←</b> к началу строки, которая на экране выше текущей, <b>→</b> к следующей.',
+  sentence: '<b>←</b> к началу предложения, ещё раз — к прошлому, <b>→</b> к следующему.',
 };
 
 function render(settings: Settings): void {
@@ -42,7 +51,11 @@ function render(settings: Settings): void {
   ui.anki.checked = settings.anki.enabled;
   ui.light.checked = settings.theme === 'light';
   ui.captionLines.value = String(settings.captionLines);
-  ui.captionSeek.checked = settings.captionSeek;
+  for (const button of ui.captionSeek) {
+    button.setAttribute('aria-checked', String(button.dataset['seek'] === settings.captionSeek));
+  }
+  for (const art of ui.captionSeekArt) art.toggleAttribute('hidden', art.dataset['seekArt'] !== settings.captionSeek);
+  ui.captionSeekHint.innerHTML = SEEK_HINTS[settings.captionSeek];
 }
 
 /** Правка поверх свежих настроек: страница настроек могла поменять их, пока окошко открыто. */
@@ -87,7 +100,9 @@ ui.hideTranslation.addEventListener('change', () => void update((s) => void (s.h
 ui.anki.addEventListener('change', () => void update((s) => void (s.anki.enabled = ui.anki.checked)));
 ui.light.addEventListener('change', () => void update((s) => void (s.theme = ui.light.checked ? 'light' : 'dark')));
 ui.captionLines.addEventListener('change', () => void update((s) => void (s.captionLines = Number(ui.captionLines.value))));
-ui.captionSeek.addEventListener('change', () => void update((s) => void (s.captionSeek = ui.captionSeek.checked)));
+for (const button of ui.captionSeek) {
+  button.addEventListener('click', () => void update((s) => void (s.captionSeek = button.dataset['seek'] as CaptionSeek)));
+}
 ui.options.addEventListener('click', () => {
   void chrome.runtime.openOptionsPage();
   window.close();

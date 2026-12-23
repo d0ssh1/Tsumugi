@@ -128,6 +128,34 @@ function split(cue: TrackCue): TrackCue[] {
   return [...split(left), ...split(right)];
 }
 
+/** Длиннее предложений в речи почти не бывает: скорее, в этом месте просто нет точки. */
+const SENTENCE_LIMIT = 160;
+/** Знаков на одну точку: если больше, точки в субтитрах случайны и границ не показывают. */
+const SPARSE = 70;
+
+/**
+ * Предложения дорожки — для перемотки к началу. Предложение может занимать несколько реплик
+ * или начинаться в середине реплики. В субтитрах без точек предложением считается реплика.
+ */
+export function sentencesOf(cues: TrackCue[]): TrackCue[] {
+  const text = cues.map((cue) => cue.text).join('');
+  const ends = text.match(/[。．！？!?…]+/g)?.length ?? 0;
+  if (ends === 0 || size(text) / ends > SPARSE) return cues;
+
+  const result: TrackCue[] = [];
+  let open = false;
+  for (const part of reflowCues(cues)) {
+    const last = result[result.length - 1];
+    if (open && last && part.start - last.end < PAUSE && size(last.text) + size(part.text) <= SENTENCE_LIMIT) {
+      result[result.length - 1] = { start: last.start, end: Math.max(last.end, part.end), text: last.text + part.text };
+    } else {
+      result.push({ start: part.start, end: part.end, text: part.text });
+    }
+    open = !/[。．！？!?…][」』）)]*$/.test(part.text.trim());
+  }
+  return result;
+}
+
 export function reflowCues(cues: TrackCue[]): TrackCue[] {
   const queue = [...cues];
   const joined: TrackCue[] = [];

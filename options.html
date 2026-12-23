@@ -310,17 +310,6 @@
                 </span>
               </span>
             </label>
-
-            <label class="switch-row" for="caption-seek">
-              <input id="caption-seek" class="checkbox" type="checkbox" />
-              <span>
-                <span class="text-[14px]">Стрелки ← → на YouTube листают строки субтитров</span>
-                <span class="mt-0.5 block text-[12px] text-ink-400">
-                  ← — к началу строки, которая на экране выше текущей, → — к следующей. Вместо обычных 5 секунд; J и L
-                  по-прежнему мотают на 10. Без субтитров стрелки работают как обычно.
-                </span>
-              </span>
-            </label>
           </div>
 
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -347,6 +336,19 @@
               <p class="hint">
                 Для трёх строк и больше: под текущей репликой видна та, что прозвучит следующей, — при трёх
                 строках текущая средняя, при четырёх — предпоследняя.
+              </p>
+            </div>
+            <div>
+              <label class="label" for="caption-seek">Стрелки ← → на YouTube</label>
+              <select id="caption-seek" class="input">
+                <option value="off">5 секунд, как в плеере</option>
+                <option value="row">По строкам с экрана</option>
+                <option value="sentence">По предложениям</option>
+              </select>
+              <p class="hint">
+                По строкам: ← — к началу строки, которая на экране выше текущей, → — к следующей. По предложениям: ← — к
+                началу этого предложения, ещё раз — к прошлому, → — к следующему; если в субтитрах нет точек, предложением
+                считается реплика. J и L по-прежнему мотают на 10 секунд. Без субтитров стрелки работают как обычно.
               </p>
             </div>
             <div>

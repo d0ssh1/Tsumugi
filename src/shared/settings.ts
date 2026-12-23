@@ -268,7 +268,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ocrHotkey: 'Alt+W',
   captionLines: 0,
   captionAhead: false,
-  captionSeek: true,
+  captionSeek: 'row',
   disableGeminiThinking: true,
   theme: 'dark',
   layout: 'float',
@@ -279,6 +279,13 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 const LEVEL_IDS = LEVELS.map((level) => level.id);
+
+/** Раньше здесь была галочка: true — по строкам, false — как в плеере. */
+function seekMode(value: unknown): Settings['captionSeek'] {
+  if (value === 'off' || value === false) return 'off';
+  if (value === 'row' || value === 'sentence') return value;
+  return DEFAULT_SETTINGS.captionSeek;
+}
 
 function clamp(value: number, min: number, max: number, fallback: number): number {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -330,7 +337,7 @@ export function normalizeSettings(raw: unknown): Settings {
     hotkey: typeof input.hotkey === 'string' && input.hotkey.trim() ? input.hotkey.trim() : DEFAULT_SETTINGS.hotkey,
     captionLines: [0, 2, 3, 4, 5, 6].includes(Number(input.captionLines)) ? Number(input.captionLines) : 0,
     captionAhead: input.captionAhead === true,
-    captionSeek: input.captionSeek ?? DEFAULT_SETTINGS.captionSeek,
+    captionSeek: seekMode(input.captionSeek),
     ocrHotkey:
       typeof input.ocrHotkey === 'string' && input.ocrHotkey.trim() ? input.ocrHotkey.trim() : DEFAULT_SETTINGS.ocrHotkey,
     disableGeminiThinking: input.disableGeminiThinking ?? DEFAULT_SETTINGS.disableGeminiThinking,

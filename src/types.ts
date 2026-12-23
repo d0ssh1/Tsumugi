@@ -62,6 +62,9 @@ export interface HistoryEntry {
 /** float — окно у выделения, dock — панель во всю высоту справа. */
 export type PanelLayout = 'float' | 'dock';
 
+/** Перемотка стрелками: как в плеере (5 секунд), по строкам с экрана или по предложениям. */
+export type CaptionSeek = 'off' | 'row' | 'sentence';
+
 export interface Settings {
   provider: ProviderId;
   providers: Record<ProviderId, ProviderConfig>;
@@ -86,8 +89,8 @@ export interface Settings {
   captionLines: number;
   /** При трёх строках и больше текущая реплика стоит над следующей, а не в самом низу. */
   captionAhead: boolean;
-  /** Стрелки ← → на YouTube ходят по строкам субтитров, а не на 5 секунд. */
-  captionSeek: boolean;
+  /** По чему ходят стрелки ← → на YouTube. */
+  captionSeek: CaptionSeek;
   /** Отключить "мышление" у Gemini 2.5 Flash ради минимального TTFT. */
   disableGeminiThinking: boolean;
   theme: ThemeMode;

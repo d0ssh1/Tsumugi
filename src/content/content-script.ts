@@ -114,9 +114,9 @@ if (IS_YOUTUBE) {
   window.addEventListener(
     'keydown',
     (event) => {
-      if (!settings.captionSeek || tooltip.contains(event)) return;
+      if (settings.captionSeek === 'off' || tooltip.contains(event)) return;
       const step = arrowStep(event);
-      if (step === 0 || !captionLines.seek(step, event.repeat)) return;
+      if (step === 0 || !captionLines.seek(step, settings.captionSeek, event.repeat)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     },

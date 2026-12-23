@@ -1,6 +1,6 @@
 import { logEvent } from '../shared/debug';
 import { currentCues, originalTrack, type TrackCue } from './caption-track';
-import { cut } from './cue-layout';
+import { cut, sentencesOf } from './cue-layout';
 import { reportPart, takeReport, type PendingReport } from './debug-report';
 
 /**
@@ -27,8 +27,8 @@ import { reportPart, takeReport, type PendingReport } from './debug-report';
  * не сдвигаются: иначе выделение уехало бы из-под курсора вместе со строкой.
  * Подсветка караоке при этом идёт дальше — она меняет только классы, не текст.
  *
- * Стрелки ← → (seek) ходят по тем же строкам, что на экране: к началу строки выше
- * или ниже текущей.
+ * Стрелки ← → (seek) ходят по тем же строкам, что на экране, — к началу строки выше
+ * или ниже текущей — либо по целым предложениям.
  */
 
 const ROOT_ATTR = 'data-tsumugi-captions';
@@ -39,6 +39,8 @@ const TICK_MS = 150;
 const SEEK_LEAD = 0.04;
 /** Стрелку держат: строки листаются не чаще этого, мс. */
 const SEEK_REPEAT_MS = 180;
+/** Предложение только началось (секунд) — ← ведёт уже к прошлому, а не снова к его началу. */
+const SENTENCE_FRESH = 1;
 const POINTER_EVENTS = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'click', 'dblclick', 'dragstart'] as const;
 
 const PREFS_KEY = 'captionPanel';
@@ -243,6 +245,8 @@ export class CaptionLines {
   /** Начало строки, которая на экране стоит текущей. */
   private current: number | null = null;
   private soughtAt = 0;
+  /** Предложения дорожки: считаются один раз, пока реплики те же. */
+  private sentences = new WeakMap<TrackCue[], TrackCue[]>();
   /** Реплики, разложенные на ряды: мерить каждую заново на каждом шаге незачем. */
   private rowCache = new Map<string, TrackCue[]>();
   /** Условия последней подгонки под плеер: пока не меняются, мерить заново незачем. */
@@ -293,11 +297,10 @@ export class CaptionLines {
   }
 
   /**
-   * К началу строки выше текущей (-1) или ниже (1) — тех самых, что видны на экране.
-   * Работает и без панели, по репликам родных субтитров. false — перематывать не по чему,
-   * нажатие остаётся плееру (обычные 5 секунд).
+   * Перемотка назад (-1) или вперёд (1). Работает и без панели, по репликам родных
+   * субтитров. false — перематывать не по чему, нажатие остаётся плееру (обычные 5 секунд).
    */
-  seek(direction: -1 | 1, repeat = false): boolean {
+  seek(direction: -1 | 1, by: 'row' | 'sentence', repeat = false): boolean {
     const host = player();
     const video = host?.querySelector('video');
     const cues = currentCues();
@@ -308,23 +311,47 @@ export class CaptionLines {
     // Строки замерли (открыт разбор, выделен текст), а видео могло уйти вперёд: считаем от того, что на экране.
     const now = video.currentTime;
     const from = this.frozen() && this.current !== null ? this.current : now;
-    const { rows, index } = this.rowsAround(cues, from, host, Math.max(2, this.count));
+    const target =
+      by === 'sentence'
+        ? this.sentenceTo(direction, cues, from, now)
+        : this.rowTo(direction, this.rowsAround(cues, from, host, Math.max(2, this.count)), now);
+    if (!target) return false;
+
+    this.soughtAt = performance.now();
+    video.currentTime = Math.max(0, target.start - SEEK_LEAD);
+    logEvent('перемотка', `${now.toFixed(2)} → ${target.start.toFixed(2)} ${target.text}`);
+    // Выделение держало бы строки на месте; при открытом разборе оно принадлежит ему.
+    if (this.frozen() && !this.keep()) document.getSelection()?.removeAllRanges();
+    this.tick(true);
+    return true;
+  }
+
+  /** Строка выше или ниже текущей — тех самых, что видны на экране. */
+  private rowTo(direction: -1 | 1, around: { rows: TrackCue[]; index: number }, now: number): TrackCue | undefined {
+    const { rows, index } = around;
     const here = rows[index]?.start ?? -Infinity;
     let to = index + direction;
     // Начавшиеся одновременно — для перемотки одна строка, иначе ← застряла бы на месте.
     while (direction < 0 && to >= 0 && rows[to]!.start > here - 0.06) to -= 1;
     // Выше первой строки ничего нет: сначала к её началу, а оттуда — уже как в плеере.
     if (to < 0 && index >= 0 && now > here + 0.5) to = 0;
-    const row = rows[to];
-    if (!row) return false;
+    return rows[to];
+  }
 
-    this.soughtAt = performance.now();
-    video.currentTime = Math.max(0, row.start - SEEK_LEAD);
-    logEvent('перемотка', `${now.toFixed(2)} → ${row.start.toFixed(2)} ${row.text}`);
-    // Выделение держало бы строки на месте; при открытом разборе оно принадлежит ему.
-    if (this.frozen() && !this.keep()) document.getSelection()?.removeAllRanges();
-    this.tick(true);
-    return true;
+  /** ← к началу этого предложения, а от самого начала — к прошлому; → к следующему. */
+  private sentenceTo(direction: -1 | 1, cues: TrackCue[], from: number, now: number): TrackCue | undefined {
+    let list = this.sentences.get(cues);
+    if (!list) {
+      list = sentencesOf(cues);
+      this.sentences.set(cues, list);
+    }
+    const index = lastStarted(list, from);
+    const here = list[index]?.start ?? -Infinity;
+    if (direction > 0) return list[index + 1];
+    if (index >= 0 && now > here + SENTENCE_FRESH) return list[index];
+    let to = index - 1;
+    while (to >= 0 && list[to]!.start > here - 0.06) to -= 1;
+    return list[to];
   }
 
   private stop(): void {
