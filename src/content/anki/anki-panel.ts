@@ -248,8 +248,8 @@ export class AnkiPanel {
       <div class="jpm-anki-piece" data-role="piece" hidden>
         <div class="jpm-anki-piece-head">
           <span>Предложение на карточке</span>
-          <button class="jpm-chip" data-piece="narrow" title="Убрать часть с краю">Уже</button>
-          <button class="jpm-chip" data-piece="wide" title="Добавить соседнюю часть">Шире</button>
+          <button class="jpm-chip" data-piece="narrow" title="Убрать из предложения часть с краю">Короче</button>
+          <button class="jpm-chip" data-piece="wide" title="Добавить соседнюю часть предложения">Длиннее</button>
         </div>
         <div class="jpm-anki-piece-text" lang="ja"></div>
       </div>

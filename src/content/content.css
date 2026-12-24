@@ -551,6 +551,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
+  container-type: inline-size;
 }
 /* Пустые блоки не должны съедать отступ между секциями. */
 .jpm-words:empty,
@@ -577,22 +578,39 @@
   border-color: var(--jpm-border);
 }
 
+/* Первая строка – слово и ярлыки, перевод под ними во всю ширину. Чтение в узком окне тоже
+   уходит на свою строку: иначе ярлыки падали друг под друга, а рядом оставался пустой угол. */
 .jpm-word-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-.jpm-word-main {
-  min-width: 0;
-}
-.jpm-word-title {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
   flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 8px;
+}
+.jpm-word-say {
+  display: flex;
+  flex-wrap: wrap;
+  padding-top: 0.32em;
+  align-items: baseline;
+  gap: 0 8px;
+  order: 1;
+  flex: 0 0 100%;
+}
+.jpm-word-say:empty {
+  display: none;
+}
+.jpm-word-say.is-short {
+  order: 0;
+  flex: none;
+}
+@container (min-width: 480px) {
+  .jpm-word-say {
+    order: 0;
+    flex: 0 1 auto;
+    max-width: 45%;
+  }
 }
 .jpm-word-surface {
+  max-width: 64%;
   font-family: theme('fontFamily.jp');
   font-size: 1.42em;
   font-weight: 700;
@@ -605,16 +623,13 @@
 }
 /* Интонация: черта над высокими морами, у места падения загибается вниз (как в Kaishi). */
 .jpm-pitch {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
-  margin-left: 6px;
   font-family: theme('fontFamily.jp');
   font-size: 0.96em;
   color: var(--jpm-muted);
   cursor: help;
 }
 .jpm-pitch-graph {
+  display: inline-block;
   padding-top: 4px;
   letter-spacing: 0.02em;
 }
@@ -636,6 +651,8 @@
   padding-top: 5px;
 }
 .jpm-word-meaning {
+  order: 2;
+  flex: 0 0 100%;
   margin-top: 4px;
   font-size: 1.06em;
   line-height: 1.5;
@@ -646,16 +663,19 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  flex: none;
-  /* Тип иногда приходит не ярлыком, а фразой: без потолка он отжимал слово к левому краю. */
-  max-width: 45%;
+  /* Всё, что осталось от слова: ярлыки встают друг под другом, только если и правда не влезли. */
+  flex: 1 1 0;
+  justify-content: flex-end;
+  min-width: 0;
+  padding-top: 0.2em;
 }
 .jpm-word-tags {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 4px 6px;
+  gap: 4px 5px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .jpm-word-chevron {
@@ -663,8 +683,12 @@
 }
 /* Ярлык всегда в одну строку: длинный тип уже сокращён (kind-label.ts), а то, что не
    влезло и так, обрезается многоточием — целиком оно в подсказке. */
+/* Чуть не хватило места – ужимается ярлык; на новую строку он уходит, только когда от него
+   осталась бы пара букв. */
 .jpm-word-side .jpm-badge {
-  max-width: 100%;
+  flex: 1 1 6.5em;
+  max-width: max-content;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1448,7 +1472,6 @@
 .jpm-trim {
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   width: 100%;
-  max-width: 520px;
   /* Ручка с подсказкой выше дорожки — им нужно место. */
   padding: 4px 0 2px;
   animation: jpm-trim-in 280ms var(--ease);

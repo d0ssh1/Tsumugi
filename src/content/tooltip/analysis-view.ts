@@ -259,33 +259,30 @@ export class AnalysisView {
     const head = document.createElement('div');
     head.className = 'jpm-word-head';
 
-    const main = document.createElement('div');
-    main.className = 'jpm-word-main';
-
-    const title = document.createElement('div');
-    title.className = 'jpm-word-title';
     const surface = document.createElement('span');
     surface.className = 'jpm-word-surface';
     surface.textContent = word.surface;
-    title.append(surface);
+    // Чтение и интонация: в широком окне – сразу за словом, в узком – своей строкой под ним.
+    const say = document.createElement('div');
+    say.className = 'jpm-word-say';
+    if ([...word.surface].length <= 2 && (word.reading ?? '').length <= 4) say.classList.add('is-short');
     let readingEl: HTMLElement | null = null;
     if (word.reading) {
       readingEl = document.createElement('span');
       readingEl.className = 'jpm-word-reading';
       readingEl.textContent = `(${word.reading})`;
-      title.append(readingEl);
+      say.append(readingEl);
     }
     // Интонация словарной формы (если установлен словарь интонации) — дорисуется сама.
-    attachPitch(title, readingEl, word.surface, word.reading ?? '', word.lemma);
+    attachPitch(say, readingEl, word.surface, word.reading ?? '', word.lemma);
 
     const meaning = document.createElement('div');
     meaning.className = 'jpm-word-meaning';
     meaning.textContent = word.meaning;
-    main.append(title, meaning);
 
     const side = document.createElement('div');
     side.className = 'jpm-word-side';
-    // Ярлыки отдельно от стрелки: в узком окне они встают друг под другом, а стрелка
+    // Ярлыки отдельно от стрелки: если слово длинное, они встают друг под другом, а стрелка
     // остаётся справа сверху, а не съезжает на отдельную строку.
     const tags = document.createElement('div');
     tags.className = 'jpm-word-tags';
@@ -298,7 +295,7 @@ export class AnalysisView {
     }
     side.append(tags);
 
-    head.append(main, side);
+    head.append(surface, say, side, meaning);
     card.append(head);
     // Частота из настоящего частотного словаря (если он импортирован) — дорисуется сама.
     attachFrequency(tags, word.surface, word.reading, word.lemma);

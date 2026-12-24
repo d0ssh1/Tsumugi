@@ -44,7 +44,7 @@ function graph(reading: string, accent: number): HTMLElement {
 }
 
 /**
- * @param title строка заголовка карточки; reading — элемент с чтением формы из текста:
+ * @param title строка с чтением; reading — элемент с чтением формы из текста:
  *   если словарная форма та же, рисунок заменяет его, иначе встаёт рядом.
  */
 export function attachPitch(
