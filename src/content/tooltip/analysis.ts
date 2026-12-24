@@ -1,4 +1,4 @@
-import { collapseWhitespace, containsJapanese, hasKanji } from '../shared/japanese';
+import { collapseWhitespace, containsJapanese, hasKanji } from '../../shared/japanese';
 
 /**
  * Разбор ответа модели в структуру для интерфейса.

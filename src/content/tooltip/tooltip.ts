@@ -1,7 +1,7 @@
 import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
 import type { Placement, VirtualElement } from '@floating-ui/dom';
 
-import { PORT_NAME, extensionAlive } from '../shared/messages';
+import { PORT_NAME, extensionAlive } from '../../shared/messages';
 import {
   PROVIDERS,
   loadMode,
@@ -9,9 +9,9 @@ import {
   savePanelSize,
   saveMode,
   saveModel,
-} from '../shared/settings';
-import { logEvent } from '../shared/debug';
-import { collapseWhitespace, truncate } from '../shared/japanese';
+} from '../../shared/settings';
+import { logEvent } from '../../shared/debug';
+import { collapseWhitespace, truncate } from '../../shared/japanese';
 import type {
   AnkiResponse,
   CardFields,
@@ -23,14 +23,14 @@ import type {
   PanelSize,
   ServerMessage,
   Settings,
-} from '../types';
+} from '../../types';
 import { analysisToText, parseAnalysis, type Analysis } from './analysis';
 import { AnalysisView } from './analysis-view';
-import { AnkiPanel } from './anki-panel';
-import { localPage, type PageBridge } from './page-bridge';
+import { AnkiPanel } from '../anki/anki-panel';
+import { localPage, type PageBridge } from '../page-bridge';
 import { HistoryPanel } from './history-panel';
 import { renderMarkdown } from './markdown';
-import type { CueTiming } from './caption-history';
+import type { CueTiming } from '../captions/caption-history';
 import { MiniView, decode } from './mini-view';
 import {
   TIMING,
@@ -46,7 +46,7 @@ import {
   type Mark,
 } from './motion';
 // Tailwind-бандл как строка: вставляем его <style>-тегом внутрь Shadow Root.
-import shadowStyles from './content.css?inline';
+import shadowStyles from '../content.css?inline';
 
 const ICONS = {
   dock: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>',

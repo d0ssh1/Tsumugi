@@ -1,6 +1,6 @@
 import { trimToSpeech } from './audio-trim';
-import { captionSnapshot, suspendHistory, type CueTiming } from './caption-history';
-import { mainVideo } from './stage';
+import { captionSnapshot, suspendHistory, type CueTiming } from '../captions/caption-history';
+import { mainVideo } from '../stage';
 
 /**
  * Запись аудио фразы прямо с видео — как в asbplayer.

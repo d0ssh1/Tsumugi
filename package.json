@@ -6,11 +6,11 @@
   "description": "Chrome MV3 extension: instant Japanese grammar breakdown for selected text on any page or subtitle track.",
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p config/tsconfig.node.json",
     "build:main": "vite build",
-    "build:content": "vite build --config vite.content.config.ts",
+    "build:content": "vite build --config config/vite.content.config.ts",
     "build": "npm run clean && npm run typecheck && npm run build:main && npm run build:content",
-    "dev": "npm run clean && concurrently -n main,content -c blue,magenta \"vite build --watch --mode development\" \"vite build --config vite.content.config.ts --watch --mode development\"",
+    "dev": "npm run clean && concurrently -n main,content -c blue,magenta \"vite build --watch --mode development\" \"vite build --config config/vite.content.config.ts --watch --mode development\"",
     "icons": "node scripts/generate-icons.mjs",
     "dicts": "node scripts/fetch-dicts.mjs"
   },

@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./options.html', './popup.html', './src/**/*.{ts,html}'],
+  // Пути от этого файла, а не от папки запуска.
+  content: { relative: true, files: ['../pages/options.html', '../pages/popup.html', '../src/**/*.{ts,html}'] },
   theme: {
     extend: {
       fontFamily: {

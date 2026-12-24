@@ -1,5 +1,5 @@
-import { truncate } from '../shared/japanese';
-import type { CardFields, ExistingNote } from '../types';
+import { truncate } from '../../shared/japanese';
+import type { CardFields, ExistingNote } from '../../types';
 import { fitText, visualLength } from './fit-text';
 
 /** Заголовок карточки: крупный на слове, мельче на длинной фразе, но не мельче пояснений. */

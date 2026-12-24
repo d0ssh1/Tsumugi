@@ -1,14 +1,14 @@
-import { mapFields } from '../shared/anki-fields';
-import { cardPiece, narrowerPiece, sentenceFields, widerPiece, type Piece } from '../shared/card-piece';
-import { extensionAlive } from '../shared/messages';
-import { logEvent } from '../shared/debug';
-import { collapseWhitespace, sentenceAround, truncate } from '../shared/japanese';
-import { saveAnkiTarget, saveSentenceAudio } from '../shared/settings';
-import type { AnkiResponse, CardFields, CardToken, ExistingNote, Settings } from '../types';
+import { mapFields } from '../../shared/anki-fields';
+import { cardPiece, narrowerPiece, sentenceFields, widerPiece, type Piece } from '../../shared/card-piece';
+import { extensionAlive } from '../../shared/messages';
+import { logEvent } from '../../shared/debug';
+import { collapseWhitespace, sentenceAround, truncate } from '../../shared/japanese';
+import { saveAnkiTarget, saveSentenceAudio } from '../../shared/settings';
+import type { AnkiResponse, CardFields, CardToken, ExistingNote, Settings } from '../../types';
 import { RecordingCancelled, type RecordedAudio } from './audio-capture';
 import { AudioTrimmer } from './audio-trimmer';
 import type { FrameCapture } from './capture';
-import type { AudioPart, PageBridge } from './page-bridge';
+import type { AudioPart, PageBridge } from '../page-bridge';
 
 /** Откуда взялось значение поля — подпись справа от него. */
 const SOURCE_LABEL: Partial<Record<keyof CardFields, string>> = {

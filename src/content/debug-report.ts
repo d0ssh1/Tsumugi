@@ -2,7 +2,7 @@ import { DEBUG_MESSAGE, eventLog, round, safeSettings, safeUrl, saveReport, side
 import { loadHistory } from '../shared/history';
 import { loadSettings } from '../shared/settings';
 import { mainVideo } from './stage';
-import { currentCues, currentVideoId, originalTrack, type TrackCue } from './caption-track';
+import { currentCues, currentVideoId, originalTrack, type TrackCue } from './captions/caption-track';
 
 /**
  * Снимок страницы для отчёта об ошибке (см. shared/debug.ts).

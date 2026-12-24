@@ -2,19 +2,19 @@ import { watchErrors } from '../shared/debug';
 import { collapseWhitespace, containsJapanese } from '../shared/japanese';
 import { DEFAULT_SETTINGS, loadSettings, watchSettings } from '../shared/settings';
 import type { Settings, TriggerMessage } from '../types';
-import { animeActive, handleAnimeMessage, initAnimeSubs, onAnimeChange } from './anime-subs';
-import { cueTiming, isCaptionNode } from './caption-history';
-import { CaptionLines } from './caption-lines';
-import { arrowStep, isTyping } from './caption-seek';
-import { trackTiming } from './caption-track';
+import { animeActive, handleAnimeMessage, initAnimeSubs, onAnimeChange } from './captions/anime-subs';
+import { cueTiming, isCaptionNode } from './captions/caption-history';
+import { CaptionLines } from './captions/caption-lines';
+import { arrowStep, isTyping } from './captions/caption-seek';
+import { trackTiming } from './captions/caption-track';
 import { captureContext } from './context';
 import { handleDebugRequest } from './debug-report';
-import { FrameOcr } from './frame-ocr';
+import { FrameOcr } from './captions/frame-ocr';
 import { PAGE_MESSAGE, PageJobs, type PageRequest, type PageResponse } from './page-bridge';
-import { SKIP_MESSAGE, askFrames, skipOpening } from './skip-opening';
+import { SKIP_MESSAGE, askFrames, skipOpening } from './captions/skip-opening';
 import { IS_YOUTUBE } from './stage';
-import { fixActive, handleSubsCommand, initSubtitleFix, isSubsCommand, onFixChange } from './subtitle-fix';
-import { ExplainTooltip, type OpenParams } from './tooltip';
+import { fixActive, handleSubsCommand, initSubtitleFix, isSubsCommand, onFixChange } from './captions/subtitle-fix';
+import { ExplainTooltip, type OpenParams } from './tooltip/tooltip';
 
 /* Content script выполняется во всех фреймах; каждый фрейм обслуживает своё выделение. */
 

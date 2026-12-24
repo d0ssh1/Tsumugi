@@ -1,7 +1,7 @@
-import { logEvent } from '../shared/debug';
-import { extensionAlive } from '../shared/messages';
+import { logEvent } from '../../shared/debug';
+import { extensionAlive } from '../../shared/messages';
 import { note } from './anime-subs';
-import { IS_YOUTUBE, mainVideo } from './stage';
+import { IS_YOUTUBE, mainVideo } from '../stage';
 
 /**
  * Пропуск опенинга: полторы минуты вперёд одним сочетанием.

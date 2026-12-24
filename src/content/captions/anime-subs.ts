@@ -1,5 +1,5 @@
-import { logEvent, round } from '../shared/debug';
-import { identify, pageKey, seriesPath, similarity, siteOf, type PageInfo, type Watched } from '../shared/episode';
+import { logEvent, round } from '../../shared/debug';
+import { identify, pageKey, seriesPath, similarity, siteOf, type PageInfo, type Watched } from '../../shared/episode';
 import {
   ANIME_MESSAGE,
   DESCRIBE_MESSAGE,
@@ -17,13 +17,13 @@ import {
   type LoadResult,
   type PickResult,
   type SavedSubs,
-} from '../shared/jimaku';
-import { SOURCE_NAMES } from '../shared/subtitle-files';
-import { extensionAlive } from '../shared/messages';
+} from '../../shared/jimaku';
+import { SOURCE_NAMES } from '../../shared/subtitle-files';
+import { extensionAlive } from '../../shared/messages';
 import { setExternalCues, type TrackCue } from './caption-track';
-import { reportPart } from './debug-report';
-import { pageInfo } from './page-info';
-import { IS_YOUTUBE, mainVideo, mainVideoArea, setStage } from './stage';
+import { reportPart } from '../debug-report';
+import { pageInfo } from '../page-info';
+import { IS_YOUTUBE, mainVideo, mainVideoArea, setStage } from '../stage';
 
 /**
  * Субтитры с Jimaku поверх любого видео.

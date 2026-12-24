@@ -2,7 +2,7 @@ import type { Analysis, AnalysisWord } from './analysis';
 import { splitSentence } from './analysis';
 import { fitText } from './fit-text';
 import { attachFrequency } from './frequency-badge';
-import { kindLabel } from '../shared/kind-label';
+import { kindLabel } from '../../shared/kind-label';
 import { attachPitch } from './pitch-badge';
 import { renderMarkdown } from './markdown';
 

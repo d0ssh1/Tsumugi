@@ -1,6 +1,6 @@
 import { collapseWhitespace, containsJapanese, isBoundary, sentenceBounds } from '../shared/japanese';
-import { captionTextBefore, isCaptionNode } from './caption-history';
-import { trackNeighbors, trackSentence } from './caption-track';
+import { captionTextBefore, isCaptionNode } from './captions/caption-history';
+import { trackNeighbors, trackSentence } from './captions/caption-track';
 import type { ContextMode } from '../types';
 
 const MAX_BLOCK = 1200;

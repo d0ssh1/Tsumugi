@@ -45,15 +45,18 @@ function manifestVersion(): Plugin {
  *  - sidepanel.html        -> боковая панель Chrome с разбором
  *  - background/service-worker.ts -> dist/background.js (ES-module service worker)
  *
- * Content script собирается отдельным конфигом (vite.content.config.ts),
+ * Content script собирается отдельным конфигом (config/vite.content.config.ts),
  * потому что content scripts не могут быть ES-модулями и должны быть одним IIFE-файлом.
  */
 export default defineConfig(({ mode }) => ({
-  root: __dirname,
+  // Страницы лежат в pages/, а в сборке — прямо в dist/, как их ждёт manifest.json.
+  root: resolve(__dirname, 'pages'),
+  envDir: __dirname,
+  css: { postcss: resolve(__dirname, 'config') },
   publicDir: resolve(__dirname, 'public'),
   plugins: [manifestVersion()],
   build: {
-    outDir: 'dist',
+    outDir: resolve(__dirname, 'dist'),
     emptyOutDir: false, // чистим через `npm run clean`, чтобы watch-сборки не удаляли content.js
     target: 'chrome120',
     minify: mode !== 'development',
@@ -61,9 +64,9 @@ export default defineConfig(({ mode }) => ({
     modulePreload: false,
     rollupOptions: {
       input: {
-        options: resolve(__dirname, 'options.html'),
-        popup: resolve(__dirname, 'popup.html'),
-        sidepanel: resolve(__dirname, 'sidepanel.html'),
+        options: resolve(__dirname, 'pages/options.html'),
+        popup: resolve(__dirname, 'pages/popup.html'),
+        sidepanel: resolve(__dirname, 'pages/sidepanel.html'),
         background: resolve(__dirname, 'src/background/service-worker.ts'),
       },
       output: {

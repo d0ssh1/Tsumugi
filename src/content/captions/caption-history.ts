@@ -1,4 +1,4 @@
-import { collapseWhitespace } from '../shared/japanese';
+import { collapseWhitespace } from '../../shared/japanese';
 
 /**
  * История субтитров YouTube.

@@ -1,4 +1,4 @@
-import { renderMarkdown } from '../content/markdown';
+import { renderMarkdown } from '../content/tooltip/markdown';
 import { PORT_NAME } from '../shared/messages';
 import { mapFields } from '../shared/anki-fields';
 import {

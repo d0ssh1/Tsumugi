@@ -1,6 +1,6 @@
-import { logEvent } from '../shared/debug';
+import { logEvent } from '../../shared/debug';
 import type { CueTiming } from './caption-history';
-import { mainVideo } from './stage';
+import { mainVideo } from '../stage';
 
 /**
  * Дорожка субтитров YouTube целиком — из ответа самого плеера.

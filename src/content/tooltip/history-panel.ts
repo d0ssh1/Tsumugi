@@ -1,6 +1,6 @@
-import { clearHistory, formatWhen, loadHistory, removeHistoryEntry } from '../shared/history';
-import { truncate } from '../shared/japanese';
-import type { HistoryEntry } from '../types';
+import { clearHistory, formatWhen, loadHistory, removeHistoryEntry } from '../../shared/history';
+import { truncate } from '../../shared/japanese';
+import type { HistoryEntry } from '../../types';
 import { parseAnalysis } from './analysis';
 import { AnalysisView } from './analysis-view';
 

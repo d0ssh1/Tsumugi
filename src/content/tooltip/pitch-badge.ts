@@ -1,4 +1,4 @@
-import { patternName, pitchRuns, morae, type PitchHit } from '../shared/pitch';
+import { patternName, pitchRuns, morae, type PitchHit } from '../../shared/pitch';
 
 /** Словарная форма, которую назвала модель; фон проверит её правилами. */
 type Lemma = { term: string; reading: string };

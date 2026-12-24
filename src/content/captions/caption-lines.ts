@@ -1,9 +1,9 @@
-import { logEvent } from '../shared/debug';
+import { logEvent } from '../../shared/debug';
 import { currentOffset, nudge } from './anime-subs';
 import { currentCues, hasExternalCues, originalTrack, type TrackCue } from './caption-track';
 import { cut, sentencesOf } from './cue-layout';
-import { reportPart, takeReport, type PendingReport } from './debug-report';
-import { IS_YOUTUBE, mainVideo, player } from './stage';
+import { reportPart, takeReport, type PendingReport } from '../debug-report';
+import { IS_YOUTUBE, mainVideo, player } from '../stage';
 
 /**
  * Многострочные субтитры YouTube: текущая реплика и несколько предыдущих.

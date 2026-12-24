@@ -1,7 +1,7 @@
-import { RecordingCancelled, recordSentence, type RecordedAudio } from './audio-capture';
-import type { CueTiming } from './caption-history';
-import { partTiming } from './caption-track';
-import { captureVideoFrame, type CaptureResult } from './capture';
+import { RecordingCancelled, recordSentence, type RecordedAudio } from './anki/audio-capture';
+import type { CueTiming } from './captions/caption-history';
+import { partTiming } from './captions/caption-track';
+import { captureVideoFrame, type CaptureResult } from './anki/capture';
 
 /**
  * Видео страницы для панели Anki: кадр и запись фразы.

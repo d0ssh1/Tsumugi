@@ -1,5 +1,5 @@
-import { logEvent, round } from '../shared/debug';
-import { extensionAlive } from '../shared/messages';
+import { logEvent, round } from '../../shared/debug';
+import { extensionAlive } from '../../shared/messages';
 import {
   SUBS_MESSAGE,
   SUBS_PORT,
@@ -8,10 +8,10 @@ import {
   type SubsMeta,
   type SubsServerMessage,
   type SubsStatus,
-} from '../shared/subtitle-fix';
+} from '../../shared/subtitle-fix';
 import { currentVideoId, onTrack, originalTrack, setFixedCues, type TrackCue } from './caption-track';
 import { reflowCues } from './cue-layout';
-import { reportPart } from './debug-report';
+import { reportPart } from '../debug-report';
 import { alignPhrases, type RawPhrase } from './subs-align';
 
 /**

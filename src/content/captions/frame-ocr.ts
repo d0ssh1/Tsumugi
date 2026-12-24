@@ -1,5 +1,5 @@
-import { RecordingCancelled, seek } from './audio-capture';
-import { findVideo } from './capture';
+import { RecordingCancelled, seek } from '../anki/audio-capture';
+import { findVideo } from '../anki/capture';
 import type { CueTiming } from './caption-history';
 
 /**

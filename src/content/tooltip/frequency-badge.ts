@@ -1,4 +1,4 @@
-import { UNCOUNTED_ENDINGS } from '../shared/deinflect';
+import { UNCOUNTED_ENDINGS } from '../../shared/deinflect';
 /** Словарная форма, которую назвала модель; фон проверит её правилами. */
 type Lemma = { term: string; reading: string };
 

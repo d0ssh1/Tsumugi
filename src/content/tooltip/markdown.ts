@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
-import { JAPANESE_RUN } from '../shared/japanese';
+import { JAPANESE_RUN } from '../../shared/japanese';
 
 marked.setOptions({ gfm: true, breaks: true });
 

@@ -9,8 +9,11 @@ import { resolve } from 'node:path';
  *  - CSS не подключается через <link> (иначе он утечёт в стили страницы) — Tailwind-бандл
  *    импортируется как строка (`?inline`) и вставляется <style>-тегом внутрь Shadow Root.
  */
+const ROOT = resolve(__dirname, '..');
+
 export default defineConfig(({ mode }) => ({
-  root: __dirname,
+  root: ROOT,
+  css: { postcss: resolve(__dirname) },
   publicDir: false,
   build: {
     outDir: 'dist',
@@ -20,7 +23,7 @@ export default defineConfig(({ mode }) => ({
     sourcemap: mode === 'development' ? 'inline' : false,
     cssCodeSplit: false,
     lib: {
-      entry: resolve(__dirname, 'src/content/content-script.ts'),
+      entry: resolve(ROOT, 'src/content/content-script.ts'),
       name: 'JpMnemonicContent',
       formats: ['iife'],
       fileName: () => 'content.js',
