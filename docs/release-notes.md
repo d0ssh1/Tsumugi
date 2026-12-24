@@ -15,3 +15,5 @@
 4. Вставьте в настройках бесплатный ключ [Google AI Studio](https://aistudio.google.com/apikey).
 
 Словарь интонации (Kanjium, CC BY-SA 4.0) уже внутри. Словарь частоты слов ставится отдельно, как – написано в [README](https://github.com/d0ssh1/Tsumugi#установка).
+
+<!-- заменяет: v0.2.104 -->

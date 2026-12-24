@@ -33,4 +33,11 @@ jobs:
       - name: Релиз
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "tsumugi-$GITHUB_REF_NAME.zip" --title "Tsumugi ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
+          GH_REPO: ${{ github.repository }}
+        # Строка «<!-- заменяет: v0.2.104 -->» в описании: после выхода нового тот релиз удаляется.
+        run: |
+          gh release create "$GITHUB_REF_NAME" "tsumugi-$GITHUB_REF_NAME.zip" --title "Tsumugi ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
+          old="$(sed -n 's/^<!-- заменяет: \(v[0-9.]*\) -->$/\1/p' docs/release-notes.md | tr -d '\r')"
+          if [ -n "$old" ] && [ "$old" != "$GITHUB_REF_NAME" ] && gh release view "$old" > /dev/null 2>&1; then
+            gh release delete "$old" --yes --cleanup-tag
+          fi
