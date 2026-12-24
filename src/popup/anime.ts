@@ -30,6 +30,12 @@ const ui = {
   open: el<HTMLButtonElement>('anime-open'),
   openText: el<HTMLSpanElement>('anime-open-text'),
   openNote: el<HTMLElement>('anime-open-note'),
+  row: el<HTMLElement>('anime-row'),
+  found: el<HTMLElement>('anime-found'),
+  foundOpen: el<HTMLButtonElement>('anime-found-open'),
+  foundNote: el<HTMLElement>('anime-found-note'),
+  foundTitle: el<HTMLSpanElement>('anime-found-title'),
+  foundPick: el<HTMLButtonElement>('anime-found-pick'),
   view: el<HTMLDivElement>('anime-view'),
   back: el<HTMLButtonElement>('anime-back'),
   message: el<HTMLDivElement>('anime-message'),
@@ -202,9 +208,19 @@ function draw(): void {
 
   ui.openText.textContent = record ? record.entry.japanese || record.entry.name : 'Субтитры к аниме';
   ui.openText.lang = record ? 'ja' : 'ru';
-  ui.openNote.textContent = record ? [record.episode !== null ? `Серия ${record.episode}` : '', record.on ? 'показываются' : 'скрыты'].filter(Boolean).join(', ') : 'Найти по названию и серии';
+  ui.openNote.textContent = record ? [record.episode !== null ? `Серия ${record.episode}` : '', record.on ? 'субтитры включены' : 'субтитры скрыты'].filter(Boolean).join(', ') : 'Найти на Jimaku по названию';
   onState(Boolean(record?.on));
   ui.open.classList.toggle('is-on', Boolean(record?.on));
+  // Серию узнали, а субтитров ещё нет – предлагаем сразу. Сами не ищем: название уйдёт на Jimaku.
+  const seen = !record && status?.anime ? status.watched : null;
+  ui.found.hidden = !seen;
+  ui.row.hidden = Boolean(seen);
+  ui.row.classList.toggle('is-chosen', Boolean(record));
+  if (seen) {
+    ui.foundNote.textContent = document.body.classList.contains('is-youtube') ? `Аниме, серия ${seen.episode}` : `Серия ${seen.episode}`;
+    ui.foundTitle.textContent = seen.titles[0] ?? '';
+    ui.foundTitle.lang = /[぀-ヿ一-鿿]/.test(seen.titles[0] ?? '') ? 'ja' : 'ru';
+  }
 
   // Уже выбранное показываем и без ключа: оно лежит на компьютере.
   const blocked = !status ? 'video' : !hasKey && !record ? 'key' : error?.code === 'bad-key' || error?.code === 'no-key' ? 'bad-key' : null;
@@ -412,12 +428,17 @@ function show(on: boolean): void {
   if (on) {
     void poll();
     ui.back.focus();
-  } else ui.open.focus();
+  } else (ui.row.hidden ? ui.foundOpen : ui.open).focus();
 }
 
 export function initAnime(changed: (on: boolean) => void): void {
   onState = changed;
   ui.open.addEventListener('click', () => show(true));
+  ui.foundOpen.addEventListener('click', () => show(true));
+  ui.foundPick.addEventListener('click', () => {
+    show(true);
+    if (hasKey) pickAll();
+  });
   ui.back.addEventListener('click', () => show(false));
   ui.settings.addEventListener('click', () => {
     void chrome.tabs.create({ url: chrome.runtime.getURL('options.html#jimaku') });

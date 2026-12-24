@@ -168,6 +168,8 @@ export interface AnimeHere {
 export interface AnimeStatus {
   site: string;
   watched: Watched;
+  /** Похоже на серию аниме: окошко предлагает субтитры само. */
+  anime: boolean;
   busy: boolean;
   error: Failure | null;
   /** Подбор не уверен — ждёт выбора человека. */

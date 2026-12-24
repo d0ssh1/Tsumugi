@@ -39,10 +39,70 @@ body.popup {
   @apply text-[12px] tabular-nums text-ink-400;
 }
 .group {
-  @apply px-4 py-2;
+  @apply border-t border-ink-800 px-4 py-1.5;
 }
-.group + .group {
-  @apply border-t border-ink-800;
+main {
+  @apply flex flex-col;
+}
+/* Черта только между блоками: у первого сверху её нет. */
+.anime-row,
+.subs,
+.subs[hidden] + .group {
+  @apply border-t-0;
+}
+.anime-row {
+  @apply pb-0;
+}
+.anime-row[hidden],
+.anime-found[hidden] {
+  display: none;
+}
+/* На YouTube поиск аниме нужен редко: пока ничего не выбрано, это спокойная строка внизу. */
+.is-youtube .anime-row:not(.is-chosen) {
+  @apply order-1 border-t border-ink-800 py-1.5;
+}
+.is-youtube .anime-row:not(.is-chosen) .link-row-text span {
+  @apply text-[13px] font-normal;
+}
+.is-youtube .anime-row.is-chosen ~ .subs:not([hidden]) {
+  @apply mt-1.5 border-t;
+}
+.is-youtube main:not(:has(.is-chosen)) .skip-row {
+  display: none;
+}
+
+/* Узнали серию, субтитров ещё нет. */
+.anime-found {
+  @apply mx-4 mt-3 flex items-center gap-3 rounded-[12px] bg-ink-850 p-3;
+}
+.anime-found-text {
+  @apply flex min-w-0 flex-1 flex-col text-left;
+}
+.anime-found-text small {
+  @apply text-[12px] leading-snug text-ink-400;
+}
+.anime-found-text span {
+  @apply truncate text-[15px] font-semibold leading-snug;
+}
+/* Вне YouTube блоков меньше – длинному названию хватает места на две строки. */
+body:not(.is-youtube) .anime-found-text span {
+  @apply line-clamp-2 whitespace-normal;
+}
+/* Плашка и ошибка вместе – самый высокий случай: без этого появилась бы прокрутка. */
+main:has(.anime-found:not([hidden])):has(.subs-error:not([hidden])) .group:not(.subs) > .row {
+  min-height: 30px;
+}
+.anime-found-text:hover span {
+  @apply underline decoration-ink-600 underline-offset-4;
+}
+.soft {
+  @apply shrink-0 rounded-[8px] bg-ink-700 px-3 py-2 text-[13px] font-medium transition hover:bg-ink-600;
+}
+.text-link {
+  @apply shrink-0 rounded-[4px] text-[12px] text-ink-300 underline decoration-ink-600 underline-offset-[3px] transition hover:text-ink-100;
+}
+.text-link[hidden] {
+  display: none;
 }
 .group h2 {
   @apply text-[13px] font-medium;
@@ -71,7 +131,6 @@ label.row {
 .link-row-text small {
   @apply truncate text-[12px] leading-snug text-ink-400;
 }
-.link-row.open-panel,
 .link-row.anime-other {
   @apply min-h-[36px] justify-between py-1 text-[13px] text-ink-100;
 }
@@ -90,18 +149,98 @@ label.row {
   stroke-linejoin: round;
 }
 
-/* Список без рамки: значение и стрелка, как подпись справа. */
-.pick {
-  @apply -mr-2 cursor-pointer appearance-none rounded-[8px] bg-transparent py-1 pl-2 pr-6 text-[13px] text-ink-300 transition
-         hover:bg-ink-850 hover:text-ink-100;
-  text-align-last: right;
-  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='none' stroke='%238b93a7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3e%3c/svg%3e");
-  background-position: right 4px center;
-  background-repeat: no-repeat;
-  background-size: 14px;
+/* Свой список: кнопка со значением и меню под ней (menu.ts). */
+.menu {
+  @apply relative -mr-2 shrink-0;
 }
-.pick option {
-  @apply bg-ink-850 text-ink-100;
+.menu-button {
+  @apply flex items-center gap-1 rounded-[8px] py-1.5 pl-2.5 pr-1 text-ink-300 transition hover:bg-ink-850 hover:text-ink-100;
+}
+.menu-button[aria-expanded='true'] {
+  @apply bg-ink-800 text-ink-100;
+}
+.menu svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: theme('colors.ink.400');
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-list {
+  @apply absolute right-0 top-full z-10 mt-1 w-max min-w-[150px] rounded-[12px] bg-ink-800 p-[5px];
+  box-shadow:
+    0 0 0 1px #2f3648,
+    0 16px 40px rgb(0 0 0 / 0.6);
+  animation: menu-in 120ms ease-out;
+}
+.menu-list.is-up {
+  @apply bottom-full top-auto mb-1 mt-0;
+}
+.menu-list[hidden] {
+  display: none;
+}
+.menu-item {
+  @apply flex w-full items-center gap-3 rounded-[8px] px-2 py-[7px] text-left leading-snug hover:bg-ink-700;
+}
+.popup .menu-item:focus-visible {
+  @apply bg-ink-700;
+  outline: none;
+}
+.menu-item span {
+  @apply flex flex-1 flex-col;
+}
+.menu-item small {
+  @apply text-[12px] text-ink-300;
+}
+.menu .menu-item svg {
+  stroke: theme('colors.jp');
+  stroke-width: 2.4;
+  visibility: hidden;
+}
+.menu .menu-item[aria-selected='true'] svg {
+  visibility: visible;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Где показывать разбор: схемка экрана рядом с названием. */
+.where {
+  @apply flex flex-col gap-2 pb-1.5 pt-2 text-[13px];
+}
+.where-head {
+  @apply flex items-baseline justify-between gap-3;
+}
+.where-options {
+  @apply grid grid-cols-2 gap-1.5;
+}
+.where-options button {
+  @apply flex items-center gap-2.5 rounded-[10px] border border-ink-700 px-2.5 py-2 text-[12px] text-ink-300 transition hover:border-ink-400;
+}
+.where-options button[aria-checked='true'] {
+  @apply border-jp text-jp;
+}
+.where-options svg {
+  width: 40px;
+  height: 26px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.where-options svg > :not(.is-window) {
+  opacity: 0.6;
+}
+.where-options .is-window {
+  fill: currentColor;
+  stroke: none;
 }
 
 .toggle {
@@ -115,9 +254,6 @@ label.row {
 .toggle:checked::after {
   @apply bg-ink-950;
   transform: translateX(14px);
-}
-.open-panel[hidden] {
-  display: none;
 }
 
 .foot {
@@ -144,15 +280,18 @@ label.row {
 .subs .row {
   min-height: 0;
 }
-.subs .subs-link {
-  @apply -my-1;
+.subs h2 {
+  @apply text-[15px] font-semibold;
 }
-/* С блоком исправления строк больше всего: чуть плотнее, чтобы не появилась прокрутка. */
-main:has(#subs:not([hidden])) .group:not(.subs) > :is(.row, .open-panel) {
-  min-height: 32px;
+.subs-note:empty,
+.subs-foot:not(:has(> :not([hidden], :empty))) {
+  display: none;
+}
+.subs-foot {
+  @apply flex items-baseline justify-between gap-3;
 }
 /* Пока спрашиваем подтверждение, остальное в блоке не отвлекает. */
-.subs:has(#subs-confirm:not([hidden])) > :is(.subs-note, .subs-switch) {
+.subs:has(#subs-confirm:not([hidden])) > :is(.subs-note, .subs-switch, .subs-foot) {
   display: none;
 }
 .subs-note {
@@ -169,6 +308,9 @@ main:has(#subs:not([hidden])) .group:not(.subs) > :is(.row, .open-panel) {
 .subs-switch {
   @apply grid grid-flow-col rounded-[8px] bg-ink-800 p-0.5;
   grid-auto-columns: 1fr;
+}
+.subs-switch.is-fit {
+  grid-auto-columns: auto;
 }
 .subs-switch button {
   @apply rounded-[6px] px-2.5 py-1 text-[12px] text-ink-400 transition hover:text-ink-100;

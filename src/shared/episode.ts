@@ -473,3 +473,22 @@ export function seasonOf(name: string): number {
   const last = /[\s:](ii|iii|iv|v|vi|[2-9])$/i.exec(name.normalize('NFKC').trim())?.[1]?.toLowerCase();
   return last ? (ROMAN[last] ?? Number(last)) : 1;
 }
+
+/* --------------------------- аниме ли это на YouTube --------------------------- */
+
+const EPISODE_WORD = /第\s*[\d〇一二三四五六七八九十百]{1,4}\s*[話话]|(?<!\d)\d{1,3}\s*話|(?<!\p{L})(?:episode|ep\.?)\s*\d|сери[яи]|S\d{1,2}\s*E\d/iu;
+const ANIME_WORD = /アニメ|ani-?one|anime|аниме|crunchyroll|muse (?:asia|japan|木棉花)/iu;
+/** Рядом с аниме, но не оно: отзывы, нарезки, трейлеры, прохождения, подкасты, уроки. */
+const NOT_EPISODE =
+  /実況|ゲーム|gameplay|感想|考察|解説|レビュー|review|обзор|реакци|reaction|反応|切り抜き|予告|トレーラー|trailer|preview|тизер|трейлер|(?<!\p{L})PV(?!\p{L})|次回|ダイジェスト|まとめ|ラジオ|podcast|подкаст|ドラマ|漫画|マンガ|朗読|OP(?=\s*映像)|主題歌|learn|lesson|урок|聴解|日本語(?!字幕|版|音声)/iu;
+
+/**
+ * На сайтах с аниме номера серии достаточно, а на YouTube «#12» бывает и у подкаста. Поэтому
+ * нужны слово «серия» (第3話, Episode 3) и слово «аниме» в заголовке или у канала; японское
+ * 第3話 годится и само: так подписывают серии официальные каналы.
+ */
+export function looksLikeAnime(title: string, channel: string): boolean {
+  const text = title.normalize('NFKC');
+  if (NOT_EPISODE.test(text) || !EPISODE_WORD.test(text)) return false;
+  return /[話话]/.test(EPISODE_WORD.exec(text)?.[0] ?? '') || ANIME_WORD.test(`${text} ${channel}`);
+}

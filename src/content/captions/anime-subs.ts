@@ -1,5 +1,5 @@
 import { logEvent, round } from '../../shared/debug';
-import { identify, pageKey, seriesPath, similarity, siteOf, type PageInfo, type Watched } from '../../shared/episode';
+import { identify, looksLikeAnime, pageKey, seriesPath, similarity, siteOf, type PageInfo, type Watched } from '../../shared/episode';
 import {
   ANIME_MESSAGE,
   DESCRIBE_MESSAGE,
@@ -352,6 +352,14 @@ function tick(): void {
 
 /* ------------------------------- сообщения ------------------------------- */
 
+/** Предлагать ли субтитры самим. Трейлеры и нарезки короче трёх минут не считаем. */
+function isAnime(video: HTMLVideoElement | null): boolean {
+  if (watched.episode === null || !watched.titles[0] || !video || !(video.duration >= 180)) return false;
+  if (!IS_YOUTUBE) return true;
+  const channel = document.querySelector('ytd-watch-metadata #channel-name, #owner #channel-name, .slim-owner-channel-name')?.textContent ?? '';
+  return looksLikeAnime(document.title, channel);
+}
+
 function status(): AnimeStatus {
   const video = mainVideo();
   const time = (video?.currentTime ?? 0) - (record?.offset ?? 0);
@@ -362,6 +370,7 @@ function status(): AnimeStatus {
   return {
     site: siteOf(top?.url ?? location.href),
     watched,
+    anime: isAnime(video),
     busy,
     error: failure,
     choice,

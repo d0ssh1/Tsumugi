@@ -3,6 +3,7 @@ import { loadSettings, normalizeSettings, saveSettings, STORAGE_KEY } from '../s
 import { SUBS_MESSAGE, type SubsOp, type SubsStatus } from '../shared/subtitle-fix';
 import type { CaptionSeek, PanelLayout, Settings } from '../types';
 import { initAnime } from './anime';
+import { attachMenu } from './menu';
 import '../options/options.css';
 import './popup.css';
 
@@ -21,22 +22,17 @@ function el<T extends HTMLElement>(id: string): T {
 const ui = {
   version: el<HTMLSpanElement>('version'),
   layout: [...document.querySelectorAll<HTMLButtonElement>('[data-layout]')],
-  trigger: el<HTMLInputElement>('trigger'),
+  trigger: [...document.querySelectorAll<HTMLButtonElement>('[data-trigger]')],
   hideTranslation: el<HTMLInputElement>('hide-translation'),
   captionLines: el<HTMLSelectElement>('caption-lines'),
   captionSeek: el<HTMLSelectElement>('caption-seek'),
-  captionSeekHint: el<HTMLParagraphElement>('caption-seek-hint'),
   skipHotkey: el<HTMLElement>('skip-hotkey'),
   options: el<HTMLButtonElement>('open-options'),
   openPanel: el<HTMLButtonElement>('open-panel'),
 };
 
-/** Что именно сделает стрелка — словами, в подсказке списка. */
-const SEEK_HINTS: Record<CaptionSeek, string> = {
-  off: 'Перемотка остаётся за плеером.',
-  row: '← к прошлой строке, → к следующей.',
-  sentence: '← к началу предложения, → к следующему.',
-};
+const menus = [attachMenu(ui.captionLines), attachMenu(ui.captionSeek)];
+const keys = (hotkey: string): string => hotkey.split('+').join(' + ');
 
 /** У субтитров к аниме своё число строк; на YouTube, пока их нет, — строки его дорожки. */
 let youtube = false;
@@ -46,20 +42,21 @@ const forAnime = (): boolean => animeOn || !youtube;
 
 function render(settings: Settings): void {
   last = settings;
-  for (const button of ui.layout) {
-    const on = button.dataset['layout'] === settings.layout;
-    button.setAttribute('aria-checked', String(on));
-    button.tabIndex = on ? 0 : -1;
+  for (const button of ui.layout) button.setAttribute('aria-checked', String(button.dataset['layout'] === settings.layout));
+  for (const button of ui.trigger) {
+    button.setAttribute('aria-checked', String((button.dataset['trigger'] === 'on') === settings.triggerOnSelection));
+    // Выключенное – не «никогда»: разбор ждёт сочетания клавиш, его и называем.
+    if (button.dataset['trigger'] === 'off') button.textContent = `По ${keys(settings.hotkey)}`;
   }
   ui.openPanel.hidden = settings.layout !== 'dock';
-  ui.trigger.checked = settings.triggerOnSelection;
   ui.hideTranslation.checked = settings.hideTranslation;
-  ui.captionLines.options[0]!.text = forAnime() ? 'Одна' : 'Как в плеере';
+  const first = ui.captionLines.options[0]!;
+  first.text = forAnime() ? 'Одна' : 'Как на YouTube';
+  first.dataset['note'] = forAnime() ? '' : 'Обычные субтитры плеера';
   ui.captionLines.value = String(forAnime() ? settings.animeLines : settings.captionLines);
   ui.captionSeek.value = settings.captionSeek;
-  ui.skipHotkey.textContent = settings.skipHotkey.split('+').join(' + ');
-  ui.captionSeekHint.textContent = SEEK_HINTS[settings.captionSeek];
-  ui.captionSeek.title = SEEK_HINTS[settings.captionSeek];
+  ui.skipHotkey.textContent = keys(settings.skipHotkey);
+  for (const menu of menus) menu.refresh();
 }
 
 /**
@@ -108,10 +105,9 @@ for (const button of ui.layout) {
   });
 }
 // Значение берём сразу, в момент щелчка: пока правка ждёт очереди, render() вернёт прежнее.
-ui.trigger.addEventListener('change', () => {
-  const on = ui.trigger.checked;
-  void update((s) => void (s.triggerOnSelection = on));
-});
+for (const button of ui.trigger) {
+  button.addEventListener('click', () => void update((s) => void (s.triggerOnSelection = button.dataset['trigger'] === 'on')));
+}
 ui.hideTranslation.addEventListener('change', () => {
   const on = ui.hideTranslation.checked;
   void update((s) => void (s.hideTranslation = on));
@@ -135,6 +131,7 @@ ui.options.addEventListener('click', () => {
 const subs = {
   section: el<HTMLElement>('subs'),
   note: el<HTMLParagraphElement>('subs-note'),
+  cost: el<HTMLParagraphElement>('subs-cost'),
   switcher: el<HTMLDivElement>('subs-switch'),
   progress: el<HTMLDivElement>('subs-progress'),
   fix: el<HTMLButtonElement>('subs-fix'),
@@ -164,7 +161,8 @@ function costNote(status: SubsStatus, left: number): string {
   const minutes = Math.max(1, Math.round(status.seconds / 60));
   const share = status.total > 0 ? left / status.total : 1;
   const tokens = Math.max(1, Math.round((status.seconds * share * 45) / 1000));
-  return `Gemini прослушает видео и перепишет текст, тайминги останутся от YouTube. ${minutes} мин – <b>${left} ${plural(left, 'запрос', 'запроса', 'запросов')}</b>, около ${tokens} тыс. токенов.`;
+  const what = `${left} ${plural(left, 'запрос', 'запроса', 'запросов')}, около ${tokens} тыс. токенов`;
+  return left < status.total ? `Осталось ${what}` : `${minutes} ${plural(minutes, 'минута', 'минуты', 'минут')} – ${what}`;
 }
 
 function renderSubs(status: SubsStatus | null): void {
@@ -187,7 +185,8 @@ function renderSubs(status: SubsStatus | null): void {
   subs.refix.hidden = !(status.state === 'fixed' && left === 0) || !subs.confirm.hidden;
   if (status.state !== 'fixed') subs.confirm.hidden = true;
   subs.fix.hidden = !(status.state === 'idle' || (status.state === 'fixed' && left > 0));
-  subs.fix.querySelector('span')!.textContent = status.state === 'fixed' ? 'Исправить остальное' : 'Обновить субтитры';
+  subs.fix.querySelector('span')!.textContent = status.state === 'fixed' ? 'Исправить остальное' : 'Исправить субтитры';
+  subs.cost.textContent = '';
   subs.refix.dataset['requests'] = String(status.total);
   subs.error.hidden = !status.error;
   subs.error.textContent = status.error ?? '';
@@ -202,17 +201,17 @@ function renderSubs(status: SubsStatus | null): void {
     case 'working':
       subs.note.textContent =
         status.done === 0
-          ? 'Gemini слушает видео – первый кусок будет готов примерно через минуту.'
-          : `Готово ${status.done} из ${status.total}. Исправленное уже на экране.`;
+          ? 'Gemini слушает видео. Первый кусок будет готов примерно через минуту'
+          : `Готово ${status.done} из ${status.total}. Исправленное уже на экране`;
       break;
     case 'fixed':
-      subs.note.innerHTML =
-        left > 0
-          ? `Исправлено ${status.done} из ${status.total}. ${costNote(status, left).replace(/^[^.]+\. /, '')}`
-          : 'Текст переписан Gemini по звуку. Исходные можно вернуть в любой момент.';
+      subs.note.textContent = left > 0 ? `Исправлено ${status.done} из ${status.total}` : '';
+      // Ошибка важнее расхода, а места на оба сообщения нет.
+      subs.cost.textContent = left === 0 ? 'Текст переписан по звуку' : status.error ? '' : costNote(status, left);
       break;
     default:
-      subs.note.innerHTML = costNote(status, left);
+      subs.note.textContent = 'Автосубтитры часто ошибаются. Gemini прослушает видео и перепишет текст.';
+      subs.cost.textContent = status.error ? '' : costNote(status, left);
   }
 }
 
@@ -256,6 +255,7 @@ for (const button of subs.switcher.querySelectorAll<HTMLButtonElement>('[data-su
 
 void chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
   youtube = /^https:\/\/(www|m|music)\.youtube\.com\//.test(tab?.url ?? '');
+  document.body.classList.toggle('is-youtube', youtube);
   if (last) render(last);
   if (!tab?.id || !/^https:\/\/(www|m)\.youtube\.com\/watch/.test(tab.url ?? '')) return;
   tabId = tab.id;
