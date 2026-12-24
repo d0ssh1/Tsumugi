@@ -1,11 +1,11 @@
 // Скачивает словари, которые расширение устанавливает само: частоты JPDB и интонацию Kanjium.
 // Файлы ложатся в public/dicts/ (в git не попадают) и при сборке копируются в dist/.
-// Запуск: npm run dicts
+// Запуск: npm run dicts. С аргументом (freq или pitch) — только словари этого вида.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const DIR = join(import.meta.dirname, '..', 'public', 'dicts');
-const DICTS = [
+const ALL = [
   {
     file: 'JPDB_v2.2_Frequency_Kana_2024-10-13.zip',
     kind: 'freq',
@@ -17,6 +17,9 @@ const DICTS = [
     url: 'https://raw.githubusercontent.com/mifunetoshiro/kanjium/master/data/source_files/raw/accents.txt',
   },
 ];
+
+const only = process.argv[2];
+const DICTS = only ? ALL.filter((dict) => dict.kind === only) : ALL;
 
 await mkdir(DIR, { recursive: true });
 for (const dict of DICTS) {
