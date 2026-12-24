@@ -551,7 +551,6 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  container-type: inline-size;
 }
 /* Пустые блоки не должны съедать отступ между секциями. */
 .jpm-words:empty,
@@ -563,7 +562,7 @@
   border: 1px solid var(--jpm-border);
   border-radius: var(--jpm-r-md);
   background: var(--jpm-bg-card);
-  padding: 9px 11px;
+  padding: 11px 11px 10px;
   cursor: pointer;
   transition: border-color 140ms ease;
   animation: jpm-word-in 140ms ease-out;
@@ -578,48 +577,43 @@
   border-color: var(--jpm-border);
 }
 
-/* Первая строка – слово и ярлыки, перевод под ними во всю ширину. Чтение в узком окне тоже
-   уходит на свою строку: иначе ярлыки падали друг под друга, а рядом оставался пустой угол. */
+/* Справа колонка: частота, под ней тип слова. Она плавающая, поэтому слово, чтение и перевод
+   идут рядом с ней, а длинный перевод ниже неё занимает всю ширину карточки. */
 .jpm-word-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  column-gap: 8px;
+  display: flow-root;
 }
 .jpm-word-say {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  padding-top: 0.32em;
   align-items: baseline;
   gap: 0 8px;
-  order: 1;
-  flex: 0 0 100%;
 }
 .jpm-word-say:empty {
   display: none;
 }
-.jpm-word-say.is-short {
-  order: 0;
-  flex: none;
-}
-@container (min-width: 480px) {
-  .jpm-word-say {
-    order: 0;
-    flex: 0 1 auto;
-    max-width: 45%;
-  }
-}
 .jpm-word-surface {
-  max-width: 64%;
+  /* Просвет до интонации – у слова: на новой строке она встаёт ровно по краю. */
+  margin-right: 8px;
   font-family: theme('fontFamily.jp');
   font-size: 1.42em;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-.jpm-word-reading {
-  font-family: theme('fontFamily.jp');
-  font-size: 0.96em;
+/* Фуригана приподнимает строку на 0.44em. Шапка поднимается на столько же, и подпись ложится
+   в верхнее поле карточки: слово, частота и перевод стоят на тех же линиях, что и без неё. */
+.jpm-word-head:has(rt) {
+  margin-top: -0.44em;
+}
+.jpm-word-head:has(rt) .jpm-word-side {
+  padding-top: 0.64em;
+}
+.jpm-word-surface rt {
+  font-size: 0.5em;
+  font-weight: 500;
+  line-height: 1;
   color: var(--jpm-muted);
+  transform: translateY(1px);
+  user-select: none;
 }
 /* Интонация: черта над высокими морами, у места падения загибается вниз (как в Kaishi). */
 .jpm-pitch {
@@ -651,8 +645,6 @@
   padding-top: 5px;
 }
 .jpm-word-meaning {
-  order: 2;
-  flex: 0 0 100%;
   margin-top: 4px;
   font-size: 1.06em;
   line-height: 1.5;
@@ -660,37 +652,40 @@
 }
 
 .jpm-word-side {
+  float: right;
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  /* Всё, что осталось от слова: ярлыки встают друг под другом, только если и правда не влезли. */
-  flex: 1 1 0;
-  justify-content: flex-end;
-  min-width: 0;
+  max-width: 46%;
+  margin-left: 10px;
   padding-top: 0.2em;
 }
 .jpm-word-tags {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px 5px;
-  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
   min-width: 0;
 }
 .jpm-word-chevron {
   height: 1.5em;
 }
-/* Ярлык всегда в одну строку: длинный тип уже сокращён (kind-label.ts), а то, что не
-   влезло и так, обрезается многоточием — целиком оно в подсказке. */
-/* Чуть не хватило места – ужимается ярлык; на новую строку он уходит, только когда от него
-   осталась бы пара букв. */
+/* Тип слова – тихая подпись без рамки, всегда в одну строку: длинный уже сокращён
+   (kind-label.ts), а что не влезло и так, обрезается многоточием, целиком оно в подсказке. */
 .jpm-word-side .jpm-badge {
-  flex: 1 1 6.5em;
-  max-width: max-content;
-  min-width: 0;
+  order: 1;
+  max-width: 100%;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font-size: 0.78em;
+  font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* Под частотой тип стоит на одной линии с переводом, а не висит между строками. */
+.jpm-word-side .jpm-freq + .jpm-badge {
+  margin-top: 1.1em;
 }
 .jpm-word-chevron {
   display: grid;

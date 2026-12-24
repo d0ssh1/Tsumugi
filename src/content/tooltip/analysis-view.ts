@@ -1,3 +1,4 @@
+import { furiganaParts } from '../../shared/furigana';
 import type { Analysis, AnalysisWord } from './analysis';
 import { splitSentence } from './analysis';
 import { fitText } from './fit-text';
@@ -261,20 +262,23 @@ export class AnalysisView {
 
     const surface = document.createElement('span');
     surface.className = 'jpm-word-surface';
-    surface.textContent = word.surface;
-    // Чтение и интонация: в широком окне – сразу за словом, в узком – своей строкой под ним.
+    // Чтение – фуриганой над кандзи; слово каной остаётся как есть.
+    for (const { text, ruby } of furiganaParts(word.surface, word.reading ?? '')) {
+      if (!ruby) {
+        surface.append(text);
+        continue;
+      }
+      const box = document.createElement('ruby');
+      const kana = document.createElement('rt');
+      kana.textContent = ruby;
+      box.append(text, kana);
+      surface.append(box);
+    }
+    // Интонация стоит сразу за словом, а если не влезла – под ним.
     const say = document.createElement('div');
     say.className = 'jpm-word-say';
-    if ([...word.surface].length <= 2 && (word.reading ?? '').length <= 4) say.classList.add('is-short');
-    let readingEl: HTMLElement | null = null;
-    if (word.reading) {
-      readingEl = document.createElement('span');
-      readingEl.className = 'jpm-word-reading';
-      readingEl.textContent = `(${word.reading})`;
-      say.append(readingEl);
-    }
     // Интонация словарной формы (если установлен словарь интонации) — дорисуется сама.
-    attachPitch(say, readingEl, word.surface, word.reading ?? '', word.lemma);
+    attachPitch(say, word.surface, word.reading ?? '', word.lemma);
 
     const meaning = document.createElement('div');
     meaning.className = 'jpm-word-meaning';
@@ -282,8 +286,7 @@ export class AnalysisView {
 
     const side = document.createElement('div');
     side.className = 'jpm-word-side';
-    // Ярлыки отдельно от стрелки: если слово длинное, они встают друг под другом, а стрелка
-    // остаётся справа сверху, а не съезжает на отдельную строку.
+    // Частота и под ней тип, стрелка справа от них. Колонка плавающая, поэтому стоит в шапке первой.
     const tags = document.createElement('div');
     tags.className = 'jpm-word-tags';
     if (word.kind) {
@@ -295,7 +298,7 @@ export class AnalysisView {
     }
     side.append(tags);
 
-    head.append(surface, say, side, meaning);
+    head.append(side, surface, say, meaning);
     card.append(head);
     // Частота из настоящего частотного словаря (если он импортирован) — дорисуется сама.
     attachFrequency(tags, word.surface, word.reading, word.lemma);

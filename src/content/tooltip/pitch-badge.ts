@@ -43,13 +43,9 @@ function graph(reading: string, accent: number): HTMLElement {
   return box;
 }
 
-/**
- * @param title строка с чтением; reading — элемент с чтением формы из текста:
- *   если словарная форма та же, рисунок заменяет его, иначе встаёт рядом.
- */
+/** @param title строка за словом: рисунок дорисуется в неё, когда ответит словарь. */
 export function attachPitch(
   title: HTMLElement,
-  readingEl: HTMLElement | null,
   surface: string,
   reading: string,
   lemma?: Lemma,
@@ -72,7 +68,6 @@ export function attachPitch(
     const kinds = hit.accents.map((accent) => `[${accent}] ${patternName(count, accent)}`).join('\n');
     const form = hit.term !== surface ? `\nСловарная форма: ${hit.term}（${hit.reading}）` : '';
     chip.title = `Интонация · ${hit.dict}\n${kinds}${form}`;
-    if (readingEl && hit.reading === reading && hit.term === surface) readingEl.replaceWith(chip);
-    else title.append(chip);
+    title.append(chip);
   });
 }
