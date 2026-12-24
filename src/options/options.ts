@@ -49,7 +49,9 @@ const ui = {
   contextMode: el<HTMLSelectElement>('context-mode'),
   hotkey: el<HTMLInputElement>('hotkey'),
   ocrHotkey: el<HTMLInputElement>('ocr-hotkey'),
+  skipHotkey: el<HTMLInputElement>('skip-hotkey'),
   captionLines: el<HTMLSelectElement>('caption-lines'),
+  animeLines: el<HTMLSelectElement>('anime-lines'),
   captionAhead: el<HTMLSelectElement>('caption-ahead'),
   captionSeek: el<HTMLSelectElement>('caption-seek'),
   openShortcuts: el<HTMLButtonElement>('open-shortcuts'),
@@ -134,10 +136,12 @@ function render(): void {
   ui.contextMode.value = settings.contextMode;
   ui.hotkey.value = settings.hotkey;
   ui.ocrHotkey.value = settings.ocrHotkey;
+  ui.skipHotkey.value = settings.skipHotkey;
   ui.captionLines.value = String(settings.captionLines);
+  ui.animeLines.value = String(settings.animeLines);
   ui.captionAhead.value = settings.captionAhead ? 'ahead' : 'last';
   ui.captionSeek.value = settings.captionSeek;
-  ui.captionAhead.disabled = settings.captionLines < 3;
+  ui.captionAhead.disabled = Math.max(settings.captionLines, settings.animeLines) < 3;
   ui.geminiThinking.checked = settings.disableGeminiThinking;
   ui.theme.value = settings.theme;
   ui.fontSize.value = String(settings.fontSize);
@@ -178,10 +182,12 @@ function collect(): void {
   settings.contextMode = ui.contextMode.value === 'block' ? 'block' : 'sentence';
   settings.hotkey = ui.hotkey.value.trim() || DEFAULT_SETTINGS.hotkey;
   settings.ocrHotkey = ui.ocrHotkey.value.trim() || DEFAULT_SETTINGS.ocrHotkey;
+  settings.skipHotkey = ui.skipHotkey.value.trim() || DEFAULT_SETTINGS.skipHotkey;
   settings.captionLines = Number(ui.captionLines.value);
+  settings.animeLines = Number(ui.animeLines.value);
   settings.captionAhead = ui.captionAhead.value === 'ahead';
   settings.captionSeek = ui.captionSeek.value as Settings['captionSeek'];
-  ui.captionAhead.disabled = settings.captionLines < 3;
+  ui.captionAhead.disabled = Math.max(settings.captionLines, settings.animeLines) < 3;
   settings.disableGeminiThinking = ui.geminiThinking.checked;
   settings.theme = ui.theme.value === 'light' ? 'light' : 'dark';
   settings.fontSize = Number(ui.fontSize.value);
@@ -257,7 +263,9 @@ function bindEvents(): void {
     ui.maxTokens,
     ui.hotkey,
     ui.ocrHotkey,
+    ui.skipHotkey,
     ui.captionLines,
+    ui.animeLines,
     ui.captionAhead,
     ui.captionSeek,
     ui.triggerOnSelection,

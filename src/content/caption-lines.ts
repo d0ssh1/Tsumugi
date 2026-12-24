@@ -3,7 +3,7 @@ import { currentOffset, nudge } from './anime-subs';
 import { currentCues, hasExternalCues, originalTrack, type TrackCue } from './caption-track';
 import { cut, sentencesOf } from './cue-layout';
 import { reportPart, takeReport, type PendingReport } from './debug-report';
-import { mainVideo, player } from './stage';
+import { IS_YOUTUBE, mainVideo, player } from './stage';
 
 /**
  * Многострочные субтитры YouTube: текущая реплика и несколько предыдущих.
@@ -41,6 +41,9 @@ const TICK_MS = 150;
 const SEEK_LEAD = 0.04;
 /** Стрелку держат: строки листаются не чаще этого, мс. */
 const SEEK_REPEAT_MS = 180;
+/** Столько после перемотки не даём плееру увести видео, мс; и насколько оно может уйти само, с. */
+const HOLD_MS = 800;
+const HOLD_SLACK = 2.5;
 /** Предложение только началось (секунд) — ← ведёт уже к прошлому, а не снова к его началу. */
 const SENTENCE_FRESH = 1;
 const POINTER_EVENTS = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'click', 'dblclick', 'dragstart'] as const;
@@ -240,6 +243,7 @@ export class CaptionLines {
   /** Сколько следующих реплик показывать под текущей. */
   private ahead = 0;
   private solo = false;
+  private letGo: (() => void) | null = null;
   private timeOffset = 0;
   private timer = 0;
   private frame = 0;
@@ -330,11 +334,42 @@ export class CaptionLines {
 
     this.soughtAt = performance.now();
     video.currentTime = Math.max(0, target.start - SEEK_LEAD);
+    if (!IS_YOUTUBE) this.hold(video, video.currentTime);
     logEvent('перемотка', `${now.toFixed(2)} → ${target.start.toFixed(2)} ${target.text}`);
     // Выделение держало бы строки на месте; при открытом разборе оно принадлежит ему.
     if (this.frozen() && !this.keep()) document.getSelection()?.removeAllRanges();
     this.tick(true);
     return true;
+  }
+
+  /**
+   * Плеер сайта мог узнать о стрелке своим путём и следом сдвинуть видео на свои 5 секунд.
+   * Недолго после перемотки возвращаем его на строку. Щелчок или клавиша — уже новая воля.
+   */
+  private hold(video: HTMLVideoElement, time: number): void {
+    this.letGo?.();
+    let tries = 3;
+    const back = (): void => {
+      if (Math.abs(video.currentTime - time) < HOLD_SLACK) return;
+      logEvent('перемотка', `плеер увёл на ${video.currentTime.toFixed(2)}, возвращаем ${time.toFixed(2)}`);
+      if ((tries -= 1) < 0) return letGo();
+      video.currentTime = time;
+    };
+    const letGo = (): void => {
+      window.clearTimeout(timer);
+      video.removeEventListener('seeking', back);
+      for (const type of ['pointerdown', 'keydown'] as const) window.removeEventListener(type, letGo, true);
+      this.letGo = null;
+    };
+    const timer = window.setTimeout(letGo, HOLD_MS);
+    video.addEventListener('seeking', back);
+    for (const type of ['pointerdown', 'keydown'] as const) window.addEventListener(type, letGo, true);
+    this.letGo = letGo;
+  }
+
+  /** Видео сейчас двинут по другой просьбе: место после стрелки больше не держим. */
+  release(): void {
+    this.letGo?.();
   }
 
   /** Строка выше или ниже текущей — тех самых, что видны на экране. */

@@ -138,7 +138,7 @@ function syncNative(): void {
 }
 
 /** Короткое сообщение поверх видео: окошка значка в этот момент на экране нет. */
-function note(text: string): void {
+export function note(text: string): void {
   const video = mainVideo();
   if (!video || document.fullscreenElement === video) return;
   document.querySelector('[data-tsumugi-note]')?.remove();

@@ -266,7 +266,9 @@ export const DEFAULT_SETTINGS: Settings = {
   contextMode: 'sentence',
   hotkey: 'Alt+Q',
   ocrHotkey: 'Alt+W',
+  skipHotkey: 'Alt+O',
   captionLines: 0,
+  animeLines: 0,
   captionAhead: false,
   captionSeek: 'row',
   disableGeminiThinking: true,
@@ -279,6 +281,11 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 const LEVEL_IDS = LEVELS.map((level) => level.id);
+
+/** Сколько строк субтитров держать; чего нет в списке — как в плеере. */
+function lineCount(value: unknown): number {
+  return [2, 3, 4, 5, 6].includes(Number(value)) ? Number(value) : 0;
+}
 
 /** Раньше здесь была галочка: true — по строкам, false — как в плеере. */
 function seekMode(value: unknown): Settings['captionSeek'] {
@@ -335,9 +342,12 @@ export function normalizeSettings(raw: unknown): Settings {
     youtubeCopyCaptions: input.youtubeCopyCaptions ?? DEFAULT_SETTINGS.youtubeCopyCaptions,
     contextMode: input.contextMode === 'block' ? 'block' : 'sentence',
     hotkey: typeof input.hotkey === 'string' && input.hotkey.trim() ? input.hotkey.trim() : DEFAULT_SETTINGS.hotkey,
-    captionLines: [0, 2, 3, 4, 5, 6].includes(Number(input.captionLines)) ? Number(input.captionLines) : 0,
+    captionLines: lineCount(input.captionLines),
+    animeLines: lineCount(input.animeLines),
     captionAhead: input.captionAhead === true,
     captionSeek: seekMode(input.captionSeek),
+    skipHotkey:
+      typeof input.skipHotkey === 'string' && input.skipHotkey.trim() ? input.skipHotkey.trim() : DEFAULT_SETTINGS.skipHotkey,
     ocrHotkey:
       typeof input.ocrHotkey === 'string' && input.ocrHotkey.trim() ? input.ocrHotkey.trim() : DEFAULT_SETTINGS.ocrHotkey,
     disableGeminiThinking: input.disableGeminiThinking ?? DEFAULT_SETTINGS.disableGeminiThinking,

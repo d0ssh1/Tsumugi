@@ -5,12 +5,13 @@ import type { Settings, TriggerMessage } from '../types';
 import { animeActive, handleAnimeMessage, initAnimeSubs, onAnimeChange } from './anime-subs';
 import { cueTiming, isCaptionNode } from './caption-history';
 import { CaptionLines } from './caption-lines';
-import { arrowStep } from './caption-seek';
+import { arrowStep, isTyping } from './caption-seek';
 import { trackTiming } from './caption-track';
 import { captureContext } from './context';
 import { handleDebugRequest } from './debug-report';
 import { FrameOcr } from './frame-ocr';
 import { PAGE_MESSAGE, PageJobs, type PageRequest, type PageResponse } from './page-bridge';
+import { SKIP_MESSAGE, askFrames, skipOpening } from './skip-opening';
 import { IS_YOUTUBE } from './stage';
 import { fixActive, handleSubsCommand, initSubtitleFix, isSubsCommand, onFixChange } from './subtitle-fix';
 import { ExplainTooltip, type OpenParams } from './tooltip';
@@ -106,10 +107,10 @@ function applyCaptionCopy(): void {
 const SOLO_ROWS = 4;
 
 function applyCaptionLines(): void {
-  // Загруженные субтитры есть только в своей панели. При «Как в плеере» она ведёт себя
-  // как обычные субтитры: одна реплика, и та пропадает, когда её договорили.
+  // Субтитры к аниме смотрят как обычные: одна реплика, и та пропадает, когда её договорили.
+  // Соседние строки там подсказывают, что скажут дальше, поэтому число строк у них своё.
   if (animeActive()) {
-    captionLines.setCount(settings.captionLines || SOLO_ROWS, settings.captionAhead, settings.captionLines === 0);
+    captionLines.setCount(settings.animeLines || SOLO_ROWS, settings.captionAhead, settings.animeLines === 0);
     return;
   }
   if (!IS_YOUTUBE) {
@@ -122,22 +123,44 @@ function applyCaptionLines(): void {
   captionLines.setCount(count, settings.captionAhead);
 }
 
-// Перехват на window — раньше плеера: иначе он сам перемотал бы ещё на 5 секунд.
+/** Клавиши, нажатие которых забрали себе: плеер не должен увидеть и отпускание. */
+const takenKeys = new Set<string>();
+
+// Перехват на window — раньше плеера: иначе он сам перемотал бы ещё на 5 секунд. Очередь
+// занимает keys-first.js до загрузки страницы; без него (старая вкладка) слушаем сами.
 // На других сайтах стрелки берём, только пока показываем свои субтитры. Netflix от
 // перемотки не через свой плеер обрывает показ с ошибкой — там стрелки остаются ему.
 if (!/(^|\.)netflix\.com$/.test(location.hostname)) {
-  window.addEventListener(
-    'keydown',
-    (event) => {
+  const take = (event: KeyboardEvent): void => {
+    takenKeys.add(event.code);
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.type === 'keydown') {
+      takenKeys.delete(event.code);
+      const skip = parseHotkey(settings.skipHotkey);
+      if (skip && matchesHotkey(event, skip) && !isTyping(event) && !tooltip.contains(event)) {
+        // Удержание не повторяем: полторы минуты за раз хватит.
+        if (event.repeat) return take(event);
+        captionLines.release();
+        if (skipOpening(settings.skipHotkey)) return take(event);
+        askFrames();
+        return;
+      }
       if (!IS_YOUTUBE && !animeActive()) return;
       if (settings.captionSeek === 'off' || tooltip.contains(event)) return;
       const step = arrowStep(event);
       if (step === 0 || !captionLines.seek(step, settings.captionSeek, event.repeat)) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    },
-    true,
-  );
+      take(event);
+    } else if (takenKeys.has(event.code)) {
+      take(event);
+      if (event.type === 'keyup') takenKeys.delete(event.code);
+    }
+  };
+  const first = (globalThis as { tsumugiKeys?: { handle: ((event: KeyboardEvent) => void) | null } }).tsumugiKeys;
+  if (first) first.handle = onKey;
+  else for (const type of ['keydown', 'keypress', 'keyup'] as const) window.addEventListener(type, onKey, true);
 }
 
 if (IS_YOUTUBE && window === window.top) {
@@ -442,6 +465,11 @@ try {
     if (debug !== null) return debug;
     const page = message as PageRequest;
     if (page?.type === PAGE_MESSAGE) return pageJobs.handle(page, sendResponse as (response: PageResponse) => void);
+
+    if ((message as { type?: string })?.type === SKIP_MESSAGE) {
+      skipOpening(settings.skipHotkey);
+      return false;
+    }
 
     const trigger = message as TriggerMessage;
     if (trigger?.type !== 'jpm-trigger') return false;

@@ -365,6 +365,16 @@
                 Берётся из дорожки самого плеера, поэтому субтитры в YouTube должны быть включены. Пока вы
                 выделяете текст или открыт разбор, строки не сдвигаются. Меняется сразу, без перезагрузки.
               </p>
+              <label class="label mt-3" for="anime-lines">Строк субтитров к аниме</label>
+              <select id="anime-lines" class="input">
+                <option value="0">Одна текущая реплика</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
+              <p class="hint">Для субтитров с Jimaku. Одна реплика показывается, пока её говорят, как обычные субтитры.</p>
               <label class="label mt-3" for="caption-ahead">Текущая строка</label>
               <select id="caption-ahead" class="input">
                 <option value="last">Внизу — только прошлые реплики</option>
@@ -406,6 +416,14 @@
               <p class="hint">
                 Для субтитров, вшитых в само видео. Распознаётся только кадр ролика, без интерфейса плеера; один и тот же
                 блок дважды не отправляется. Только Google Gemini.
+              </p>
+            </div>
+            <div>
+              <label class="label" for="skip-hotkey">Пропустить опенинг</label>
+              <input id="skip-hotkey" class="input font-mono text-[13px]" placeholder="Alt+O" autocomplete="off" />
+              <p class="hint">
+                Перематывает видео на полторы минуты вперёд. Нажали случайно – то же сочетание в течение 8 секунд вернёт
+                назад. На Netflix не работает: он не даёт перематывать мимо своего плеера.
               </p>
             </div>
           </div>

@@ -106,6 +106,12 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
     return false;
   }
 
+  // Опенинг пропускают на странице, а плеер лежит во фрейме: передаём всем фреймам вкладки.
+  if (type === 'tsumugi:skip-opening') {
+    if (_sender.tab?.id !== undefined) void chrome.tabs.sendMessage(_sender.tab.id, { type }).catch(() => undefined);
+    return false;
+  }
+
   // Частота слов из импортированных словарей Yomitan — без модели.
   if (type === 'freq:lookup') {
     const words = (message as { words?: Array<{ surface: string; reading: string; lemma?: { term: string; reading: string } }> }).words ?? [];
