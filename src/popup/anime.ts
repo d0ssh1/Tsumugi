@@ -29,6 +29,7 @@ function el<T extends HTMLElement>(id: string): T {
 const ui = {
   open: el<HTMLButtonElement>('anime-open'),
   openText: el<HTMLSpanElement>('anime-open-text'),
+  openNote: el<HTMLElement>('anime-open-note'),
   view: el<HTMLDivElement>('anime-view'),
   back: el<HTMLButtonElement>('anime-back'),
   message: el<HTMLDivElement>('anime-message'),
@@ -77,6 +78,8 @@ let files: RankedFile[] | null = null;
 let showAll = false;
 let note = '';
 let timer = 0;
+/** Показываются ли сейчас субтитры к аниме: у них своё число строк. */
+let onState: (on: boolean) => void = () => undefined;
 /** Что уже нарисовано: одинаковое не перерисовываем, иначе сбивались бы наведение и прокрутка. */
 const drawn: Record<string, string> = {};
 
@@ -157,7 +160,7 @@ function fileItem(file: RankedFile): HTMLButtonElement {
     file.source ? SOURCE_NAMES[file.source] : '',
     file.inner ? '' : `${Math.max(1, Math.round(file.size / 1024))} КБ`,
   ].filter(Boolean);
-  const button = item(file.inner ? (file.inner.split('/').pop() ?? file.inner) : file.name, details, () => void chooseFile(file));
+  const button = item(file.inner ? (file.inner.split('/').pop() ?? file.inner) : file.name, details, () => void chooseFile(file), 'ja');
   button.disabled = file.kind === 'other';
   if (file.kind === 'other') button.title = 'Такие файлы расширение не открывает: нужны srt, ass, vtt или zip';
   return button;
@@ -197,7 +200,10 @@ function draw(): void {
   const busy = working || Boolean(status?.busy);
   const error = localError ?? status?.error ?? null;
 
-  ui.openText.textContent = record?.on ? `${record.entry.japanese || record.entry.name}${record.episode !== null ? ` · ${record.episode}` : ''}` : 'Субтитры к аниме';
+  ui.openText.textContent = record ? record.entry.japanese || record.entry.name : 'Субтитры к аниме';
+  ui.openText.lang = record ? 'ja' : 'ru';
+  ui.openNote.textContent = record ? [record.episode !== null ? `Серия ${record.episode}` : '', record.on ? 'показываются' : 'скрыты'].filter(Boolean).join(', ') : 'Найти по названию и серии';
+  onState(Boolean(record?.on));
   ui.open.classList.toggle('is-on', Boolean(record?.on));
 
   // Уже выбранное показываем и без ключа: оно лежит на компьютере.
@@ -205,7 +211,7 @@ function draw(): void {
   ui.message.hidden = blocked === null;
   ui.settings.hidden = blocked === 'video' || blocked === null;
   if (blocked === 'video') ui.messageText.textContent = 'На этой странице нет видео. Откройте серию, дождитесь плеера и нажмите на значок ещё раз.';
-  else if (blocked === 'key') ui.messageText.textContent = 'Субтитры берутся с сайта Jimaku. Нужен бесплатный ключ — вписать его достаточно один раз.';
+  else if (blocked === 'key') ui.messageText.textContent = 'Субтитры берутся с сайта Jimaku. Нужен бесплатный ключ – вписать его достаточно один раз.';
   else if (blocked === 'bad-key') ui.messageText.textContent = error?.message ?? '';
 
   ui.now.hidden = !record;
@@ -409,7 +415,8 @@ function show(on: boolean): void {
   } else ui.open.focus();
 }
 
-export function initAnime(): void {
+export function initAnime(changed: (on: boolean) => void): void {
+  onState = changed;
   ui.open.addEventListener('click', () => show(true));
   ui.back.addEventListener('click', () => show(false));
   ui.settings.addEventListener('click', () => {

@@ -8,7 +8,7 @@ import './popup.css';
 
 /**
  * Окошко по щелчку на значок расширения: то, что переключают на ходу, — вид окна
- * разбора, автозапуск, спойлер перевода, Anki, тема, строки субтитров и стрелки. Остальное —
+ * разбора, автозапуск, спойлер перевода, строки субтитров и стрелки. Остальное —
  * на странице «Все настройки».
  */
 
@@ -23,24 +23,29 @@ const ui = {
   layout: [...document.querySelectorAll<HTMLButtonElement>('[data-layout]')],
   trigger: el<HTMLInputElement>('trigger'),
   hideTranslation: el<HTMLInputElement>('hide-translation'),
-  anki: el<HTMLInputElement>('anki'),
-  light: el<HTMLInputElement>('light'),
   captionLines: el<HTMLSelectElement>('caption-lines'),
-  captionSeek: [...document.querySelectorAll<HTMLButtonElement>('[data-seek]')],
-  captionSeekArt: [...document.querySelectorAll<SVGElement>('[data-seek-art]')],
+  captionSeek: el<HTMLSelectElement>('caption-seek'),
   captionSeekHint: el<HTMLParagraphElement>('caption-seek-hint'),
+  skipHotkey: el<HTMLElement>('skip-hotkey'),
   options: el<HTMLButtonElement>('open-options'),
   openPanel: el<HTMLButtonElement>('open-panel'),
 };
 
-/** Что именно сделает стрелка — словами под переключателем. */
+/** Что именно сделает стрелка — словами, в подсказке списка. */
 const SEEK_HINTS: Record<CaptionSeek, string> = {
-  off: '<b>←</b> и <b>→</b> мотают на 5 секунд, как обычно на YouTube.',
-  row: '<b>←</b> к началу строки, которая на экране выше текущей, <b>→</b> к следующей.',
-  sentence: '<b>←</b> к началу предложения, ещё раз — к прошлому, <b>→</b> к следующему.',
+  off: 'Перемотка остаётся за плеером.',
+  row: '← к прошлой строке, → к следующей.',
+  sentence: '← к началу предложения, → к следующему.',
 };
 
+/** У субтитров к аниме своё число строк; на YouTube, пока их нет, — строки его дорожки. */
+let youtube = false;
+let animeOn = false;
+let last: Settings | null = null;
+const forAnime = (): boolean => animeOn || !youtube;
+
 function render(settings: Settings): void {
+  last = settings;
   for (const button of ui.layout) {
     const on = button.dataset['layout'] === settings.layout;
     button.setAttribute('aria-checked', String(on));
@@ -49,22 +54,28 @@ function render(settings: Settings): void {
   ui.openPanel.hidden = settings.layout !== 'dock';
   ui.trigger.checked = settings.triggerOnSelection;
   ui.hideTranslation.checked = settings.hideTranslation;
-  ui.anki.checked = settings.anki.enabled;
-  ui.light.checked = settings.theme === 'light';
-  ui.captionLines.value = String(settings.captionLines);
-  for (const button of ui.captionSeek) {
-    button.setAttribute('aria-checked', String(button.dataset['seek'] === settings.captionSeek));
-  }
-  for (const art of ui.captionSeekArt) art.toggleAttribute('hidden', art.dataset['seekArt'] !== settings.captionSeek);
-  ui.captionSeekHint.innerHTML = SEEK_HINTS[settings.captionSeek];
+  ui.captionLines.options[0]!.text = forAnime() ? 'Одна' : 'Как в плеере';
+  ui.captionLines.value = String(forAnime() ? settings.animeLines : settings.captionLines);
+  ui.captionSeek.value = settings.captionSeek;
+  ui.skipHotkey.textContent = settings.skipHotkey.split('+').join(' + ');
+  ui.captionSeekHint.textContent = SEEK_HINTS[settings.captionSeek];
+  ui.captionSeek.title = SEEK_HINTS[settings.captionSeek];
 }
 
-/** Правка поверх свежих настроек: страница настроек могла поменять их, пока окошко открыто. */
-async function update(change: (settings: Settings) => void): Promise<void> {
-  const settings = normalizeSettings((await chrome.storage.local.get(STORAGE_KEY))[STORAGE_KEY]);
-  change(settings);
-  await saveSettings(settings);
-  render(settings);
+/**
+ * Правка поверх свежих настроек: страница настроек могла поменять их, пока окошко открыто.
+ * Правки идут по очереди: два быстрых щелчка иначе прочитали бы одно и то же, и первый пропал бы.
+ */
+let queue: Promise<void> = Promise.resolve();
+function update(change: (settings: Settings) => void): Promise<void> {
+  const next = queue.then(async () => {
+    const settings = normalizeSettings((await chrome.storage.local.get(STORAGE_KEY))[STORAGE_KEY]);
+    change(settings);
+    await saveSettings(settings);
+    render(settings);
+  });
+  queue = next.catch(() => undefined);
+  return next;
 }
 
 // Окно узнаём заранее: открыть боковую панель Chrome разрешает только прямо в ответ на
@@ -96,14 +107,24 @@ for (const button of ui.layout) {
     if (layout === 'dock') openPanel(saving);
   });
 }
-ui.trigger.addEventListener('change', () => void update((s) => void (s.triggerOnSelection = ui.trigger.checked)));
-ui.hideTranslation.addEventListener('change', () => void update((s) => void (s.hideTranslation = ui.hideTranslation.checked)));
-ui.anki.addEventListener('change', () => void update((s) => void (s.anki.enabled = ui.anki.checked)));
-ui.light.addEventListener('change', () => void update((s) => void (s.theme = ui.light.checked ? 'light' : 'dark')));
-ui.captionLines.addEventListener('change', () => void update((s) => void (s.captionLines = Number(ui.captionLines.value))));
-for (const button of ui.captionSeek) {
-  button.addEventListener('click', () => void update((s) => void (s.captionSeek = button.dataset['seek'] as CaptionSeek)));
-}
+// Значение берём сразу, в момент щелчка: пока правка ждёт очереди, render() вернёт прежнее.
+ui.trigger.addEventListener('change', () => {
+  const on = ui.trigger.checked;
+  void update((s) => void (s.triggerOnSelection = on));
+});
+ui.hideTranslation.addEventListener('change', () => {
+  const on = ui.hideTranslation.checked;
+  void update((s) => void (s.hideTranslation = on));
+});
+ui.captionLines.addEventListener('change', () => {
+  const count = Number(ui.captionLines.value);
+  const key = forAnime() ? 'animeLines' : 'captionLines';
+  void update((s) => void (s[key] = count));
+});
+ui.captionSeek.addEventListener('change', () => {
+  const seek = ui.captionSeek.value as CaptionSeek;
+  void update((s) => void (s.captionSeek = seek));
+});
 ui.options.addEventListener('click', () => {
   void chrome.runtime.openOptionsPage();
   window.close();
@@ -143,7 +164,7 @@ function costNote(status: SubsStatus, left: number): string {
   const minutes = Math.max(1, Math.round(status.seconds / 60));
   const share = status.total > 0 ? left / status.total : 1;
   const tokens = Math.max(1, Math.round((status.seconds * share * 45) / 1000));
-  return `Gemini прослушает видео и перепишет текст, тайминги останутся от YouTube. ${minutes} мин — <b>${left} ${plural(left, 'запрос', 'запроса', 'запросов')}</b>, около ${tokens} тыс. токенов.`;
+  return `Gemini прослушает видео и перепишет текст, тайминги останутся от YouTube. ${minutes} мин – <b>${left} ${plural(left, 'запрос', 'запроса', 'запросов')}</b>, около ${tokens} тыс. токенов.`;
 }
 
 function renderSubs(status: SubsStatus | null): void {
@@ -173,15 +194,15 @@ function renderSubs(status: SubsStatus | null): void {
 
   switch (status.state) {
     case 'no-track':
-      subs.note.textContent = 'Включите в плеере японские субтитры — подойдут и автоматические. Из них берутся тайминги.';
+      subs.note.textContent = 'Включите в плеере японские субтитры – подойдут и автоматические. Из них берутся тайминги.';
       break;
     case 'not-japanese':
-      subs.note.textContent = 'Сейчас в плеере не японские субтитры. Выберите японские — подойдут и автоматические.';
+      subs.note.textContent = 'Сейчас в плеере не японские субтитры. Выберите японские – подойдут и автоматические.';
       break;
     case 'working':
       subs.note.textContent =
         status.done === 0
-          ? 'Gemini слушает видео — первый кусок будет готов примерно через минуту.'
+          ? 'Gemini слушает видео – первый кусок будет готов примерно через минуту.'
           : `Готово ${status.done} из ${status.total}. Исправленное уже на экране.`;
       break;
     case 'fixed':
@@ -234,6 +255,8 @@ for (const button of subs.switcher.querySelectorAll<HTMLButtonElement>('[data-su
 }
 
 void chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
+  youtube = /^https:\/\/(www|m|music)\.youtube\.com\//.test(tab?.url ?? '');
+  if (last) render(last);
   if (!tab?.id || !/^https:\/\/(www|m)\.youtube\.com\/watch/.test(tab.url ?? '')) return;
   tabId = tab.id;
   void refreshSubs();
@@ -303,6 +326,10 @@ debug.form.addEventListener('submit', (event) => {
   })();
 });
 
-initAnime();
+initAnime((on) => {
+  if (animeOn === on) return;
+  animeOn = on;
+  if (last) render(last);
+});
 ui.version.textContent = `v${chrome.runtime.getManifest().version}`;
 void loadSettings().then(render);
