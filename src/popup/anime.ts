@@ -217,7 +217,9 @@ function draw(): void {
   ui.row.hidden = Boolean(seen);
   ui.row.classList.toggle('is-chosen', Boolean(record));
   if (seen) {
-    ui.foundNote.textContent = document.body.classList.contains('is-youtube') ? `Аниме, серия ${seen.episode}` : `Серия ${seen.episode}`;
+    // Сезон пишем, только если он назван: так ошибку видно до поиска.
+    const where = `${seen.season !== null ? `сезон ${seen.season}, ` : ''}серия ${seen.episode}`;
+    ui.foundNote.textContent = document.body.classList.contains('is-youtube') ? `Аниме, ${where}` : `${where[0]?.toUpperCase()}${where.slice(1)}`;
     ui.foundTitle.textContent = seen.titles[0] ?? '';
     ui.foundTitle.lang = /[぀-ヿ一-鿿]/.test(seen.titles[0] ?? '') ? 'ja' : 'ru';
   }

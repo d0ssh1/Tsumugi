@@ -63,27 +63,63 @@ const LIST = '[class*="episod" i], [id*="episod" i], [class*="series" i], [id*="
 const CHOSEN =
   '[class*="active" i], [class*="current" i], [class*="selected" i], [class*="playing" i], [aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-checked="true"]';
 
+/** «01-12», «Episodes 1–28»: кусок списка серий, а не серия. */
+const RANGE = /^\D{0,14}\d{1,4}\s?[-–—~〜]\s?\d{1,4}\D{0,10}$/u;
+/** Подсвечено в списке, но это не серия: страница списка, диапазон, сервер, сезон. */
+const NOT_EPISODE = /(?:^|[\s_-])(?:page|pages|paginat\w*|ranges?|servers?|seasons?|quality|voice\w*)(?=$|[\s_-])/i;
+const sideList = (element: Element): boolean => [element, element.parentElement].some((node) => NOT_EPISODE.test(node?.getAttribute('class') ?? ''));
+const bareNumber = (text: string): number => Number(/^#?\s*(\d{1,4}(?:\.5)?)/.exec(text)?.[1] ?? NaN);
+
 /** Выбранные пункты: «5 серия» в списке плеера, подсвеченная пятёрка в списке под ним. */
-function controls(): string[] {
+function controls(): { controls: string[]; marked: number[] } {
   const found: string[] = [];
+  const marked: number[] = [];
   for (const select of Array.from(document.querySelectorAll('select')).slice(0, 12)) {
     const text = clean(select.selectedOptions[0]?.textContent);
-    if (!text || text.length > 80) continue;
+    if (!text || text.length > 80 || RANGE.test(text)) continue;
     if (SEASONED.test(text) || WORDED.test(text)) found.push(text);
-    else if (/^\d{1,4}$/.test(text) && select.closest(LIST)) found.push(`${text} серия`);
+    else if (/^\d{1,4}$/.test(text) && select.closest(LIST)) marked.push(Number(text));
   }
   let seen = 0;
   for (const element of Array.from(document.querySelectorAll<HTMLElement>(CHOSEN))) {
     // Активных пунктов меню бывают сотни: дальше первых трёх сотен серии не ищем.
     seen += 1;
-    if (seen > 300 || found.length > 6) break;
+    if (seen > 300 || found.length + marked.length > 6) break;
     if (element.childElementCount > 6) continue;
     const text = clean(element.textContent);
-    if (!text || text.length > 80 || !NUMBERED.test(text)) continue;
+    if (!text || text.length > 80 || !NUMBERED.test(text) || RANGE.test(text)) continue;
     if (WORDED.test(text)) found.push(text);
-    else if (element.closest(LIST)) found.push(`${/^#?\s*(\d{1,4}(?:\.5)?)/.exec(text)?.[1] ?? ''} серия`);
+    else if (element.closest(LIST) && !sideList(element)) marked.push(bareNumber(text));
   }
-  return found.filter((text) => /\d/.test(text));
+  marked.push(...ownLink());
+  return { controls: found.filter((text) => /\d/.test(text)), marked: [...new Set(marked.filter((value) => value > 0))] };
+}
+
+/** Список серий ссылками, где одна ведёт на эту же страницу: она и открыта, даже если не подсвечена. */
+function ownLink(): number[] {
+  const here = location.pathname + location.search;
+  if (here === '/') return [];
+  const own: number[] = [];
+  let others = 0;
+  for (const link of Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]')).slice(0, 2500)) {
+    if (link.hostname !== location.hostname || link.childElementCount > 3) continue;
+    const text = clean(link.textContent);
+    if (!/^#?\s*\d{1,4}(?:\.5)?$/.test(text) || sideList(link)) continue;
+    if (link.pathname + link.search !== here) others += 1;
+    else if (!/^#./.test(link.hash)) own.push(bareNumber(text));
+  }
+  return others > 0 && new Set(own).size === 1 ? own.slice(0, 1) : [];
+}
+
+/** Разметка прямо в тегах: <meta itemprop="episodeNumber" content="12">. Несколько разных — это список серий. */
+function itemprop(name: string): string | undefined {
+  const values = new Set(
+    Array.from(document.querySelectorAll(`[itemprop="${name}"]`))
+      .slice(0, 50)
+      .map((element) => clean(element.getAttribute('content') ?? element.textContent)),
+  );
+  const [value] = values;
+  return values.size === 1 && value && value.length <= 160 ? value : undefined;
 }
 
 /** Netflix показывает название вместе с кнопками плеера — запоминаем, пока видно. */
@@ -148,15 +184,19 @@ export function pageInfo(): PageInfo {
     .slice(0, 12)
     .map((head) => clean(head.textContent))
     .filter((text) => text.length > 1 && text.length <= 160);
-  const names = [...own.titles, ...linked.series, ...sectionLinks()];
+  const names = [...own.titles, ...linked.series, ...[itemprop('partOfSeries') ?? []].flat(), ...sectionLinks()];
+  const chosen = controls();
+  const season = linked.season ?? Number(itemprop('seasonNumber') ?? NaN);
+  const episode = linked.episode ?? Number(itemprop('episodeNumber') ?? NaN);
   const titles = [...linked.names, clean(document.title), meta, ...heads, ...others].filter((text) => text && text.length <= 300);
   return {
     url: location.href,
     titles: [...new Set(titles)].slice(0, 14),
     names: [...new Set(names)].slice(0, 12),
     near: [...new Set(near)],
-    controls: [...own.controls, ...controls()].slice(0, 6),
-    ...(linked.season !== undefined ? { season: linked.season } : {}),
-    ...(linked.episode !== undefined ? { episode: linked.episode } : {}),
+    controls: [...own.controls, ...chosen.controls].slice(0, 6),
+    marked: chosen.marked.slice(0, 6),
+    ...(season > 0 ? { season } : {}),
+    ...(episode > 0 ? { episode } : {}),
   };
 }

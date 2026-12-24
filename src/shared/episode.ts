@@ -2,8 +2,9 @@
  * Что сейчас смотрят: название, сезон и номер серии — из того, что видно на странице.
  *
  * У каждого сайта свой вид: «S01E05», «5 серия», «第5話», «Episode 5», номер только в
- * адресе или только в списке серий внутри плеера. Поэтому собираем все источники и берём
- * самый надёжный: выбранная серия в плеере → разметка для поисковиков → заголовки → адрес.
+ * адресе или только в списке серий внутри плеера. И каждый источник порой врёт: подсвечен
+ * бывает не номер серии, а страница списка «01-12», заголовок отстаёт от плеера. Поэтому
+ * источники голосуют, и верх берёт номер, который подтвердили другие.
  */
 
 /** Снимок страницы — собирает content/page-info.ts. */
@@ -13,11 +14,13 @@ export interface PageInfo {
   titles: string[];
   /** Выбранные пункты списков серий и сезонов: «5 серия», «2 сезон». */
   controls: string[];
+  /** Подсвеченные в списках числа без слова «серия»: похоже на серию, но это не точно. */
+  marked?: number[];
   /** Подписанные названием сериала места: ссылка на его раздел, разметка TVSeries, плеер. */
   names?: string[];
   /** Второстепенные заголовки: верим, только если название подтверждается где-то ещё. */
   near?: string[];
-  /** Номера из разметки для поисковиков (JSON-LD), если сайт их даёт. */
+  /** Номера из разметки для поисковиков (JSON-LD, itemprop), если сайт их даёт. */
   season?: number;
   episode?: number;
 }
@@ -139,7 +142,12 @@ export function parseMarks(text: string): Marks {
 
 /* -------------------------------- адрес -------------------------------- */
 
-const URL_SEASON = /(?:season|sezon|saison|s)[-_/=]?(\d{1,2})(?=[^\d]|$)/i;
+const URL_SEASON = [
+  /(?<![a-z])s(\d{1,2})[-_]?(?:e|ep|episode)[-_]?\d/i,
+  /(?<![a-z\d])(\d{1,2})(?:st|nd|rd|th)[-_](?:season|sezon)(?![a-z])/i,
+  /(?<!\d)(\d{1,2})[-_]sezon(?![a-z])/i,
+  /(?<![a-z])(?:season|sezon|saison)[-_/=]?(\d{1,2})(?!\d)/i,
+];
 const URL_EPISODE = [
   /(?<![a-z])s\d{1,2}[-_]?e(\d{1,4})(?!\d)/i,
   /(?<![a-z])(?:episode|episod|epizod|ep|seriya|seria|serija|seriia)[-_/=]?(\d{1,4})(?!\d)/i,
@@ -156,12 +164,9 @@ function fromUrl(url: string): { season: number | null; episode: number | null }
   } catch {
     return { season: null, episode: null };
   }
-  const season = /(?<![a-z])(?:season|sezon|saison)/i.test(path) || /(?<![a-z])s\d{1,2}[-_]?e\d/i.test(path) ? URL_SEASON.exec(path)?.[1] : undefined;
-  for (const pattern of URL_EPISODE) {
-    const value = Number(pattern.exec(path)?.[1]);
-    if (Number.isFinite(value) && value <= URL_MAX) return { season: season ? Number(season) : null, episode: value };
-  }
-  return { season: season ? Number(season) : null, episode: null };
+  const season = URL_SEASON.map((pattern) => Number(pattern.exec(path)?.[1])).find((value) => value > 0) ?? null;
+  const episode = URL_EPISODE.map((pattern) => Number(pattern.exec(path)?.[1])).find((value) => value <= URL_MAX) ?? null;
+  return { season, episode };
 }
 
 /* ------------------------------- названия ------------------------------ */
@@ -230,26 +235,53 @@ function namesIn(title: string, sites: string[]): { series: string[]; unsure: st
   return { series, unsure, later };
 }
 
+/** Голоса за номер. Источник голосует за каждый номер один раз, повторы внутри него почти не в счёт. */
+class Tally {
+  private votes = new Map<number, number>();
+
+  /** @param extra прибавка за каждый повтор в том же источнике, всего не больше трёх. */
+  add(values: Array<number | null | undefined>, weight: number, extra = 0): void {
+    const counts = new Map<number, number>();
+    for (const value of values) if (value !== null && value !== undefined && Number.isFinite(value)) counts.set(value, (counts.get(value) ?? 0) + 1);
+    for (const [value, count] of counts) this.votes.set(value, (this.votes.get(value) ?? 0) + weight + extra * Math.min(count - 1, 3));
+  }
+
+  /** При равенстве — кто назван раньше. */
+  best(): number | null {
+    let winner: [number, number] | null = null;
+    for (const vote of this.votes) if (!winner || vote[1] > winner[1]) winner = vote;
+    return winner?.[0] ?? null;
+  }
+}
+
+/**
+ * Вес источников. Выбранное в плеере словами («5 серия») сильнее всего остального: заголовок и
+ * адрес за плеером успевают не всегда. Просто подсвеченное число сильнее одного заголовка, но
+ * слабее заголовка вместе с адресом: подсвечены бывают и страница списка, и номер плеера.
+ */
+const WEIGHT = { control: 6, marked: 2.5, markup: 2.5, title: 1.5, repeat: 0.25, url: 1.5, frame: 0.6 };
+
 /** @param pages страница и фрейм с плеером — если плеер встроен с другого сайта. */
 export function identify(pages: { top: PageInfo; frame?: PageInfo }): Watched {
   const { top, frame } = pages;
-  const all = frame ? [frame, top] : [top];
-  let season: number | null = null;
-  let episode: number | null = null;
-  const take = (marks: { season?: number | null; episode?: number | null }): void => {
-    season ??= marks.season ?? null;
-    episode ??= marks.episode ?? null;
+  const season = new Tally();
+  const episode = new Tally();
+  const take = (marks: Array<{ season?: number | null; episode?: number | null }>, weight: number, extra = 0): void => {
+    season.add(marks.map((mark) => mark.season), weight, extra);
+    episode.add(marks.map((mark) => mark.episode), weight, extra);
   };
 
-  for (const page of all) {
-    for (const control of page.controls) take(parseMarks(control));
-    take(page);
+  for (const page of frame ? [frame, top] : [top]) {
+    // Заголовок и адрес самого плеера часто пустые или служебные: главнее страница вокруг.
+    const own = page === top ? 1 : WEIGHT.frame;
+    take(page.controls.map(parseMarks), WEIGHT.control);
+    episode.add(page.marked ?? [], WEIGHT.marked);
+    take([page], WEIGHT.markup);
+    take(page.titles.map(parseMarks), WEIGHT.title * own, WEIGHT.repeat * own);
+    take([fromUrl(page.url)], WEIGHT.url * own);
   }
-  // Заголовок самого плеера часто пустой или служебный: главным считаем заголовок страницы.
-  for (const title of [...top.titles, ...(frame?.titles ?? [])]) take(parseMarks(title));
-  for (const page of [top, ...(frame ? [frame] : [])]) take(fromUrl(page.url));
 
-  return { titles: rankTitles(top, frame), season, episode };
+  return { titles: rankTitles(top, frame), season: season.best(), episode: episode.best() };
 }
 
 /* --------------------------- какое название верное --------------------------- */
