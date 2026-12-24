@@ -1,4 +1,4 @@
-import { patternName, pitchRuns, morae, type PitchHit } from '../../shared/pitch';
+import { katakana, morae, patternName, pitchRuns, type PitchHit } from '../../shared/pitch';
 
 /** Словарная форма, которую назвала модель; фон проверит её правилами. */
 type Lemma = { term: string; reading: string };
@@ -36,7 +36,8 @@ function graph(reading: string, accent: number): HTMLElement {
   box.className = 'jpm-pitch-graph';
   for (const run of pitchRuns(reading, accent)) {
     const part = document.createElement('span');
-    part.textContent = run.text;
+    // Катаканой, как и в карточке Anki: рядом с фуриганой тон не спутать с чтением.
+    part.textContent = katakana(run.text);
     if (run.high) part.className = run.drop ? 'jpm-pitch-h jpm-pitch-drop' : 'jpm-pitch-h';
     box.append(part);
   }

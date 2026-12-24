@@ -268,7 +268,7 @@ export async function lookupPhrasePitch(
 export type PitchPhrase = Array<{ text: string; accent: number | null }>;
 
 /** Тон пишут катаканой, как в словарях произношения: так он не путается с чтением рядом. */
-const katakana = (text: string): string => text.replace(/[ぁ-ゖ]/g, (char) => String.fromCharCode(char.charCodeAt(0) + 0x60));
+export const katakana = (text: string): string => text.replace(/[ぁ-ゖ]/g, (char) => String.fromCharCode(char.charCodeAt(0) + 0x60));
 
 /**
  * Отступ сверху и своя высота строки: черта тона вылезает выше строки и без них ложилась
